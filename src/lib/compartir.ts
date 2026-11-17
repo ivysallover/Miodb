@@ -1,5 +1,6 @@
 import { Bytes, Timestamp, collection, doc, getDoc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
+import { SOBRIAS, type Sobria } from '../../dashboard-ia/frontend/src/components/charts/palettes';
 
 /**
  * Compartir un análisis: la app de escritorio sube el resultado ya calculado y devuelve un enlace que se
@@ -12,7 +13,9 @@ import { db } from './firebase';
 
 /** Cada cuánto vence un enlace, en días (`null`: no vence). */
 export type Expiry = 7 | 30 | null;
-export type Share = { id: string; nombre: string; columna: string; creado: Date | null; vence: Date | null; filas: boolean };
+/** Cómo lo miraba quien lo compartió: claro u oscuro y los colores (los de MIO o una paleta sobria). */
+export type Look = { tema: 'claro' | 'oscuro'; paleta: 'marca' | Sobria };
+export type Share = { id: string; nombre: string; columna: string; creado: Date | null; vence: Date | null; filas: boolean; look: Look | null };
 
 /** Lo más que puede pesar el análisis comprimido (un documento de Firestore llega a 1 MiB). */
 export const MAX_BYTES = 900_000;
@@ -47,10 +50,16 @@ export const pack = (value: unknown) => through(new TextEncoder().encode(JSON.st
 export const unpack = async (bytes: Uint8Array): Promise<unknown> => JSON.parse(new TextDecoder().decode(await through(bytes, new DecompressionStream('gzip'))));
 
 const date = (t: unknown) => (t instanceof Timestamp ? t.toDate() : null);
-const toShare = (id: string, d: Record<string, unknown>): Share => ({ id, nombre: String(d.nombre ?? ''), columna: String(d.columna ?? ''), creado: date(d.creado), vence: date(d.vence), filas: d.filas === true });
+/** El tema y la paleta guardados, si son de los que existen (los enlaces de antes no los traen). */
+export const lookOf = (d: Record<string, unknown>): Look | null => {
+  const tema = d.tema === 'claro' || d.tema === 'oscuro' ? d.tema : null;
+  const paleta = d.paleta === 'marca' || (typeof d.paleta === 'string' && d.paleta in SOBRIAS) ? (d.paleta as Look['paleta']) : null;
+  return tema && paleta ? { tema, paleta } : null;
+};
+const toShare = (id: string, d: Record<string, unknown>): Share => ({ id, nombre: String(d.nombre ?? ''), columna: String(d.columna ?? ''), creado: date(d.creado), vence: date(d.vence), filas: d.filas === true, look: lookOf(d) });
 
 /** Sube el análisis y devuelve el id del enlace. */
-export async function share(uid: string, what: { analisis: unknown; nombre: string; columna: string; filas: boolean; dias: Expiry }): Promise<string> {
+export async function share(uid: string, what: { analisis: unknown; nombre: string; columna: string; filas: boolean; dias: Expiry; look: Look }): Promise<string> {
   const gz = await pack(prepare(what.analisis, what.filas));
   if (gz.length > MAX_BYTES) throw new Error(what.filas ? 'Este análisis es muy grande para compartirlo con filas. Probá con "Sin filas".' : 'Este análisis es muy grande para compartirlo.');
   const id = newId();
@@ -61,6 +70,8 @@ export async function share(uid: string, what: { analisis: unknown; nombre: stri
     nombre: what.nombre.slice(0, 200),
     columna: what.columna.slice(0, 200),
     filas: what.filas,
+    tema: what.look.tema,
+    paleta: what.look.paleta,
     creado: serverTimestamp(),
     vence: what.dias ? Timestamp.fromMillis(Date.now() + what.dias * 86_400_000) : null,
   });

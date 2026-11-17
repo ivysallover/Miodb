@@ -39,7 +39,10 @@ service cloud.firestore {
       allow list, delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create: if verified() && request.resource.data.uid == request.auth.uid
         && id.size() == 22
-        && request.resource.data.keys().hasOnly(['uid', 'nombre', 'columna', 'filas', 'creado', 'vence'])
+        && request.resource.data.keys().hasOnly(['uid', 'nombre', 'columna', 'filas', 'creado', 'vence', 'tema', 'paleta'])
+        // Cómo lo miraba quien lo compartió (los enlaces de la app 1.4.0 no lo traen).
+        && (!('tema' in request.resource.data) || request.resource.data.tema in ['claro', 'oscuro'])
+        && (!('paleta' in request.resource.data) || request.resource.data.paleta in ['marca', 'acero', 'grafito', 'bosque', 'marino', 'tierra', 'ciruela'])
         && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 200
         && request.resource.data.columna is string && request.resource.data.columna.size() <= 200
         && request.resource.data.filas is bool

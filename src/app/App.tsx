@@ -146,7 +146,9 @@ const PageShell: React.FC<{
 export const App: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
   const theme = useMioStore((s) => s.theme);
-  const isDark = theme === 'dark';
+  // Un análisis compartido se ve con el tema de quien lo compartió (`CompartidoPage`), sin tocar la preferencia de quien lo abre.
+  const [sharedDark, setSharedDark] = useState<boolean | null>(null);
+  const isDark = sharedDark ?? theme === 'dark';
 
   // Client-side route state
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -278,7 +280,7 @@ export const App: React.FC = () => {
     return (
       <PageShell isDark={isDark} flex after={chrome}>
         <Suspense fallback={<RouteFallback isDark={isDark} />}>
-          <CompartidoPage id={shared} isDark={isDark} onNavigate={navigateTo} />
+          <CompartidoPage id={shared} isDark={isDark} onNavigate={navigateTo} onDark={setSharedDark} />
         </Suspense>
       </PageShell>
     );

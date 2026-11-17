@@ -4,6 +4,7 @@ import { ResultadoMejorado } from '@/components/dashboard/ResultadoMejorado';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { openShare, type Share } from '@/lib/compartir';
+import { applyPalette } from '@/lib/sobrias';
 
 const Presentar = lazy(() => import('@/components/dashboard/Presentar'));
 
@@ -16,7 +17,13 @@ const BUTTON = 'inline-flex min-h-[48px] items-center gap-2.5 rounded-full px-6 
  * Un análisis compartido desde la app de escritorio (`src/lib/compartir.ts`), solo para mirar: los mismos
  * bloques que ve quien lo hizo y el modo Presentar. No se recalcula nada ni hace falta cuenta.
  */
-export const CompartidoPage: React.FC<{ id: string; isDark: boolean; onNavigate: (path: string) => void }> = ({ id, isDark, onNavigate }) => {
+export const CompartidoPage: React.FC<{
+  id: string;
+  isDark: boolean;
+  onNavigate: (path: string) => void;
+  /** Pone el tema de quien lo compartió mientras la página está abierta (`null` = el de quien la mira). */
+  onDark: (dark: boolean | null) => void;
+}> = ({ id, isDark, onNavigate, onDark }) => {
   const [state, setState] = useState<State>({ kind: 'cargando' });
   const [presenting, setPresenting] = useState(false);
 
@@ -30,6 +37,18 @@ export const CompartidoPage: React.FC<{ id: string; isDark: boolean; onNavigate:
       alive = false;
     };
   }, [id]);
+
+  // Se ve como lo miraba quien lo compartió: su tema y sus colores. Al salir de la página vuelve todo como estaba.
+  const look = state.kind === 'listo' ? state.share.look : null;
+  useEffect(() => {
+    if (!look) return;
+    onDark(look.tema === 'oscuro');
+    applyPalette(look.paleta === 'marca' ? null : look.paleta);
+    return () => {
+      onDark(null);
+      applyPalette(null);
+    };
+  }, [look, onDark]);
 
   // Que no quede en buscadores aunque alguien lo enlace.
   useEffect(() => {

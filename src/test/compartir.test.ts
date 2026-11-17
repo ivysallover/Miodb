@@ -43,3 +43,15 @@ describe('Compartir un análisis', () => {
     expect(await unpack(gz)).toEqual(big);
   });
 });
+
+import { lookOf } from '@/lib/compartir';
+
+describe('El enlace se ve como lo miraba quien lo compartió', () => {
+  it('lee el tema y la paleta guardados, y no inventa si faltan o no existen', () => {
+    expect(lookOf({ tema: 'oscuro', paleta: 'bosque' })).toEqual({ tema: 'oscuro', paleta: 'bosque' });
+    expect(lookOf({ tema: 'claro', paleta: 'marca' })).toEqual({ tema: 'claro', paleta: 'marca' });
+    expect(lookOf({})).toBeNull();
+    expect(lookOf({ tema: 'oscuro', paleta: 'rosa' })).toBeNull();
+    expect(lookOf({ tema: 'gris', paleta: 'marca' })).toBeNull();
+  });
+});

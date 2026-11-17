@@ -370,7 +370,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       {summary && <ResumenImpreso summary={summary} brand={prefs.brand} />}
       {printing === 'informe' && summary && phase.kind === 'listo' && <InformeImpreso result={phase.result} summary={summary} brand={prefs.brand} />}
       {sharing && phase.kind === 'listo' && (
-        <Compartir uid={user.uid} analisis={phase.opened.analisis} nombre={phase.result.filename} columna={phase.result.targetCol ?? ''} isDark={isDark} onClose={() => setSharing(false)} />
+        <Compartir uid={user.uid} analisis={phase.opened.analisis} nombre={phase.result.filename} columna={phase.result.targetCol ?? ''} look={{ tema: isDark ? 'oscuro' : 'claro', paleta: prefs.palette === 'sobria' ? prefs.sobria : 'marca' }} isDark={isDark} onClose={() => setSharing(false)} />
       )}
       {askingPdf && (
         <ExportarPdf

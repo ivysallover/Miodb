@@ -3,7 +3,7 @@ import { keepPref, readPref } from '@/utils/prefs';
 import { STILL_CLASS } from '@/lib/motion';
 import { FONDOS, type FondoKind } from '@/components/canvas/Fondo';
 import { desktop, inDesktop } from './desktop';
-import { SOBRIAS, soberVars, type Sobria } from '@/lib/sobrias';
+import { SOBRIAS, applyPalette, type Sobria } from '@/lib/sobrias';
 
 /** Los tamaños de texto que se pueden elegir (zoom de toda la ventana). */
 export const ZOOMS = [0.9, 1, 1.1, 1.25] as const;
@@ -80,14 +80,7 @@ export function usePreferences() {
 
   // Con colores sobrios, las variables de la paleta elegida sobre las de MIO; `data-sobria` le dice a los gráficos cuál.
   useEffect(() => {
-    const root = document.documentElement;
-    const vars = soberVars(sobria);
-    root.dataset.sobria = sobria;
-    for (const [name, value] of Object.entries(vars)) {
-      if (palette === 'sobria') root.style.setProperty(name, value);
-      else root.style.removeProperty(name);
-    }
-    root.classList.toggle('paleta-sobria', palette === 'sobria');
+    applyPalette(palette === 'sobria' ? sobria : null, sobria);
   }, [palette, sobria]);
 
   // ⌘+ / ⌘= agranda, ⌘− achica y ⌘0 vuelve al tamaño normal, dentro de los tamaños de la lista.

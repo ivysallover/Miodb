@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, Link2, Loader2, Trash2, X } from 'lucide-react';
-import { myShares, share, sharePath, unshare, type Expiry, type Share } from '@/lib/compartir';
+import { myShares, share, sharePath, unshare, type Expiry, type Look, type Share } from '@/lib/compartir';
 import { Segmented } from './Segmented';
 import { WEB, desktop } from './desktop';
 import { FOCUS, PRIMARY, lilac, muted, slab, soft } from './ui';
@@ -25,9 +25,11 @@ export const Compartir: React.FC<{
   analisis: unknown;
   nombre: string;
   columna: string;
+  /** Cómo se ve ahora (tema y colores): el enlace se abre igual. */
+  look: Look;
   isDark: boolean;
   onClose: () => void;
-}> = ({ uid, analisis, nombre, columna, isDark, onClose }) => {
+}> = ({ uid, analisis, nombre, columna, look, isDark, onClose }) => {
   const [rows, setRows] = useState(false);
   const [days, setDays] = useState<Expiry>(30);
   const [busy, setBusy] = useState(false);
@@ -54,7 +56,7 @@ export const Compartir: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      const id = await share(uid, { analisis, nombre, columna, filas: rows, dias: days });
+      const id = await share(uid, { analisis, nombre, columna, filas: rows, dias: days, look });
       setMade(id);
       await copy(id);
       refresh();
@@ -96,7 +98,7 @@ export const Compartir: React.FC<{
           </button>
         </div>
         <p className={`mt-3 text-[15px] leading-relaxed ${muted(isDark)}`}>
-          Se sube el resultado de «{columna}» a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta.
+          Se sube el resultado de «{columna}» a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
         </p>
 
         {made ? (

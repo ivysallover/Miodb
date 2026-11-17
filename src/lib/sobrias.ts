@@ -53,4 +53,19 @@ export function soberTints(id: Sobria): { violet: number[]; lavender: number[]; 
   return { violet: unit(rgb(p.acento)), lavender: unit(toward(rgb(p.series[2]), 255, 0.42)), lime: unit(toward(rgb(p.series[1]), 255, 0.42)) };
 }
 
+/**
+ * Pone los colores en toda la página: con una paleta sobria, sus variables encima de las de MIO y
+ * `paleta-sobria` en <html> (los gráficos leen `data-sobria`); con `null`, los de MIO.
+ */
+export function applyPalette(sobria: Sobria | null, fallback: Sobria = 'acero') {
+  const root = document.documentElement;
+  const id = sobria ?? fallback;
+  root.dataset.sobria = id;
+  for (const [name, value] of Object.entries(soberVars(id))) {
+    if (sobria) root.style.setProperty(name, value);
+    else root.style.removeProperty(name);
+  }
+  root.classList.toggle('paleta-sobria', !!sobria);
+}
+
 export { SOBRIAS, type Sobria };
