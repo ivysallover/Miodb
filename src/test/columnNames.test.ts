@@ -29,6 +29,26 @@ describe('legible', () => {
     expect(legible('total_sales')).toBe('Total de ventas');
     expect(legible('customer_id')).toBe('Código de cliente');
   });
+  it('cubre logística, personas, finanzas y marketing', () => {
+    expect(legible('hire_date')).toBe('Fecha de contratación');
+    expect(legible('product_category')).toBe('Categoría de producto');
+    expect(legible('shipping_cost')).toBe('Costo de envío');
+    expect(legible('created_at')).toBe('Fecha de creación');
+    expect(legible('zip_code')).toBe('Código postal');
+    expect(legible('tax_rate')).toBe('Tasa de impuesto');
+    expect(legible('employee_salary')).toBe('Sueldo de empleado');
+    expect(legible('total_revenue')).toBe('Total de ingresos');
+    expect(legible('campaign_name')).toBe('Nombre de campaña');
+  });
+  it('pone la tilde de -ción y -sión y abre las abreviaturas de comprobantes', () => {
+    expect(legible('liquidacion')).toBe('Liquidación');
+    expect(legible('conciliaciones')).toBe('Conciliaciones');
+    expect(legible('fecha_emision')).toBe('Fecha de emisión');
+    expect(legible('costo_envio')).toBe('Costo de envío');
+    expect(legible('fecha_vto')).toBe('Fecha de vencimiento');
+    expect(legible('nro_cpbte')).toBe('Número de comprobante');
+    expect(legible('min')).toBe('Min');
+  });
   it('dice de qué planilla vino una columna sumada al unir', () => {
     expect(legible('producto (productos)')).toBe('Producto (de productos)');
   });
