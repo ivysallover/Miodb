@@ -1,65 +1,47 @@
 import { SOBRIAS, type Sobria } from '../../dashboard-ia/frontend/src/components/charts/palettes';
-import { fromOklch, oklch, type Rgb } from '../../dashboard-ia/frontend/src/components/charts/oklch';
 
 /**
  * De una paleta sobria (`SOBRIAS`, compartidas con los gráficos), los colores de toda la app: las variables
- * `--pal-*` de `globals.css` (los de MIO son los de `:root`) y los tonos del fondo animado.
- *
- * Regla 60-30-10: una **base neutra** (página, menú, el bloque blanco u obsidiana), apenas teñida del acento,
- * sobre la que se apoyan **bloques de color, uno por papel y cada uno de un color distinto de la paleta**
- * (acento, segundo, tercero, cuarto, el oscuro), en su tono natural con un subtono un poco más claro (modo
- * claro, texto oscuro) o un poco más oscuro (modo oscuro, texto blanco), y la **chispa** (el color 1, aclarado).
- * La claridad se mide en OKLCH (como la ve el ojo) y es la misma para cada papel en todas las paletas: los
- * bloques oscuros de color quedan en 0,40 (no 0,20: a esa oscuridad un verde, un azul y un terracota se
- * vuelven barro) y los claros en 0,86–0,94.
+ * `--pal-*` de `globals.css` (los de MIO son los de `:root`) y los tonos del fondo animado, cada uno de uno de
+ * sus colores, mezclado con blanco (tintes) o con negro (fondos oscuros).
  */
 
+type Rgb = [number, number, number];
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 /** `c` llevado hacia `to` (`t` = cuánto). */
 const toward = (c: Rgb, to: number, t: number): Rgb => c.map((v) => Math.round(v + (to - v) * t)) as Rgb;
 const css = (c: Rgb) => c.join(' ');
 
-/** Acentos: el acento mismo, más oscuro para textos y botones apretados, y la chispa (el color 1, aclarado). */
-const ACCENTS: Record<string, [0 | 1, number]> = {
+/**
+ * De qué color de la paleta sale cada variable (0 = el acento, 1 a 3 = los que le siguen en `series`, `n` =
+ * un neutro apenas teñido del acento) y cuánto se lleva hacia blanco (t > 0) o hacia negro (t < 0). Así una
+ * paleta sobria usa cuatro de sus colores en la app, con los mismos papeles que los de MIO:
+ * - el acento (0): los bloques principales, los botones y los textos de acento;
+ * - la chispa (1, aclarada): los números grandes y lo resaltado sobre un bloque oscuro (lo que en MIO es el lima);
+ * - el segundo tono (2): los bloques suaves (claros) y los tintados (oscuros), y el acento sobre oscuro;
+ * - el tercero (3): los bloques neutros.
+ */
+const RECIPE: Record<string, [0 | 1 | 2 | 3 | 'n', number]> = {
   violet: [0, 0], 'violet-strong': [0, -0.16], 'violet-text': [0, -0.24], 'violet-deep': [0, -0.42],
   lime: [1, 0.42], 'lime-hover': [1, 0.55],
-};
-
-/**
- * Superficies: de qué color de la paleta sale (0 = acento, 2 a 5 = los que siguen en `series`; `n` = la base
- * neutra, con el tono del acento), su claridad OKLCH y su croma máximo (nunca más que el del color).
- * - Bloques de color (`Tone` de `blocks.tsx` y `lilac` de `ui.ts`): `lav` = color 2, `mute` = color 3, la ayuda
- *   = color 4, cada uno claro (`soft…`, `mute`) en modo claro y oscuro (`night…`) en modo oscuro.
- * - `ink`: el oscuro de la paleta (color 5). `lavender`: el acento aclarado, para textos de acento sobre oscuro.
- * - La base (`surface-dark`, `night-4`, `night-5`, `well`, `on-dark`): neutra, apenas teñida del acento.
- */
-const SURFACES: Record<string, [0 | 2 | 3 | 4 | 5 | 'n', number, number]> = {
-  // Claros, con texto oscuro: el subtono más claro de cada color.
-  soft: [2, 0.88, 0.05], 'soft-4': [2, 0.85, 0.06], 'soft-5': [2, 0.82, 0.07],
-  'soft-2': [4, 0.9, 0.05], 'soft-3': [4, 0.94, 0.03],
-  mute: [3, 0.9, 0.04],
-  // Oscuros de color, con texto blanco: el subtono más oscuro de cada color.
-  night: [2, 0.4, 0.09], 'night-6': [2, 0.35, 0.08], 'night-2': [4, 0.38, 0.07], 'night-3': [3, 0.38, 0.07],
-  ink: [5, 0.2, 0.03],
-  // Acento aclarado: textos y detalles de acento sobre oscuro.
-  lavender: [0, 0.74, 0.1], 'lavender-2': [0, 0.74, 0.1], 'lavender-3': [0, 0.8, 0.08],
-  // Base neutra.
-  well: ['n', 0.947, 0.012], 'on-dark': ['n', 0.937, 0.025], 'on-dark-2': ['n', 0.853, 0.04],
-  'night-4': ['n', 0.2, 0.02], 'night-5': ['n', 0.24, 0.022], 'surface-dark': ['n', 0.185, 0.018], 'surface-dark-2': ['n', 0.18, 0.016],
+  lavender: [2, 0.42], 'lavender-2': [2, 0.46], 'lavender-3': [2, 0.56],
+  soft: [2, 0.74], 'soft-2': [2, 0.82], 'soft-3': [2, 0.88], 'soft-4': [2, 0.68], 'soft-5': [2, 0.64],
+  night: [2, -0.5], 'night-2': [2, -0.62], 'night-6': [2, -0.4],
+  mute: [3, 0.82], 'night-3': [3, -0.7], 'night-5': [3, -0.64],
+  'on-dark': [0, 0.88], 'on-dark-2': [0, 0.72],
+  'night-4': ['n', -0.74], ink: ['n', -0.82], 'surface-dark': ['n', -0.84], 'surface-dark-2': ['n', -0.83], well: ['n', 0.86],
 };
 
 /** Las variables `--pal-*` de una paleta sobria. */
 export function soberVars(id: Sobria): Record<string, string> {
   const p = SOBRIAS[id];
-  const colors = [p.acento, ...p.series.slice(1)].map(rgb);
+  const colors = [p.acento, p.series[1], p.series[2], p.series[3]].map(rgb);
+  // Las superficies de fondo casi sin color: el acento apenas se nota en ellas.
+  const neutral = toward(colors[0], 128, 0.7);
   const out: Record<string, string> = {};
-  for (const [name, [from, t]] of Object.entries(ACCENTS)) {
-    const c = colors[from];
+  for (const [name, [from, t]] of Object.entries(RECIPE)) {
+    const c = from === 'n' ? neutral : colors[from];
     out[`--pal-${name}`] = css(t >= 0 ? toward(c, 255, t) : toward(c, 0, -t));
-  }
-  for (const [name, [from, L, C]] of Object.entries(SURFACES)) {
-    const [, chroma, hue] = oklch(colors[from === 'n' ? 0 : from]);
-    out[`--pal-${name}`] = css(fromOklch([L, Math.min(C, chroma), hue]));
   }
   return out;
 }
@@ -68,8 +50,7 @@ export function soberVars(id: Sobria): Record<string, string> {
 export function soberTints(id: Sobria): { violet: number[]; lavender: number[]; lime: number[] } {
   const p = SOBRIAS[id];
   const unit = (c: Rgb) => c.map((v) => v / 255);
-  const lavender = soberVars(id)['--pal-lavender'].split(' ').map(Number) as Rgb;
-  return { violet: unit(rgb(p.acento)), lavender: unit(lavender), lime: unit(toward(rgb(p.series[1]), 255, 0.42)) };
+  return { violet: unit(rgb(p.acento)), lavender: unit(toward(rgb(p.series[2]), 255, 0.42)), lime: unit(toward(rgb(p.series[1]), 255, 0.42)) };
 }
 
 /**
@@ -87,4 +68,4 @@ export function applyPalette(sobria: Sobria | null, fallback: Sobria = 'acero') 
   root.classList.toggle('paleta-sobria', !!sobria);
 }
 
-export { SOBRIAS, type Sobria, oklch };
+export { SOBRIAS, type Sobria };

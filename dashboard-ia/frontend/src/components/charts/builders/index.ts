@@ -146,7 +146,7 @@ export function buildChartOptions(
   const { layoutDirectives } = payload;
   const isLogScale = layoutDirectives.isLogScale;
   const palette = getPalette(isColorblind, isDark);
-  const seriesColors = getSeriesColors(isColorblind, isDark);
+  const seriesColors = getSeriesColors(isColorblind);
 
   // --- Axis type resolution (log scale safety guard) ---
   const isHorizontal = layoutDirectives.chartType === 'HorizontalBar' || layoutDirectives.chartType === 'Tornado';

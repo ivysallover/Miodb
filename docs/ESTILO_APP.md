@@ -9,7 +9,7 @@ Los valores viven en código, en un solo lugar cada uno:
 | Qué | Dónde |
 |---|---|
 | Colores (variables `--pal-*`) | `src/styles/globals.css` (`:root`) |
-| Cómo los arma una paleta sobria | `src/lib/sobrias.ts` (`ACCENTS`, `SURFACES`) |
+| Cómo los arma una paleta sobria | `src/lib/sobrias.ts` (`RECIPE`) |
 | Clases de Tailwind de esos colores | `tailwind.config.js` (`pal-*`) |
 | Botones, rieles, campos, alturas, rellenos, títulos | `src/components/escritorio/ui.ts` |
 | Profundidad (sombras de los bloques, subir al pasar el mouse) | `src/styles/globals.css`, bloque «Profundidad de la app de escritorio» |
@@ -22,7 +22,7 @@ es una variable `--pal-*` que la paleta elegida reemplaza.
 
 - **Usá `bg-pal-*` / `text-pal-*`, nunca un hex.** Un `bg-[#7647eb]` o `bg-[#eeecf4]` queda fijo y rompe las
   paletas sobrias. Si hace falta un tono nuevo: variable en `:root` de `globals.css`, su receta en
-  `SURFACES` o `ACCENTS` de `sobrias.ts`, y se usa como `bg-[rgb(var(--pal-…))]` (así se hizo `--pal-well`) o
+  `RECIPE` de `sobrias.ts`, y se usa como `bg-[rgb(var(--pal-…))]` (así se hizo `--pal-well`) o
   con una clase en `tailwind.config.js` (el servidor de desarrollo se reinicia para verla).
 - **No redefinas una variable `--pal-*` en un contenedor** (`#escritorio { --pal-… }`): pisa la de la paleta
   elegida, que se pone en `<html>`.
@@ -30,37 +30,13 @@ es una variable `--pal-*` que la paleta elegida reemplaza.
   error/borrar (`#7a1022`, `#c2283f`), que no cambian con la paleta.
 - Sombras: con el color de la tinta, `rgb(var(--pal-ink) / α)`, no con negro puro.
 
-### Cómo se arma una paleta (teoría de color aplicada)
+### Las paletas están aprobadas: no se tocan sin preguntar
 
-**Regla 60-30-10, con todos los colores de la paleta:**
-
-- **60 % base neutra:** la página, el menú, el bloque blanco (claro) u obsidiana (oscuro). Apenas teñida del
-  acento, casi sin color, para que los bloques de color resalten encima.
-- **30 % bloques de color, uno por papel y cada uno de un color distinto de la paleta:**
-
-  | Papel (`Tone` en `blocks.tsx`, `lilac` en `ui.ts`) | Color de la paleta | Claro (texto oscuro) | Oscuro (texto blanco) |
-  |---|---|---|---|
-  | `violet` (el principal) | acento (0) | tal cual | tal cual |
-  | `lav` | color 2 | `soft` · claridad 0,88 | `night` · 0,40 |
-  | `mute` | color 3 | `mute` · 0,90 | `night-3` · 0,38 |
-  | ayuda / guía (`lilac`) | color 4 | `soft-2` · 0,90 | `night-2` · 0,38 |
-  | `ink` | color 5 (el oscuro de la paleta) | `ink` · 0,20 | negro |
-
-  Cada color va en su **subtono un poco más claro** (modo claro) o **un poco más oscuro** (modo oscuro), no
-  en su tono crudo ni casi negro.
-- **10 % chispa:** el color 1, aclarado (`lime`). Solo el número que importa.
-
-**Lo que se aprendió (no repetir):**
-
-- Bloques oscuros de color a claridad 0,20: un verde, un azul y un terracota vecinos se vuelven barro. A 0,38–0,40 se
-  ve cada color y el texto blanco sigue pasando el contraste.
-- Todo del mismo tono (monocromo) se ve plano. La variedad sale de usar los distintos colores de la paleta.
-- La claridad de cada papel es la misma en todas las paletas (medida en OKLCH, como la ve el ojo): al cambiar de
-  paleta cambia el color, no la jerarquía.
-- En modo oscuro, los colores de los gráficos de una paleta sobria suben a claridad 0,70 (`atLeast` en
-  `charts/oklch.ts`): pensados para fondo claro, sobre oscuro casi no se ven.
-
-Todo esto vive en `src/lib/sobrias.ts` (`ACCENTS`, `SURFACES`) y lo vigila `src/test/sobrias.test.ts`.
+Los colores de la paleta de MIO (`:root`) y la receta de las sobrias (`RECIPE` en `src/lib/sobrias.ts`) son
+los que el usuario eligió y le gustan. **No se cambian sin pedirlo y mostrarlo antes.** El 24/11/2026 se
+probaron dos recetas nuevas (todo del mismo tono; cada bloque de un color distinto, más claros en oscuro) y
+las dos se vieron peor, sobre todo Bosque en modo oscuro: se volvió a la receta original. Un tono nuevo que
+haga falta (como `well`) se suma a la receta sin mover los demás.
 
 Los papeles de cada color (los mismos en todas las paletas):
 
@@ -70,7 +46,7 @@ Los papeles de cada color (los mismos en todas las paletas):
 | `lime` | la chispa: un número o un dato resaltado sobre oscuro, el botón principal. **Nunca texto sobre claro, nunca un bloque grande** (≤ 5 % de la pantalla) |
 | `soft`, `soft-2…5`, `lavender…` | bloques suaves (ayuda, guía, lo secundario) |
 | `night…`, `ink` | bloques oscuros y el modo oscuro |
-| `surface-dark` | el bloque en modo oscuro: un escalón más claro que la página para que se vea |
+| `surface-dark` | el bloque en modo oscuro |
 | `well` | un control hundido en un bloque claro (botón secundario, riel, campo) |
 | `mute` | bloques neutros |
 

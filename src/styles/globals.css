@@ -542,7 +542,7 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   --pal-night-5: 26 21 48;
   --pal-night-6: 43 33 86;
   --pal-ink: 11 9 20;
-  --pal-surface-dark: 18 15 35;
+  --pal-surface-dark: 14 13 22;
   /* El tono de un control hundido en un bloque claro (ui.ts): ni el blanco del bloque ni el gris de la página. */
   --pal-well: 238 236 244;
   --pal-surface-dark-2: 14 12 25;
