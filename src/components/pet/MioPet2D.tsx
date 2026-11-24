@@ -29,46 +29,23 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
   isHovered = false,
   animated = false,
 }) => {
-  // 1 Grid unit = 10px in SVG space
+  // 1 unidad de la grilla = 10 en el espacio del SVG. Todo se mide en unidades (`u`), con la grilla de
+  // media unidad de la lámina "Espécimen 01" (la misma forma que el modelo 3D): contorno de ½u y sombra
+  // dura desplazada 1u a la derecha y abajo, del mismo obsidiana.
   const U = 10;
   const WIDTH = 21 * U;
   const HEIGHT = 22 * U;
+  const u = (n: number) => n * U;
 
-  // Base coordinates:
-  // Chassis starts at x = 3u, y = 6u.
-  // Chassis bounds: x from 3u to 18u (width 15u), y from 6u to 17u (height 11u).
-  const CX = 3 * U;
-  const CY = 6 * U;
+  // El chasis (15u × 12u, esquinas cortadas 1u) empieza en x = 2,5u, y = 6u.
+  const CX = u(2.5);
+  const CY = u(6);
 
-  // Palettes exactly from LÁMINA IV
+  // Paletas de la lámina IV: cuerpo, su luz (arriba e izquierda) y su sombra (abajo, derecha y pies).
   const PALETTES = {
-    violet: {
-      chassis: '#7647EB',
-      chassisDark: '#5E34CC',
-      feet: '#4623A8',
-      screen: '#0E0C19',
-      border: '#07050E',
-      shadow: '#07050E',
-      arm: '#BDF559', // Lime green articulation tabs as in LÁMINA I & II
-    },
-    titanium: {
-      chassis: '#8E8E9C',
-      chassisDark: '#757582',
-      feet: '#545460',
-      screen: '#0E0C19',
-      border: '#07050E',
-      shadow: '#07050E',
-      arm: '#BDF559',
-    },
-    blackChrome: {
-      chassis: '#1E1C27',
-      chassisDark: '#13111A',
-      feet: '#0D0C13',
-      screen: '#07060B',
-      border: '#040306',
-      shadow: '#040306',
-      arm: '#BDF559',
-    },
+    violet: { chassis: '#7647EB', hi: '#9B7AF2', lo: '#5934C4', feet: '#5934C4', screen: '#0E0C19', border: '#0E0C19', shadow: '#0E0C19', arm: '#BDF559' },
+    titanium: { chassis: '#8E8E9C', hi: '#ABABB8', lo: '#6C6C79', feet: '#6C6C79', screen: '#0E0C19', border: '#0E0C19', shadow: '#0E0C19', arm: '#BDF559' },
+    blackChrome: { chassis: '#1E1C27', hi: '#2E2B3B', lo: '#13111A', feet: '#13111A', screen: '#07060B', border: '#040306', shadow: '#040306', arm: '#BDF559' },
   };
 
   const p = PALETTES[material] || PALETTES.violet;
@@ -94,55 +71,39 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
   // Antenna color (white for anomaly as in Lámina II, otherwise lime #BDF559)
   const antennaColor = isAnomaly ? ANOMALY_WHITE : isSleeping ? '#6e8f32' : LIMA;
 
-  // Screen bounds (11u x 8u):
-  // x from 5u to 16u (CX + 2u to CX + 13u)
-  // y from 7.5u to 15.5u (CY + 1.5u to CY + 9.5u)
-  const SX = CX + 2 * U;
-  const SY = CY + 1.5 * U;
-  const SW = 11 * U;
-  const SH = 8 * U;
+  // La pantalla (11u × 8u, esquinas rectas): x de 4,5u a 15,5u, y de 8u a 16u.
+  const SX = u(4.5);
+  const SY = u(8);
 
-  // Eye baseline inside screen: y = SY + 5.5u
-  const EYE_BASELINE = SY + 5.5 * U;
+  // Los ojos se apoyan en y = 13u; el izquierdo empieza en 5,5u y el derecho en 11,5u (3 barras de 1u).
+  const EYE_BASELINE = SY + u(5);
+  const LEFT_EYE_X = SX + u(1);
+  const RIGHT_EYE_X = SX + u(7);
 
-  // Left Eye starts at SX + 1u = CX + 3u (width 3u)
-  const LEFT_EYE_X = SX + 1 * U;
-  // Right Eye starts at SX + 7u = CX + 9u (width 3u)
-  const RIGHT_EYE_X = SX + 7 * U;
+  // Los brazos (1u × 3u, negro con la punta lima): a los costados, a media altura; festejando, arriba
+  // de las esquinas con la punta lima hacia arriba.
+  const ARM_Y = isCelebrating ? u(4) : u(12);
+  const ARM_TIP_Y = isCelebrating ? u(4) : u(14);
 
-  // Stepped chamfer polygon for chassis (15u x 11u with 1u corner cuts)
-  const getChassisPath = (ox = 0, oy = 0) => `
-    M ${CX + 1 * U + ox} ${CY + oy}
-    H ${CX + 14 * U + ox}
-    V ${CY + 1 * U + oy}
-    H ${CX + 15 * U + ox}
-    V ${CY + 10 * U + oy}
-    H ${CX + 14 * U + ox}
-    V ${CY + 11 * U + oy}
-    H ${CX + 1 * U + ox}
-    V ${CY + 10 * U + oy}
-    H ${CX + ox}
-    V ${CY + 1 * U + oy}
-    H ${CX + 1 * U + ox}
-    Z
-  `;
+  // El contorno del chasis: el chasis cortado agrandado ½u (`grow`), corrido (ox, oy) para la sombra.
+  const chassisPath = (grow: number, ox = 0, oy = 0) => {
+    const x0 = CX - u(grow) + ox, x1 = CX + u(15 + grow) + ox;
+    const y0 = CY - u(grow) + oy, y1 = CY + u(12 + grow) + oy;
+    const c = U;
+    return `M ${x0 + c} ${y0} H ${x1 - c} V ${y0 + c} H ${x1} V ${y1 - c} H ${x1 - c} V ${y1} H ${x0 + c} V ${y1 - c} H ${x0} V ${y0 + c} H ${x0 + c} Z`;
+  };
 
-  // Stepped chamfer polygon for screen (11u x 8u with 0.8u corner cuts)
-  const getScreenPath = (ox = 0, oy = 0) => `
-    M ${SX + 0.8 * U + ox} ${SY + oy}
-    H ${SX + (11 - 0.8) * U + ox}
-    V ${SY + 0.8 * U + oy}
-    H ${SX + 11 * U + ox}
-    V ${SY + (8 - 0.8) * U + oy}
-    H ${SX + (11 - 0.8) * U + ox}
-    V ${SY + 8 * U + oy}
-    H ${SX + 0.8 * U + ox}
-    V ${SY + (8 - 0.8) * U + oy}
-    H ${SX + ox}
-    V ${SY + 0.8 * U + oy}
-    H ${SX + 0.8 * U + ox}
-    Z
-  `;
+  // La silueta con contorno (antena, tallo, chasis, brazos y pies); corrida 1u es la sombra dura.
+  const silhouette = (o = 0) => (
+    <>
+      <rect x={u(8) + o} y={u(0.5) + o} width={u(4)} height={u(4)} />
+      <rect x={u(9.5) + o} y={u(4.5) + o} width={u(1)} height={u(1.5)} />
+      <path d={chassisPath(0.5, o, o)} />
+      <rect x={u(5) + o} y={u(17.5) + o} width={u(4)} height={u(3)} />
+      <rect x={u(11) + o} y={u(17.5) + o} width={u(4)} height={u(3)} />
+    </>
+  );
+  const armOutline = (x: number, o = 0) => <rect x={x - u(0.5) + o} y={ARM_Y - u(0.5) + o} width={u(2)} height={u(4)} />;
 
   const isActive = animated || isHovered;
   const rootClasses = [
@@ -578,120 +539,46 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
         }
       `}</style>
 
-      {/* ========================================================
-          1. HARD 1U DROP SHADOW (offset +1u, +1u in pure #07050E)
-          ======================================================== */}
+      {/* 1. SOMBRA DURA: la silueta con contorno, corrida 1u a la derecha y abajo. */}
       {showShadow && (
-        <g
-          className="mio-shadow-group"
-          fill={p.shadow}
-          style={{ transformOrigin: '50% 50%' }}
-        >
-          {/* Chassis shadow */}
-          <path d={getChassisPath(1 * U, 1 * U)} />
-          {/* Antenna stem shadow */}
-          <rect x={CX + 7 * U + 1 * U} y={CY - 2 * U + 1 * U} width={1 * U} height={2 * U} />
-          {/* Antenna cube shadow */}
-          <rect x={CX + 6 * U + 1 * U} y={CY - 5 * U + 1 * U} width={3 * U} height={3 * U} />
-          {/* Left foot shadow (3u x 2u) */}
-          <rect x={CX + 3 * U + 1 * U} y={CY + 11 * U + 1 * U} width={3 * U} height={2 * U} />
-          {/* Right foot shadow (3u x 2u) */}
-          <rect x={CX + 9 * U + 1 * U} y={CY + 11 * U + 1 * U} width={3 * U} height={2 * U} />
-          {/* Left arm shadow (1u x 3u) */}
-          <rect x={CX - 1 * U + 1 * U} y={(isCelebrating ? CY + 2 * U : CY + 4 * U) + 1 * U} width={1 * U} height={3 * U} />
-          {/* Right arm shadow (1u x 3u) */}
-          <rect x={CX + 15 * U + 1 * U} y={(isCelebrating ? CY + 2 * U : CY + 4 * U) + 1 * U} width={1 * U} height={3 * U} />
+        <g className="mio-shadow-group" fill={p.shadow} style={{ transformOrigin: '50% 50%' }}>
+          {silhouette(U)}
+          {armOutline(u(1.5), U)}
+          {armOutline(u(17.5), U)}
         </g>
       )}
 
-      {/* ========================================================
-          2. RIGID CHARACTER GROUP (Moves together as monolithic body)
-          ======================================================== */}
-      <g
-        className="mio-char-group"
-        style={{ transformOrigin: '50% 100%' }}
-      >
-        {/* A. HARD BLACK INK CONTOUR (1u thick stepped outline) */}
-        <g fill={p.border}>
-          {/* Chassis contour */}
-          <path d={getChassisPath()} />
-          {/* Antenna stem contour (1u x 2u) */}
-          <rect x={CX + 7 * U} y={CY - 2 * U} width={1 * U} height={2 * U} />
-          {/* Antenna cube contour (3u x 3u) */}
-          <rect x={CX + 6 * U} y={CY - 5 * U} width={3 * U} height={3 * U} />
-          {/* Left foot contour (3u x 2u) */}
-          <rect x={CX + 3 * U} y={CY + 11 * U} width={3 * U} height={2 * U} />
-          {/* Right foot contour (3u x 2u) */}
-          <rect x={CX + 9 * U} y={CY + 11 * U} width={3 * U} height={2 * U} />
-          {/* Left arm contour (1u x 3u) */}
-          <rect
-            className="mio-arm-left"
-            style={{ transformOrigin: isCelebrating ? '100% 100%' : '100% 0%' }}
-            x={CX - 1 * U}
-            y={isCelebrating ? CY + 2 * U : CY + 4 * U}
-            width={1 * U}
-            height={3 * U}
-          />
-          {/* Right arm contour (1u x 3u) */}
-          <rect
-            className="mio-arm-right"
-            style={{ transformOrigin: isCelebrating ? '0% 100%' : '0% 0%' }}
-            x={CX + 15 * U}
-            y={isCelebrating ? CY + 2 * U : CY + 4 * U}
-            width={1 * U}
-            height={3 * U}
-          />
+      {/* 2. EL PERSONAJE: se mueve entero, como un solo bloque. */}
+      <g className="mio-char-group" style={{ transformOrigin: '50% 100%' }}>
+        {/* A. Contorno obsidiana de ½u (y el tallo de la antena). */}
+        <g fill={p.border}>{silhouette()}</g>
+
+        {/* B. Brazos: 1u × 3u negros con la punta lima, cada uno se mueve entero. */}
+        <g className="mio-arm-left" style={{ transformOrigin: isCelebrating ? '100% 100%' : '100% 0%' }}>
+          <g fill={p.border}>{armOutline(u(1.5))}</g>
+          <rect x={u(1.5)} y={ARM_TIP_Y} width={U} height={U} fill={isSleeping ? SLEEP_DIM : p.arm} />
+        </g>
+        <g className="mio-arm-right" style={{ transformOrigin: isCelebrating ? '0% 100%' : '0% 0%' }}>
+          <g fill={p.border}>{armOutline(u(17.5))}</g>
+          <rect x={u(17.5)} y={ARM_TIP_Y} width={U} height={U} fill={isSleeping ? SLEEP_DIM : p.arm} />
         </g>
 
-        {/* B. METALLIC CHASSIS BODY (Violet #7647EB) */}
-        <rect
-          x={CX + 0.6 * U}
-          y={CY + 0.6 * U}
-          width={13.8 * U}
-          height={9.8 * U}
-          fill={p.chassis}
-        />
+        {/* C. Chasis violeta con su luz (arriba e izquierda) y su sombra (abajo y derecha). */}
+        <path d={chassisPath(0)} fill={p.chassis} />
+        <rect x={CX + U} y={CY} width={u(13)} height={u(0.5)} fill={p.hi} />
+        <rect x={CX} y={CY + U} width={u(0.5)} height={u(10)} fill={p.hi} />
+        <rect x={CX + u(14.5)} y={CY + U} width={u(0.5)} height={u(10)} fill={p.lo} />
+        <rect x={CX + U} y={CY + u(11.5)} width={u(13)} height={u(0.5)} fill={p.lo} />
 
-        {/* Feet fills (3u x 2u) */}
-        <rect x={CX + 3.4 * U} y={CY + 11 * U} width={2.2 * U} height={1.6 * U} fill={p.feet} />
-        <rect x={CX + 9.4 * U} y={CY + 11 * U} width={2.2 * U} height={1.6 * U} fill={p.feet} />
+        {/* D. Pies (3u × 2u). */}
+        <rect x={u(5.5)} y={u(18)} width={u(3)} height={u(2)} fill={p.feet} />
+        <rect x={u(11.5)} y={u(18)} width={u(3)} height={u(2)} fill={p.feet} />
 
-        {/* Arms fills (1u x 3u - Lime green tabs matching concept) */}
-        <rect
-          className="mio-arm-left"
-          style={{ transformOrigin: isCelebrating ? '100% 100%' : '100% 0%' }}
-          x={CX - 0.8 * U}
-          y={isCelebrating ? CY + 2.2 * U : CY + 4.2 * U}
-          width={0.6 * U}
-          height={2.6 * U}
-          fill={isSleeping ? SLEEP_DIM : p.arm}
-        />
-        <rect
-          className="mio-arm-right"
-          style={{ transformOrigin: isCelebrating ? '0% 100%' : '0% 0%' }}
-          x={CX + 15.2 * U}
-          y={isCelebrating ? CY + 2.2 * U : CY + 4.2 * U}
-          width={0.6 * U}
-          height={2.6 * U}
-          fill={isSleeping ? SLEEP_DIM : p.arm}
-        />
+        {/* E. Antena: cubo lima de 3u. */}
+        <rect className="mio-antenna-cube" style={{ transformOrigin: '50% 100%' }} x={u(8.5)} y={u(1)} width={u(3)} height={u(3)} fill={antennaColor} />
 
-        {/* C. ANTENNA: 3x3u solid cube on 1x2u stem (NO DOT!) */}
-        {/* Stem fill (Dark chrome / black) */}
-        <rect x={CX + 7.2 * U} y={CY - 1.8 * U} width={0.6 * U} height={1.8 * U} fill="#151320" />
-        {/* Antenna Cube fill (clean solid block, NO DOT) */}
-        <rect
-          className="mio-antenna-cube"
-          style={{ transformOrigin: '50% 100%' }}
-          x={CX + 6.3 * U}
-          y={CY - 4.7 * U}
-          width={2.4 * U}
-          height={2.4 * U}
-          fill={antennaColor}
-        />
-
-        {/* D. RECESSED OBSIDIAN SCREEN (11u x 8u - #0E0C19) */}
-        <path d={getScreenPath()} fill={p.screen} />
+        {/* F. Pantalla obsidiana (11u × 8u). */}
+        <rect x={SX} y={SY} width={u(11)} height={u(8)} fill={p.screen} />
 
         {/* E. EYES: HISTOGRAM BARS IN HIGH RELIEF */}
         {/* Left Eye: 3 adjacent bars at SX + 1u (width 3u total) */}
@@ -745,7 +632,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
             className="mio-mouth"
             style={{ transformOrigin: '50% 50%' }}
             x={SX + 4 * U}
-            y={SY + 6.4 * U}
+            y={SY + 6.2 * U}
             width={3 * U}
             height={0.3 * U}
             fill={LIMA}
@@ -753,43 +640,34 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
           />
         ) : isAnomaly ? (
           <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={LIMA}>
-            <rect x={SX + 3.6 * U} y={SY + 6.2 * U} width={0.9 * U} height={0.6 * U} />
-            <rect x={SX + 4.5 * U} y={SY + 6.7 * U} width={0.9 * U} height={0.6 * U} />
-            <rect x={SX + 5.4 * U} y={SY + 6.2 * U} width={0.9 * U} height={0.6 * U} />
-            <rect x={SX + 6.3 * U} y={SY + 6.7 * U} width={0.9 * U} height={0.6 * U} />
+            <rect x={SX + 3.6 * U} y={SY + 6.0 * U} width={0.9 * U} height={0.6 * U} />
+            <rect x={SX + 4.5 * U} y={SY + 6.5 * U} width={0.9 * U} height={0.6 * U} />
+            <rect x={SX + 5.4 * U} y={SY + 6.0 * U} width={0.9 * U} height={0.6 * U} />
+            <rect x={SX + 6.3 * U} y={SY + 6.5 * U} width={0.9 * U} height={0.6 * U} />
           </g>
         ) : isCelebrating ? (
           <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={LIMA}>
-            <rect x={SX + 3.8 * U} y={SY + 6.1 * U} width={0.7 * U} height={0.7 * U} />
-            <rect x={SX + 4.5 * U} y={SY + 6.5 * U} width={2.0 * U} height={0.7 * U} />
-            <rect x={SX + 6.5 * U} y={SY + 6.1 * U} width={0.7 * U} height={0.7 * U} />
+            <rect x={SX + 3.8 * U} y={SY + 5.9 * U} width={0.7 * U} height={0.7 * U} />
+            <rect x={SX + 4.5 * U} y={SY + 6.3 * U} width={2.0 * U} height={0.7 * U} />
+            <rect x={SX + 6.5 * U} y={SY + 5.9 * U} width={0.7 * U} height={0.7 * U} />
           </g>
         ) : (
           <rect
             className="mio-mouth"
             style={{ transformOrigin: '50% 50%' }}
             x={SX + 4 * U}
-            y={SY + 6.3 * U}
+            y={SY + 6 * U}
             width={3 * U}
-            height={0.9 * U}
+            height={1 * U}
             fill={LIMA}
           />
         )}
 
-        {/* G. SPEAKER SLITS (3 vertical lines on chassis lower left) */}
-        <rect x={CX + 2.4 * U} y={CY + 9.8 * U} width={0.4 * U} height={1.2 * U} fill={p.border} />
-        <rect x={CX + 3.2 * U} y={CY + 9.8 * U} width={0.4 * U} height={1.2 * U} fill={p.border} />
-        <rect x={CX + 4.0 * U} y={CY + 9.8 * U} width={0.4 * U} height={1.2 * U} fill={p.border} />
+        {/* G. Rejilla: tres ranuras de ½u × 1u debajo de la pantalla, a la izquierda. */}
+        {[5.5, 6.5, 7.5].map((x) => <rect key={x} x={u(x)} y={u(16.5)} width={u(0.5)} height={U} fill={p.border} />)}
 
-        {/* H. STATUS PIP (1u x 1u at chassis lower right) */}
-        <rect
-          className="mio-status-pip"
-          x={CX + 13.2 * U}
-          y={CY + 9.8 * U}
-          width={1 * U}
-          height={1 * U}
-          fill={antennaColor}
-        />
+        {/* H. Luz de estado (1u), a la derecha. */}
+        <rect className="mio-status-pip" x={u(13.5)} y={u(16.5)} width={U} height={U} fill={antennaColor} />
 
         {/* I. SLEEP "Z z" INDICATOR (Durmiendo) */}
         {isSleeping && (
