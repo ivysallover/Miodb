@@ -256,8 +256,19 @@ export const fileName = (path: string) => path.split(/[\\/]/).pop() || path;
 export const folderOf = (path: string) => path.slice(0, Math.max(0, path.length - fileName(path).length - 1));
 export const extension = (path: string) => (path.split('.').pop() || '').toLowerCase();
 export const num = (n: number, d = 0) => n.toLocaleString('es-AR', { maximumFractionDigits: d, minimumFractionDigits: d });
-/** Un número grande en pocas cifras: "1,2 M", "35 mil". */
-export const compact = (n: number) => n.toLocaleString('es-AR', { notation: 'compact', maximumFractionDigits: 1 });
+/**
+ * Un número corto, como se escribe acá: 57,7 mil · 151,9 M · 42,4 mil M (miles de millones). A mano y
+ * no con `notation: 'compact'`, porque cada navegador abrevia distinto (WebKit escribía "42,4k M").
+ */
+export const compact = (n: number) => {
+  const a = Math.abs(n);
+  const f = (v: number, unit: string) => `${v.toLocaleString('es-AR', { maximumFractionDigits: 1 })} ${unit}`;
+  if (a >= 1e9) return f(n / 1e9, 'mil M');
+  if (a >= 1e6) return f(n / 1e6, 'M');
+  if (a >= 1e4) return f(n / 1e3, 'mil');
+  // Con el punto de miles siempre (6.827), no según el navegador.
+  return n.toLocaleString('es-AR', { maximumFractionDigits: a >= 100 ? 0 : 1, useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
+};
 export const size = (bytes: number) => (bytes < 100_000 ? `${num(Math.max(1, bytes / 1000))} KB` : `${num(bytes / 1e6, 1)} MB`);
 
 /** Hace cuánto, en palabras ("recién", "hace 5 min", "hace 2 d"), de un momento en segundos. */
