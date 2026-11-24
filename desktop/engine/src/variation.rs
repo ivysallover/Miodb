@@ -9,7 +9,9 @@
 //!   estaba antes), si se perdió (no está ahora) o si sigue. Una categoría que es el período mismo (el
 //!   archivo de origen, el mes escrito en texto: ningún valor está en los dos períodos) no explica nada y
 //!   queda afuera; dos categorías que son la misma con otro nombre (`producto` y su descripción) van una
-//!   vez, con la que se lee mejor.
+//!   vez, con la que se lee mejor. Tampoco cuentan los datos de contacto (mail, teléfono, documento):
+//!   no son una categoría, y un mail no va en un informe que se comparte. Ni una columna en la que casi
+//!   todos los valores son nuevos o se fueron (un dato distinto por compra): ahí no hay nada que siga.
 //! - **Precio o cantidad.** Si hay una columna de cantidades y otra de productos, la diferencia de lo que
 //!   se mira se parte en lo que cambió la cantidad (a precio de antes), lo que cambió el precio, lo de los
 //!   productos nuevos y lo de los que se dejaron de vender. Suman exacto la diferencia.
@@ -34,6 +36,12 @@ const NO_DATA: &str = "Sin dato";
 const OTHERS: &str = "Otros";
 /// Cómo se llama, por lo general, una columna de cantidades y una de productos.
 const QUANTITY: [&str; 12] = ["unidad", "cantidad", "cant.", "qty", "units", "quantity", "kilos", "kg", "litros", "bultos", "cajas", "piezas"];
+/// Datos de contacto o de identidad: nunca explican un cambio.
+const CONTACT: [&str; 14] = ["mail", "correo", "phone", "telefono", "teléfono", "celular", "whatsapp", "dni", "cuit", "cuil", "documento", "pasaporte", "direccion", "dirección"];
+/// Desde cuántos valores distintos una columna que casi no repite valores entre períodos se descarta.
+const MANY: usize = 50;
+/// Qué parte de los valores nuevos o perdidos la deja afuera: ahí no hay casi nada que siga.
+const TURNOVER: f64 = 0.8;
 const PRODUCT: [&str; 8] = ["producto", "product", "articulo", "artículo", "item", "sku", "descripcion", "descripción"];
 
 /// Un tramo de días, con los dos extremos adentro.
@@ -155,7 +163,15 @@ struct Breakdown<'a> {
 impl<'a> Breakdown<'a> {
     /// `None` si no explica nada: un solo valor, o ninguno en los dos períodos (la columna es el período mismo).
     fn of(col: &'a Col, picked: &Picked, v: &[f64], delta: f64) -> Option<Breakdown<'a>> {
+        if named(&CONTACT, &col.name) {
+            return None;
+        }
         let l = labels(col);
+        // Mails sin que la columna lo diga: la mayoría de los valores tiene una @.
+        let mails = l.names.iter().flatten().filter(|n| n.contains('@')).count();
+        if mails * 2 > l.names.len() {
+            return None;
+        }
         let mut per = vec![Sides::default(); l.names.len()];
         for &(i, k) in picked {
             let s = &mut per[l.of_row[i] as usize];
@@ -170,6 +186,10 @@ impl<'a> Breakdown<'a> {
         }
         let mut values: Vec<(String, Sides)> = merged.into_iter().collect();
         if values.len() < 2 || !values.iter().any(|(_, s)| s.state() == "sigue") {
+            return None;
+        }
+        let gone = values.iter().filter(|(_, s)| s.state() != "sigue").count();
+        if values.len() >= MANY && gone as f64 > values.len() as f64 * TURNOVER {
             return None;
         }
         values.sort_by(|a, b| b.1.delta().abs().total_cmp(&a.1.delta().abs()).then_with(|| a.0.cmp(&b.0)));
@@ -384,20 +404,20 @@ mod tests {
         let dir = std::env::temp_dir().join("mio_variacion_test");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("ventas.csv");
-        let mut csv = String::from("fecha;cliente;producto;descripcion;unidades;monto;mes\n");
+        let mut csv = String::from("fecha;cliente;producto;descripcion;unidades;monto;mes;contacto\n");
         // Octubre: Ana compra café (a 100) y Beto yerba (a 50); Carla todavía no está.
         // Noviembre: Beto no compra más y llega Carla, que lleva el doble de yerba; el café sube a 120.
         let units = |d: i64| d % 5 + 1;
         let (mut cafe, mut yerba) = ([0.0; 2], [0.0; 2]);
         for d in 1..=31 {
-            csv.push_str(&format!("{d:02}/10/2025;Ana;CAF;Café molido;{};{};octubre\n", units(d), units(d) * 100));
-            csv.push_str(&format!("{d:02}/10/2025;Beto;YER;Yerba mate;{};{};octubre\n", units(d), units(d) * 50));
+            csv.push_str(&format!("{d:02}/10/2025;Ana;CAF;Café molido;{};{};octubre;ana@correo.com\n", units(d), units(d) * 100));
+            csv.push_str(&format!("{d:02}/10/2025;Beto;YER;Yerba mate;{};{};octubre;beto@correo.com\n", units(d), units(d) * 50));
             cafe[0] += units(d) as f64;
             yerba[0] += units(d) as f64;
         }
         for d in 1..=30 {
-            csv.push_str(&format!("{d:02}/11/2025;Ana;CAF;Café molido;{};{};noviembre\n", units(d), units(d) * 120));
-            csv.push_str(&format!("{d:02}/11/2025;Carla;YER;Yerba mate;{};{};noviembre\n", 2 * units(d), 2 * units(d) * 50));
+            csv.push_str(&format!("{d:02}/11/2025;Ana;CAF;Café molido;{};{};noviembre;ana@correo.com\n", units(d), units(d) * 120));
+            csv.push_str(&format!("{d:02}/11/2025;Carla;YER;Yerba mate;{};{};noviembre;carla@correo.com\n", 2 * units(d), 2 * units(d) * 50));
             cafe[1] += units(d) as f64;
             yerba[1] += 2.0 * units(d) as f64;
         }
@@ -416,6 +436,7 @@ mod tests {
         assert!(!names.contains(&"mes"), "el mes en texto es el período mismo: {names:?}");
         assert!(names.contains(&"descripcion") ^ names.contains(&"producto"), "producto y descripción son lo mismo: va una sola: {names:?}");
         assert!(names.contains(&"descripcion"), "la que se lee mejor: {names:?}");
+        assert!(names.contains(&"cliente") && !names.contains(&"contacto"), "un mail no es una categoría (aunque se lea más largo): {names:?}");
         for c in cats {
             let sum: f64 = c["valores"].as_array().unwrap().iter().map(|v| v["diferencia"].as_f64().unwrap()).sum();
             close(sum, after - before);
