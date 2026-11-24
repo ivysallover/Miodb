@@ -16,6 +16,28 @@ echarts.registerTheme('neo-brutalist', neoBrutalistTheme);
 // Re-export normalizeChartPayload for backward compatibility with lib/api.ts and hooks
 export { normalizeChartPayload };
 
+const WHEEL_EVENTS = ['wheel', 'mousewheel', 'DOMMouseScroll'] as const;
+
+/**
+ * Mientras la página se desliza con la rueda (o el trackpad), los gráficos no reciben el mouse
+ * (`html[data-rodando]`, en globals.css): el que pasa por debajo no recalcula su resaltado ni su cartel
+ * y el deslizamiento no se traba. Vuelven a responder un instante después de soltar. Con Ctrl/Cmd (para
+ * hacer zoom) no se toca nada. Se instala una sola vez para toda la página.
+ */
+let wheelWatch = false;
+function watchWheel() {
+  if (wheelWatch || typeof window === 'undefined') return;
+  wheelWatch = true;
+  let timer = 0;
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    const root = document.documentElement;
+    if (!('rodando' in root.dataset)) root.dataset.rodando = '';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => delete root.dataset.rodando, 160);
+  }, { capture: true, passive: true });
+}
+
 /** En una hoja A4 son unos 300 puntos por pulgada. */
 const PAPER_RATIO = 3;
 
@@ -36,6 +58,7 @@ export default function DynamicChartRenderer({
 }: DynamicChartRendererProps) {
   const echartsRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(watchWheel, []);
   const onDemand = useContext(ChartsOnDemand) && !forPaper;
   const [seen, setSeen] = useState(!onDemand);
   useEffect(() => {
@@ -121,12 +144,13 @@ export default function DynamicChartRenderer({
 
   // A plain wheel always scrolls the page: it never reaches the chart, so no chart can trap the
   // scroll (ECharts 6 swallows the wheel over a zoomable chart). Ctrl/Cmd + wheel still zooms.
+  // WebKit (Safari and the desktop app) also sends the old `mousewheel`, which ECharts listens to there.
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); };
-    el.addEventListener('wheel', onWheel, { capture: true, passive: true });
-    return () => el.removeEventListener('wheel', onWheel, { capture: true });
+    const onWheel = (e: Event) => { const w = e as WheelEvent; if (!w.ctrlKey && !w.metaKey) e.stopPropagation(); };
+    for (const name of WHEEL_EVENTS) el.addEventListener(name, onWheel, { capture: true, passive: true });
+    return () => { for (const name of WHEEL_EVENTS) el.removeEventListener(name, onWheel, { capture: true }); };
   }, []);
 
   const handleChartReady = useCallback(

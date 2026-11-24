@@ -581,3 +581,6 @@ html[data-quieta] *::before,
 html[data-quieta] *::after {
   animation-play-state: paused !important;
 }
+
+/* Mientras se desliza la página, los gráficos no toman el mouse (DynamicChartRenderer, `watchWheel`). */
+html[data-rodando] [data-chart-title] { pointer-events: none; }
