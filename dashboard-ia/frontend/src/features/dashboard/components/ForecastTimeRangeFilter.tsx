@@ -10,9 +10,9 @@ interface ForecastTimeRangeFilterProps {
 }
 
 const RANGES: { key: ForecastTimeRange; label: string }[] = [
-  { key: '3M', label: '3 Meses' },
-  { key: '6M', label: '6 Meses' },
-  { key: '1Y', label: '1 Año' },
+  { key: '3M', label: '3 meses' },
+  { key: '6M', label: '6 meses' },
+  { key: '1Y', label: '1 año' },
   { key: 'ALL', label: 'Todo' },
 ];
 
@@ -21,16 +21,17 @@ export const ForecastTimeRangeFilter: React.FC<ForecastTimeRangeFilterProps> = (
   onChange,
 }) => {
   return (
-    <div className="flex items-center rounded-full bg-[#f3f3f5] dark:bg-white/[0.06] p-1">
+    <div className="flex items-center gap-1 rounded-mio bg-[rgb(var(--pal-well))] p-1.5 dark:bg-white/[0.06]" role="group" aria-label="Qué parte de la historia mostrar">
       {RANGES.map(({ key, label }) => (
         <button
           key={key}
           type="button"
           onClick={() => onChange(key)}
-          className={`min-h-[30px] rounded-full px-3 text-[11px] font-bold transition-colors cursor-pointer ${
+          aria-pressed={value === key}
+          className={`min-h-[40px] rounded-mio-sm px-3.5 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer ${
             value === key
-              ? 'bg-[#111] dark:bg-white text-white dark:text-zinc-900'
-              : 'bg-transparent text-gray-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-gray-200 dark:hover:bg-white/10'
+              ? 'bg-pal-violet text-white'
+              : 'text-zinc-700 hover:bg-white dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white'
           }`}
         >
           {label}

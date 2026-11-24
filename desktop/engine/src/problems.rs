@@ -304,7 +304,7 @@ pub fn merge(s: &Sheet, odd: &mut Value, problems: &[Problem]) {
     if problems.is_empty() {
         return;
     }
-    let mut every: BTreeSet<usize> = model_rows.into_iter().collect();
+    let mut every: BTreeSet<usize> = model_rows.iter().copied().collect();
     problems.iter().for_each(|p| every.extend(p.rows.iter().copied()));
     let table: Vec<String> = s.columns().map(|c| c.name.clone()).collect();
     let mut records: Vec<Value> = Vec::new();
@@ -327,8 +327,9 @@ pub fn merge(s: &Sheet, odd: &mut Value, problems: &[Problem]) {
     if !m.is_object() {
         *m = json!({});
     }
+    // Las del modelo, sin repetir una fila que ya entró por un problema: la tabla muestra cada fila una vez.
     if let Some(before) = m["anomaly_records"].as_array() {
-        records.extend(before.iter().cloned());
+        records.extend(before.iter().zip(&model_rows).filter(|(_, r)| !seen.contains(*r)).map(|(x, _)| x.clone()));
     }
     let mut details: Vec<Value> = problems.iter().map(|p| json!(p.text)).collect();
     if let Some(before) = m["anomalias_detalle"].as_array() {

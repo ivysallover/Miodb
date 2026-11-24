@@ -542,7 +542,9 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   --pal-night-5: 26 21 48;
   --pal-night-6: 43 33 86;
   --pal-ink: 11 9 20;
-  --pal-surface-dark: 14 13 22;
+  --pal-surface-dark: 18 15 35;
+  /* El tono de un control hundido en un bloque claro (ui.ts): ni el blanco del bloque ni el gris de la página. */
+  --pal-well: 238 236 244;
   --pal-surface-dark-2: 14 12 25;
 }
 /* Con colores sobrios, `usePreferences` pone encima las variables de la paleta elegida (`src/lib/sobrias.ts`). */
@@ -584,3 +586,34 @@ html[data-quieta] *::after {
 
 /* Mientras se desliza la página, los gráficos no toman el mouse (DynamicChartRenderer, `watchWheel`). */
 html[data-rodando] [data-chart-title] { pointer-events: none; }
+
+/*
+ * Profundidad de la app de escritorio: tres planos. La página abajo; los bloques (todo lo `rounded-mio` de
+ * primer nivel, de cualquier color) apoyados encima con una sombra larga y muy difusa, sin borde ni sombra
+ * dura; los controles, hundidos en el bloque con su propio tono (`ui.ts`). Un bloque que se toca (una
+ * tarjeta que abre algo) sube apenas al pasar el mouse. En oscuro, los bloques un escalón más claros que
+ * la página para que no se pierdan. Los que ya traen su sombra (avisos, menús flotantes) quedan como están.
+ */
+#escritorio .rounded-mio:not(.rounded-mio .rounded-mio):not(.fixed):not(.absolute):not([class*="shadow-"]) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 1px 2px rgb(var(--pal-ink) / 0.04),
+    0 14px 34px -22px rgb(var(--pal-ink) / 0.28);
+}
+html.dark #escritorio .rounded-mio:not(.rounded-mio .rounded-mio):not(.fixed):not(.absolute):not([class*="shadow-"]) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 18px 40px -22px rgb(0 0 0 / 0.75);
+}
+#escritorio :is(button, a).rounded-mio {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms;
+}
+@media (hover: hover) {
+  #escritorio :is(button, a).rounded-mio:not(.rounded-mio .rounded-mio):hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(var(--pal-ink) / 0.05), 0 22px 40px -22px rgb(var(--pal-ink) / 0.34);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #escritorio :is(button, a).rounded-mio:hover { transform: none; }
+}

@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import { tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
-import { TrendingUp, ShieldCheck } from 'lucide-react';
 import { ChartSchema, ForecastMetricsSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ForecastTimeRangeFilter, ForecastTimeRange } from './ForecastTimeRangeFilter';
@@ -63,39 +62,30 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
 
   return (
     <div className="w-full bg-white dark:bg-pal-surface-dark p-6 md:p-8 rounded-mio">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-pal-violet/10 dark:bg-pal-violet/20 border border-pal-violet/20 rounded-mio text-pal-violet dark:text-pal-lavender">
-            <TrendingUp className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xl font-bold font-sans text-zinc-950 dark:text-white">
-                Proyecciones Inteligentes
-              </h3>
-              {metrics?.frecuencia && (
-                <span className="px-2.5 py-0.5 rounded-full bg-pal-violet/10 dark:bg-pal-violet/20 border border-pal-violet/20 text-[10px] font-mono font-bold uppercase text-pal-violet dark:text-pal-lavender">
-                  {metrics.frecuencia}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-              {tidy(chartData.metadata?.insightSubtitle || 'La estimación, con el rango donde es razonable que caiga')}
-            </p>
-          </div>
+      {/* Encabezado: qué es, cada cuánto, y qué tan confiable (sin íconos ni píldoras: el título habla) */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white">
+            Lo que viene
+          </h3>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {tidy(chartData.metadata?.insightSubtitle || 'La estimación, con el rango donde es razonable que caiga')}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           {hasMultipleRanges && (
             <ForecastTimeRangeFilter value={timeRange} onChange={setTimeRange} />
           )}
-
+          {metrics?.frecuencia && (
+            <span className="inline-flex min-h-[52px] items-center rounded-mio-sm bg-pal-soft px-3.5 text-sm font-bold text-zinc-900 dark:bg-pal-night dark:text-white">
+              {metrics.frecuencia.charAt(0).toUpperCase() + metrics.frecuencia.slice(1).toLowerCase()}
+            </span>
+          )}
           {metrics?.confianza && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-white/10 bg-zinc-50/80 dark:bg-white/[0.04] text-xs font-mono font-bold text-zinc-800 dark:text-zinc-200 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-pal-violet dark:text-pal-lavender" />
-              <span>Confianza: <strong className="uppercase">{confidence}</strong></span>
-            </div>
+            <span className="inline-flex min-h-[52px] items-center rounded-mio-sm bg-[rgb(var(--pal-well))] px-3.5 text-sm font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white">
+              Confianza {String(confidence).toLowerCase()}
+            </span>
           )}
         </div>
       </div>

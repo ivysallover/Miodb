@@ -14,8 +14,10 @@ export function fmtNum(value: any, decimals = 1): string {
   if (value == null || value === '') return '';
   const n = Number(value);
   if (isNaN(n)) return String(value);
-  if (Math.abs(n) >= 1_000_000) return loc(n / 1_000_000, decimals) + 'M';
-  if (Math.abs(n) >= 10_000) return loc(n / 1_000, decimals) + 'K';
+  // Como el resto de la app (`compact`): «mil», «M» y «mil M», no «K».
+  if (Math.abs(n) >= 1_000_000_000) return loc(n / 1_000_000_000, decimals) + ' mil M';
+  if (Math.abs(n) >= 1_000_000) return loc(n / 1_000_000, decimals) + ' M';
+  if (Math.abs(n) >= 10_000) return loc(n / 1_000, decimals) + ' mil';
   if (Math.abs(n) >= 1_000) return loc(n, 0);
   return loc(n, decimals);
 }
@@ -28,8 +30,9 @@ export function fmtAxis(value: any): string {
   if (value == null || value === '') return '';
   const n = Number(value);
   if (isNaN(n)) return String(value);
-  if (Math.abs(n) >= 1_000_000) return loc(n / 1_000_000, 2) + 'M';
-  if (Math.abs(n) >= 10_000) return loc(n / 1_000, 2) + 'K';
+  if (Math.abs(n) >= 1_000_000_000) return loc(n / 1_000_000_000, 2) + ' mil M';
+  if (Math.abs(n) >= 1_000_000) return loc(n / 1_000_000, 2) + ' M';
+  if (Math.abs(n) >= 10_000) return loc(n / 1_000, 2) + ' mil';
   return loc(n, 3);
 }
 

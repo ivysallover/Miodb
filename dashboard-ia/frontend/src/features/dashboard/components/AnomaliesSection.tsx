@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
-import { TriangleAlert, ShieldAlert, Table as TableIcon, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ChartSchema, AnomalyMetricsSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
@@ -42,7 +42,8 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
     ? rawSampleRecords
     : (plottedNormals.length > 0 ? plottedNormals.slice(0, 100).map((s: any) => ({ ...s, _is_anomaly: false })) : []);
 
-  const count = anomalyRecords.length > 0 ? anomalyRecords.length : (metrics?.nAnomalias ?? metrics?.n_anomalias ?? plottedAnomalies.length);
+  // Las filas distintas que se salen (lo que dice el motor): la misma cifra que el resumen de arriba.
+  const count = metrics?.nAnomalias ?? metrics?.n_anomalias ?? (anomalyRecords.length || plottedAnomalies.length);
   const totalRows = sourceItems.length > 0 ? sourceItems.length : (anomalyRecords.length + sampleRecords.length) || 1;
   const pct = metrics?.pctAnomalias ?? metrics?.pct_anomalias ?? (totalRows > 0 ? Math.round((count / totalRows) * 1000) / 10 : 0);
 
@@ -63,28 +64,20 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
 
   return (
     <div className="w-full bg-white dark:bg-pal-surface-dark p-6 md:p-8 rounded-mio">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-red-500/10 rounded-mio text-red-600 dark:text-red-400">
-            <TriangleAlert className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-xl font-bold font-sans text-zinc-950 dark:text-white">
-              Valores fuera de lo normal
-            </h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">
-              {subtitle}
-            </p>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white">
+            Lo que se sale de lo normal
+          </h3>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            {subtitle}
+          </p>
         </div>
 
         {count > 0 && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/10 text-xs font-mono font-bold text-red-600 dark:text-red-400 self-start sm:self-auto">
-            <ShieldAlert className="w-4 h-4 text-red-500" />
-            <span>
-              <strong>{count}</strong> {count === 1 ? 'registro' : 'registros'} ({String(pct).replace('.', ',')} %)
-            </span>
-          </div>
+          <span className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-mio-sm bg-pal-ink px-3.5 text-sm font-bold text-white sm:self-auto dark:bg-black">
+            <strong className="text-pal-lime tabular-nums">{count.toLocaleString('es-AR')}</strong> {count === 1 ? 'fila' : 'filas'} · {String(pct).replace('.', ',')} %
+          </span>
         )}
       </div>
 
@@ -113,36 +106,23 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
       {/* Explorador de Tabla de Datos y Anomalías */}
       <div className={plottable ? 'mt-8' : ''}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-mio-sm bg-zinc-100 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300">
-              <TableIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold font-sans text-zinc-950 dark:text-white">
-                Los registros, uno por uno
-              </h4>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-                Filtrá, buscá y mirá por qué MIO marcó cada fila
-              </p>
-            </div>
+          <div>
+            <h4 className="text-base font-extrabold tracking-[-0.015em] text-zinc-950 dark:text-white">
+              Las filas, una por una
+            </h4>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Filtrá, buscá y mirá por qué MIO marcó cada fila
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setShowTable(!showTable)}
-            className="px-4 py-2 text-xs font-mono font-bold rounded-full border border-zinc-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/[0.08] shadow-sm active:scale-95 transition-all flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+            aria-expanded={showTable}
+            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-mio-sm bg-[rgb(var(--pal-well))] px-4 text-sm font-bold text-zinc-900 transition-colors hover:bg-pal-soft active:scale-[0.97] cursor-pointer sm:self-auto dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.14]"
           >
-            {showTable ? (
-              <>
-                <ChevronUp className="w-3.5 h-3.5" />
-                <span>Ocultar tabla</span>
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-3.5 h-3.5" />
-                <span>Ver Registros en Tabla ({anomalyRecords.length + sampleRecords.length})</span>
-              </>
-            )}
+            {showTable ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
+            {showTable ? 'Ocultar la tabla' : `Ver la tabla (${anomalyRecords.length + sampleRecords.length})`}
           </button>
         </div>
 

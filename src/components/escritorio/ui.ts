@@ -5,6 +5,8 @@
  * Formas y medidas (una sola regla para todas las pantallas):
  * - Todo lo que se toca (botón, opción, campo) tiene la esquina chica (`rounded-mio-sm`); los bloques y
  *   los rieles, la grande (`rounded-mio`). Un riel lleva `p-1.5`: su esquina es la de adentro más el margen.
+ * - Tres planos: la página, el bloque (con su sombra larga y difusa, en `globals.css`) y los controles
+ *   hundidos en él con su propio tono (`bg-[rgb(var(--pal-well))]`, no el gris de la página: si no, parecen un agujero).
  * - Tres alturas: 40 px dentro de un riel o una barra (`tool`, `Segmented`), 44 px un botón suelto
  *   (`soft`, `DANGER`, `field`) y 52 px el principal (`PRIMARY`, `action`): un riel mide lo mismo que él.
  * - Tres rellenos de bloque: `PAD.compact`, `PAD.normal` y `PAD.big`; dos tamaños de título: `TITLE` y `HEADING`.
@@ -17,11 +19,11 @@ export const PRIMARY = `inline-flex min-h-[52px] items-center gap-2.5 rounded-mi
 /** Un botón grande de una fila de acciones (al lado de un riel, a su altura): violeta si es el principal. */
 export const action = (isDark: boolean, on = false) =>
   `inline-flex min-h-[52px] items-center gap-2 rounded-mio-sm px-5 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
-    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'bg-white/[0.06] hover:bg-white/[0.12]' : 'bg-[#f3f3f5] hover:bg-pal-soft'
+    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'bg-white/[0.06] hover:bg-white/[0.12]' : 'bg-[rgb(var(--pal-well))] hover:bg-pal-soft'
   }`;
 
 /** El fondo de un riel (un grupo de opciones o botones de 40 px): con `rounded-mio p-1.5`. */
-export const rail = (isDark: boolean) => `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`;
+export const rail = (isDark: boolean) => `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`;
 
 /** Los rellenos de un bloque: compacto (listas, barras), normal (casi todo) y destacado (la portada de una pantalla). */
 export const PAD = { compact: 'p-5 sm:p-7', normal: 'p-6 sm:p-8', big: 'p-8 sm:p-12' } as const;
@@ -38,17 +40,17 @@ export const LINK = `inline-flex min-h-[44px] items-center gap-1.5 rounded-mio-s
 
 /** Un botón secundario, sobre la superficie de la pantalla. */
 export const soft = (isDark: boolean) =>
-  `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'}`;
+  `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[rgb(var(--pal-well))] hover:bg-pal-soft'}`;
 
 /** Un botón de una barra de herramientas: la misma altura que las opciones de `Segmented` (40 px), para que todo quede en línea. */
 export const tool = (isDark: boolean, on = false) =>
   `inline-flex min-h-[40px] items-center gap-2 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
-    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[#f3f3f5]'
+    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[rgb(var(--pal-well))]'
   }`;
 
 /** Un campo de selección o de texto. */
 export const field = (isDark: boolean) =>
-  `min-h-[44px] rounded-mio-sm px-3 text-base font-medium disabled:opacity-60 ${FOCUS} ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[#f3f3f5] text-zinc-950 placeholder:text-zinc-500'}`;
+  `min-h-[44px] rounded-mio-sm px-3 text-base font-medium disabled:opacity-60 ${FOCUS} ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[rgb(var(--pal-well))] text-zinc-950 placeholder:text-zinc-500'}`;
 
 /**
  * El bloque principal de cada pantalla (menú, inicio, guía, análisis): en modo oscuro, obsidiana apenas
@@ -57,7 +59,7 @@ export const field = (isDark: boolean) =>
  */
 export const slab = (isDark: boolean) => (isDark ? 'bg-pal-night-4 text-white' : 'bg-white text-zinc-950');
 export const slabText = (isDark: boolean) => (isDark ? 'text-pal-on-dark-2' : 'text-zinc-600');
-export const slabHover = (isDark: boolean) => (isDark ? 'hover:bg-white/[0.07] hover:text-white' : 'hover:bg-[#f3f3f5] hover:text-zinc-950');
+export const slabHover = (isDark: boolean) => (isDark ? 'hover:bg-white/[0.07] hover:text-white' : 'hover:bg-[rgb(var(--pal-well))] hover:text-zinc-950');
 export const track = (isDark: boolean) => (isDark ? 'bg-white/10' : 'bg-zinc-950/10');
 
 /** El bloque de superficie (blanco o casi negro) y el texto secundario sobre él. */

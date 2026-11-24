@@ -17,7 +17,6 @@ import { TermsAcceptance } from '@/components/ui/TermsAcceptance';
 import { VerifyEmail } from '@/components/ui/VerifyEmail';
 import { ResultadoMejorado } from '@/components/dashboard/ResultadoMejorado';
 import { ResultadoTrabajo } from '@/components/dashboard/ResultadoTrabajo';
-import { keepPref, readPref } from '@/utils/prefs';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { Fondo } from '@/components/canvas/Fondo';
 import { Actualizacion } from '@/components/escritorio/Actualizacion';
@@ -67,8 +66,6 @@ import { installBridge, viaBridge } from '@/components/escritorio/puente';
 installBridge();
 
 const Presentar = lazy(() => import('@/components/dashboard/Presentar'));
-/** Cómo se prefiere ver un análisis listo (Presentación o Trabajo); se recuerda en esta compu. */
-const MODE_KEY = 'mio_escritorio_modo';
 
 /**
  * La pantalla de la app de escritorio (Tauri). Primero la cuenta: ingresar (`Ingreso`), verificar el mail si
@@ -182,9 +179,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const { isDark, themeMode, setThemeMode } = theme;
   const d = useDesktop({ reopenLast: prefs.onOpen === 'ultimo' });
   const { phase, section } = d;
-  // Qué se mira de la planilla abierta: al abrirla, toda la tabla; con un análisis listo, ese análisis
-  // como se prefiera (Presentación o Trabajo, lo último elegido).
-  const mode = (): View => (readPref(MODE_KEY) === 'trabajo' ? 'trabajo' : 'presentacion');
+  // Qué se mira de la planilla abierta: al abrirla, toda la tabla; con un análisis listo, siempre la
+  // Presentación (la que cuenta qué pasó); Trabajo, con todo a la vista, queda a un clic.
   const [view, setView] = useState<View>('general');
   const [presenting, setPresenting] = useState(false);
   const [askingPdf, setAskingPdf] = useState(false);
@@ -192,7 +188,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const [pdfKind, setPdfKind] = useState<PrintKind>('informe');
   useEffect(() => {
     if (phase.kind === 'eligiendo') setView('general');
-    else if (phase.kind === 'listo') setView(mode());
+    else if (phase.kind === 'listo') setView('presentacion');
   }, [phase.kind]);
   // Lo elegido en la tabla dinámica, en la comparación y el filtro: siguen al cambiar de vista, hasta abrir otra planilla.
   const [pivot, setPivot] = useState<PivotRequest | null>(null);
@@ -208,7 +204,6 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   /** Cambia cuando cambia lo que se está mirando: lo que sale de la planilla se vuelve a pedir. */
   const looking = JSON.stringify(filter?.condiciones ?? null);
   const changeView = (v: View) => {
-    if (v === 'presentacion' || v === 'trabajo') keepPref(MODE_KEY, v);
     setView(v);
   };
   // Lo principal del resultado abierto: para el resumen de una página y para el mail.
@@ -300,7 +295,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           {filter && <FiltroActivo filter={filter} busy={d.reanalyzing} isDark={isDark} onChange={() => setFiltering(true)} onClear={() => applyFilter([])} />}
           <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar']} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
           {view === 'general' ? (
-            <VistaGeneral key={looking} isDark={isDark} onAnalyze={(column) => { d.reanalyze(column); changeView(mode()); }} onFilter={(columna, value) => applyFilter([...(filter?.condiciones ?? []).filter((c) => c.columna !== columna), { columna, valores: [value] }])} />
+            <VistaGeneral key={looking} isDark={isDark} onAnalyze={(column) => { d.reanalyze(column); changeView('presentacion'); }} onFilter={(columna, value) => applyFilter([...(filter?.condiciones ?? []).filter((c) => c.columna !== columna), { columna, valores: [value] }])} />
           ) : view === 'tabla' || view === 'comparar' ? (
             explore(phase.result.targetCol)
           ) : (

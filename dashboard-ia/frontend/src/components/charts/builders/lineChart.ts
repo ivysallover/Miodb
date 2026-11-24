@@ -103,6 +103,27 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
       },
     },
     // Show symbols on all points up to 150; beyond that only on hover
+    // La historia de la serie, en el gráfico mismo: el pico y el piso de la primera línea, con su valor.
+    ...(idx === 0 && sourceRows.length >= 6 ? {
+      markPoint: {
+        symbol: 'circle',
+        symbolSize: 11,
+        itemStyle: { color: palette.violet, borderColor: ctx.isDark ? '#0b0914' : '#ffffff', borderWidth: 2.5 },
+        label: {
+          show: true,
+          position: 'top',
+          distance: 8,
+          fontWeight: 800,
+          fontSize: 12,
+          color: palette.text,
+          formatter: (p: any) => `${p.name === 'min' ? 'Mínimo' : 'Pico'} · ${fmtNum(p.value, 1)}`,
+        },
+        data: [
+          { type: 'max', name: 'max' },
+          { type: 'min', name: 'min', label: { position: 'bottom' } },
+        ],
+      },
+    } : {}),
     showSymbol: sourceRows.length <= 150,
     symbolSize: sourceRows.length > 80 ? 4 : 6,
     smooth: sourceRows.length > 30 ? 0.1 : 0.22,
