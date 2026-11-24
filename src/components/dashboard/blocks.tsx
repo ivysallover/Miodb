@@ -9,18 +9,29 @@ import type { Chart, Finding, Insight } from './insights';
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
 const capture = () => import('../../../dashboard-ia/frontend/src/components/charts/capture');
 
-export type Tone = 'white' | 'violet' | 'ink' | 'lav' | 'mute';
+/**
+ * Los tipos de bloque, todos con colores que la paleta ya tiene (no se inventa ninguno):
+ * - `white` y `paper`: los de los gráficos (blanco y lila apenas teñido; en oscuro, la base y la losa), para
+ *   que dos gráficos uno arriba del otro no sean del mismo color;
+ * - `violet` (el acento), `deep` (el acento hondo), `lav` y `dusk` (dos lilas), `mute` (el neutro) e `ink`
+ *   (obsidiana): los de color, para las notas y lo que se cuenta. `ResultadoMejorado` los reparte para que
+ *   ningún bloque tenga encima uno del mismo tipo.
+ */
+export type Tone = 'white' | 'paper' | 'violet' | 'deep' | 'ink' | 'lav' | 'dusk' | 'mute';
 export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   white: isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950',
+  paper: isDark ? 'bg-pal-night-4 text-white' : 'bg-pal-soft-3 text-zinc-950',
   violet: 'bg-pal-violet text-white',
+  deep: 'bg-pal-violet-deep text-white',
   ink: isDark ? 'bg-black text-white' : 'bg-pal-ink text-white',
   lav: isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-950',
+  dusk: isDark ? 'bg-pal-night-2 text-white' : 'bg-pal-soft-4 text-zinc-950',
   mute: isDark ? 'bg-pal-night-3 text-zinc-200' : 'bg-pal-mute text-zinc-800',
 });
 /** Saturated or black blocks: the only ones that get the lima spark. */
-export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'ink' || (isDark && t === 'lav');
+export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || (isDark && (t === 'lav' || t === 'dusk'));
 /** Blocks with a dark background, where text is white. */
-export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'ink';
+export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink';
 const accentFor = (t: Tone, isDark: boolean) => (strongTone(t, isDark) ? 'text-pal-lime' : isDark ? 'text-pal-lavender' : 'text-pal-violet');
 export const SPAN: Record<number, string> = {
   3: 'lg:col-span-3', 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6',
@@ -72,7 +83,7 @@ const POP_DELAY: Partial<Record<Tone, string>> = { lav: '[animation-delay:70ms]'
 
 /** What MIO found, as a block of colour: the big number, the sentence that reads it, a detail, and an action under it if there is one. */
 export const FindingBlock: React.FC<{ finding: Finding; span: number; tone: Tone; isDark: boolean; children?: React.ReactNode }> = ({ finding: f, span, tone, isDark, children }) => {
-  const strong = tone !== 'lav' || isDark;
+  const strong = darkTone(tone, isDark);
   return (
     <Block span={span} tone={tone} kicker={f.tag} isDark={isDark} className={`mio-pop ${POP_DELAY[tone] ?? ''}`} sheet={strong}>
       {f.spark && span >= 5 && <Sparkline values={f.spark} accent={strong ? 'text-pal-lime' : 'text-pal-violet'} />}
@@ -120,11 +131,11 @@ export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.Re
 
 /** A chart block whose chart stretches to whatever height the row ends up with. */
 export const ChartBlock: React.FC<{
-  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number; className?: string;
-}> = ({ span, chart, id, kicker, title, isDark, minH = 400, className = '' }) => {
+  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number; className?: string; tone?: 'white' | 'paper';
+}> = ({ span, chart, id, kicker, title, isDark, minH = 400, className = '', tone = 'white' }) => {
   const host = useRef<HTMLDivElement>(null);
   return (
-    <Block span={span} tone="white" kicker={kicker} isDark={isDark} className={className} actions={<ChartActions chart={chart} name={title} host={host} isDark={isDark} />}>
+    <Block span={span} tone={tone} kicker={kicker} isDark={isDark} className={className} actions={<ChartActions chart={chart} name={title} host={host} isDark={isDark} />}>
       <h3 className="text-xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-2xl">{title}</h3>
       <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH }}>
         <div className="absolute inset-0">

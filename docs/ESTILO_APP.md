@@ -38,6 +38,15 @@ probaron dos recetas nuevas (todo del mismo tono; cada bloque de un color distin
 las dos se vieron peor, sobre todo Bosque en modo oscuro: se volvió a la receta original. Un tono nuevo que
 haga falta (como `well`) se suma a la receta sin mover los demás.
 
+### Variedad sin tocar la paleta: los tipos de bloque
+
+La variedad sale de **qué tipo de bloque le toca a cada uno**, no de cambiar colores. Hay ocho (`Tone` en
+`src/components/dashboard/blocks.tsx`), todos con variables que la paleta ya tiene: `white` y `paper` para los
+gráficos; `violet`, `deep`, `lav`, `dusk`, `mute` e `ink` para notas y hallazgos. En Presentación
+(`ResultadoMejorado.tsx`) se reparten en orden y **ningún bloque tiene encima, en su mitad de la grilla, uno del
+mismo tipo** (`pick` saltea el de arriba). Un bloque nuevo en esa vista elige su tipo con `pick` y avisa con
+`row` qué quedó arriba.
+
 Los papeles de cada color (los mismos en todas las paletas):
 
 | Variable | Papel |
