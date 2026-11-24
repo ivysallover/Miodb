@@ -143,8 +143,15 @@ fn file_name(path: &Path) -> String {
     path.file_name().map_or_else(String::new, |f| f.to_string_lossy().into_owned())
 }
 
+/// El tamaño del archivo; si no está o no se puede leer, dicho en castellano y sin el código del sistema.
 fn size(path: &Path) -> Result<usize, String> {
-    Ok(std::fs::metadata(path).map_err(|e| format!("No pude abrir {}: {e}", file_name(path)))?.len() as usize)
+    let name = file_name(path);
+    let meta = std::fs::metadata(path).map_err(|e| match e.kind() {
+        std::io::ErrorKind::NotFound => format!("No encuentro {name} donde estaba: la moviste, le cambiaste el nombre o la borraste."),
+        std::io::ErrorKind::PermissionDenied => format!("No tengo permiso para leer {name}. Revisá los permisos de la carpeta."),
+        _ => format!("No pude abrir {name}: {e}"),
+    })?;
+    Ok(meta.len() as usize)
 }
 
 pub struct Sheet {

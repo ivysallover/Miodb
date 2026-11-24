@@ -10,7 +10,7 @@ import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-700.css';
 import { MotionConfig, motion } from 'framer-motion';
-import { Database, FolderOpen } from 'lucide-react';
+import { Database, FolderOpen, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { useAccount } from '@/utils/useAccount';
 import { TermsAcceptance } from '@/components/ui/TermsAcceptance';
@@ -251,9 +251,25 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
                 <Database className="h-5 w-5" aria-hidden /> Volver a tus bases
               </button>
             ) : (
-              <button type="button" onClick={d.choose} className={`${PRIMARY} mt-6`}>
-                <FolderOpen className="h-5 w-5" aria-hidden /> Elegir otra planilla
-              </button>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <button type="button" onClick={d.choose} className={PRIMARY}>
+                  <FolderOpen className="h-5 w-5" aria-hidden /> {phase.project ? 'Buscar la planilla' : 'Elegir otra planilla'}
+                </button>
+                {/* Un proyecto guardado cuya planilla ya no está: sacarlo de la lista (la planilla no se toca). */}
+                {phase.project && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = phase.project!.id;
+                      d.back();
+                      d.remove(id);
+                    }}
+                    className={`inline-flex min-h-[52px] items-center gap-2 rounded-mio-sm px-6 text-base font-bold transition-colors duration-200 cursor-pointer ${isDark ? 'bg-white/10 hover:bg-white/15' : 'bg-white/70 hover:bg-white'}`}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden /> Quitar de mis proyectos
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </section>

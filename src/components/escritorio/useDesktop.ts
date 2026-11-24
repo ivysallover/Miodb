@@ -15,7 +15,8 @@ export type Phase =
   | { kind: 'eligiendo'; paths: string[]; choosing: Choosing; union: UnionChoices | null }
   | { kind: 'listo'; paths: string[]; opened: Opened; result: Result; union: UnionChoices | null }
   /** `base`: falló traer algo de una base (se vuelve a las bases, no a elegir un archivo). */
-  | { kind: 'error'; message: string; base?: boolean };
+  /** `project`: el proyecto guardado que no se pudo abrir (para buscar la planilla o quitarlo de la lista). */
+  | { kind: 'error'; message: string; base?: boolean; project?: Project };
 
 /** Las pantallas del menú (y la del análisis abierto). */
 export type Section = 'inicio' | 'proyectos' | 'guia' | 'cuenta' | 'ajustes' | 'datos' | 'bases' | 'analisis';
@@ -154,9 +155,11 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   /** Abre un proyecto guardado: con varias planillas, unidas como se eligió la vez anterior (sin revisar de nuevo); de una base, la vuelve a consultar. */
   const openProject = useCallback((p: Project) => {
     if (isBase(p.path)) return fromBase(p.name, p.path, () => desktop.open(p.path, p.hoja));
-    if (p.archivos.length < 2) return open([p.path], p.hoja);
-    return run(p.name, async () => arrive(p.archivos, await desktop.openMany(p.archivos, p.union), p.union));
-  }, [open, run, fromBase]);
+    // Si la planilla ya no está (se movió o se borró), el error lleva el proyecto: la pantalla ofrece quitarlo.
+    const failed = (e: unknown): Phase => ({ kind: 'error', message: message(e), project: p });
+    if (p.archivos.length < 2) return run(p.hoja ? `${p.name} · ${p.hoja}` : p.name, () => desktop.open(p.path, p.hoja).then((o) => arrive([p.path], o), failed));
+    return run(p.name, () => desktop.openMany(p.archivos, p.union).then((o) => arrive(p.archivos, o, p.union), failed));
+  }, [run, fromBase]);
 
   /** El ejemplo que trae la app: sus planillas unidas como sugiere MIO. */
   const tryExample = useCallback(async () => {
