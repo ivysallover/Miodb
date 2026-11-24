@@ -23,7 +23,7 @@ const openedName = (phase: Phase) => {
   if (phase.kind === 'uniendo') return `${phase.paths.length} planillas`;
   if (phase.kind !== 'listo' && phase.kind !== 'eligiendo') return null;
   const [facts, name] = phase.kind === 'listo' ? [phase.opened, phase.result.filename] : [phase.choosing, phase.choosing.nombre];
-  if (phase.paths.length > 1) return name;
+  if (phase.paths.length > 1 || (phase.kind === 'listo' && phase.opened.titulo)) return name;
   return facts.hoja ? `${fileName(phase.paths[0])} · ${facts.hoja}` : fileName(phase.paths[0]);
 };
 

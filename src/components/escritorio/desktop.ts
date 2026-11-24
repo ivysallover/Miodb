@@ -40,7 +40,8 @@ export type Changes = {
   prediccion: { frecuencia: string; motor: string; dentro: number; error_pct: number | null; periodos: Checked[] } | null;
 };
 /** Un análisis: lo que devuelve `analizar` (y abrir, si estaba guardado). */
-export type Opened = Facts & { analisis: unknown; segundos: number; guardado?: boolean; desactualizado?: boolean; cambios?: Changes; filtro?: ActiveFilter };
+/** `titulo`: el nombre que le puso la persona al proyecto; `proyecto`: su id (para renombrarlo). */
+export type Opened = Facts & { analisis: unknown; segundos: number; titulo?: string | null; proyecto?: string; guardado?: boolean; desactualizado?: boolean; cambios?: Changes; filtro?: ActiveFilter };
 /** Una condición de un filtro (`explore::Condition`): la columna vale alguno de estos valores, o la fecha cae en este tramo. */
 export type Condition = { columna: string; valores: string[] } | { columna: string; desde: string; hasta: string };
 /** Lo que se está mirando, si no es toda la planilla. */
@@ -123,7 +124,8 @@ export type CombineStep =
   | { tipo: 'omitido'; archivo: string; motivo: string };
 /** Un proyecto guardado (`projects::Meta`). */
 export type Project = {
-  id: string; path: string; name: string; hoja: string | null;
+  /** `name` es lo que se muestra: el nombre que le puso la persona (`titulo`) o, si no, el del archivo (`archivo`). */
+  id: string; path: string; name: string; archivo: string; titulo?: string | null; hoja: string | null;
   /** Todos los archivos, si son varias planillas unidas (si es una sola, vacío). */
   archivos: string[];
   /** Cómo se unieron, si no fue lo sugerido. */
@@ -205,7 +207,10 @@ export const desktop = {
   exportPivot: (pedido: PivotRequest, formato: 'csv' | 'xlsx', path: string): Promise<void> => api().core.invoke('exportar_tabla', { pedido, formato, destino: path }),
   /** Dos valores de una columna, lado a lado, de lo que se está mirando. */
   compare: (r: CompareRequest): Promise<Comparison> => api().core.invoke('comparar', { columna: r.columna, a: r.a, b: r.b, objetivo: r.objetivo || null }),
-  projects: (): Promise<Project[]> => api().core.invoke('proyectos'),
+  projects: (): Promise<Project[]> =>
+    api().core.invoke('proyectos').then((list: Project[]) => list.map((p) => ({ ...p, archivo: p.name, name: p.titulo || p.name }))),
+  /** Le pone un nombre propio a un proyecto (vacío: vuelve el del archivo). */
+  rename: (id: string, titulo: string): Promise<void> => api().core.invoke('renombrar_proyecto', { id, titulo }),
   remove: (id: string): Promise<void> => api().core.invoke('borrar_proyecto', { id }),
   /** El diálogo del sistema para elegir una o varias planillas (vacío si se cancela). */
   choose: async (): Promise<string[]> => {

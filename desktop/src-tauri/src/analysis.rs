@@ -56,6 +56,14 @@ fn from_store(mut v: Value) -> Value {
     v
 }
 
+/// Con el nombre que le puso la persona al proyecto, si le puso uno (la pantalla lo muestra en lugar del
+/// archivo), y su id, para poder renombrarlo.
+fn titled(mut v: Value, store: &Projects, current: &Current) -> Value {
+    v["titulo"] = json!(store.title(&current.origin));
+    v["proyecto"] = json!(current.origin.id());
+    v
+}
+
 /// Lee la planilla (si hace falta) y analiza `column`, en un hilo aparte, avisando el avance.
 async fn analyze(app: AppHandle, current: Current, column: String) -> Result<(Arc<Sheet>, Value), String> {
     in_background(app, move |app, progress| {
@@ -77,13 +85,14 @@ async fn analyze(app: AppHandle, current: Current, column: String) -> Result<(Ar
 pub async fn show(app: AppHandle, current: Current, column: String, open: &Open, store: &Projects) -> Result<Value, String> {
     if current.filter.is_some() {
         let (sheet, out) = analyze(app, current.clone(), column).await?;
+        let out = titled(out, store, &current);
         open.set(Current { loaded: Some(sheet), ..current });
         return Ok(out);
     }
     if let Some(v) = store.cached(&current.origin, &column) {
         open.set(current.clone());
         prepare(&app, &current);
-        return Ok(from_store(v));
+        return Ok(titled(from_store(v), store, &current));
     }
     let (sheet, mut out) = analyze(app.clone(), current.clone(), column.clone()).await?;
     if let Some((before, since)) = store.before(&current.origin, &column) {
@@ -92,6 +101,7 @@ pub async fn show(app: AppHandle, current: Current, column: String, open: &Open,
     // De una base no queda nada en la compu: se guarda solo el resumen para decir qué cambió la próxima vez.
     let kept = if current.origin.is_base() { changes::summary(&out) } else { out.clone() };
     store.save(&current.origin, &column, &kept).map_err(|e| format!("No pude guardar el proyecto: {e}"))?;
+    let out = titled(out, store, &current);
     let current = Current { loaded: Some(sheet), ..current };
     open.set(current.clone());
     prepare(&app, &current);
@@ -108,17 +118,17 @@ pub async fn start(app: AppHandle, current: Current, open: &Open, store: &Projec
     if let Some(v) = store.last(&current.origin) {
         open.set(current.clone());
         prepare(&app, &current);
-        return Ok(json!({ "listo": from_store(v) }));
+        return Ok(json!({ "listo": titled(from_store(v), store, &current) }));
     }
     if let Some(mut v) = store.outdated(&current.origin) {
         // Sin preparar nada en segundo plano: leer la planilla es justo lo que la persona puede no querer ahora.
         open.set(current.clone());
         v["desactualizado"] = json!(true);
-        return Ok(json!({ "listo": from_store(v) }));
+        return Ok(json!({ "listo": titled(from_store(v), store, &current) }));
     }
     if let (true, Some(card)) = (current.origin.is_base(), store.card(&current.origin)) {
         open.set(current.clone());
-        return Ok(json!({ "consultar": { "columna": card.analizado, "desde": card.saved_at, "filas": card.filas, "nombre": card.name } }));
+        return Ok(json!({ "consultar": { "columna": card.analizado, "desde": card.saved_at, "filas": card.filas, "nombre": card.titulo.unwrap_or(card.name) } }));
     }
     if let Some(column) = store.analyzed(&current.origin) {
         // La pantalla dice por qué vuelve a analizar algo que ya estaba guardado.

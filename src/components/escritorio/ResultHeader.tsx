@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowLeft, ChevronsUpDown, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ChevronsUpDown, Pencil, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
 import type { ExportFormat } from './useSaving';
 import { CambiarColumna } from './Columnas';
+import { Renombrar } from './Renombrar';
 import { FOCUS, PAD, TITLE, action, lilac, muted, rail, soft, surface, tool } from './ui';
 import { STAGES, num, size, type Choosing, type Opened, type Progress, type Result } from './desktop';
 
@@ -39,7 +40,11 @@ export const ResultHeader: React.FC<{
   onSheet: (hoja: string) => void;
   /** "Hoja" en un Excel, "Tabla" en una base. */
   partLabel: string;
-}> = ({ result, opened, busy, progress, isDark, onCancel, onExport, onPdf, onShare, onPresent, exporting, onAnalyze, onSheet, partLabel }) => {
+  /** Ponerle un nombre propio al proyecto (vacío: vuelve el del archivo). */
+  onRename: (titulo: string) => void;
+}> = ({ result, opened, busy, progress, isDark, onCancel, onExport, onPdf, onShare, onPresent, exporting, onAnalyze, onSheet, partLabel, onRename }) => {
+  const [renaming, setRenaming] = useState(false);
+  const file = String((opened.analisis as { filename?: string })?.filename || result.filename);
   const p = result.profile;
   const base = opened.base;
   const facts = [
@@ -56,7 +61,26 @@ export const ResultHeader: React.FC<{
     <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{result.filename}</h1>
+          {renaming ? (
+            <Renombrar value={opened.titulo ?? ''} placeholder={file} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className={`${TITLE} -ml-2 py-0.5`} />
+          ) : (
+            <div className="group/nombre flex items-start gap-2">
+              <h1 className={`${TITLE} min-w-0 [overflow-wrap:anywhere]`}>{result.filename}</h1>
+              {opened.proyecto && (
+                <button
+                  type="button"
+                  onClick={() => setRenaming(true)}
+                  aria-label="Renombrar el proyecto"
+                  title="Ponerle otro nombre (el archivo no cambia)"
+                  className={`mt-1 shrink-0 rounded-mio-sm p-2 opacity-40 transition-opacity duration-150 group-hover/nombre:opacity-100 focus-visible:opacity-100 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}
+                  data-no-print
+                >
+                  <Pencil className="h-5 w-5" aria-hidden />
+                </button>
+              )}
+            </div>
+          )}
+          {opened.titulo && <p className={`mt-1 text-sm font-bold ${muted(isDark)} [overflow-wrap:anywhere]`}>{file}</p>}
           <p className={`mt-2 font-mono text-[12px] ${muted(isDark)}`}>{facts.join(' · ')}</p>
           {/* De una base: si se trajo solo una parte, decirlo antes que cualquier número. */}
           {base?.cortada && (

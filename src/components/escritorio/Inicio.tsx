@@ -16,13 +16,14 @@ export const Inicio: React.FC<{
   onChoose: () => void;
   onOpen: (p: Project) => void;
   onRemove: (id: string) => void;
+  onRename: (id: string, titulo: string) => void;
   onAll: () => void;
   onGuide: () => void;
   onTour: () => void;
   onExample: () => void;
   /** Ir a "Tus datos". */
   onData: () => void;
-}> = ({ isDark, projects, onChoose, onOpen, onRemove, onAll, onGuide, onTour, onExample, onData }) => {
+}> = ({ isDark, projects, onChoose, onOpen, onRemove, onRename, onAll, onGuide, onTour, onExample, onData }) => {
   const last = projects[0];
   return (
     <>
@@ -97,7 +98,7 @@ export const Inicio: React.FC<{
         </div>
         {projects.length > 0 ? (
           <div className="mt-5">
-            <ProjectsTable projects={projects.slice(0, LATEST)} isDark={isDark} onOpen={onOpen} onRemove={onRemove} />
+            <ProjectsTable projects={projects.slice(0, LATEST)} isDark={isDark} onOpen={onOpen} onRemove={onRemove} onRename={onRename} />
           </div>
         ) : (
           <div className="mt-5">

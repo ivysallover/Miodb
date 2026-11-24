@@ -32,6 +32,9 @@ pub struct Meta {
     #[serde(default)]
     pub union: Option<Value>,
     pub name: String,
+    /// El nombre que le puso la persona ("Ventas 2025"), si le puso uno: se muestra en lugar del archivo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub titulo: Option<String>,
     /// La hoja, en un Excel; de una base, lo elegido.
     pub hoja: Option<String>,
     pub bytes: u64,
@@ -291,8 +294,10 @@ impl Projects {
         }
         analyses.insert(column.to_string(), opened.clone());
         let (path, archivos, union, hoja) = origin.listed();
+        let titulo = self.meta(&id).and_then(|m| m.titulo);
         let meta = Meta {
             id: id.clone(),
+            titulo,
             name: a["filename"].as_str().map_or_else(|| Path::new(&path).file_name().map_or_else(|| path.clone(), |f| f.to_string_lossy().into_owned()), str::to_string),
             path,
             archivos,
@@ -310,6 +315,23 @@ impl Projects {
         // Primero los análisis y después la ficha: la ficha es la que dice si lo guardado vale.
         write(&self.file(&id, "analisis"), &Body { analyses, previous }, true)?;
         write(&self.file(&id, "json"), &JustMeta { meta }, false)
+    }
+
+    /// Le pone al proyecto un nombre propio (vacío: vuelve a mostrarse el del archivo). Los análisis no se
+    /// tocan; si es un proyecto de antes, con los análisis en la ficha, primero pasan a su archivo.
+    pub fn rename(&self, id: &str, titulo: &str) -> std::io::Result<()> {
+        let card: Card = read(&self.file(id, "json")).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "No encuentro ese proyecto."))?;
+        if !self.file(id, "analisis").exists() {
+            write(&self.file(id, "analisis"), &card.legacy, true)?;
+        }
+        let t = titulo.trim();
+        let meta = Meta { titulo: (!t.is_empty()).then(|| t.chars().take(120).collect()), ..card.meta };
+        write(&self.file(id, "json"), &JustMeta { meta }, false)
+    }
+
+    /// El nombre propio del proyecto, si tiene.
+    pub fn title(&self, origin: &Origin) -> Option<String> {
+        self.meta(&origin.id())?.titulo
     }
 
     pub fn remove(&self, id: &str) -> std::io::Result<()> {
@@ -370,6 +392,23 @@ mod tests {
         assert!(store.view(&path, View::Overview).is_none(), "el archivo cambió");
         store.clear().unwrap();
         assert_eq!(store.size(), 0);
+    }
+
+    /// El nombre propio se guarda, sigue aunque se vuelva a analizar, no toca los análisis y vacío se borra.
+    #[test]
+    fn un_proyecto_se_puede_renombrar() {
+        let (store, _, path) = setup("mio_proyectos_nombre_test");
+        store.save(&path, "b", &version(1.0)).unwrap();
+        assert_eq!(store.title(&path), None);
+        store.rename(&path.id(), "  Ventas 2025  ").unwrap();
+        assert_eq!(store.title(&path).as_deref(), Some("Ventas 2025"));
+        assert_eq!(store.list()[0].titulo.as_deref(), Some("Ventas 2025"));
+        assert!(store.last(&path).is_some(), "los análisis siguen");
+        store.save(&path, "b", &version(2.0)).unwrap();
+        assert_eq!(store.title(&path).as_deref(), Some("Ventas 2025"), "volver a analizar no lo pierde");
+        store.rename(&path.id(), " ").unwrap();
+        assert_eq!(store.title(&path), None);
+        assert!(store.rename("no-existe", "x").is_err());
     }
 
     /// Lo calculado con un motor viejo no se muestra ni se compara: se vuelve a analizar lo mismo que se miraba.

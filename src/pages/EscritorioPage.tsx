@@ -224,7 +224,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
 
   // "Ver las filas" de un hallazgo: qué columna y qué valores.
   const [rowsOf, setRowsOf] = useState<{ column: string; values: string[] } | null>(null);
-  const projects = { isDark, projects: d.projects, onChoose: d.choose, onExample: d.tryExample, onOpen: d.openProject, onRemove: d.remove };
+  const projects = { isDark, projects: d.projects, onChoose: d.choose, onExample: d.tryExample, onOpen: d.openProject, onRemove: d.remove, onRename: d.rename };
 
   /** Vuelve a analizar con otro filtro; si no se puede (ninguna fila lo cumple), sigue lo de antes y lo dice. */
   const applyFilter = (conditions: Condition[]) => {
@@ -295,7 +295,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     if (phase.kind === 'listo') {
       return (
         <>
-          <ResultHeader result={phase.result} opened={phase.opened} busy={d.reanalyzing} progress={d.progress} isDark={isDark} onCancel={d.cancel} onExport={saving.exportAs} onPdf={() => setAskingPdf(true)} onShare={() => setSharing(true)} onPresent={() => setPresenting(true)} exporting={saving.exporting} onAnalyze={d.reanalyze} onSheet={(hoja) => d.open(phase.paths.slice(0, 1), hoja)} partLabel={SQLITE_EXTENSIONS.includes(extension(phase.paths[0])) ? 'Tabla' : 'Hoja'} />
+          <ResultHeader result={phase.result} opened={phase.opened} busy={d.reanalyzing} progress={d.progress} isDark={isDark} onCancel={d.cancel} onExport={saving.exportAs} onPdf={() => setAskingPdf(true)} onShare={() => setSharing(true)} onPresent={() => setPresenting(true)} exporting={saving.exporting} onAnalyze={d.reanalyze} onSheet={(hoja) => d.open(phase.paths.slice(0, 1), hoja)} partLabel={SQLITE_EXTENSIONS.includes(extension(phase.paths[0])) ? 'Tabla' : 'Hoja'}  onRename={(t) => phase.opened.proyecto && d.rename(phase.opened.proyecto, t)} />
           {phase.opened.desactualizado && <Desactualizado busy={d.reanalyzing} isDark={isDark} onRecalculate={d.recalculate} />}
           {filter && <FiltroActivo filter={filter} busy={d.reanalyzing} isDark={isDark} onChange={() => setFiltering(true)} onClear={() => applyFilter([])} />}
           <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar']} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />

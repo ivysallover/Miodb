@@ -207,6 +207,12 @@ pub fn espacio_proyectos(store: State<'_, Projects>) -> u64 {
     store.size()
 }
 
+/// Le pone a un proyecto un nombre propio (vacío: vuelve el del archivo).
+#[tauri::command]
+pub fn renombrar_proyecto(id: String, titulo: String, store: State<'_, Projects>) -> Result<(), String> {
+    store.rename(&id, &titulo).map_err(|e| format!("No pude renombrar el proyecto: {e}"))
+}
+
 /// Borra un proyecto guardado (la planilla no se toca).
 #[tauri::command]
 pub fn borrar_proyecto(id: String, store: State<'_, Projects>) -> Result<(), String> {

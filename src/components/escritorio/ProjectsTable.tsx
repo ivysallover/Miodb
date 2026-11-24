@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowDown, ArrowUp, FolderSearch, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FolderSearch, Pencil, Trash2 } from 'lucide-react';
 import { ago, desktop, extension, fileName, folderOf, isBase, num, type Project } from './desktop';
+import { Renombrar } from './Renombrar';
 import { FOCUS, muted, track } from './ui';
 
 /** Cómo se puede ordenar la tabla: cada columna con datos ordena por lo suyo. */
@@ -12,9 +13,10 @@ export const SORTS = {
 };
 export type Sort = keyof typeof SORTS;
 
-/** Una fila: se abre al tocarla; a la derecha, mostrarla en su carpeta o quitarla (con confirmación). */
-const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => void; onRemove: () => void }> = ({ p, index, isDark, onOpen, onRemove }) => {
+/** Una fila: se abre al tocarla; a la derecha, renombrarla, mostrarla en su carpeta o quitarla (con confirmación). */
+const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => void; onRemove: () => void; onRename?: (titulo: string) => void }> = ({ p, index, isDark, onOpen, onRemove, onRename }) => {
   const [confirming, setConfirming] = useState(false);
+  const [renaming, setRenaming] = useState(false);
   const many = p.archivos.length > 1;
   // De una base: el nombre ya dice la tabla, y no hay carpeta que mostrar.
   const base = isBase(p.path);
@@ -27,6 +29,9 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
       style={{ animationDelay: `${Math.min(index, 10) * 30}ms` }}
     >
       <td className={`${cell} max-w-0`}>
+        {renaming && onRename ? (
+          <Renombrar value={p.titulo ?? ''} placeholder={p.archivo} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className="min-h-[40px] text-[15px] font-extrabold" />
+        ) : (
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className={`flex min-w-0 max-w-full items-center gap-2.5 rounded-mio-sm text-left ${FOCUS}`}>
           <span className={`w-12 shrink-0 rounded-mio-sm py-0.5 text-center font-mono text-[10px] font-bold uppercase ${isDark ? 'bg-pal-violet/30 text-pal-soft-5' : 'bg-pal-violet/12 text-pal-violet-text'}`} title={many ? `${p.archivos.length} planillas unidas` : undefined}>
             {base ? 'base' : many ? `${p.archivos.length} arch` : extension(p.path)}
@@ -37,10 +42,11 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
               {p.hoja && !base && <span className={`font-semibold ${muted(isDark)}`}> · {p.hoja}</span>}
             </span>
             <span className={`block truncate text-[12px] ${muted(isDark)}`} title={many ? p.archivos.join('\n') : base ? undefined : p.path}>
-              {base ? 'Base de datos: se consulta al abrir' : many ? p.archivos.map(fileName).join(' · ') : folderOf(p.path)}
+              {base ? 'Base de datos: se consulta al abrir' : many ? p.archivos.map(fileName).join(' · ') : p.titulo ? `${p.archivo} · ${folderOf(p.path)}` : folderOf(p.path)}
             </span>
           </span>
         </button>
+        )}
       </td>
       <td className={`${cell} text-right font-mono text-[14px] tabular-nums`}>{num(p.filas)}</td>
       <td className={`${cell}`}>
@@ -61,6 +67,11 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
           </span>
         ) : (
           <span className="inline-flex items-center gap-0.5">
+            {onRename && (
+              <button type="button" onClick={() => setRenaming(true)} aria-label={`Renombrar ${p.name}`} title="Ponerle otro nombre (el archivo no cambia)" className={icon}>
+                <Pencil className="h-4 w-4" aria-hidden />
+              </button>
+            )}
             {!base && (
               <button type="button" onClick={() => desktop.reveal(p.path)} aria-label={`Mostrar ${p.name} en su carpeta`} title="Mostrar en la carpeta" className={icon}>
                 <FolderSearch className="h-4 w-4" aria-hidden />
@@ -85,9 +96,10 @@ export const ProjectsTable: React.FC<{
   isDark: boolean;
   onOpen: (p: Project) => void;
   onRemove: (id: string) => void;
+  onRename?: (id: string, titulo: string) => void;
   sort?: Sort;
   onSort?: (s: Sort) => void;
-}> = ({ projects, isDark, onOpen, onRemove, sort, onSort }) => {
+}> = ({ projects, isDark, onOpen, onRemove, onRename, sort, onSort }) => {
   const head = (label: string, key?: Sort, align = 'text-left') => {
     const active = key && sort === key;
     const Arrow = key === 'nombre' ? ArrowUp : ArrowDown;
@@ -128,7 +140,7 @@ export const ProjectsTable: React.FC<{
       </thead>
       <tbody>
         {projects.map((p, i) => (
-          <Row key={p.id} p={p} index={i} isDark={isDark} onOpen={() => onOpen(p)} onRemove={() => onRemove(p.id)} />
+          <Row key={p.id} p={p} index={i} isDark={isDark} onOpen={() => onOpen(p)} onRemove={() => onRemove(p.id)} onRename={onRename && ((t) => onRename(p.id, t))} />
         ))}
       </tbody>
     </table>

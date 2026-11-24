@@ -21,7 +21,8 @@ export const Proyectos: React.FC<{
   onExample: () => void;
   onOpen: (p: Project) => void;
   onRemove: (id: string) => void;
-}> = ({ isDark, projects, onChoose, onExample, onOpen, onRemove }) => {
+  onRename: (id: string, titulo: string) => void;
+}> = ({ isDark, projects, onChoose, onExample, onOpen, onRemove, onRename }) => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>('recientes');
   const [kind, setKind] = useState<Kind>('todos');
@@ -29,7 +30,7 @@ export const Proyectos: React.FC<{
     const q = query.trim().toLocaleLowerCase('es');
     return projects
       .filter((p) => kind === 'todos' || kindOf(p) === kind)
-      .filter((p) => !q || [p.name, p.path, ...p.archivos, p.hoja ?? '', p.analizado].some((t) => t.toLocaleLowerCase('es').includes(q)))
+      .filter((p) => !q || [p.name, p.archivo, p.path, ...p.archivos, p.hoja ?? '', p.analizado].some((t) => t.toLocaleLowerCase('es').includes(q)))
       .sort(SORTS[sort].by);
   }, [projects, query, sort, kind]);
   const rows = projects.reduce((n, p) => n + p.filas, 0);
@@ -71,7 +72,7 @@ export const Proyectos: React.FC<{
       </div>
       <div className="mt-6" aria-live="polite">
         {shown.length > 0 ? (
-          <ProjectsTable projects={shown} isDark={isDark} onOpen={onOpen} onRemove={onRemove} sort={sort} onSort={setSort} />
+          <ProjectsTable projects={shown} isDark={isDark} onOpen={onOpen} onRemove={onRemove} onRename={onRename} sort={sort} onSort={setSort} />
         ) : (
           <p className={`text-base ${muted(isDark)}`}>Ningún proyecto coincide con lo que buscás.</p>
         )}

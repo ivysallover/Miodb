@@ -54,6 +54,7 @@ async fn invoke(app: AppHandle, cmd: &str, args: Value) -> Result<Value, String>
         "espacio_proyectos" => Ok(json!(espacio_proyectos(store))),
         "borrar_proyectos" => borrar_proyectos(store).map(|_| Value::Null),
         "borrar_proyecto" => borrar_proyecto(text(&args, "id")?, store).map(|_| Value::Null),
+        "renombrar_proyecto" => renombrar_proyecto(text(&args, "id")?, text(&args, "titulo")?, store).map(|_| Value::Null),
         "conexiones" => Ok(json!(conexiones(app.state()))),
         "guardar_conexion" => guardar_conexion(args["conexion"].clone(), maybe(&args, "contrasena"), app.state()).map(|c| json!(c)),
         "borrar_conexion" => borrar_conexion(text(&args, "id")?, app.state()).map(|_| Value::Null),

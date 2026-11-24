@@ -84,6 +84,7 @@ fn main() {
             commands::carpeta_proyectos,
             commands::espacio_proyectos,
             commands::borrar_proyecto,
+            commands::renombrar_proyecto,
             commands::borrar_proyectos,
             commands::cancelar,
             commands::ingresar_con_google,

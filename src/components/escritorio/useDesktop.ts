@@ -78,9 +78,12 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   );
 
   /** El resultado listo para mostrar. */
-  const ready = (paths: string[], opened: Opened, union: UnionChoices | null = null): Phase => ({
-    kind: 'listo', paths, opened, result: normalizeAnalysisResponse(opened.analisis), union,
-  });
+  // Con un nombre propio, el resultado se llama así en todas partes (cabecera, menú, Presentar, PDF, compartir).
+  const ready = (paths: string[], opened: Opened, union: UnionChoices | null = null): Phase => {
+    const result = normalizeAnalysisResponse(opened.analisis);
+    if (opened.titulo) result.filename = opened.titulo;
+    return { kind: 'listo', paths, opened, result, union };
+  };
 
   /** Lo que se abrió: lo último que se miró (si estaba guardado) o, la primera vez, elegir qué analizar. */
   const arrive = (paths: string[], opening: Opening, union: UnionChoices | null = null): Phase =>
@@ -268,6 +271,13 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
     refresh();
   };
 
+  /** Le pone un nombre propio a un proyecto (vacío: vuelve el del archivo); si es el abierto, se ve al toque. */
+  const rename = async (id: string, titulo: string) => {
+    await desktop.rename(id, titulo);
+    setPhase((p) => (p.kind === 'listo' && p.opened.proyecto === id ? ready(p.paths, { ...p.opened, titulo: titulo || null }, p.union) : p));
+    refresh();
+  };
+
   /** Borra todos los proyectos guardados (las planillas no se tocan). */
   const clearProjects = async () => {
     await desktop.clearProjects().catch(() => undefined);
@@ -321,6 +331,6 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
 
   return {
     section, setSection, phase, busy, projects, dragging, reanalyzing, progress, reason, touring, startTour, endTour,
-    open, openProject, openBase, tryExample, choose, reanalyze, recalculate, queryAgain, filter, analyzeFirst, cancel, remove, clearProjects, setUnion, confirmUnion, changeUnion, back,
+    open, openProject, openBase, tryExample, choose, reanalyze, recalculate, queryAgain, filter, analyzeFirst, cancel, remove, rename, clearProjects, setUnion, confirmUnion, changeUnion, back,
   };
 }
