@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, FileSpreadsheet, Loader2, Sheet } from 'lucide-reac
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
 import { Leyendo, Selector, groupable, numeric, useCampos } from './Selector';
+import { pretty } from '@dashboard-ia/components/charts/plainText';
 import { muted, soft, surface } from './ui';
 
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
@@ -114,7 +115,7 @@ export const TablaDinamica: React.FC<{
   if (!req) return <p className={`rounded-mio p-6 ${surface(isDark)}`}>Esta planilla no tiene fechas ni columnas con pocos valores para agrupar.</p>;
 
   const set = (patch: Partial<PivotRequest>) => onRequest({ ...req, ...patch });
-  const groups = fields.columnas.filter(groupable).map((f) => ({ id: f.nombre, label: f.nombre }));
+  const groups = fields.columnas.filter(groupable).map((f) => ({ id: f.nombre, label: pretty(f.nombre) }));
   const dates = fields.columnas.filter((f) => f.desde).map((f) => f.nombre);
   const usesDate = dates.includes(req.filas) || dates.includes(req.columnas);
   const period = PERIODS.find((p) => p.id === req.periodo) ?? PERIODS[2];
@@ -137,7 +138,7 @@ export const TablaDinamica: React.FC<{
         <div className="flex flex-wrap gap-3">
           <Selector label="En las filas" value={req.filas} options={groups} isDark={isDark} onChange={(filas) => set({ filas, columnas: filas === req.columnas ? '' : req.columnas })} />
           <Selector label="En las columnas" value={req.columnas} options={[{ id: '', label: 'Nada' }, ...groups.filter((g) => g.id !== req.filas)]} isDark={isDark} onChange={(columnas) => set({ columnas })} />
-          <Selector label="Qué se mira" value={req.valor} options={[{ id: '', label: 'Cantidad de filas' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: f.nombre }))]} isDark={isDark} onChange={(valor) => set({ valor })} />
+          <Selector label="Qué se mira" value={req.valor} options={[{ id: '', label: 'Cantidad de filas' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: pretty(f.nombre) }))]} isDark={isDark} onChange={(valor) => set({ valor })} />
           {req.valor && <Selector label="Cómo se calcula" value={req.calculo} options={CALCS} isDark={isDark} onChange={(calculo) => set({ calculo })} />}
           {usesDate && <Selector label="Las fechas, por" value={req.periodo} options={PERIODS} isDark={isDark} onChange={(periodo) => set({ periodo })} />}
         </div>

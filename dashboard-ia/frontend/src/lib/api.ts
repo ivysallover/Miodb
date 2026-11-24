@@ -1,6 +1,7 @@
 import { AnalysisResponseSchema, NarrativeSchema, ChartSchema } from '@/types/analysis';
 import { apiClient } from './apiClient';
 import { normalizeChartPayload } from '@/components/DynamicChartRenderer';
+import { knowColumns } from '../components/charts/columnNames';
 
 // ---------------------------------------------------------------------------
 // Response normalizer — camelCase + snake_case adapter
@@ -9,6 +10,14 @@ import { normalizeChartPayload } from '@/components/DynamicChartRenderer';
 export function normalizeAnalysisResponse(raw: any): AnalysisResponseSchema {
   if (!raw) return raw;
   const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  // Sus columnas se muestran con nombres legibles (columnNames.ts): solo para leer, no cambian.
+  const p = data.profile || {};
+  knowColumns([
+    data.targetCol || data.target_col,
+    ...(p.numericColumns || p.numeric_columns || []),
+    ...(p.dateColumns || p.date_columns || []),
+    ...(p.categoricalColumns || p.categorical_columns || []),
+  ]);
 
   return {
     filename: data.filename || '',

@@ -4,6 +4,7 @@ import { compact, desktop, num, type Overview, type OverviewColumn } from './des
 import { categoryColumns, dateColumn, day, edaFindings, firstCategories, firstNumbers, month, monthStats, numberColumns } from './panorama';
 import { Segmented } from './Segmented';
 import { Leyendo } from './Selector';
+import { columnsIn, pretty } from '@dashboard-ia/components/charts/plainText';
 import { FOCUS, muted, soft, surface } from './ui';
 
 const KIND: Record<string, string> = { numérica: 'Números', fecha: 'Fechas', categórica: 'Categoría', texto: 'Texto', identificador: 'Código' };
@@ -61,11 +62,11 @@ const Numeros: React.FC<{ c: OverviewColumn; span: number; rows: number; isDark:
     <Block span={span} tone="white" kicker="Números" isDark={isDark} actions={onAnalyze && (
       <button type="button" onClick={() => onAnalyze(c.nombre)} className={`${soft(isDark)} min-h-[32px] px-3 text-[13px]`}>Analizar esta</button>
     )}>
-      <h3 className="text-2xl font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">{c.nombre}</h3>
+      <h3 className="text-2xl font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">{pretty(c.nombre)}</h3>
       <Bars
         values={cuentas}
         tip={(i) => `De ${compact(desde + i * width)} a ${compact(desde + (i + 1) * width)}: ${num(cuentas[i])} filas (${pct(cuentas[i], rows)})`}
-        label={`Cómo se reparten los valores de ${c.nombre}`}
+        label={`Cómo se reparten los valores de ${pretty(c.nombre)}`}
         isDark={isDark}
         className="mt-5 h-32"
       />
@@ -105,7 +106,7 @@ const Categoria: React.FC<{ c: OverviewColumn; rows: number; main: { columna: st
   return (
     <div className="min-w-0">
       <p className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 truncate text-[17px] font-extrabold tracking-[-0.015em]" title={c.nombre}>{c.nombre}</span>
+        <span className="min-w-0 truncate text-[17px] font-extrabold tracking-[-0.015em]" title={c.nombre}>{pretty(c.nombre)}</span>
         <span className={`shrink-0 text-xs ${muted(isDark)}`}>{num(c.distintos)} {c.distintos === 1 ? 'valor' : 'valores'}</span>
       </p>
       <ul className="mt-2.5 space-y-0.5">
@@ -158,15 +159,15 @@ const Principal: React.FC<{ main: NonNullable<Overview['principal']>; isDark: bo
   const weekTop = week ? week.indexOf(Math.max(...week)) : -1;
   return (
     <>
-      <Block span={week ? 8 : 12} tone="white" kicker={`Lo principal: ${main.columna}`} isDark={isDark}>
+      <Block span={week ? 8 : 12} tone="white" kicker={`Lo principal: ${pretty(main.columna)}`} isDark={isDark}>
         <h3 className="text-4xl font-extrabold leading-none tracking-[-0.04em] text-pal-violet sm:text-5xl">{exact(main.total)}</h3>
-        <p className={`mt-2 text-sm ${muted(isDark)}`}>de {main.columna} en toda la planilla.</p>
+        <p className={`mt-2 text-sm ${muted(isDark)}`}>de {pretty(main.columna)} en toda la planilla.</p>
         {stats && (
           <>
             <Bars
               values={months.map(([, v]) => v)}
               tip={(i) => `${month(months[i][0])}: ${exact(months[i][1])}`}
-              label={`${main.columna} mes a mes`}
+              label={`${pretty(main.columna)} mes a mes`}
               isDark={isDark}
               className="mt-7 h-40"
               peak
@@ -190,7 +191,7 @@ const Principal: React.FC<{ main: NonNullable<Overview['principal']>; isDark: bo
           <Bars
             values={week}
             tip={(i) => `${WEEK[i]}: ${exact(week[i])} (${pct(week[i], main.total)})`}
-            label={`${main.columna} por día de la semana`}
+            label={`${pretty(main.columna)} por día de la semana`}
             isDark={isDark}
             className="mt-6 h-40"
             peak
@@ -295,7 +296,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
         <Block span={12} tone="mute" kicker="Antes de analizar" isDark={isDark}>
           <ul className="grid gap-x-10 gap-y-2 text-[15px] lg:grid-cols-2">
             {(allWarnings ? o.avisos : o.avisos.slice(0, FIRST_WARNINGS)).map((a) => (
-              <li key={a} className="flex gap-3"><span aria-hidden className="font-mono font-bold text-pal-violet">!</span><span>{a}</span></li>
+              <li key={a} className="flex gap-3"><span aria-hidden className="font-mono font-bold text-pal-violet">!</span><span>{columnsIn(a)}</span></li>
             ))}
           </ul>
           {o.avisos.length > FIRST_WARNINGS && (
@@ -389,7 +390,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
               <tbody>
                 {o.columnas.map((c) => (
                   <tr key={c.nombre}>
-                    <td className="max-w-[18rem] truncate py-1.5 pr-4 font-bold" title={c.nombre}>{c.nombre}</td>
+                    <td className="max-w-[18rem] truncate py-1.5 pr-4 font-bold" title={c.nombre}>{pretty(c.nombre)}</td>
                     <td className="py-1.5 pr-4">{KIND[c.tipo] ?? c.tipo}</td>
                     <td className="py-1.5 pr-4 text-right font-mono tabular-nums">{c.vacios > 0 ? `${num(c.vacios)} (${pct(c.vacios, o.filas)})` : '—'}</td>
                     <td className="py-1.5 text-right font-mono tabular-nums">{num(c.distintos)}</td>

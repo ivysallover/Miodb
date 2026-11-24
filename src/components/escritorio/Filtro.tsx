@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Filter, Loader2, Search, X } from 'lucide-react';
 import { desktop, num, type ActiveFilter, type Condition, type Field, type Fields } from './desktop';
+import { pretty } from '@dashboard-ia/components/charts/plainText';
 import { FOCUS, PRIMARY, field as fieldStyle, lilac, muted, slab, slabHover, soft } from './ui';
 
 /** "01/02/2025" de "2025-02-01". */
@@ -9,8 +10,8 @@ const day = (iso: string) => iso.split('-').reverse().join('/');
 
 /** Una condición en palabras. */
 const words = (c: Condition) => {
-  if ('valores' in c) return `${c.columna}: ${c.valores.length > 3 ? `${c.valores.length} valores` : c.valores.join(', ')}`;
-  return `${c.columna}: ${c.desde ? `desde ${day(c.desde)}` : ''}${c.desde && c.hasta ? ' ' : ''}${c.hasta ? `hasta ${day(c.hasta)}` : ''}`;
+  if ('valores' in c) return `${pretty(c.columna)}: ${c.valores.length > 3 ? `${c.valores.length} valores` : c.valores.join(', ')}`;
+  return `${pretty(c.columna)}: ${c.desde ? `desde ${day(c.desde)}` : ''}${c.desde && c.hasta ? ' ' : ''}${c.hasta ? `hasta ${day(c.hasta)}` : ''}`;
 };
 
 /** Lo que se está mirando, cuando no es toda la planilla: qué condiciones, cuántas filas, y cambiarlo o volver a todo. */
@@ -152,7 +153,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
               {options.map((f) => (
                 <li key={f.nombre}>
                   <button type="button" aria-current={f === open} onClick={() => setColumn(f.nombre)} className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-mio-sm px-3 text-left text-sm font-bold cursor-pointer ${FOCUS} ${f === open ? (isDark ? 'bg-white/10' : 'bg-[#f3f3f5]') : slabHover(isDark)}`}>
-                    <span className="min-w-0 truncate" title={f.nombre}>{f.nombre}</span>
+                    <span className="min-w-0 truncate" title={f.nombre}>{pretty(f.nombre)}</span>
                     {chosen(f) && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-mio-sm bg-pal-violet px-1.5 text-xs text-white">{chosen(f)}</span>}
                   </button>
                 </li>

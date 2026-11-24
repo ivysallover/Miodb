@@ -4,8 +4,25 @@
  * one place that turns them into readable Spanish for both dashboard views.
  */
 
-/** "acidity_score" → "acidity score": column names as people read them. */
-export const pretty = (s: any): string => String(s ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+import { columnName, knownColumns } from './columnNames';
+
+/**
+ * "acidity_score" → "acidity score": column names as people read them. A known column of what is on
+ * screen (`knowColumns`) gets its readable name ("cliente_id" → "Código de cliente", columnNames.ts).
+ */
+export const pretty = (s: any): string => columnName(String(s ?? '')) ?? String(s ?? '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The known columns inside a sentence, with their readable names (lower case unless they start it). */
+export const columnsIn = (s: string): string => {
+  let out = s;
+  for (const [raw, nice] of knownColumns()) {
+    if (raw === nice || !out.includes(raw)) continue;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(raw)}(?![\\p{L}\\p{N}_])`, 'gu');
+    out = out.replace(re, (_m, at: number) => (at === 0 || /^[A-ZÁÉÍÓÚ]{2}/.test(nice) ? nice : nice.charAt(0).toLowerCase() + nice.slice(1)));
+  }
+  return out;
+};
 
 // Unaccented word → the way it is written. Matched as whole words, case kept.
 const WORDS: Record<string, string> = {
@@ -24,7 +41,7 @@ const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join('|')})\\b`, 'gi');
 
 /** Readable title or sentence: no underscores, accents back, decimal comma, no stray quotes. */
 export const tidy = (s: any): string =>
-  pretty(s)
+  pretty(columnsIn(String(s ?? '')))
     .replace(WORD_RE, (m) => {
       const to = WORDS[m.toLowerCase()];
       return m[0] === m[0].toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { keepPref, readPref } from '@/utils/prefs';
+import { knowColumns } from '@dashboard-ia/components/charts/columnNames';
 import { EXTENSIONS, desktop, extension, fileName, inDesktop, isBase, type Asking, type Choosing, type Condition, type Opened, type Opening, type Pick, type Progress, type Project, type Reason, type Result, type UnionChoices, type UnionPlan } from './desktop';
 
 /** Lo que pasa con la planilla abierta. */
@@ -86,10 +87,13 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   };
 
   /** Lo que se abrió: lo último que se miró (si estaba guardado) o, la primera vez, elegir qué analizar. */
-  const arrive = (paths: string[], opening: Opening, union: UnionChoices | null = null): Phase =>
-    'listo' in opening ? ready(paths, opening.listo, union)
-    : 'consultar' in opening ? { kind: 'consultar', paths, asking: opening.consultar }
-    : { kind: 'eligiendo', paths, choosing: opening.elegir, union };
+  const arrive = (paths: string[], opening: Opening, union: UnionChoices | null = null): Phase => {
+    if ('listo' in opening) return ready(paths, opening.listo, union);
+    if ('consultar' in opening) return { kind: 'consultar', paths, asking: opening.consultar };
+    // Antes de analizar, las columnas ya se muestran con su nombre legible.
+    knowColumns(opening.elegir.columnas.map((c) => c.nombre));
+    return { kind: 'eligiendo', paths, choosing: opening.elegir, union };
+  };
 
   /**
    * Cada trabajo (leer, unir, analizar) lleva un número: si se cancela o empieza otro, lo que conteste

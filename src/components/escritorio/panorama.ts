@@ -1,4 +1,5 @@
 import type { Finding } from '@/components/dashboard/insights';
+import { columnsIn, pretty } from '@dashboard-ia/components/charts/plainText';
 import { num, type Overview, type OverviewColumn } from './desktop';
 
 /** La columna que agrega la unión de varias planillas (de qué archivo salió cada fila): no es un hallazgo. */
@@ -105,12 +106,12 @@ export function edaFindings(o: Overview): Finding[] {
   const problem = o.problemas?.[0];
   if (problem) {
     const total = o.problemas!.reduce((a, p) => a + p.filas, 0);
-    out.push({ tag: 'Para revisar', big: num(total), text: `valores fuera de lo normal en ${o.problemas!.length === 1 ? `«${problem.columna}»` : `${num(new Set(o.problemas!.map((p) => p.columna)).size)} columnas`}.`, detail: problem.texto });
+    out.push({ tag: 'Para revisar', big: num(total), text: `valores fuera de lo normal en ${o.problemas!.length === 1 ? `«${pretty(problem.columna)}»` : `${num(new Set(o.problemas!.map((p) => p.columna)).size)} columnas`}.`, detail: columnsIn(problem.texto) });
   } else if (far && far.n / Math.max(1, o.filas) >= NOTABLE_FAR) {
     out.push({
       tag: 'Para revisar',
       big: num(far.n),
-      text: `${far.n === 1 ? 'fila tiene' : 'filas tienen'} «${far.c.nombre}» muy lejos del resto.`,
+      text: `${far.n === 1 ? 'fila tiene' : 'filas tienen'} «${pretty(far.c.nombre)}» muy lejos del resto.`,
       detail: `El ${pct(far.n / o.filas)} % de la planilla: puede ser un error de carga o algo extraordinario`,
     });
   }

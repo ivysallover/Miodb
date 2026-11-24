@@ -1,4 +1,5 @@
 import { normalizeAnalysisResponse } from '@/lib/api';
+import { knowColumns } from '@dashboard-ia/components/charts/columnNames';
 
 /**
  * El puente con la app de escritorio (Tauri): los comandos de `desktop/src-tauri/src/main.rs`, lo que
@@ -193,14 +194,14 @@ export const desktop = {
   /** Cancela lo que se esté leyendo, uniendo o analizando (no se guarda nada). */
   cancel: (): Promise<void> => api().core.invoke('cancelar'),
   /** La vista general de la planilla abierta (`vista_general`). */
-  overview: (): Promise<Overview> => api().core.invoke('vista_general'),
+  overview: (): Promise<Overview> => api().core.invoke('vista_general').then((o: Overview) => (knowColumns(o.columnas.map((c) => c.nombre)), o)),
   /** Las filas de la planilla abierta donde `columna` vale alguno de `valores`, con la suma de `objetivo`. */
   rows: (columna: string, valores: string[], objetivo: string): Promise<Rows> => api().core.invoke('filas', { columna, valores, objetivo }),
   analyze: (columna: string): Promise<Opened> => api().core.invoke('analizar', { columna }),
   /** Se queda con las filas que cumplen `condiciones` (sin ninguna, toda la planilla) y analiza `columna`. */
   filter: (condiciones: Condition[], columna: string): Promise<Opened> => api().core.invoke('filtrar', { condiciones, columna }),
   /** Lo que se puede elegir de cada columna, sin ningún filtro. */
-  fields: (): Promise<Fields> => api().core.invoke('campos'),
+  fields: (): Promise<Fields> => api().core.invoke('campos').then((f: Fields) => (knowColumns(f.columnas.map((c) => c.nombre)), f)),
   /** Una tabla dinámica de lo que se está mirando. */
   pivot: (pedido: PivotRequest): Promise<PivotTable> => api().core.invoke('tabla_dinamica', { pedido }),
   /** Guarda una tabla dinámica en `path`. */

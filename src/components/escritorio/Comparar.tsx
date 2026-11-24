@@ -4,6 +4,7 @@ import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type CompareRequest, type CompareSide, type Comparison, type Fields } from './desktop';
 import { FROM_FILE } from './panorama';
 import { Leyendo, Selector, numeric, useCampos } from './Selector';
+import { pretty } from '@dashboard-ia/components/charts/plainText';
 import { muted, surface } from './ui';
 
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
@@ -134,10 +135,10 @@ export const Comparar: React.FC<{
     <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
       <Block span={12} tone="white" isDark={isDark}>
         <div className="flex flex-wrap gap-3">
-          <Selector label="Qué querés comparar" value={req.columna} options={columns.map((f) => ({ id: f.nombre, label: f.nombre }))} isDark={isDark} onChange={changeColumn} />
+          <Selector label="Qué querés comparar" value={req.columna} options={columns.map((f) => ({ id: f.nombre, label: pretty(f.nombre) }))} isDark={isDark} onChange={changeColumn} />
           <Selector label="Esto" value={req.a} options={values} isDark={isDark} onChange={(a) => set({ a })} />
           <Selector label="Contra esto" value={req.b} options={values} isDark={isDark} onChange={(b) => set({ b })} />
-          <Selector label="Medido en" value={req.objetivo} options={[{ id: '', label: 'Cantidad de filas' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: f.nombre }))]} isDark={isDark} onChange={(objetivo) => set({ objetivo })} />
+          <Selector label="Medido en" value={req.objetivo} options={[{ id: '', label: 'Cantidad de filas' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: pretty(f.nombre) }))]} isDark={isDark} onChange={(objetivo) => set({ objetivo })} />
         </div>
       </Block>
 
@@ -148,7 +149,7 @@ export const Comparar: React.FC<{
 
       {c && !error && req.a !== req.b && !(loading && (c.a.valor !== req.a || c.b.valor !== req.b)) && (
         <>
-          <Block span={12} tone="lav" kicker={`Comparando por ${c.columna}`} isDark={isDark}>
+          <Block span={12} tone="lav" kicker={`Comparando por ${pretty(c.columna)}`} isDark={isDark}>
             <h2 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl [overflow-wrap:anywhere]">{headline(c)}</h2>
           </Block>
           <Lado side={c.a} target={c.objetivo} tone="violet" isDark={isDark} />
@@ -202,7 +203,7 @@ export const Comparar: React.FC<{
                 <tbody>
                   {c.numeros.map((n) => (
                     <tr key={n.nombre}>
-                      <th scope="row" className="py-1.5 font-semibold [overflow-wrap:anywhere]">{n.nombre}</th>
+                      <th scope="row" className="py-1.5 font-semibold [overflow-wrap:anywhere]">{pretty(n.nombre)}</th>
                       <td className="py-1.5 text-right tabular-nums">{amount(n.a.promedio)}</td>
                       <td className="py-1.5 pl-3 text-right tabular-nums">{amount(n.b.promedio)}</td>
                     </tr>

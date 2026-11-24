@@ -2,6 +2,7 @@ import { ChartSchema } from '@/types/analysis';
 import { ChartBuildContext } from '../types';
 import { getPalette, getSeriesColors, isSober } from '../palettes';
 import { resolveAxisType, allValuesPositive } from '../helpers';
+import { columnName } from '../columnNames';
 import { createBaseOptions } from '../baseOptions';
 
 import { buildHorizontalBar } from './horizontalBar';
@@ -29,6 +30,9 @@ const mix = (a: string, b: string, t: number) => {
 const NAMES: Record<string, string> = { date: 'Fecha', fecha: 'Fecha', periodo: 'Período', period: 'Período', frecuencia: 'Cantidad de filas', cantidad_filas: 'Cantidad de filas' };
 const readable = (name: string) => {
   const n = String(name || '').trim();
+  // Una columna de lo que se está mirando: su nombre legible (columnNames.ts).
+  const known = columnName(n);
+  if (known) return known.length > 36 ? `${known.slice(0, 35)}…` : known;
   const spaced = n.replace(/_/g, ' ');
   const clean = NAMES[n.toLowerCase()] ?? spaced.charAt(0).toLocaleUpperCase('es') + spaced.slice(1);
   return clean.length > 36 ? `${clean.slice(0, 35)}…` : clean;

@@ -1,12 +1,14 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { compact, num, type Choosing, type Column, type Result } from './desktop';
+import { pretty } from '@dashboard-ia/components/charts/plainText';
 import { FOCUS, PAD, PRIMARY, TITLE, field, lilac, muted, slab, slabText, soft, surface } from './ui';
 
 /** Desde cuántas columnas aparece el buscador. */
 const SEARCH_FROM = 10;
 
-const matches = (query: string) => (name: string) => name.toLowerCase().includes(query.trim().toLowerCase());
+/** Una columna coincide si la búsqueda está en su nombre o en su nombre legible. */
+const matches = (query: string) => (name: string) => [name, pretty(name)].some((n) => n.toLowerCase().includes(query.trim().toLowerCase()));
 
 /** Cómo se movió una columna mes a mes, en una línea; el último mes, con la chispa lima. */
 const Sparkline: React.FC<{ values: number[] }> = ({ values }) => {
@@ -71,7 +73,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <button type="button" onClick={() => onAnalyze(picked)} disabled={!picked} className={`${PRIMARY} max-w-[24rem]`}>
-            <span className="truncate">Analizar {picked}</span> <ArrowRight className="h-5 w-5 shrink-0" aria-hidden />
+            <span className="truncate">Analizar {pretty(picked)}</span> <ArrowRight className="h-5 w-5 shrink-0" aria-hidden />
           </button>
         </div>
       </section>
@@ -97,7 +99,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
                 }`}
               >
                 <span className="flex w-full items-start justify-between gap-3">
-                  <span className="min-w-0 text-xl font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]">{c.nombre}</span>
+                  <span className="min-w-0 text-xl font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]">{pretty(c.nombre)}</span>
                   {c.nombre === best && <span className="shrink-0 rounded-mio-sm bg-pal-lime px-2.5 py-1 text-xs font-bold text-zinc-950">La que sugiere MIO</span>}
                 </span>
                 <span className="flex w-full items-end justify-between gap-4">
@@ -128,7 +130,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
                   picked === c.nombre ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'
                 }`}
               >
-                <span className="truncate">{c.nombre}</span>
+                <span className="truncate">{pretty(c.nombre)}</span>
                 <span className="font-mono text-xs font-medium opacity-70">{num(c.distintos)}</span>
               </button>
             ))}
@@ -205,7 +207,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
       >
         <span className="min-w-0">
           <span className={`block text-xs font-bold ${muted(isDark)}`}>Lo que se analiza</span>
-          <span className="block max-w-[18rem] truncate text-lg font-extrabold tracking-[-0.01em]">{current}</span>
+          <span className="block max-w-[18rem] truncate text-lg font-extrabold tracking-[-0.01em]">{pretty(current)}</span>
         </span>
         <ChevronsUpDown className="h-5 w-5 shrink-0 opacity-70" aria-hidden />
       </button>
@@ -238,7 +240,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
                         on ? `font-bold ${isDark ? 'text-[#bdb0ff]' : 'text-pal-violet-text'}` : ''
                       } ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[#f3f3f5]'}`}
                     >
-                      <span className="truncate">{name}</span>
+                      <span className="truncate">{pretty(name)}</span>
                       {on && <Check className="h-4 w-4 shrink-0" aria-hidden />}
                     </button>
                   );
