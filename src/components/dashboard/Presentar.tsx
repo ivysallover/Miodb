@@ -3,10 +3,9 @@ import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { keepPref, readPref } from '@/utils/prefs';
-import { CompetitionBlock } from './Competition';
 import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
 import { PorQue } from './PorQue';
-import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pickFeatured, tidy, type Insight } from './insights';
+import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pct, pickFeatured, tidy, type Competition, type Insight } from './insights';
 
 /**
  * "Presentar": the analysis one idea per screen, for a meeting or a call. Same model and same
@@ -28,6 +27,69 @@ const savedLength = (): Length => {
 };
 
 const NOTE_TONES: Tone[] = ['lav', 'ink', 'violet', 'mute'];
+
+/**
+ * Cómo se eligió la estimación, para una pantalla grande: a la izquierda el veredicto y el error del
+ * ganador bien grande; a la derecha la carrera, una barra gruesa por modelo que crece una detrás de otra
+ * (más corta es mejor), con la regla a superar marcada en cada una.
+ */
+const PredictSlide: React.FC<{ c: Competition; isDark: boolean }> = ({ c, isDark }) => {
+  const max = Math.max(...c.entries.map((e) => e.error), c.simple ?? 0) || 1;
+  const names = c.ganador.split(' + ');
+  const winners = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : c.ganador;
+  const best = Math.min(...c.entries.filter((e) => e.winner).map((e) => e.error));
+  const stretch = c.puntos ? `${c.tramos} tramos de ${c.puntos} ${c.unidad}` : `${c.tramos} tramos`;
+  const rule = c.simple != null ? (c.simple / max) * 100 : null;
+  return (
+    <>
+      <Block span={5} tone="violet" kicker="MIO Predict" isDark={isDark} sheet className="lg:h-full">
+        <h2 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] xl:text-6xl">Compitieron {c.entries.length} modelos.</h2>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-white/85 xl:text-xl">
+          Escondimos {stretch} de tu planilla y cada uno intentó adivinarlos. {c.shown ? `Ganó ${names.length > 1 ? 'el promedio de ' : ''}${winners}.` : 'Ninguno le ganó a repetir lo de antes.'}
+        </p>
+        {c.shown && Number.isFinite(best) && (
+          <div className="mt-auto pt-8">
+            <p className="text-7xl font-extrabold leading-none tracking-[-0.05em] text-pal-lime xl:text-8xl">{pct(best)} %</p>
+            <p className="mt-3 text-base font-bold text-white/75">de error promedio sobre lo escondido</p>
+          </div>
+        )}
+      </Block>
+      <Block span={7} tone="white" kicker="Cuánto se equivocó cada uno (más corta, mejor)" isDark={isDark} className="lg:h-full">
+        {/* El número va en su columna; el más largo ocupa el 85 % del riel, así la raya de la regla nunca queda en el borde. */}
+        <ul className="flex flex-1 flex-col justify-center gap-5 xl:gap-7">
+          {c.entries.map((e, i) => {
+            const win = e.winner && c.shown;
+            const w = Math.max(3, (e.error / max) * 85);
+            return (
+              <li key={e.nombre}>
+                <p className="flex items-center gap-2 text-base font-bold xl:text-lg">
+                  {e.nombre}
+                  {win && <span className="rounded-mio-sm bg-pal-lime px-2 py-0.5 text-xs font-extrabold text-zinc-950">ganó</span>}
+                </p>
+                <div className="mt-2 flex items-center gap-4">
+                  <div className="relative h-10 flex-1 xl:h-12">
+                    <div
+                      className={`mio-grow h-full rounded-mio-sm ${win ? 'bg-pal-violet' : isDark ? 'bg-white/25' : 'bg-zinc-300'}`}
+                      style={{ width: `${w}%`, ['--d' as string]: `${200 + i * 140}ms` }}
+                    />
+                    {rule != null && <span aria-hidden className={`absolute -inset-y-1 w-0.5 ${isDark ? 'bg-pal-lime' : 'bg-pal-ink'}`} style={{ left: `${rule * 0.85}%` }} />}
+                  </div>
+                  <span className="w-20 shrink-0 text-right text-xl font-extrabold tabular-nums tracking-[-0.02em] xl:text-2xl">{pct(e.error)} %</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {c.simple != null && (
+          <p className={`mt-5 flex items-center gap-2.5 text-sm ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>
+            <span aria-hidden className={`h-4 w-0.5 ${isDark ? 'bg-pal-lime' : 'bg-pal-ink'}`} />
+            Repetir lo de antes: {pct(c.simple)} %. Es la vara: un modelo sirve si queda antes de la raya.
+          </p>
+        )}
+      </Block>
+    </>
+  );
+};
 
 export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
   const root = useRef<HTMLDivElement>(null);
@@ -66,7 +128,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
               <MioPet2D mood="celebrando" size={132} showShadow={false} animated={true} />
             </div>
           </Block>
-          <div className="flex min-h-0 flex-col gap-2.5 sm:gap-3 lg:col-span-7 lg:h-full">
+          <div className="mio-seq flex min-h-0 flex-col gap-2.5 sm:gap-3 lg:col-span-7 lg:h-full">
             {m.findings.length > 0
               ? m.findings.map((f, i) => {
                   const strong = tones[i] === 'ink' || isDark;
@@ -105,7 +167,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
 
     // The full talk also shows how the estimate was chosen (MIO Predict).
     if (length === 'completa' && m.competition && (m.fChart || m.hasSeries)) {
-      out.push({ key: 'predict', label: 'Cómo se eligió la estimación', node: <CompetitionBlock c={m.competition} isDark={isDark} className="lg:h-full lg:overflow-y-auto" /> });
+      out.push({ key: 'predict', label: 'Cómo se eligió la estimación', node: <PredictSlide c={m.competition} isDark={isDark} /> });
     }
 
     const aIns = anomalyInsight(m);
@@ -132,7 +194,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
         node: (
           <Block span={12} tone="violet" kicker="Qué hacer ahora" isDark={isDark} className="lg:h-full">
             <h2 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl xl:text-6xl">{['Una cosa', 'Dos cosas', 'Tres cosas'][m.steps.length - 1]} para hacer con esto.</h2>
-            <ol className={`mt-8 grid flex-1 gap-2.5 sm:gap-3 ${m.steps.length === 3 ? 'lg:grid-cols-3' : m.steps.length === 2 ? 'lg:grid-cols-2' : ''}`}>
+            <ol className={`mio-seq mt-8 grid flex-1 gap-2.5 sm:gap-3 ${m.steps.length === 3 ? 'lg:grid-cols-3' : m.steps.length === 2 ? 'lg:grid-cols-2' : ''}`}>
               {m.steps.map((s, i) => {
                 const few = m.steps.length < 3;
                 return (
