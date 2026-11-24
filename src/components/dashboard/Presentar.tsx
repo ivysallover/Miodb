@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
+import { keepPref, readPref } from '@/utils/prefs';
+import { CompetitionBlock } from './Competition';
 import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
 import { PorQue } from './PorQue';
 import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pickFeatured, tidy, type Insight } from './insights';
@@ -12,12 +15,26 @@ import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pick
 
 interface Props { result: any; isDark: boolean; onClose: () => void }
 
+/**
+ * Cuánto dura: corta (lo principal y qué hacer, para cinco minutos), normal (los gráficos que más dicen)
+ * o completa (todos los gráficos, cómo se eligió la estimación y lo que hay para revisar). Se recuerda.
+ */
+type Length = 'corta' | 'normal' | 'completa';
+const LENGTHS: { id: Length; label: string }[] = [{ id: 'corta', label: 'Corta' }, { id: 'normal', label: 'Normal' }, { id: 'completa', label: 'Completa' }];
+const LENGTH_KEY = 'mio_presentar_largo';
+const savedLength = (): Length => {
+  const v = readPref(LENGTH_KEY);
+  return v === 'corta' || v === 'completa' ? v : 'normal';
+};
+
 const NOTE_TONES: Tone[] = ['lav', 'ink', 'violet', 'mute'];
 
 export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [full, setFull] = useState(false);
+  const [length, setLength] = useState<Length>(savedLength);
+  const [listing, setListing] = useState(false);
   const filename = String(result?.filename || 'Tu planilla');
 
   const slides = useMemo(() => {
@@ -77,13 +94,22 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
     const fIns = forecastInsight(m);
     if (m.fChart && fIns) out.push({ key: 'forecast', label: 'Qué viene', node: chartSlide('forecast', m.fChart, 'Qué viene', tidy(m.fChart.metadata?.title || 'Predicción'), fIns, m.fLocal ? 'Proyección simple' : 'La estimación', 'violet') });
 
-    // One screen per idea: only the charts with the most to tell make it to the talk.
-    pickFeatured(chartEntries(m)).featured.forEach((e, i) => {
-      out.push({ key: e.key, label: e.kicker, node: chartSlide(e.key, e.chart, e.kicker, e.title, e.insight, 'En una frase', NOTE_TONES[i % NOTE_TONES.length]) });
+    // One screen per idea: the short talk keeps the two charts with the most to tell, the normal one
+    // up to six, the full one every chart.
+    const entries = chartEntries(m);
+    const charts = length === 'completa' ? entries : pickFeatured(entries, length === 'corta' ? 2 : 6).featured;
+    charts.forEach((e, i) => {
+      // En el índice y arriba, el título del gráfico: varios comparten tipo ("Comparación") y no se distinguirían.
+      out.push({ key: e.key, label: e.title || e.kicker, node: chartSlide(e.key, e.chart, e.kicker, e.title, e.insight, 'En una frase', NOTE_TONES[i % NOTE_TONES.length]) });
     });
 
+    // The full talk also shows how the estimate was chosen (MIO Predict).
+    if (length === 'completa' && m.competition && (m.fChart || m.hasSeries)) {
+      out.push({ key: 'predict', label: 'Cómo se eligió la estimación', node: <CompetitionBlock c={m.competition} isDark={isDark} className="lg:h-full lg:overflow-y-auto" /> });
+    }
+
     const aIns = anomalyInsight(m);
-    if (m.aChart && aIns && m.oddCount > 0) {
+    if (length !== 'corta' && m.aChart && aIns && m.oddCount > 0) {
       out.push({
         key: 'anomalies',
         label: 'Para revisar',
@@ -125,9 +151,20 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       });
     }
     return out;
-  }, [result, isDark, filename]);
+  }, [result, isDark, filename, length]);
 
   const last = slides.length - 1;
+  // Al cambiar el largo, se sigue en la misma pantalla si quedó; si no, en la más cercana.
+  const current = useRef('cover');
+  const choose = (l: Length) => {
+    keepPref(LENGTH_KEY, l);
+    setLength(l);
+  };
+  useEffect(() => {
+    const i = slides.findIndex((x) => x.key === current.current);
+    setAt((a) => (i >= 0 ? i : Math.min(a, slides.length - 1)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slides]);
   const go = useCallback((d: number) => setAt((i) => Math.max(0, Math.min(last, i + d))), [last]);
 
   const toggleFull = useCallback(() => {
@@ -146,6 +183,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       else if (e.key === 'Home') setAt(0);
       else if (e.key === 'End') setAt(last);
       else if (e.key === 'f' || e.key === 'F') toggleFull();
+      else if (e.key === 'Escape' && listing) setListing(false);
       else if (e.key === 'Escape' && !document.fullscreenElement) onClose();
     };
     const onFull = () => setFull(!!document.fullscreenElement);
@@ -159,7 +197,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       document.body.style.overflow = prev;
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     };
-  }, [go, last, onClose, toggleFull]);
+  }, [go, last, onClose, toggleFull, listing]);
 
   // A finger swipe moves between slides, unless it starts on a chart (charts pan with the finger).
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -176,10 +214,11 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
   };
 
-  const ctl = `min-h-[40px] rounded-mio-sm px-4 font-mono text-xs font-bold transition-colors duration-200 cursor-pointer disabled:cursor-default disabled:opacity-30 ${
+  const ctl = `min-h-[40px] rounded-mio-sm px-4 text-sm font-bold transition-colors duration-200 cursor-pointer disabled:cursor-default disabled:opacity-30 ${
     isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-white text-zinc-900 hover:bg-pal-soft'
   }`;
-  const slide = slides[at];
+  const slide = slides[Math.min(at, last)];
+  current.current = slide.key;
 
   return createPortal(
     <div
@@ -191,20 +230,55 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       onTouchEnd={onTouchEnd}
       className={`fixed inset-0 z-[80] flex flex-col ${isDark ? 'dark bg-[#07070a] text-zinc-100' : 'bg-[#f3f3f5] text-zinc-950'}`}
     >
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-3 sm:px-6">
-        <div className="flex min-w-0 items-baseline gap-3">
+      <header className="relative flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="flex items-baseline gap-1.5 font-mono text-sm font-bold">MIO<span className="h-1.5 w-1.5 rounded-full bg-pal-lime" /></span>
-          <span className={`truncate text-xs font-bold ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{slide.label}</span>
+          {/* El índice: todas las pantallas, para saltar a cualquiera. */}
+          <button type="button" onClick={() => setListing(!listing)} aria-expanded={listing} className={`${ctl} inline-flex min-w-0 items-center gap-1.5`}>
+            <span className="truncate">{slide.label}</span>
+            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${listing ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div role="radiogroup" aria-label="Largo de la presentación" className={`mr-2 hidden gap-1 rounded-mio p-1 md:flex ${isDark ? 'bg-white/[0.06]' : 'bg-zinc-950/[0.06]'}`}>
+            {LENGTHS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={length === l.id}
+                onClick={() => choose(l.id)}
+                className={`min-h-[32px] rounded-mio-sm px-3 text-[13px] font-bold transition-colors duration-150 cursor-pointer ${length === l.id ? 'bg-pal-violet text-white' : isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-white'}`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
           <span className="mr-1 font-mono text-xs font-bold tabular-nums" aria-live="polite">
-            {String(at + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+            {String(Math.min(at, last) + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
           </span>
           <button type="button" className={ctl} onClick={() => go(-1)} disabled={at === 0} aria-label="Anterior">←</button>
-          <button type="button" className={`${ctl} !bg-pal-violet !text-white hover:!bg-pal-violet-strong`} onClick={() => go(1)} disabled={at === last} aria-label="Siguiente">→</button>
+          <button type="button" className={`${ctl} !bg-pal-violet !text-white hover:!bg-pal-violet-strong`} onClick={() => go(1)} disabled={at >= last} aria-label="Siguiente">→</button>
           <button type="button" className={`${ctl} hidden sm:block`} onClick={toggleFull}>{full ? 'Salir de pantalla completa' : 'Pantalla completa'}</button>
           <button type="button" className={ctl} onClick={onClose}>Cerrar</button>
         </div>
+        {listing && (
+          <ol className={`absolute left-4 top-full z-10 mt-1 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-mio p-1.5 sm:left-6 ${isDark ? 'bg-pal-surface-dark' : 'bg-white'}`}>
+            {slides.map((x, i) => (
+              <li key={x.key}>
+                <button
+                  type="button"
+                  onClick={() => { setAt(i); setListing(false); }}
+                  aria-current={i === at ? 'true' : undefined}
+                  className={`flex min-h-[40px] w-full items-center gap-3 rounded-mio-sm px-3 text-left text-sm font-bold transition-colors duration-150 cursor-pointer ${i === at ? 'bg-pal-violet text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[#f3f3f5]'}`}
+                >
+                  <span className="w-5 shrink-0 font-mono text-xs tabular-nums opacity-70">{i + 1}</span>
+                  <span className="truncate">{x.label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
       </header>
 
       <div key={slide.key} className="mio-slide grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-y-auto px-4 pb-4 sm:gap-3 sm:px-6 lg:grid-cols-12 lg:grid-rows-1 lg:overflow-hidden">
