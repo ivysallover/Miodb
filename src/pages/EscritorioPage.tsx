@@ -60,6 +60,7 @@ import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
 import { useSaving } from '@/components/escritorio/useSaving';
 import { useTheme } from '@/components/escritorio/useTheme';
+import { ChartsOnDemand } from '@dashboard-ia/components/charts/onDemand';
 import { installBridge, viaBridge } from '@/components/escritorio/puente';
 
 // En desarrollo, con `?puente`: la app desde un navegador común (ver `puente.ts`).
@@ -79,6 +80,22 @@ export const EscritorioPage: React.FC = () => {
   const prefs = usePreferences();
   const { account, accept, accepting, error, leave, recheck } = useAccount('escritorio');
   const { isDark } = theme;
+
+  // Mientras usás otra app, las animaciones que se repiten (el MIO bot, los indicadores) se pausan y no
+  // gastan: al volver siguen donde estaban. Es un atributo y no una clase para no despertar a quienes
+  // miran las clases de <html> (el tema y la paleta).
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => (document.hasFocus() ? delete root.dataset.quieta : (root.dataset.quieta = ''));
+    sync();
+    window.addEventListener('focus', sync);
+    window.addEventListener('blur', sync);
+    return () => {
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('blur', sync);
+      delete root.dataset.quieta;
+    };
+  }, []);
 
   // Lo que falle en la pantalla también queda en el registro de esta compu (lo de Rust ya va solo).
   useEffect(() => {
@@ -357,7 +374,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   };
 
   return (
-    <>
+    <ChartsOnDemand.Provider value>
       <div id="escritorio" className="flex w-full gap-3 p-3">
         <Menu section={section} phase={phase} busy={d.busy} isDark={isDark} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
@@ -410,7 +427,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           <p className="text-2xl font-extrabold tracking-[-0.03em] text-zinc-950">Preparando el PDF…</p>
         </div>
       )}
-    </>
+    </ChartsOnDemand.Provider>
   );
 };
 

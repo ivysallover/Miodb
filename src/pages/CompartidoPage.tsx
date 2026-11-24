@@ -4,6 +4,7 @@ import { ResultadoMejorado } from '@/components/dashboard/ResultadoMejorado';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { openShare, type Share } from '@/lib/compartir';
+import { ChartsOnDemand } from '@dashboard-ia/components/charts/onDemand';
 import { applyPalette } from '@/lib/sobrias';
 
 const Presentar = lazy(() => import('@/components/dashboard/Presentar'));
@@ -106,7 +107,9 @@ export const CompartidoPage: React.FC<{
         </div>
       </header>
 
-      <ResultadoMejorado result={result} isDark={isDark} />
+      <ChartsOnDemand.Provider value>
+        <ResultadoMejorado result={result} isDark={isDark} />
+      </ChartsOnDemand.Provider>
 
       <footer className="flex flex-col gap-5 rounded-mio bg-pal-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <p className="max-w-2xl text-[15px] leading-relaxed text-white/85">

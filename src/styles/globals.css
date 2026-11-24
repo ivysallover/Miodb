@@ -566,3 +566,10 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   html.print-informe .mio-informe { position: static; width: auto; }
 
 }
+
+/* La app de escritorio sin foco (`data-quieta`, EscritorioPage): las animaciones se pausan donde están. */
+html[data-quieta] *,
+html[data-quieta] *::before,
+html[data-quieta] *::after {
+  animation-play-state: paused !important;
+}

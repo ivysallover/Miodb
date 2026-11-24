@@ -15,6 +15,10 @@ interface ShaderCanvasProps {
   /** Fades the field in from the left between these fractions of the width (keeps copy readable). */
   fade?: [number, number];
   className?: string;
+  /** Frame-rate cap (a slow field does not need the screen's full refresh rate). */
+  fps?: number;
+  /** Also pause while the window is not focused. */
+  focus?: boolean;
 }
 
 const toValue = (v: ShaderUniformValue) => (typeof v === 'string' ? new THREE.Color(v) : v);
@@ -28,6 +32,8 @@ export const ShaderCanvas: React.FC<ShaderCanvasProps> = ({
   uniforms = {},
   fade,
   className = '',
+  fps,
+  focus = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const uniformsRef = useRef<Record<string, THREE.IUniform>>({});
@@ -90,7 +96,7 @@ export const ShaderCanvas: React.FC<ShaderCanvasProps> = ({
       stop = startGatedLoop(container, (_dt, elapsed) => {
         shaderUniforms.uTime.value = elapsed;
         renderer.render(scene, camera);
-      });
+      }, '120px', { fps, focus });
     }
 
     return () => {

@@ -130,10 +130,13 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
       last = now;
       draw(now);
     };
-    /** Anda si se mueve, la ventana se ve y no hay que quedarse quieto; si no, queda el último cuadro. */
+    /**
+     * Anda si se mueve, la ventana se ve y está al frente, y no hay que quedarse quieto; si no, queda el
+     * último cuadro (mientras usás otra app el fondo no gasta nada).
+     */
     const play = () => {
       cancelAnimationFrame(frame);
-      if (moves && !document.hidden && !isStill()) frame = requestAnimationFrame(loop);
+      if (moves && !document.hidden && document.hasFocus() && !isStill()) frame = requestAnimationFrame(loop);
     };
 
     redraw.current = () => draw(performance.now());
@@ -141,6 +144,8 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
     play();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', play);
+    window.addEventListener('focus', play);
+    window.addEventListener('blur', play);
     // Se vuelve a mirar si hay que quedarse quieto cuando cambia lo que se eligió en Ajustes.
     const watch = new MutationObserver(play);
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -148,6 +153,8 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', play);
+      window.removeEventListener('focus', play);
+      window.removeEventListener('blur', play);
       watch.disconnect();
       redraw.current = () => undefined;
       gl.deleteProgram(p.program);

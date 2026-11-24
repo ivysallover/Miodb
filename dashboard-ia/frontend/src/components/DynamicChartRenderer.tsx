@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import ReactECharts from 'echarts-for-react/lib/core';
 import { echarts } from '../lib/echartsCore';
 import { neoBrutalistTheme } from '../lib/echartsNeoBrutalistTheme';
@@ -9,6 +9,7 @@ import { normalizeChartPayload } from './charts/normalizer';
 import { prepareSafeDataset } from './charts/helpers';
 import { buildChartOptions } from './charts/builders';
 import { currentSobria, isSober } from './charts/palettes';
+import { ChartsOnDemand } from './charts/onDemand';
 
 echarts.registerTheme('neo-brutalist', neoBrutalistTheme);
 
@@ -17,6 +18,7 @@ export { normalizeChartPayload };
 
 /** En una hoja A4 son unos 300 puntos por pulgada. */
 const PAPER_RATIO = 3;
+
 
 interface DynamicChartRendererProps {
   payload: ChartSchema;
@@ -34,6 +36,15 @@ export default function DynamicChartRenderer({
 }: DynamicChartRendererProps) {
   const echartsRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const onDemand = useContext(ChartsOnDemand) && !forPaper;
+  const [seen, setSeen] = useState(!onDemand);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (seen || !el) return;
+    const obs = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: '600px 0px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [seen]);
   const [isColorblind, setIsColorblind] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   /** La paleta sobria en uso ('' = los colores de MIO): cambiarla vuelve a armar el gráfico. */
@@ -198,7 +209,7 @@ export default function DynamicChartRenderer({
         {payload.metadata?.insightSubtitle || ''}. Compatible con lectores de
         pantalla y modo de alto contraste.
       </span>
-      <ReactECharts
+      {seen && <ReactECharts
         echarts={echarts}
         ref={echartsRef}
         option={options}
@@ -208,7 +219,7 @@ export default function DynamicChartRenderer({
         style={{ height: '100%', minHeight: minH, width: '100%' }}
         opts={{ renderer: 'canvas', devicePixelRatio: forPaper ? PAPER_RATIO : Math.min(window.devicePixelRatio, 1.5) }}
         onChartReady={handleChartReady}
-      />
+      />}
     </div>
   );
 }

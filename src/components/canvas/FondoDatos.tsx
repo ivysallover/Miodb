@@ -35,7 +35,8 @@ export const FondoDatos: React.FC<{ kind: FondoDatosKind; isDark: boolean }> = (
   const values = useMemo(() => uniforms(tintas), [uniforms, tintas]);
   return (
     <Suspense fallback={null}>
-      <ShaderCanvas fragment={fragment} uniforms={values} />
+      {/* Se mueven lento: con 30 cuadros alcanza, y se paran mientras usás otra app. */}
+      <ShaderCanvas fragment={fragment} uniforms={values} fps={30} focus />
     </Suspense>
   );
 };
