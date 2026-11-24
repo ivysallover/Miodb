@@ -32,29 +32,35 @@ es una variable `--pal-*` que la paleta elegida reemplaza.
 
 ### Cómo se arma una paleta (teoría de color aplicada)
 
-- **Claridad fija por papel.** Cada superficie tiene la misma claridad en todas las paletas, medida en OKLCH
-  (la claridad como la ve el ojo, no la de RGB). La escalera de planos es la de MIO:
+**Regla 60-30-10, con todos los colores de la paleta:**
 
-  | Papel | Claridad OKLCH |
-  |---|---|
-  | `ink` (lo más oscuro) | 0,15 |
-  | `surface-dark` (el bloque en oscuro) | 0,185 |
-  | `night-4` (el menú, la losa) | 0,20 |
-  | `night-2` · `night` (bloques oscuros tintados) | 0,255 · 0,30 |
-  | `soft-5…soft-3` (bloques suaves) | 0,88 → 0,95 |
-  | `well` (control hundido en claro) | 0,947 |
+- **60 % base neutra:** la página, el menú, el bloque blanco (claro) u obsidiana (oscuro). Apenas teñida del
+  acento, casi sin color, para que los bloques de color resalten encima.
+- **30 % bloques de color, uno por papel y cada uno de un color distinto de la paleta:**
 
-  Por eso al cambiar de paleta la jerarquía (qué está arriba de qué) no cambia: solo el tono.
-- **Tono de la paleta, poca saturación.** Las superficies toman el tono (hue) de un color de la paleta con
-  saturación baja (croma 0,012–0,05): sobrias pero no grises. Nunca más saturadas que su color de origen
-  (el Grafito sigue siendo gris).
-- **Dos familias de tono, como el violeta y el lila de MIO.** Lo estructural (tinta, bloque, menú, control)
-  sale del **acento**; los bloques suaves y los oscuros tintados (`night`, `soft`), del **segundo color**; los
-  neutros (`mute`, `night-3/5`), del **tercero**. Así dos bloques vecinos de distinto papel no son del mismo
-  color y la pantalla no se hace repetitiva.
-- **La chispa** (`lime`, o el color 1 aclarado en una sobria) es el único color saturado y brillante: va donde
-  está el número que importa, nada más.
-- Todo esto vive en `src/lib/sobrias.ts` (`ACCENTS` y `SURFACES`) y lo vigila `src/test/sobrias.test.ts`.
+  | Papel (`Tone` en `blocks.tsx`, `lilac` en `ui.ts`) | Color de la paleta | Claro (texto oscuro) | Oscuro (texto blanco) |
+  |---|---|---|---|
+  | `violet` (el principal) | acento (0) | tal cual | tal cual |
+  | `lav` | color 2 | `soft` · claridad 0,88 | `night` · 0,40 |
+  | `mute` | color 3 | `mute` · 0,90 | `night-3` · 0,38 |
+  | ayuda / guía (`lilac`) | color 4 | `soft-2` · 0,90 | `night-2` · 0,38 |
+  | `ink` | color 5 (el oscuro de la paleta) | `ink` · 0,20 | negro |
+
+  Cada color va en su **subtono un poco más claro** (modo claro) o **un poco más oscuro** (modo oscuro), no
+  en su tono crudo ni casi negro.
+- **10 % chispa:** el color 1, aclarado (`lime`). Solo el número que importa.
+
+**Lo que se aprendió (no repetir):**
+
+- Bloques oscuros de color a claridad 0,20: un verde, un azul y un terracota vecinos se vuelven barro. A 0,38–0,40 se
+  ve cada color y el texto blanco sigue pasando el contraste.
+- Todo del mismo tono (monocromo) se ve plano. La variedad sale de usar los distintos colores de la paleta.
+- La claridad de cada papel es la misma en todas las paletas (medida en OKLCH, como la ve el ojo): al cambiar de
+  paleta cambia el color, no la jerarquía.
+- En modo oscuro, los colores de los gráficos de una paleta sobria suben a claridad 0,70 (`atLeast` en
+  `charts/oklch.ts`): pensados para fondo claro, sobre oscuro casi no se ven.
+
+Todo esto vive en `src/lib/sobrias.ts` (`ACCENTS`, `SURFACES`) y lo vigila `src/test/sobrias.test.ts`.
 
 Los papeles de cada color (los mismos en todas las paletas):
 

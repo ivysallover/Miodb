@@ -1,4 +1,8 @@
 import { PaletteTheme } from './types';
+import { atLeast } from './oklch';
+
+/** En modo oscuro, los colores de una paleta sobria (apagados, pensados para fondo claro) suben a esta claridad para leerse. */
+const DARK_MIN_L = 0.7;
 
 const DARK_ADAPTIVE = {
   text: '#f4f4f5',
@@ -68,19 +72,20 @@ export const currentSobria = (): Sobria => {
 };
 
 /** La paleta sobria elegida, con los nombres de color que usan los gráficos. */
-const soberColors = (): Colors => {
+const soberSeries = (isDark: boolean): string[] => SOBRIAS[currentSobria()].series.map((c) => (isDark ? atLeast(c, DARK_MIN_L) : c));
+const soberColors = (isDark: boolean): Colors => {
   const p = SOBRIAS[currentSobria()];
-  const [violet, amber, emerald, purple, teal, black] = p.series;
-  return { violet, lime: teal, black, red: p.rojo, teal, emerald, amber, purple, bg: '#fafafb' };
+  const [violet, amber, emerald, purple, teal, black] = soberSeries(isDark);
+  return { violet, lime: teal, black, red: isDark ? atLeast(p.rojo, 0.66) : p.rojo, teal, emerald, amber, purple, bg: '#fafafb' };
 };
 
 export function getPalette(isColorblind: boolean, isDark = false): PaletteTheme {
   const adaptive = isDark ? DARK_ADAPTIVE : LIGHT_ADAPTIVE;
   if (isColorblind) return { ...COLORBLIND_PALETTE, ...adaptive };
-  return { ...(isSober() ? soberColors() : DEFAULT_PALETTE), ...adaptive };
+  return { ...(isSober() ? soberColors(isDark) : DEFAULT_PALETTE), ...adaptive };
 }
 
-export function getSeriesColors(isColorblind: boolean): string[] {
+export function getSeriesColors(isColorblind: boolean, isDark = false): string[] {
   return isColorblind
     ? [
         COLORBLIND_PALETTE.violet,
@@ -92,7 +97,7 @@ export function getSeriesColors(isColorblind: boolean): string[] {
         COLORBLIND_PALETTE.black,
       ]
     : (() => {
-        if (isSober()) return [...SOBRIAS[currentSobria()].series];
+        if (isSober()) return soberSeries(isDark);
         const p = DEFAULT_PALETTE;
         return [p.violet, p.teal, p.amber, p.emerald, p.purple, p.black];
       })();
