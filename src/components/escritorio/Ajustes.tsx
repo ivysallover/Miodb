@@ -8,13 +8,13 @@ import { Segmented } from './Segmented';
 import { desktop, size } from './desktop';
 import { ZOOMS, type Brand, type Motion, type OnOpen, type Palette, type Sobria, type Zoom } from './usePreferences';
 import type { ThemeMode } from './useTheme';
-import { DANGER, LINK, field, muted, soft, surface } from './ui';
+import { DANGER, HEADING, PAD, TITLE, field, muted, soft, surface } from './ui';
 
 /** Un grupo de ajustes: su nombre a la izquierda y sus ajustes a la derecha, en un solo bloque. */
 const Group: React.FC<{ title: string; text: string; isDark: boolean; children: React.ReactNode }> = ({ title, text, isDark, children }) => (
-  <section className={`grid grid-cols-1 gap-6 rounded-mio p-6 sm:p-8 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10 ${surface(isDark)}`}>
+  <section className={`grid grid-cols-1 gap-6 rounded-mio ${PAD.normal} lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10 ${surface(isDark)}`}>
     <div>
-      <h2 className="text-xl font-extrabold tracking-[-0.02em]">{title}</h2>
+      <h2 className={HEADING}>{title}</h2>
       <p className={`mt-1.5 text-[14px] leading-relaxed ${muted(isDark)}`}>{text}</p>
     </div>
     <div className="space-y-7">{children}</div>
@@ -82,9 +82,12 @@ export const Ajustes: React.FC<{
 
   return (
     <div className="space-y-2.5 sm:space-y-3">
-      <h1 className={`rounded-mio p-6 text-4xl font-extrabold tracking-[-0.04em] sm:px-8 ${surface(isDark)}`}>Ajustes</h1>
+      <header className={`flex flex-col gap-2 rounded-mio ${PAD.normal} sm:flex-row sm:items-end sm:justify-between sm:gap-8 ${surface(isDark)}`}>
+        <h1 className={TITLE}>Ajustes</h1>
+        <p className={`text-[14px] ${muted(isDark)}`}>Cada cambio se guarda al tocarlo, en esta compu.</p>
+      </header>
 
-      <Group title="Apariencia" text="Cómo se ve la app. Se guarda en esta compu." isDark={isDark}>
+      <Group title="Apariencia" text="Cómo se ve la app." isDark={isDark}>
         <Setting title="Tema" text="Como la compu sigue el modo claro u oscuro del sistema." isDark={isDark}>
           <Segmented
             label="Tema"
@@ -179,7 +182,7 @@ export const Ajustes: React.FC<{
             <button type="button" onClick={p.onTour} className={soft(isDark)}>
               <Play className="h-4 w-4" aria-hidden /> Hacer el recorrido
             </button>
-            <button type="button" onClick={p.onGuide} className={LINK}>
+            <button type="button" onClick={p.onGuide} className={soft(isDark)}>
               <BookOpen className="h-4 w-4" aria-hidden /> Guía y atajos
             </button>
           </span>

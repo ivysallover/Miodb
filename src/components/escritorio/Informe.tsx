@@ -54,7 +54,7 @@ export const ResumenImpreso: React.FC<{ summary: Summary; brand: Brand }> = ({ s
         <ol className="mt-3 space-y-3">
           {s.steps.map((st, i) => (
             <li key={st.title} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pal-lime text-sm font-extrabold">{i + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-mio-sm bg-pal-lime text-sm font-extrabold">{i + 1}</span>
               <p className="text-[15px] leading-snug">
                 <strong className="font-bold">{st.title}.</strong> {st.text}
               </p>

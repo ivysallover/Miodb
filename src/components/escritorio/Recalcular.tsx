@@ -2,7 +2,7 @@ import React from 'react';
 import { Database, RefreshCw } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { num, type Asking } from './desktop';
-import { PRIMARY, lilac, muted, slab, slabText, soft } from './ui';
+import { PRIMARY, TITLE, lilac, muted, slab, slabText, soft } from './ui';
 
 const when = (secs: number) => new Date(secs * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -31,7 +31,7 @@ export const Desactualizado: React.FC<{ busy: boolean; isDark: boolean; onRecalc
 export const Consultar: React.FC<{ asking: Asking; isDark: boolean; onQuery: () => void; onBack: () => void }> = ({ asking, isDark, onQuery, onBack }) => (
   <section className={`grid grid-cols-1 items-center gap-8 rounded-mio p-7 sm:p-10 lg:grid-cols-[1fr_auto] ${slab(isDark)}`}>
     <div className="min-w-0">
-      <h1 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-5xl">{asking.nombre}</h1>
+      <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{asking.nombre}</h1>
       <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
         La última consulta fue el {when(asking.desde)}: {num(asking.filas)} filas, analizando «{asking.columna}». De la base no se guarda ninguna fila, así que para verlo hay que consultarla de nuevo; con una base grande puede tardar mucho. Después te digo qué cambió desde esa vez.
       </p>

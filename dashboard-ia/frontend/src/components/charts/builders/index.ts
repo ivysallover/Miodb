@@ -22,11 +22,15 @@ const mix = (a: string, b: string, t: number) => {
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 };
 
-/** Un nombre de columna para leer: sin guiones bajos y en castellano si es una de las que pone el motor. */
-const NAMES: Record<string, string> = { date: 'Fecha', fecha: 'Fecha', frecuencia: 'Cantidad de filas', cantidad_filas: 'Cantidad de filas' };
+/**
+ * Un nombre de columna para leer: sin guiones bajos, con mayúscula al principio y en castellano si es una
+ * de las que pone el motor ("periodo" → "Período").
+ */
+const NAMES: Record<string, string> = { date: 'Fecha', fecha: 'Fecha', periodo: 'Período', period: 'Período', frecuencia: 'Cantidad de filas', cantidad_filas: 'Cantidad de filas' };
 const readable = (name: string) => {
   const n = String(name || '').trim();
-  const clean = NAMES[n.toLowerCase()] ?? n.replace(/_/g, ' ');
+  const spaced = n.replace(/_/g, ' ');
+  const clean = NAMES[n.toLowerCase()] ?? spaced.charAt(0).toLocaleUpperCase('es') + spaced.slice(1);
   return clean.length > 36 ? `${clean.slice(0, 35)}…` : clean;
 };
 

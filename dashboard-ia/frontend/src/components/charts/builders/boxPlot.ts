@@ -1,5 +1,5 @@
 import { ChartBuildContext } from '../types';
-import { fmtNum, truncate } from '../helpers';
+import { ceilNice, fmtNum, floorNice, truncate } from '../helpers';
 
 export function buildBoxPlot(baseOptions: any, ctx: ChartBuildContext) {
   const { dataset, palette } = ctx;
@@ -73,8 +73,8 @@ export function buildBoxPlot(baseOptions: any, ctx: ChartBuildContext) {
     const pad = range * 0.22;
     baseOptions.yAxis = {
       type: 'value',
-      min: Math.max(0, Math.floor(boxYMin - pad)),
-      max: Math.ceil(boxYMax + pad * 1.5),
+      min: Math.max(0, floorNice(boxYMin - pad, range + pad * 2.5)),
+      max: ceilNice(boxYMax + pad * 1.5, range + pad * 2.5),
       axisLine: { lineStyle: { color: palette.border, width: 2 } },
       splitLine: { lineStyle: { color: palette.splitLine, type: 'dashed' } },
       axisLabel: { fontWeight: 600, fontSize: 11, color: palette.text, formatter: valueAxisFormatter },

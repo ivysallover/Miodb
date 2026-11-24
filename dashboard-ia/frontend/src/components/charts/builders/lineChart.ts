@@ -1,5 +1,5 @@
 import { ChartBuildContext } from '../types';
-import { fmtNum } from '../helpers';
+import { ceilNice, floorNice, fmtNum } from '../helpers';
 
 export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolean {
   const { dataset, payload, palette, seriesColors } = ctx;
@@ -34,16 +34,16 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
       const pad = Math.max(range * 2.5, meanVal * 0.18);
       baseOptions.yAxis = {
         ...baseOptions.yAxis,
-        min: (val: any) => Math.max(0, Math.floor((val.min - pad) * 10) / 10),
-        max: (val: any) => Math.ceil((val.max + pad) * 10) / 10,
+        min: (val: any) => Math.max(0, floorNice(val.min - pad, val.max - val.min + 2 * pad)),
+        max: (val: any) => ceilNice(val.max + pad, val.max - val.min + 2 * pad),
         scale: true,
       };
     } else {
       const pad = Math.max(range * 0.12, 1);
       baseOptions.yAxis = {
         ...baseOptions.yAxis,
-        min: (val: any) => Math.max(minVal >= 0 ? 0 : -Infinity, Math.floor((val.min - pad) * 10) / 10),
-        max: (val: any) => Math.ceil((val.max + pad) * 10) / 10,
+        min: (val: any) => Math.max(minVal >= 0 ? 0 : -Infinity, floorNice(val.min - pad, val.max - val.min + 2 * pad)),
+        max: (val: any) => ceilNice(val.max + pad, val.max - val.min + 2 * pad),
         scale: true,
       };
     }

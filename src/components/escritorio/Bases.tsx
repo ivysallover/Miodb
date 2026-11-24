@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Database, KeyRound, Loader2, Lock, LockOpen, Pencil, Play, Plus, Search, Table2, Trash2 } from 'lucide-react';
 import { Segmented } from './Segmented';
 import { desktop, num, type BaseTable, type Connection, type Pick } from './desktop';
-import { DANGER, FOCUS, PRIMARY, field, muted, slab, slabText, soft, surface } from './ui';
+import { DANGER, FOCUS, HEADING, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
 
 const ENGINES = [
   { id: 'postgres' as const, label: 'PostgreSQL', port: 5432 },
@@ -39,7 +39,7 @@ export const Bases: React.FC<{ isDark: boolean; onOpen: (id: string, pick: Pick,
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:gap-3 xl:grid-cols-12">
       <section className={`flex flex-col rounded-mio p-6 sm:p-8 xl:col-span-4 ${slab(isDark)}`}>
-        <h1 className="text-4xl font-extrabold leading-[1] tracking-[-0.04em]">Tus bases.</h1>
+        <h1 className={TITLE}>Tus bases.</h1>
         <p className={`mt-3 text-[15px] leading-relaxed ${slabText(isDark)}`}>
           MIO solo lee: cada consulta corre en modo de solo lectura y la base rechaza cualquier cambio. No se guarda ninguna fila: se consulta cada vez que la abrís, y solo queda un resumen (totales por período) para decirte qué cambió.
         </p>
@@ -122,7 +122,7 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
   const label = 'mb-1.5 block text-sm font-bold';
   return (
     <form onSubmit={(e) => { e.preventDefault(); act('guardar'); }}>
-      <h2 className="text-2xl font-extrabold tracking-[-0.03em]">{editing ? `Editar ${draft.nombre}` : 'Conectar una base.'}</h2>
+      <h2 className={HEADING}>{editing ? `Editar ${draft.nombre}` : 'Conectar una base.'}</h2>
       <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${muted(isDark)}`}>
         Conviene usar un usuario que solo pueda leer. La contraseña se guarda en el llavero de tu compu, no en un archivo ni en tu cuenta de MIO.
       </p>
@@ -218,7 +218,7 @@ const Elegir: React.FC<{ c: Saved; isDark: boolean; onEdit: () => void; onOpen: 
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-2xl font-extrabold tracking-[-0.03em]">{c.nombre}</h2>
+          <h2 className={`truncate ${HEADING}`}>{c.nombre}</h2>
           <p className={`mt-1 text-sm ${muted(isDark)}`}>
             {ENGINES.find((e) => e.id === c.motor)?.label} · {c.usuario}@{c.servidor} · trae hasta {num(c.tope)} filas
           </p>
@@ -259,7 +259,7 @@ const Elegir: React.FC<{ c: Saved; isDark: boolean; onEdit: () => void; onOpen: 
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="truncate font-bold">{name}</span>
-                          {t.vista && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${isDark ? 'bg-white/[0.1]' : 'bg-pal-mute'}`}>vista</span>}
+                          {t.vista && <span className={`shrink-0 rounded-mio-sm px-2 py-0.5 text-[11px] font-bold ${isDark ? 'bg-white/[0.1]' : 'bg-pal-mute'}`}>vista</span>}
                         </span>
                         <span className={`font-mono text-[13px] tabular-nums ${big ? 'text-pal-violet' : muted(isDark)}`} title={big ? `Trae las primeras ${num(c.tope)}` : undefined}>
                           {t.filas == null ? '' : `~${num(t.filas)} filas${big ? ' · más que el tope' : ''}`}

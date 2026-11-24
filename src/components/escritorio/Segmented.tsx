@@ -20,7 +20,7 @@ export function Segmented<T extends string | number>({ label, group, value, opti
   nowrap?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex ${nowrap ? 'flex-nowrap' : 'flex-wrap'} gap-1 rounded-full ${bare ? '' : `p-1 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex ${nowrap ? 'flex-nowrap' : 'flex-wrap'} gap-1 ${bare ? 'rounded-mio-sm' : `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}`}>
       {options.map(({ id, label: text, icon: Icon }) => (
         <button
           key={String(id)}
@@ -28,7 +28,7 @@ export function Segmented<T extends string | number>({ label, group, value, opti
           role="radio"
           aria-checked={value === id}
           onClick={(e) => onChange(id, e)}
-          className={`relative isolate inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${value === id ? 'text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-white'}`}
+          className={`relative isolate inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-mio-sm px-4 text-sm font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${value === id ? 'text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-white'}`}
         >
           {value === id && <ActivePill group={group} />}
           {Icon && <Icon className="h-4 w-4" aria-hidden />}

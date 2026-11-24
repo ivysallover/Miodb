@@ -34,7 +34,7 @@ export const Aviso: React.FC<{ notice: Notice; isDark: boolean; onClose: () => v
           <FolderSearch className="h-4 w-4" aria-hidden /> Mostrar
         </button>
       )}
-      <button type="button" onClick={onClose} aria-label="Cerrar el aviso" className={`rounded-full p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+      <button type="button" onClick={onClose} aria-label="Cerrar el aviso" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
         <X className="h-4 w-4" aria-hidden />
       </button>
     </motion.div>

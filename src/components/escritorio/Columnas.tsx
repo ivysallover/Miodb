@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { compact, num, type Choosing, type Column, type Result } from './desktop';
-import { FOCUS, PRIMARY, field, lilac, muted, slab, slabText, soft, surface } from './ui';
+import { FOCUS, PAD, PRIMARY, TITLE, field, lilac, muted, slab, slabText, soft, surface } from './ui';
 
 /** Desde cuántas columnas aparece el buscador. */
 const SEARCH_FROM = 10;
@@ -40,7 +40,7 @@ const moveFocus = (e: React.KeyboardEvent<HTMLElement>) => {
  * categorías, que también se pueden analizar pero sin predicción ni "qué lo mueve". Doble clic o el
  * botón principal la analizan.
  */
-export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: (column: string) => void; onBack: () => void }> = ({ choosing, isDark, onAnalyze, onBack }) => {
+export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: (column: string) => void }> = ({ choosing, isDark, onAnalyze }) => {
   const { columnas } = choosing;
   const [picked, setPicked] = useState(columnas[0]?.nombre ?? '');
   const [query, setQuery] = useState('');
@@ -62,18 +62,14 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
 
   return (
     <>
-      <section className={`flex flex-col gap-6 rounded-mio p-7 sm:p-10 lg:flex-row lg:items-end lg:justify-between ${slab(isDark)}`}>
+      <section className={`flex flex-col gap-6 rounded-mio ${PAD.normal} lg:flex-row lg:items-end lg:justify-between ${slab(isDark)}`}>
         <div className="min-w-0">
-          <p className={`text-sm font-bold ${slabText(isDark)} [overflow-wrap:anywhere]`}>
-            {choosing.nombre} · {num(choosing.filas)} filas · {choosing.n_columnas} columnas · calidad {choosing.calidad}/100
-          </p>
-          <h1 className="mt-3 text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">¿Qué querés entender?</h1>
+          <h2 className={TITLE}>¿Qué querés entender?</h2>
           <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
             Elegí un número: MIO busca qué lo mueve, lo que se sale de lo normal y, si hay fechas, cómo sigue. Después lo podés cambiar arriba del resultado.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          <button type="button" onClick={onBack} className={soft(isDark)}>Volver</button>
           <button type="button" onClick={() => onAnalyze(picked)} disabled={!picked} className={`${PRIMARY} max-w-[24rem]`}>
             <span className="truncate">Analizar {picked}</span> <ArrowRight className="h-5 w-5 shrink-0" aria-hidden />
           </button>
@@ -102,7 +98,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
               >
                 <span className="flex w-full items-start justify-between gap-3">
                   <span className="min-w-0 text-xl font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]">{c.nombre}</span>
-                  {c.nombre === best && <span className="shrink-0 rounded-full bg-pal-lime px-2.5 py-1 text-xs font-bold text-zinc-950">La que sugiere MIO</span>}
+                  {c.nombre === best && <span className="shrink-0 rounded-mio-sm bg-pal-lime px-2.5 py-1 text-xs font-bold text-zinc-950">La que sugiere MIO</span>}
                 </span>
                 <span className="flex w-full items-end justify-between gap-4">
                   <span className="min-w-0">
@@ -128,7 +124,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
               <button
                 key={c.nombre}
                 {...option(c)}
-                className={`inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-200 cursor-pointer ${FOCUS} ${
+                className={`inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-200 cursor-pointer ${FOCUS} ${
                   picked === c.nombre ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'
                 }`}
               >

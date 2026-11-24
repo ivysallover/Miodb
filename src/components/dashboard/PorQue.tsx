@@ -112,7 +112,7 @@ const Row: React.FC<{ x: VariationValue; max: number; both: boolean; isDark: boo
   const name = (
     <span className="flex min-w-0 items-center gap-2">
       <span className="truncate font-bold">{x.valor}</span>
-      {tag && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${up ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.12]' : 'bg-pal-mute'}`}>{tag}</span>}
+      {tag && <span className={`shrink-0 rounded-mio-sm px-2 py-0.5 text-[11px] font-bold ${up ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.12]' : 'bg-pal-mute'}`}>{tag}</span>}
     </span>
   );
   return (
@@ -169,7 +169,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
         <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.025em] sm:text-[1.7rem]">{headline(v)}</h3>
         <p className="mt-2 text-sm text-white/75">{totals(v)}</p>
         {(why || came || (slide && price)) && (
-          <div className="mt-auto space-y-2 pt-5 text-[15px] leading-relaxed text-white/90">
+          <div className="mt-5 space-y-2 text-[15px] leading-relaxed text-white/90">
             {why && <p>{why}</p>}
             {came && <p>{came}</p>}
             {slide && price && <p>{price.title} {price.text}</p>}

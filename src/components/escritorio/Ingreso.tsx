@@ -76,7 +76,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   };
 
   const tab = (active: boolean) =>
-    `relative min-h-[40px] flex-1 rounded-full px-4 text-sm font-bold transition-colors duration-200 cursor-pointer ${FOCUS} ${active ? 'text-white' : muted(isDark)}`;
+    `relative min-h-[40px] flex-1 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-200 cursor-pointer ${FOCUS} ${active ? 'text-white' : muted(isDark)}`;
   const toCreate = mode === 'crear';
 
   return (
@@ -94,11 +94,11 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         </section>
 
         <section className={`flex flex-col justify-center rounded-mio p-8 sm:p-10 ${slab(isDark)}`}>
-          <div role="tablist" aria-label="Cuenta" className={`relative isolate flex gap-1 rounded-full p-1 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}>
+          <div role="tablist" aria-label="Cuenta" className={`relative isolate flex gap-1 rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}>
             {/* Una sola marca que se desliza de lado a lado (no salta aunque cambie lo de abajo). */}
             <span
               aria-hidden
-              className="absolute inset-y-1 left-1 -z-10 w-[calc(50%-0.375rem)] rounded-full bg-pal-violet transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="absolute inset-y-1.5 left-1.5 -z-10 w-[calc(50%-0.5rem)] rounded-mio-sm bg-pal-violet transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               style={{ transform: toCreate ? 'translateX(calc(100% + 0.25rem))' : 'none' }}
             />
             {(Object.keys(MODES) as Mode[]).map((m) => (
@@ -144,7 +144,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
             <button
               type="submit"
               disabled={busy}
-              className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-pal-violet px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-pal-violet-strong active:scale-[0.98] cursor-pointer disabled:opacity-60 ${FOCUS}`}
+              className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-mio-sm bg-pal-violet px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-pal-violet-strong active:scale-[0.98] cursor-pointer disabled:opacity-60 ${FOCUS}`}
             >
               {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ArrowRight className="h-5 w-5 text-pal-lime" aria-hidden />}
               {MODES[mode]}
@@ -155,7 +155,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
             {toCreate ? (
               <p className={`text-sm leading-snug ${muted(isDark)}`}>Al crearla vas a leer y aceptar los términos y condiciones.</p>
             ) : (
-              <button type="button" onClick={reset} className={`rounded-full px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS} ${muted(isDark)}`}>
+              <button type="button" onClick={reset} className={`rounded-mio-sm px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS} ${muted(isDark)}`}>
                 Me olvidé la contraseña
               </button>
             )}

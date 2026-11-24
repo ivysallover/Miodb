@@ -139,7 +139,7 @@ const Categoria: React.FC<{ c: OverviewColumn; rows: number; main: { columna: st
         })}
       </ul>
       {sorted.length > FIRST_ROWS && (
-        <button type="button" onClick={() => setOpen(!open)} className={`mt-1 rounded-full px-2 py-1 text-[13px] font-bold text-pal-violet underline-offset-4 hover:underline cursor-pointer ${FOCUS} ${isDark ? 'text-pal-lavender' : ''}`}>
+        <button type="button" onClick={() => setOpen(!open)} className={`mt-1 rounded-mio-sm px-2 py-1 text-[13px] font-bold text-pal-violet underline-offset-4 hover:underline cursor-pointer ${FOCUS} ${isDark ? 'text-pal-lavender' : ''}`}>
           {open ? 'Ver menos' : `Ver ${num(sorted.length - FIRST_ROWS)} más`}
         </button>
       )}

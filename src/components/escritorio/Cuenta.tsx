@@ -4,7 +4,7 @@ import type { User } from 'firebase/auth';
 import { TermsBox } from '@/components/ui/TermsAcceptance';
 import { TERMS_VERSION } from '@/lib/terms';
 import { desktop } from './desktop';
-import { muted, soft, surface } from './ui';
+import { HEADING, TITLE, muted, soft, surface } from './ui';
 
 const since = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : null);
 
@@ -16,7 +16,7 @@ export const Cuenta: React.FC<{ isDark: boolean; user: User; onLeave: () => void
     <section className="space-y-2.5 sm:space-y-3">
       <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-mio bg-pal-violet p-6 text-white sm:p-8">
-          <h1 className="text-3xl font-extrabold tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-4xl">{user.email}</h1>
+          <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{user.email}</h1>
           {created && <p className="mt-2 text-[15px] text-pal-on-dark">Con MIO desde el {created}.</p>}
         </div>
         <div className={`flex flex-col justify-between gap-5 rounded-mio p-6 sm:p-8 ${surface(isDark)}`}>
@@ -32,7 +32,7 @@ export const Cuenta: React.FC<{ isDark: boolean; user: User; onLeave: () => void
       <div className={`rounded-mio p-6 sm:p-8 ${surface(isDark)}`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-extrabold tracking-[-0.02em]">Términos y condiciones</h2>
+            <h2 className={HEADING}>Términos y condiciones</h2>
             <p className={`mt-1 text-[14px] ${muted(isDark)}`}>Aceptaste la versión {TERMS_VERSION}. Quedó guardado en tu cuenta.</p>
           </div>
           <button type="button" onClick={() => setReading(!reading)} aria-expanded={reading} className={soft(isDark)}>

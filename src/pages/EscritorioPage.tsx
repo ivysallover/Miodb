@@ -42,7 +42,7 @@ import { Recorrido } from '@/components/escritorio/Recorrido';
 import { TusDatos } from '@/components/escritorio/TusDatos';
 import { VistaGeneral } from '@/components/escritorio/VistaGeneral';
 import { Vistas, type View } from '@/components/escritorio/Vistas';
-import { ResultHeader } from '@/components/escritorio/ResultHeader';
+import { FileHeader, ResultHeader } from '@/components/escritorio/ResultHeader';
 import { ResumenImpreso } from '@/components/escritorio/Informe';
 import { Comparar } from '@/components/escritorio/Comparar';
 import { ElegirFiltro, FiltroActivo } from '@/components/escritorio/Filtro';
@@ -207,7 +207,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
 
   // "Ver las filas" de un hallazgo: qué columna y qué valores.
   const [rowsOf, setRowsOf] = useState<{ column: string; values: string[] } | null>(null);
-  const projects = { isDark, projects: d.projects, onChoose: d.choose, onOpen: d.openProject, onRemove: d.remove };
+  const projects = { isDark, projects: d.projects, onChoose: d.choose, onExample: d.tryExample, onOpen: d.openProject, onRemove: d.remove };
 
   /** Vuelve a analizar con otro filtro; si no se puede (ninguna fila lo cumple), sigue lo de antes y lo dice. */
   const applyFilter = (conditions: Condition[]) => {
@@ -232,8 +232,9 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     if (phase.kind === 'eligiendo') {
       return (
         <>
+          <FileHeader choosing={phase.choosing} isDark={isDark} onBack={d.back} />
           <Vistas views={['general', 'elegir', 'tabla', 'comparar']} value={view} onChange={changeView} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
-          {view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} onBack={d.back} /> : explore()}
+          {view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} /> : explore()}
         </>
       );
     }
@@ -274,7 +275,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
               {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
               {phase.opened.combinado?.length > 0 && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
               {view === 'trabajo' ? (
-                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} />
+                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop="top-3" />
               ) : (
                 <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
               )}
@@ -334,7 +335,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       default:
         // Sin planilla abierta, el lugar del análisis es el inicio.
         return (section === 'analisis' && analysis()) || (
-          <Inicio {...projects} onData={() => d.setSection('datos')} onAll={() => d.setSection('proyectos')} onGuide={() => d.setSection('guia')} onTour={d.startTour} onExample={d.tryExample} onBases={() => d.setSection('bases')} />
+          <Inicio {...projects} onData={() => d.setSection('datos')} onAll={() => d.setSection('proyectos')} onGuide={() => d.setSection('guia')} onTour={d.startTour} />
         );
     }
   };

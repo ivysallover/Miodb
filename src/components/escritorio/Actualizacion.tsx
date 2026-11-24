@@ -45,7 +45,7 @@ export const Actualizacion: React.FC<{ isDark: boolean }> = ({ isDark }) => {
           <p className={`text-xs font-bold ${muted(isDark)}`}>Versión nueva</p>
           <h2 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em]">MIO {update.version}</h2>
         </div>
-        <button type="button" onClick={() => setUpdate(null)} aria-label="Después" className={`rounded-full p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+        <button type="button" onClick={() => setUpdate(null)} aria-label="Después" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>

@@ -1,25 +1,48 @@
 /**
  * Los estilos que comparten las pantallas de la app de escritorio, en un solo lugar: contorno de foco,
  * botones, la losa obsidiana y los colores de superficie y texto secundario según el modo.
+ *
+ * Formas y medidas (una sola regla para todas las pantallas):
+ * - Todo lo que se toca (botón, opción, campo) tiene la esquina chica (`rounded-mio-sm`); los bloques y
+ *   los rieles, la grande (`rounded-mio`). Un riel lleva `p-1.5`: su esquina es la de adentro más el margen.
+ * - Tres alturas: 40 px dentro de un riel o una barra (`tool`, `Segmented`), 44 px un botón suelto
+ *   (`soft`, `DANGER`, `field`) y 52 px el principal (`PRIMARY`, `action`): un riel mide lo mismo que él.
+ * - Tres rellenos de bloque: `PAD.compact`, `PAD.normal` y `PAD.big`; dos tamaños de título: `TITLE` y `HEADING`.
  */
 export const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet';
 
 /** El botón principal (lima): la acción más importante de una pantalla. */
-export const PRIMARY = `inline-flex min-h-[52px] items-center gap-2.5 rounded-full bg-pal-lime px-7 text-base font-bold text-zinc-950 transition-colors duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
+export const PRIMARY = `inline-flex min-h-[52px] items-center gap-2.5 rounded-mio-sm bg-pal-lime px-7 text-base font-bold text-zinc-950 transition-colors duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
+
+/** Un botón grande de una fila de acciones (al lado de un riel, a su altura): violeta si es el principal. */
+export const action = (isDark: boolean, on = false) =>
+  `inline-flex min-h-[52px] items-center gap-2 rounded-mio-sm px-5 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
+    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'bg-white/[0.06] hover:bg-white/[0.12]' : 'bg-[#f3f3f5] hover:bg-pal-soft'
+  }`;
+
+/** El fondo de un riel (un grupo de opciones o botones de 40 px): con `rounded-mio p-1.5`. */
+export const rail = (isDark: boolean) => `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`;
+
+/** Los rellenos de un bloque: compacto (listas, barras), normal (casi todo) y destacado (la portada de una pantalla). */
+export const PAD = { compact: 'p-5 sm:p-7', normal: 'p-6 sm:p-8', big: 'p-8 sm:p-12' } as const;
+
+/** El título de una pantalla (uno por pantalla) y el de un bloque. */
+export const TITLE = 'text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[2.5rem]';
+export const HEADING = 'text-xl font-extrabold leading-tight tracking-[-0.025em] sm:text-2xl';
 
 /** Un botón para algo que no se deshace (borrar), en rojo oscuro. */
-export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7a1022] px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#931530] active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
+export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm bg-[#7a1022] px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#931530] active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
 
 /** Un enlace de texto (ir a otra pantalla). */
-export const LINK = `inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS}`;
+export const LINK = `inline-flex min-h-[44px] items-center gap-1.5 rounded-mio-sm px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS}`;
 
 /** Un botón secundario, sobre la superficie de la pantalla. */
 export const soft = (isDark: boolean) =>
-  `inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'}`;
+  `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'}`;
 
 /** Un botón de una barra de herramientas: la misma altura que las opciones de `Segmented` (40 px), para que todo quede en línea. */
 export const tool = (isDark: boolean, on = false) =>
-  `inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
+  `inline-flex min-h-[40px] items-center gap-2 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
     on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[#f3f3f5]'
   }`;
 

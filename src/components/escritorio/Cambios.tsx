@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { compact, num, type Changes } from './desktop';
 import { changesSaid, totalChange, unit } from './resumen';
-import { lilac, muted, surface } from './ui';
+import { HEADING, lilac, muted, surface } from './ui';
 
 const day = (secs: number) => new Date(secs * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
 
@@ -12,7 +12,7 @@ const Delta: React.FC<{ value: number; text: string }> = ({ value, text }) => {
   return value === 0 ? (
     <span className="text-sm font-bold opacity-60">igual</span>
   ) : (
-    <span className="inline-flex items-center gap-0.5 rounded-full bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">
+    <span className="inline-flex items-center gap-0.5 rounded-mio-sm bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">
       <Icon className="h-3.5 w-3.5" aria-hidden /> {text}
     </span>
   );
@@ -69,7 +69,7 @@ export const Cambios: React.FC<{ changes: Changes; target: string; isDark: boole
 
   return (
     <section className={`rounded-mio p-6 sm:p-8 ${lilac(isDark)}`}>
-      <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Desde la última vez</h2>
+      <h2 className={HEADING}>Desde la última vez</h2>
       <p className={`mt-1.5 text-base ${muted(isDark)}`}>
         Comparado con el análisis del {day(changes.desde)}: {changesSaid(changes, target)}.
       </p>

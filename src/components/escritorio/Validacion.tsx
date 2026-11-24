@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Loader2, LogOut, RefreshCw, WifiOff } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { MAX_OFFLINE_DAYS, type Validation } from './useValidation';
-import { PRIMARY, lilac, muted, slab, slabText, soft } from './ui';
+import { PRIMARY, TITLE, lilac, muted, slab, slabText, soft } from './ui';
 
 const TEXTS: Record<'validando' | 'vencida' | 'reloj' | 'invalida', { title: string; text: string }> = {
   validando: { title: 'Validando tu cuenta…', text: 'Un momento: MIO confirma tu cuenta antes de abrir.' },
@@ -39,7 +39,7 @@ export const Validacion: React.FC<{ state: Exclude<Validation, { kind: 'ok' } | 
           <MioPet2D mood={state.kind === 'validando' ? 'trabajando' : 'anomalia'} size={150} showShadow={false} animated />
         </div>
         <div className="min-w-0">
-          <h1 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-4xl">{t.title}</h1>
+          <h1 className={TITLE}>{t.title}</h1>
           <p className={`mt-4 text-base leading-relaxed ${slabText(isDark)}`}>{t.text}</p>
           {state.kind !== 'validando' && (
             <div className="mt-7 flex flex-wrap items-center gap-2.5">

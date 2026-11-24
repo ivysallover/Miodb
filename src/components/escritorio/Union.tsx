@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, Layers, Link2, Loader2 } from 'lucide-react';
 import { num, type UnionChoices, type UnionPlan } from './desktop';
-import { FOCUS, PRIMARY, field, muted, slab, slabText, soft, surface } from './ui';
+import { FOCUS, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
 
 type File = UnionPlan['archivos'][number];
 
@@ -48,7 +48,7 @@ export const Union: React.FC<{
     <>
       <section className={`flex flex-col gap-6 rounded-mio p-7 sm:p-10 lg:flex-row lg:items-end lg:justify-between ${slab(isDark)}`}>
         <div className="min-w-0">
-          <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">Revisá cómo se unen.</h1>
+          <h1 className={TITLE}>Revisá cómo se unen.</h1>
           <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`} aria-live="polite">
             {inside === 1 ? 'Queda una sola planilla' : `Quedan ${num(plan.filas)} filas y ${num(plan.columnas)} columnas`}, con <strong className="font-bold">{plan.principal}</strong> como principal. Si algo no te convence, cambialo abajo.
           </p>
@@ -73,7 +73,7 @@ export const Union: React.FC<{
                 <label className="flex cursor-pointer items-center gap-3">
                   <input type="checkbox" checked={!out} disabled={updating || (!out && inside === 1)} onChange={(e) => toggle(f.archivo, e.target.checked)} className={`h-5 w-5 cursor-pointer rounded ${FOCUS}`} />
                   <span className="sr-only">Incluir {f.archivo}</span>
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-full ${f.papel === 'principal' || f.papel === 'cruzada' ? 'bg-pal-violet text-white' : isDark ? 'bg-white/10' : 'bg-[#f3f3f5]'}`} aria-hidden>
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-mio-sm ${f.papel === 'principal' || f.papel === 'cruzada' ? 'bg-pal-violet text-white' : isDark ? 'bg-white/10' : 'bg-[#f3f3f5]'}`} aria-hidden>
                     <Icon className="h-4 w-4" />
                   </span>
                 </label>

@@ -17,7 +17,7 @@ import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct } from './insi
  * most). The web dashboard and the desktop app show it; `extraIndex` adds the host's own sections to
  * the index (the web's chat).
  */
-export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename: string; extraIndex?: IndexItem[] }> = ({ result, isDark, filename, extraIndex = [] }) => {
+export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename: string; extraIndex?: IndexItem[]; indexTop?: string }> = ({ result, isDark, filename, extraIndex = [], indexTop }) => {
   const model = useMemo(() => buildModel(result), [result]);
   const nRows = result?.profile?.n_rows ?? result?.profile?.nRows ?? 0;
   const nCols = result?.profile?.n_cols ?? result?.profile?.nCols ?? 0;
@@ -51,13 +51,13 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
 
   return (
     <>
-      <SectionIndex isDark={isDark} items={workIndex} />
+      <SectionIndex isDark={isDark} items={workIndex} top={indexTop} />
 
       {/* The numbers that frame everything else */}
       <div id="t-resumen" className={`scroll-mt-36 grid grid-cols-2 gap-2.5 sm:gap-3 ${workKpis.length >= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         {workKpis.map((k, i) => (
           <div key={k.label} title={k.title} className={`rounded-mio p-5 ${k.tone} ${workKpis.length % 2 === 1 && i === workKpis.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}>
-            <p className="font-mono text-[10px] font-bold uppercase tracking-wider opacity-90">{k.label}</p>
+            <p className="text-xs font-bold opacity-90">{k.label}</p>
             <p className={`mt-2 text-3xl sm:text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{k.value}</p>
             {k.sub && <p className="mt-2 text-xs opacity-90">{k.sub}</p>}
           </div>
@@ -69,7 +69,7 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">Resumen de MIO</h3>
           {narrativeText && (
-            <span className="rounded-full bg-pal-soft px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-900 dark:bg-pal-night dark:text-white">Redactado con IA</span>
+            <span className="rounded-mio-sm bg-pal-soft px-2.5 py-1 text-xs font-bold text-zinc-900 dark:bg-pal-night dark:text-white">Redactado con IA</span>
           )}
         </div>
         {narrativeText ? (

@@ -134,7 +134,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
             <h2 className="text-3xl font-extrabold tracking-[-0.035em]">Filtrar</h2>
             <p className={`mt-1 text-sm ${muted(isDark)}`}>Elegí qué filas mirar y MIO vuelve a analizar solo esas. Tu planilla no cambia.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-full p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -153,7 +153,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
                 <li key={f.nombre}>
                   <button type="button" aria-current={f === open} onClick={() => setColumn(f.nombre)} className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-mio-sm px-3 text-left text-sm font-bold cursor-pointer ${FOCUS} ${f === open ? (isDark ? 'bg-white/10' : 'bg-[#f3f3f5]') : slabHover(isDark)}`}>
                     <span className="min-w-0 truncate" title={f.nombre}>{f.nombre}</span>
-                    {chosen(f) && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-pal-violet px-1.5 text-xs text-white">{chosen(f)}</span>}
+                    {chosen(f) && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-mio-sm bg-pal-violet px-1.5 text-xs text-white">{chosen(f)}</span>}
                   </button>
                 </li>
               ))}

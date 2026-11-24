@@ -44,7 +44,7 @@ export const ExportarPdf: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-3xl font-extrabold tracking-[-0.035em]">Exportar en PDF</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-full p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>

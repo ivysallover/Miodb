@@ -93,7 +93,7 @@ export const findingSpans = (n: number) => (n === 1 ? [12] : n === 2 ? [7, 5] : 
 /** PNG and CSV of one chart. `host` is any element that contains the drawn chart. */
 export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.RefObject<HTMLElement>; isDark: boolean }> = ({ chart, name, host, isDark }) => {
   const [busy, setBusy] = useState(false);
-  const btn = `min-h-[28px] rounded-full px-3 text-[12px] font-bold transition-colors duration-200 cursor-pointer disabled:opacity-40 ${
+  const btn = `min-h-[28px] rounded-mio-sm px-3 text-[12px] font-bold transition-colors duration-200 cursor-pointer disabled:opacity-40 ${
     isDark ? 'bg-white/[0.07] text-zinc-300 hover:bg-white/15 hover:text-white' : 'bg-[#f3f3f5] text-zinc-600 hover:bg-pal-soft hover:text-zinc-950'
   }`;
   const run = async (kind: 'png' | 'csv') => {

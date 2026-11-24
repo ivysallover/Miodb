@@ -37,7 +37,7 @@ export const Recorrido: React.FC<{ isDark: boolean; onEnd: () => void; onExample
         <div className="flex min-h-[340px] flex-col p-7 sm:p-9">
           <div className="flex items-center justify-between">
             <span className={`font-mono text-[11px] font-bold ${slabText(isDark)}`}>{i + 1} de {STEPS.length}</span>
-            <button type="button" onClick={onEnd} className={`rounded-full px-2 py-1 text-sm font-bold cursor-pointer ${FOCUS} ${slabText(isDark)} ${slabHover(isDark)}`}>Saltear</button>
+            <button type="button" onClick={onEnd} className={`rounded-mio-sm px-2 py-1 text-sm font-bold cursor-pointer ${FOCUS} ${slabText(isDark)} ${slabHover(isDark)}`}>Saltear</button>
           </div>
           <h2 id="recorrido-titulo" className="mt-6 text-3xl font-extrabold leading-[1.05] tracking-[-0.035em]">{step.title}</h2>
           <p className={`mt-3 text-base leading-relaxed ${slabText(isDark)}`} aria-live="polite">{step.text}</p>
@@ -47,7 +47,7 @@ export const Recorrido: React.FC<{ isDark: boolean; onEnd: () => void; onExample
             </div>
             <div className="flex items-center gap-2">
               {i > 0 && (
-                <button type="button" onClick={() => setI(i - 1)} aria-label="Paso anterior" className={`rounded-full p-3 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
+                <button type="button" onClick={() => setI(i - 1)} aria-label="Paso anterior" className={`rounded-mio-sm p-3 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
                   <ArrowLeft className="h-5 w-5" aria-hidden />
                 </button>
               )}

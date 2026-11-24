@@ -23,13 +23,18 @@ export type Section = 'inicio' | 'proyectos' | 'guia' | 'cuenta' | 'ajustes' | '
 const GUIDE_KEY = 'mio_escritorio_guia_vista';
 /** Sin elegir nada: todas adentro y las claves que sugiere MIO. */
 const SUGGESTED: UnionChoices = { fuera: [], claves: {} };
-/** Las pantallas del menú, en orden: ⌘1 abre la primera, ⌘2 la segunda… */
-export const MENU: { id: Exclude<Section, 'analisis' | 'datos' | 'bases'>; label: string }[] = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'proyectos', label: 'Mis proyectos' },
-  { id: 'guia', label: 'Guía' },
-  { id: 'cuenta', label: 'Cuenta' },
-  { id: 'ajustes', label: 'Ajustes' },
+/**
+ * Las pantallas del menú, en orden: ⌘1 abre la primera, ⌘2 la segunda… Arriba, el trabajo; abajo, lo de
+ * la cuenta y la ayuda.
+ */
+export const MENU: { id: Exclude<Section, 'analisis'>; label: string; group: 'trabajo' | 'cuenta' }[] = [
+  { id: 'inicio', label: 'Inicio', group: 'trabajo' },
+  { id: 'proyectos', label: 'Mis proyectos', group: 'trabajo' },
+  { id: 'bases', label: 'Bases de datos', group: 'trabajo' },
+  { id: 'guia', label: 'Guía', group: 'cuenta' },
+  { id: 'datos', label: 'Tus datos', group: 'cuenta' },
+  { id: 'cuenta', label: 'Cuenta', group: 'cuenta' },
+  { id: 'ajustes', label: 'Ajustes', group: 'cuenta' },
 ];
 
 const message = (e: any) => String(e?.message || e);
@@ -295,7 +300,7 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
     return () => offs.forEach((p) => p.then((off) => off()));
   }, [refresh, open, openProject]);
 
-  // Atajos de teclado: ⌘O abre una planilla; ⌘1 a ⌘4, las pantallas del menú.
+  // Atajos de teclado: ⌘O abre una planilla; ⌘1 a ⌘7, las pantallas del menú.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return;

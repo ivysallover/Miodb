@@ -11,7 +11,7 @@ const Presentar = lazy(() => import('@/components/dashboard/Presentar'));
 type State = { kind: 'cargando' } | { kind: 'no' } | { kind: 'fallo' } | { kind: 'listo'; share: Share; result: ReturnType<typeof normalizeAnalysisResponse> };
 
 const long = (d: Date | null) => (d ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : null);
-const BUTTON = 'inline-flex min-h-[48px] items-center gap-2.5 rounded-full px-6 text-[15px] font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet';
+const BUTTON = 'inline-flex min-h-[48px] items-center gap-2.5 rounded-mio-sm px-6 text-[15px] font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet';
 
 /**
  * Un análisis compartido desde la app de escritorio (`src/lib/compartir.ts`), solo para mirar: los mismos

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
-import { slab, soft, track } from './ui';
+import { TITLE, slab, soft, track } from './ui';
 import { STAGES, num, type Progress, type Reason } from './desktop';
 
 const WHY: Record<Reason, string> = {
@@ -34,7 +34,11 @@ export const Analizando: React.FC<{ name: string; progress: Progress | null; rea
         <MioPet2D mood="trabajando" size={200} showShadow={false} animated />
       </div>
       <div className="min-w-0">
-        <h1 className="max-w-[22ch] text-3xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-5xl [overflow-wrap:anywhere]">Analizando {name}</h1>
+        <h1 className={`min-w-0 ${TITLE}`}>
+          Analizando
+          {/* El nombre en su propio renglón y cortado con puntos suspensivos, no partido a mitad de palabra. */}
+          <span className="block truncate" title={name}>{name}</span>
+        </h1>
         {reason && <p className="mt-4 max-w-xl text-[15px] leading-relaxed opacity-75">{WHY[reason]}</p>}
         <ol className="mt-7 space-y-2.5">
           {STAGES.map((s, i) => {

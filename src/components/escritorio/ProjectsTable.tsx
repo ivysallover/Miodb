@@ -18,7 +18,7 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
   const many = p.archivos.length > 1;
   // De una base: el nombre ya dice la tabla, y no hay carpeta que mostrar.
   const base = isBase(p.path);
-  const icon = `rounded-full p-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-white'}`;
+  const icon = `rounded-mio-sm p-2 opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-white'}`;
   const cell = 'px-3 py-3.5 align-middle';
   return (
     <tr
@@ -28,7 +28,7 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
     >
       <td className={`${cell} max-w-0`}>
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className={`flex min-w-0 max-w-full items-center gap-2.5 rounded-mio-sm text-left ${FOCUS}`}>
-          <span className={`w-12 shrink-0 rounded-full py-0.5 text-center font-mono text-[10px] font-bold uppercase ${isDark ? 'bg-pal-violet/30 text-pal-soft-5' : 'bg-pal-violet/12 text-pal-violet-text'}`} title={many ? `${p.archivos.length} planillas unidas` : undefined}>
+          <span className={`w-12 shrink-0 rounded-mio-sm py-0.5 text-center font-mono text-[10px] font-bold uppercase ${isDark ? 'bg-pal-violet/30 text-pal-soft-5' : 'bg-pal-violet/12 text-pal-violet-text'}`} title={many ? `${p.archivos.length} planillas unidas` : undefined}>
             {base ? 'base' : many ? `${p.archivos.length} arch` : extension(p.path)}
           </span>
           <span className="min-w-0">
@@ -56,8 +56,8 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
       <td className={`${cell} text-right`} onClick={(e) => e.stopPropagation()}>
         {confirming ? (
           <span className="inline-flex items-center gap-1.5 text-[12px] font-bold">
-            <button type="button" onClick={onRemove} className={`rounded-full bg-[#7a1022] px-3 py-1.5 text-white cursor-pointer ${FOCUS}`}>Quitar</button>
-            <button type="button" onClick={() => setConfirming(false)} className={`rounded-full px-3 py-1.5 cursor-pointer ${FOCUS} ${isDark ? 'bg-white/10' : 'bg-white'}`}>No</button>
+            <button type="button" onClick={onRemove} className={`rounded-mio-sm bg-[#7a1022] px-3 py-1.5 text-white cursor-pointer ${FOCUS}`}>Quitar</button>
+            <button type="button" onClick={() => setConfirming(false)} className={`rounded-mio-sm px-3 py-1.5 cursor-pointer ${FOCUS} ${isDark ? 'bg-white/10' : 'bg-white'}`}>No</button>
           </span>
         ) : (
           <span className="inline-flex items-center gap-0.5">
@@ -94,7 +94,7 @@ export const ProjectsTable: React.FC<{
     return (
       <th scope="col" aria-sort={active ? (key === 'nombre' ? 'ascending' : 'descending') : undefined} className={`whitespace-nowrap px-3 pb-2 text-[12px] font-bold ${align} ${muted(isDark)}`}>
         {key && onSort ? (
-          <button type="button" onClick={() => onSort(key)} className={`inline-flex items-center gap-1 rounded-full hover:text-current cursor-pointer ${FOCUS} ${active ? (isDark ? 'text-white' : 'text-zinc-950') : ''}`}>
+          <button type="button" onClick={() => onSort(key)} className={`inline-flex items-center gap-1 rounded-mio-sm hover:text-current cursor-pointer ${FOCUS} ${active ? (isDark ? 'text-white' : 'text-zinc-950') : ''}`}>
             {label} {active && <Arrow className="h-3 w-3" aria-hidden />}
           </button>
         ) : (

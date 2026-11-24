@@ -1,5 +1,5 @@
 import { ChartBuildContext } from '../types';
-import { fmtNum } from '../helpers';
+import { ceilNice, floorNice, fmtNum } from '../helpers';
 
 export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
   const { dataset, palette } = ctx;
@@ -17,10 +17,10 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
 
     if (isTightRange) {
       const pad = Math.max(range * 2.5, meanVal * 0.18);
-      baseOptions.yAxis = { ...baseOptions.yAxis, min: (v: any) => Math.max(0, Math.floor((v.min - pad) * 10) / 10), max: (v: any) => Math.ceil((v.max + pad) * 10) / 10, scale: true };
+      baseOptions.yAxis = { ...baseOptions.yAxis, min: (v: any) => Math.max(0, floorNice(v.min - pad, v.max - v.min + 2 * pad)), max: (v: any) => ceilNice(v.max + pad, v.max - v.min + 2 * pad), scale: true };
     } else {
       const pad = Math.max(range * 0.12, 1);
-      baseOptions.yAxis = { ...baseOptions.yAxis, min: (v: any) => Math.max(minVal >= 0 ? 0 : -Infinity, Math.floor((v.min - pad) * 10) / 10), max: (v: any) => Math.ceil((v.max + pad) * 10) / 10, scale: true };
+      baseOptions.yAxis = { ...baseOptions.yAxis, min: (v: any) => Math.max(minVal >= 0 ? 0 : -Infinity, floorNice(v.min - pad, v.max - v.min + 2 * pad)), max: (v: any) => ceilNice(v.max + pad, v.max - v.min + 2 * pad), scale: true };
     }
   }
 

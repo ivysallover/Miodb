@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FileWarning, FolderSearch } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { desktop } from './desktop';
-import { lilac, muted, slab, slabText, soft, surface } from './ui';
+import { HEADING, TITLE, lilac, muted, slab, slabText, soft, surface } from './ui';
 
 /** Un punto de una lista: qué es y, debajo, lo que hay que saber. */
 const Item: React.FC<{ title: string; children: React.ReactNode; action?: React.ReactNode }> = ({ title, children, action }) => (
@@ -33,7 +33,7 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   return (
     <>
       <section className={`relative flex flex-col gap-6 overflow-hidden rounded-mio p-7 sm:p-10 ${slab(isDark)}`}>
-        <h1 className="max-w-[16ch] text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-5xl">Tus planillas no salen de esta compu.</h1>
+        <h1 className={`max-w-[18ch] ${TITLE}`}>Tus planillas no salen de esta compu.</h1>
         <p className={`max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
           MIO las lee y las analiza acá: no las sube a ningún servidor, no las modifica y no usa inteligencia artificial. Funciona sin internet una vez que ingresaste.
         </p>
@@ -44,7 +44,7 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
       <div className="grid grid-cols-1 gap-2.5 sm:gap-3 xl:grid-cols-2">
         <section className={`rounded-mio p-6 sm:p-8 ${surface(isDark)}`}>
-          <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Lo que queda acá</h2>
+          <h2 className={HEADING}>Lo que queda acá</h2>
           <ul className="mt-6 space-y-6">
             <Item title="Tus planillas">Se leen tal cual están, en su carpeta. MIO nunca las cambia ni las copia a otro lado.</Item>
             <Item title="Los análisis" action={show(folders.proyectos, 'Mostrar', FolderSearch)}>
@@ -59,7 +59,7 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         </section>
 
         <section className="rounded-mio bg-pal-violet p-6 text-white sm:p-8">
-          <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Lo único que sale</h2>
+          <h2 className={HEADING}>Lo único que sale</h2>
           <ul className="mt-6 space-y-6">
             <Item title="Tu cuenta">Al ingresar, tu mail y que aceptaste los términos (con su versión y la fecha), en tu cuenta de MIO. Lo guarda Firebase, de Google.</Item>
             <Item title="Entrar con Google">Se hace en el navegador de tu compu, con la página de Google. La app recibe solo el permiso para entrar.</Item>
@@ -70,7 +70,7 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
       </div>
 
       <section className={`rounded-mio p-6 sm:p-8 ${lilac(isDark)}`}>
-        <h2 className="text-2xl font-extrabold tracking-[-0.03em]">Sin inteligencia artificial</h2>
+        <h2 className={HEADING}>Sin inteligencia artificial</h2>
         <p className={`mt-2 max-w-3xl text-base leading-relaxed ${muted(isDark)}`}>
           Los resultados salen de cálculos que se pueden explicar: sumas, promedios, desvíos, qué tan seguido se mueven dos columnas juntas y MIO Predict, donde varios modelos de predicción compiten entre sí sobre datos que se esconden. Corren en esta compu y dan siempre lo mismo con la misma planilla. La Guía cuenta cómo se lee cada parte.
         </p>

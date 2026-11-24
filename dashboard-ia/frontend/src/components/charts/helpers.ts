@@ -33,6 +33,23 @@ export function fmtAxis(value: any): string {
   return loc(n, 3);
 }
 
+/** A round step for an axis that spans `span` in about five ticks: 1, 2, 2,5 or 5 times a power of ten. */
+export function niceStep(span: number): number {
+  if (!(span > 0) || !Number.isFinite(span)) return 1;
+  const raw = span / 5;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+
+const clean = (n: number) => Number(n.toPrecision(12));
+/**
+ * Where a value axis starts and ends: on a round step, so its edge labels read "10M · 12M" instead of
+ * "11,68M" or "6.826,5". `span` is the length of the axis (with its padding).
+ */
+export const floorNice = (x: number, span: number) => { const s = niceStep(span); return clean(Math.floor(x / s) * s); };
+export const ceilNice = (x: number, span: number) => { const s = niceStep(span); return clean(Math.ceil(x / s) * s); };
+
 /**
  * How many decimals a set of values needs for its labels to differ: 7,74 and 7,75 must not
  * both print as "7,7".

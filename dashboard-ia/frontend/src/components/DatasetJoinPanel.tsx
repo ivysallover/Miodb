@@ -68,7 +68,7 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
       <div className="flex items-center gap-2 flex-wrap mb-4">
         {tables.map((table, idx) => (
           <React.Fragment key={table}>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#e4dcff] text-zinc-950 dark:bg-[#2a1766] dark:text-white">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-mio-sm bg-[#e4dcff] text-zinc-950 dark:bg-[#2a1766] dark:text-white">
               <Database className="w-3.5 h-3.5" />
               <span className="text-xs font-mono font-bold">{table}</span>
             </div>
@@ -82,14 +82,14 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
       {/* Join keys */}
       {keys.length > 0 && (
         <div className="mb-4">
-          <p className="text-xs font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold text-zinc-500 dark:text-zinc-400 mb-2">
             Columnas que tienen en común
           </p>
           <div className="flex flex-wrap gap-2">
             {keys.map((key) => (
               <span
                 key={key}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f3f3f5] text-xs font-mono font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-mio-sm bg-[#f3f3f5] text-xs font-mono font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white"
               >
                 <span>{key}</span>
               </span>

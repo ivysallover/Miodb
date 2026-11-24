@@ -1,9 +1,9 @@
 import React from 'react';
-import { ChevronsUpDown, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
+import { ArrowLeft, ChevronsUpDown, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
 import type { ExportFormat } from './useSaving';
 import { CambiarColumna } from './Columnas';
-import { FOCUS, lilac, muted, surface, tool } from './ui';
-import { STAGES, num, size, type Opened, type Progress, type Result } from './desktop';
+import { FOCUS, PAD, TITLE, action, lilac, muted, rail, soft, surface, tool } from './ui';
+import { STAGES, num, size, type Choosing, type Opened, type Progress, type Result } from './desktop';
 
 const EXPORTS: { id: ExportFormat; label: string; icon: React.FC<{ className?: string }> }[] = [
   { id: 'mail', label: 'Mail', icon: Mail },
@@ -50,15 +50,13 @@ export const ResultHeader: React.FC<{
     opened.filas_titulo > 0 ? `${opened.filas_titulo} filas de título salteadas` : null,
     opened.guardado ? 'abierto de lo guardado' : `analizada en ${num(opened.segundos, 1)} s`,
   ].filter(Boolean);
-  // Los botones de la fila de abajo van sobre un tono apenas distinto del bloque; dentro del riel de exportar, sobre él.
-  const rail = isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]';
-  const railButton = `${rail} ${isDark ? 'hover:!bg-white/[0.12]' : 'hover:!bg-pal-soft'}`;
+  // Dentro del riel de exportar, cada formato se aclara al pasar por encima.
   const inRail = isDark ? 'hover:!bg-white/[0.1]' : 'hover:!bg-white';
   return (
-    <section className={`rounded-mio p-5 sm:p-7 ${surface(isDark)}`}>
+    <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-4xl [overflow-wrap:anywhere]">{result.filename}</h1>
+          <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{result.filename}</h1>
           <p className={`mt-2 font-mono text-[12px] ${muted(isDark)}`}>{facts.join(' · ')}</p>
           {/* De una base: si se trajo solo una parte, decirlo antes que cualquier número. */}
           {base?.cortada && (
@@ -71,7 +69,7 @@ export const ResultHeader: React.FC<{
             <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm font-bold text-pal-violet" aria-live="polite">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
               Volviendo a analizar: {(STAGES.find((s) => s.id === progress?.etapa)?.label || 'empezando').toLowerCase()}…
-              <button type="button" onClick={onCancel} className={`rounded-full underline underline-offset-4 cursor-pointer ${FOCUS}`}>Cancelar</button>
+              <button type="button" onClick={onCancel} className={`rounded-mio-sm underline underline-offset-4 cursor-pointer ${FOCUS}`}>Cancelar</button>
             </p>
           )}
         </div>
@@ -94,25 +92,51 @@ export const ResultHeader: React.FC<{
       </div>
       {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
       <div className="mt-6 flex flex-wrap items-center gap-2" data-no-print>
-        <button type="button" onClick={onPresent} disabled={busy} className={tool(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
+        <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
           <Presentation className="h-4 w-4" aria-hidden /> Presentar
         </button>
-        <button type="button" onClick={onShare} disabled={busy} className={`${tool(isDark)} ${railButton}`}>
+        <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
           <Link2 className="h-4 w-4" aria-hidden /> Compartir
         </button>
         {/* Con la ventana angosta, los formatos quedan solo con su ícono (el nombre, al pasar el mouse). */}
-        <div role="group" aria-label="Exportar" className={`flex items-center gap-0.5 rounded-full p-0.5 pl-4 ${rail}`}>
+        <div role="group" aria-label="Exportar" className={`flex items-center gap-1 pl-4 ${rail(isDark)}`}>
           <span className={`mr-1.5 text-sm font-bold ${muted(isDark)}`}>Exportar</span>
-          <button type="button" onClick={onPdf} disabled={busy} aria-label="PDF" title="Informe en PDF" className={`${tool(isDark)} !min-h-[36px] !px-3 lg:!px-3.5 ${inRail}`}>
+          <button type="button" onClick={onPdf} disabled={busy} aria-label="PDF" title="Informe en PDF" className={`${tool(isDark)} !px-3 lg:!px-3.5 ${inRail}`}>
             <FileText className="h-4 w-4" aria-hidden /> <span className="hidden lg:inline">PDF</span>
           </button>
           {EXPORTS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={() => onExport(id)} disabled={busy || exporting !== null} aria-label={label} title={id === 'mail' ? 'Copiar un resumen para pegar en un mail' : label} className={`${tool(isDark)} !min-h-[36px] !px-3 lg:!px-3.5 ${inRail}`}>
+            <button key={id} type="button" onClick={() => onExport(id)} disabled={busy || exporting !== null} aria-label={label} title={id === 'mail' ? 'Copiar un resumen para pegar en un mail' : label} className={`${tool(isDark)} !px-3 lg:!px-3.5 ${inRail}`}>
               {exporting === id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Icon className="h-4 w-4" aria-hidden />} <span className="hidden lg:inline">{label}</span>
             </button>
           ))}
         </div>
       </div>
+    </section>
+  );
+};
+
+/**
+ * La misma cabecera antes de analizar (vista general, elegir qué analizar, tabla, comparar): el nombre y
+ * cómo se leyó, para que la planilla abierta se vea igual en todas las fases. A la derecha, volver.
+ */
+export const FileHeader: React.FC<{ choosing: Choosing; isDark: boolean; onBack: () => void }> = ({ choosing, isDark, onBack }) => {
+  const facts = [
+    choosing.base ? 'consultada a la base recién' : size(choosing.bytes),
+    `${num(choosing.filas)} filas`,
+    `${choosing.n_columnas} columnas`,
+    `calidad ${choosing.calidad}/100`,
+    choosing.filas_titulo > 0 ? `${choosing.filas_titulo} filas de título salteadas` : null,
+    choosing.hoja ? `hoja ${choosing.hoja}` : null,
+  ].filter(Boolean);
+  return (
+    <section className={`flex flex-col gap-5 rounded-mio ${PAD.compact} lg:flex-row lg:items-center lg:justify-between ${surface(isDark)}`}>
+      <div className="min-w-0">
+        <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{choosing.nombre}</h1>
+        <p className={`mt-2 font-mono text-[12px] ${muted(isDark)}`}>{facts.join(' · ')}</p>
+      </div>
+      <button type="button" onClick={onBack} className={`${soft(isDark)} shrink-0 self-start lg:self-auto`} data-no-print>
+        <ArrowLeft className="h-4 w-4" aria-hidden /> Volver
+      </button>
     </section>
   );
 };

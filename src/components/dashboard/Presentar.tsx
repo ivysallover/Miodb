@@ -43,7 +43,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
         <>
           <Block span={5} tone="violet" kicker="Análisis de tu planilla" isDark={isDark} className="lg:h-full">
             <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] [overflow-wrap:anywhere] sm:text-5xl xl:text-6xl">{filename}</h1>
-            {meta && <p className="mt-4 font-mono text-xs uppercase tracking-wider text-white/70">{meta}</p>}
+            {meta && <p className="mt-4 text-sm font-bold text-white/70">{meta}</p>}
             <div className="mt-auto flex items-end justify-between gap-4 pt-8">
               <p className="max-w-[16rem] text-sm leading-relaxed text-white/80">Lo que sigue sale de tus datos. Pasá con las flechas del teclado o los botones de arriba.</p>
               <MioPet2D mood="celebrando" size={132} showShadow={false} animated={true} />
@@ -176,7 +176,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
   };
 
-  const ctl = `min-h-[40px] rounded-full px-4 font-mono text-xs font-bold transition-colors duration-200 cursor-pointer disabled:cursor-default disabled:opacity-30 ${
+  const ctl = `min-h-[40px] rounded-mio-sm px-4 font-mono text-xs font-bold transition-colors duration-200 cursor-pointer disabled:cursor-default disabled:opacity-30 ${
     isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-white text-zinc-900 hover:bg-pal-soft'
   }`;
   const slide = slides[at];
@@ -194,7 +194,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-3 sm:px-6">
         <div className="flex min-w-0 items-baseline gap-3">
           <span className="flex items-baseline gap-1.5 font-mono text-sm font-bold">MIO<span className="h-1.5 w-1.5 rounded-full bg-pal-lime" /></span>
-          <span className={`truncate font-mono text-[11px] uppercase tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{slide.label}</span>
+          <span className={`truncate text-xs font-bold ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{slide.label}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="mr-1 font-mono text-xs font-bold tabular-nums" aria-live="polite">

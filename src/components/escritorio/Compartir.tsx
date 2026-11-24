@@ -79,7 +79,7 @@ export const Compartir: React.FC<{
   };
 
   const row = 'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
-  const icon = `rounded-full p-2.5 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-white'}`;
+  const icon = `rounded-mio-sm p-2.5 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-white'}`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-pal-ink/40 p-3" data-no-print onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <motion.div
@@ -93,7 +93,7 @@ export const Compartir: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-3xl font-extrabold tracking-[-0.035em]">Compartir el análisis</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-full p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
