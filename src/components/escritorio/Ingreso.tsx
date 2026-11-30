@@ -139,7 +139,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
                 className={`${field(isDark)} w-full`}
               />
             </label>
-            {error && <p role="alert" className="text-sm font-bold text-[#c0264a]">{error}</p>}
+            {error && <p role="alert" className="text-sm font-bold text-[#c2283f]">{error}</p>}
             {notice && <p role="status" className="text-sm font-bold text-pal-violet">{notice}</p>}
             <button
               type="submit"

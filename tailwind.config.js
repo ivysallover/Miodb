@@ -36,6 +36,10 @@ export default {
           'night-6': 'rgb(var(--pal-night-6) / <alpha-value>)',
           'ink': 'rgb(var(--pal-ink) / <alpha-value>)',
           'surface-dark': 'rgb(var(--pal-surface-dark) / <alpha-value>)',
+          'sage': 'rgb(var(--pal-sage) / <alpha-value>)',
+          'sage-dark': 'rgb(var(--pal-sage-dark) / <alpha-value>)',
+          'shade': 'rgb(var(--pal-shade) / <alpha-value>)',
+          'shade-dark': 'rgb(var(--pal-shade-dark) / <alpha-value>)',
           'surface-dark-2': 'rgb(var(--pal-surface-dark-2) / <alpha-value>)',
         },
         mio: {

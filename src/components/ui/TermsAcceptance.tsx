@@ -34,7 +34,7 @@ export const TermsAcceptance: React.FC<{
         Son los de {TERMS_VERSION}. La aceptación queda guardada en tu cuenta; si los términos cambian, te los volvemos a pedir.
       </p>
       <TermsBox isDark={isDark} onNavigate={onNavigate} className="mt-6 min-h-0 flex-1" />
-      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c0264a]">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="button"

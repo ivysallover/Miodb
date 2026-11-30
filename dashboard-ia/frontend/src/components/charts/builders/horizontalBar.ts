@@ -1,5 +1,6 @@
 import { ChartBuildContext } from '../types';
 import { fmtNum, hasOwnOrder, smartDecimals } from '../helpers';
+import { pretty } from '../plainText';
 
 export function buildHorizontalBar(baseOptions: any, ctx: ChartBuildContext) {
   const { dataset, canLog, palette } = ctx;
@@ -35,7 +36,8 @@ export function buildHorizontalBar(baseOptions: any, ctx: ChartBuildContext) {
     baseOptions.dataset = { ...baseOptions.dataset, source: [...dataset.source].sort((a: any, b: any) => Number(a[numD]) - Number(b[numD])) };
   }
 
-  baseOptions.grid = { containLabel: true, left: 16, right: 56, top: 24, bottom: 28 };
+  // A la izquierda, lugar para el nombre del eje al lado de categorías largas («Grupo estrella»).
+  baseOptions.grid = { containLabel: true, left: 28, right: 56, top: 24, bottom: 28 };
   baseOptions.tooltip = {
     trigger: 'axis',
     axisPointer: { type: 'shadow' },
@@ -52,7 +54,7 @@ export function buildHorizontalBar(baseOptions: any, ctx: ChartBuildContext) {
       return `
         <div style="font-weight:700;margin-bottom:4px;padding-bottom:2px;color:${palette.tooltipText};">${catVal}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;color:${palette.tooltipText};">
-          <span>${numD}:</span><b>${fmtNum(numVal, Math.max(2, dec))}</b>
+          <span>${pretty(numD)}:</span><b>${fmtNum(numVal, Math.max(2, dec))}</b>
         </div>
       `;
     },

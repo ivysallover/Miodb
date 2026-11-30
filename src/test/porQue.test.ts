@@ -42,9 +42,9 @@ describe('Por qué cambió', () => {
   it('dice cuánto cambió y de dónde sale', () => {
     expect(headline(base)).toBe('En diciembre, «monto» bajó 12 % frente a noviembre.');
     expect(headline({ ...base, variacion: 0.004, diferencia: 4 })).toBe('En diciembre, «monto» quedó casi igual que en noviembre.');
-    expect(explanation(base, base.categorias[0])).toBe('Lo que más pesó, por «cliente»: Kiosco 24 (−100, ya no está) y Maxi Ahorro (−50). Entre los dos explican el 100 % de la diferencia.');
-    expect(explanation({ ...base, variacion: 0, diferencia: 0 }, base.categorias[0])).toBe('Se compensó: en «cliente», Tienda Online (+30, nuevo) subió y Kiosco 24 (−100, ya no está) bajó.');
-    expect(comings(base.categorias[0])).toBe('En «cliente», 1 nuevo sumó +30 y 1 que estaba ya no aparece (−100).');
+    expect(explanation(base, base.categorias[0])).toBe('Lo que más pesó, por «cliente»: Kiosco 24 (−100, no está en diciembre) y Maxi Ahorro (−50). Entre los dos explican el 100 % de la diferencia.');
+    expect(explanation({ ...base, variacion: 0, diferencia: 0 }, base.categorias[0])).toBe('Se compensó: en «cliente», Tienda Online (+30, no estaba en noviembre) subió y Kiosco 24 (−100, no está en diciembre) bajó.');
+    expect(comings(base, base.categorias[0])).toBe('En «cliente», 1 que no estaba en noviembre sumó +30 y 1 que estaba no aparece en diciembre (−100).');
   });
 
   it('separa precio de cantidad', () => {

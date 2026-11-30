@@ -26,7 +26,8 @@ const Sparkline: React.FC<{ values: number[] }> = ({ values }) => {
 };
 
 /** Flechas, Inicio y Fin para moverse entre las opciones de una lista (las que tienen `data-opcion`). */
-const moveFocus = (e: React.KeyboardEvent<HTMLElement>) => {
+/** Flechas, Inicio y Fin dentro de una lista de opciones (`data-opcion`). */
+export const moveFocus = (e: React.KeyboardEvent<HTMLElement>) => {
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   if (!step && e.key !== 'Home' && e.key !== 'End') return;
   const options = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-opcion]')];

@@ -74,8 +74,19 @@ const soberColors = (): Colors => {
   return { violet, lime: teal, black, red: p.rojo, teal, emerald, amber, purple, bg: '#fafafb' };
 };
 
+/**
+ * El fondo del cartel que aparece al pasar el mouse, de la paleta elegida (`--pal-night-2` en oscuro, `--pal-ink`
+ * en claro): con un color fijo, en una paleta sobria quedaba violeta sobre un gráfico verde o azul.
+ */
+const palVar = (name: string, fallback: string) => {
+  if (typeof document === 'undefined') return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(`--pal-${name}`).trim();
+  return v ? `rgb(${v.split(/\s+/).join(',')})` : fallback;
+};
+
 export function getPalette(isColorblind: boolean, isDark = false): PaletteTheme {
-  const adaptive = isDark ? DARK_ADAPTIVE : LIGHT_ADAPTIVE;
+  const base = isDark ? DARK_ADAPTIVE : LIGHT_ADAPTIVE;
+  const adaptive = { ...base, tooltipBg: isDark ? palVar('night-2', base.tooltipBg) : palVar('ink', base.tooltipBg) };
   if (isColorblind) return { ...COLORBLIND_PALETTE, ...adaptive };
   return { ...(isSober() ? soberColors() : DEFAULT_PALETTE), ...adaptive };
 }

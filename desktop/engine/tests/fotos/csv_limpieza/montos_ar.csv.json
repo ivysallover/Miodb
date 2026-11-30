@@ -110,8 +110,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de importe",
-          "insight_subtitle": "Valores diarios de importe registrados.",
+          "title": "Suma diaria de importe",
+          "insight_subtitle": "Lo sumado de importe en cada día, igual que en la predicción.",
           "source_metric": "importe"
         },
         "layout_directives": {

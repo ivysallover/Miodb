@@ -1,9 +1,10 @@
 import { ChartSchema } from '@/types/analysis';
+import { groupName } from './plainText';
 
 const loc = (n: number, max: number) => n.toLocaleString('es-AR', { maximumFractionDigits: max });
 
-/** Months, weekdays, quarters, years, dates and ranges: names with an order of their own, not to be sorted by value. */
-const ORDERED_LABEL = /^(ene(ro)?|feb(rero)?|mar(zo)?|abr(il)?|may(o)?|jun(io)?|jul(io)?|ago(sto)?|sep(t|tiembre)?|oct(ubre)?|nov(iembre)?|dic(iembre)?|jan(uary)?|apr(il)?|aug(ust)?|dec(ember)?|lun(es)?|mar(tes)?|mi[eé](rcoles)?|jue(ves)?|vie(rnes)?|s[aá]b(ado)?|dom(ingo)?|(t|q)[1-4]\b.*|(19|20)\d\d\b.*|\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?|-?[\d.,]+\s*(-|–|a|to)\s*-?[\d.,]+)\.?(\s+(de\s+)?\d{2,4})?$/i;
+/** Months, weekdays, quarters, years, dates and ranges (also «89,2K a 111,5K»): names with an order of their own, not to be sorted by value. */
+const ORDERED_LABEL = /^(ene(ro)?|feb(rero)?|mar(zo)?|abr(il)?|may(o)?|jun(io)?|jul(io)?|ago(sto)?|sep(t|tiembre)?|oct(ubre)?|nov(iembre)?|dic(iembre)?|jan(uary)?|apr(il)?|aug(ust)?|dec(ember)?|lun(es)?|mar(tes)?|mi[eé](rcoles)?|jue(ves)?|vie(rnes)?|s[aá]b(ado)?|dom(ingo)?|(t|q)[1-4]\b.*|(19|20)\d\d\b.*|\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?|-?[\d.,]+\s*(mil|[KkMm])?\s*(-|–|a|to)\s*-?[\d.,]+\s*(mil|[KkMm])?)\.?(\s+(de\s+)?\d{2,4})?$/i;
 export const hasOwnOrder = (labels: unknown[]) => labels.length > 0 && labels.every((l) => ORDERED_LABEL.test(String(l ?? '').trim()));
 
 /**
@@ -130,6 +131,10 @@ export function prepareSafeDataset(payload: ChartSchema | null): { dimensions: s
         });
       });
     }
+    // Los grupos que la web todavía llama "Segmento Estrella", como los nombra la app ("Grupo estrella").
+    ds.source.forEach((row: any) => {
+      if (typeof row._segment === 'string') row._segment = groupName(row._segment);
+    });
   }
   return ds;
 }

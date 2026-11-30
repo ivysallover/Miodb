@@ -1,12 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Lo que puede hacer la ventana: cambiar el tamaño de lo que muestra (zoom), abrir el diálogo para elegir una planilla y el de dónde guardar lo que se exporta, enterarse cuando se suelta un archivo (core:default), anotar sus errores en el registro de la compu (log:default), mostrar un archivo o una carpeta de la app en el Finder y abrir en el navegador páginas de la web de MIO (solo miodb.pages.dev).",
+  "description": "Lo que puede hacer la ventana: cambiar el tamaño de lo que muestra (zoom), abrir el diálogo para elegir una planilla y el de dónde guardar lo que se exporta, enterarse cuando se suelta un archivo (core:default), anotar sus errores en el registro de la compu (log:default), arrastrar la ventana desde la franja de arriba (en Mac, donde estaba la barra de título), mostrar un archivo o una carpeta de la app en el Finder y abrir en el navegador páginas de la web de MIO (solo miodb.pages.dev).",
   "windows": [
     "main"
   ],
   "permissions": [
     "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
     "core:webview:allow-set-webview-zoom",
     "log:default",
     "dialog:allow-open",

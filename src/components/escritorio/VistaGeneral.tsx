@@ -23,7 +23,7 @@ const Bars: React.FC<{ values: number[]; tip: (i: number) => string; label: stri
       {values.map((v, i) => (
         <span key={i} className="group relative flex h-full min-w-0 flex-1 items-end rounded-[4px] hover:bg-pal-violet/[0.08]">
           <span
-            className={`w-full rounded-[4px] transition-opacity duration-100 group-hover:opacity-100 ${v === 0 ? (isDark ? 'bg-[#ff8a9b]/40' : 'bg-[#b4233a]/25') : solid} ${peak && i !== top ? 'opacity-55' : ''}`}
+            className={`w-full rounded-[4px] transition-opacity duration-100 group-hover:opacity-100 ${v === 0 ? (isDark ? 'bg-[#ff8a9b]/40' : 'bg-[#c2283f]/25') : solid} ${peak && i !== top ? 'opacity-55' : ''}`}
             style={{ height: v === 0 ? 4 : `${Math.max(3, (v / max) * 100)}%` }}
           />
           <span className={`pointer-events-none absolute bottom-full z-30 mb-1.5 hidden whitespace-nowrap rounded-mio-sm bg-pal-ink px-3 py-1.5 text-[13px] font-bold text-white group-hover:block ${i < values.length / 3 ? 'left-0' : i >= (values.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>

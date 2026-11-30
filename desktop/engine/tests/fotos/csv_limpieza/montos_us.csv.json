@@ -97,8 +97,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de amount",
-          "insight_subtitle": "Valores diarios de amount registrados.",
+          "title": "Suma diaria de amount",
+          "insight_subtitle": "Lo sumado de amount en cada día, igual que en la predicción.",
           "source_metric": "amount"
         },
         "layout_directives": {

@@ -129,8 +129,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de ventas",
-          "insight_subtitle": "Valores diarios de ventas registrados.",
+          "title": "Suma diaria de ventas",
+          "insight_subtitle": "Lo sumado de ventas en cada día, igual que en la predicción.",
           "source_metric": "ventas"
         },
         "layout_directives": {
@@ -166,7 +166,7 @@
             },
             {
               "fecha": "2024-01-05",
-              "ventas": 50.0
+              "ventas": 100.0
             },
             {
               "fecha": "2024-01-07",

@@ -75,7 +75,7 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
       markLine: transitionDate ? {
         symbol: ['none', 'none'], silent: true,
         lineStyle: { color: palette.violet, type: 'dashed', width: 1.5 },
-        label: { show: true, position: 'insideEndTop', formatter: 'Lo que sigue', color: '#ffffff', fontWeight: 600, fontSize: 10, backgroundColor: palette.violet, borderWidth: 0, borderRadius: 6, padding: [4, 7] },
+        label: { show: true, position: 'insideEndTop', formatter: 'Lo que sigue', color: '#ffffff', fontWeight: 600, fontSize: 11, backgroundColor: palette.violet, borderWidth: 0, borderRadius: 6, padding: [4, 7] },
         data: [{ xAxis: transitionDate }],
       } : undefined,
     },

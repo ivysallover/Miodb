@@ -445,7 +445,7 @@ const ChartSummaryTable: React.FC<ChartSummaryTableProps> = ({ chart }) => {
               {table.headers.map((h, i) => (
                 <th
                   key={i}
-                  className="px-3 py-2.5 text-left font-mono font-bold uppercase tracking-wider bg-pal-ink text-white whitespace-nowrap text-[10px]"
+                  className="px-3 py-2.5 text-left font-mono font-bold uppercase tracking-wider bg-pal-ink text-white whitespace-nowrap text-[11px]"
                 >
                   {tidy(h)}
                 </th>

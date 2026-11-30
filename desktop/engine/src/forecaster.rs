@@ -21,7 +21,10 @@ use serde_json::{json, Value};
 
 pub const MIN_COVERAGE: f64 = 0.70;
 /// Sumando, un período en la punta con menos de esta parte de los días con datos que uno típico queda afuera.
-const PARTIAL: f64 = 0.7;
+/// Con 0,7 entraba una semana de 5 días de 7 (el 1/1 cayó miércoles): sumaba un tercio de una semana típica y
+/// el gráfico decía «subió +522 %» de punta a punta. Una semana a la que le falta un día ya no entra; un mes de
+/// 28 días junto a meses de 31, sí (0,90).
+const PARTIAL: f64 = 0.9;
 const NO_MEJORA: &str = "La estimación no mejora a repetir el último valor al probarla con datos escondidos, así que no se muestra.";
 
 /// Un número como lo escribe Python dentro de un texto (`f"{x}"`): 5.0 → "5.0", 12.3 → "12.3".
@@ -88,7 +91,7 @@ fn next_label(label: i64, freq: Freq) -> i64 {
 /// o, con `total`, su suma. Sumando, el primer y el último período quedan afuera si tienen bastante menos días
 /// con datos que uno típico: una semana cortada por la mitad parecería una caída. Devuelve también la cantidad
 /// de períodos de punta a punta y cuántos tienen registros.
-fn aggregate(rows: &[(i64, f64)], freq: Freq, total: bool) -> (Vec<f64>, Vec<f64>, usize, usize) {
+pub(crate) fn aggregate(rows: &[(i64, f64)], freq: Freq, total: bool) -> (Vec<f64>, Vec<f64>, usize, usize) {
     let mut sums: std::collections::BTreeMap<i64, (f64, usize)> = std::collections::BTreeMap::new();
     for &(d, v) in rows {
         let e = sums.entry(bin_label(d, freq)).or_insert((0.0, 0));

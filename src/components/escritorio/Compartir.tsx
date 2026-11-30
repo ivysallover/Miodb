@@ -138,7 +138,7 @@ export const Compartir: React.FC<{
             </button>
           </>
         )}
-        {error && <p role="alert" className="mt-3 text-sm font-bold text-[#c2334d]">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm font-bold text-[#c2283f]">{error}</p>}
 
         {links && links.length > 0 && (
           <div className="mt-8">

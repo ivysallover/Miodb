@@ -78,14 +78,15 @@ body {
 }
 
 /* Accessibility: Adaptive High-Contrast Focus Indicator (WCAG 2.4.7 & 1.4.11 AA) */
+/* Con los colores de la paleta elegida (la chispa en oscuro, el acento en claro): sigue a las sobrias. */
 *:focus-visible {
-  outline: 2px solid #bdf559 !important;
+  outline: 2px solid rgb(var(--pal-lime)) !important;
   outline-offset: 3px !important;
   box-shadow: 0 0 0 4px rgba(5, 5, 8, 0.85) !important;
 }
 
 .light *:focus-visible {
-  outline: 2px solid #602cd1 !important;
+  outline: 2px solid rgb(var(--pal-violet-strong)) !important;
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95) !important;
 }
 
@@ -546,6 +547,11 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   /* El tono de un control hundido en un bloque claro (ui.ts): ni el blanco del bloque ni el gris de la página. */
   --pal-well: 238 236 244;
   --pal-surface-dark-2: 14 12 25;
+  /* Los dos tonos extra de Presentación: en MIO, lilas y noches que ya tiene (en las sobrias salen de sus colores 5.º y 6.º). */
+  --pal-sage: 217 206 255;
+  --pal-sage-dark: 43 33 86;
+  --pal-shade: 61 31 138;
+  --pal-shade-dark: 26 21 48;
 }
 /* Con colores sobrios, `usePreferences` pone encima las variables de la paleta elegida (`src/lib/sobrias.ts`). */
 

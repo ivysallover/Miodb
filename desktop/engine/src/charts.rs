@@ -9,7 +9,9 @@
 
 use crate::clean::{obj_str, quantile, to_datetime, Data, Frame, Obj, CATEGORICAL, DATE, NUMERIC};
 use crate::dates::{month_start, timestamp, week_end, ymd, DAY_NS};
+use crate::forecaster::{adds_up, aggregate};
 use crate::profile::Profile;
+use crate::prophet::Freq;
 use crate::pynum::{cast, count_label, label, mean, np_round, pearson, py_round, std, Kahan};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
@@ -316,7 +318,12 @@ fn histogram(f: &Frame, col: &str, id: &str) -> Option<Value> {
     if s.len() < 10 {
         return None;
     }
-    let (edges, counts) = bins(&s, is_f32(f, col));
+    let (mut edges, mut counts) = bins(&s, is_f32(f, col));
+    if counts.iter().max().is_some_and(|&top| top as f64 > 0.95 * s.len() as f64) {
+        if let Some(tails) = tail_bins(&s) {
+            (edges, counts) = tails;
+        }
+    }
     let labels: Vec<String> = (0..BINS).map(|i| format!("{} - {}", label(edges[i]), label(edges[i + 1]))).collect();
     let top = counts.iter().enumerate().fold(0, |best, (i, n)| if *n > counts[best] { i } else { best });
     let rows = labels.iter().zip(counts).map(|(l, n)| vec![json!(l), json!(n)]).collect();
@@ -328,6 +335,45 @@ fn histogram(f: &Frame, col: &str, id: &str) -> Option<Value> {
 }
 
 const BINS: usize = 8;
+
+/// Tramos para una columna con unos pocos valores gigantes, donde los rangos iguales meten casi todo en uno
+/// (3.523 de 3.534 filas): rangos iguales en el tramo de los valores comunes (dentro de los cuartiles más 3
+/// veces su distancia, el corte lejano de Tukey) y lo que queda afuera en un tramo propio a cada punta (si lo
+/// hay). Los tramos de las puntas son más anchos, y su rótulo lo dice. `None` si en el tramo común todo vale
+/// lo mismo.
+fn tail_bins(s: &[f64]) -> Option<(Vec<f64>, [usize; BINS])> {
+    let mut v = s.to_vec();
+    v.sort_by(f64::total_cmp);
+    let q = |p: f64| v[(p * (v.len() - 1) as f64).round() as usize];
+    let (min, max) = (v[0], v[v.len() - 1]);
+    let (q1, q3) = (q(0.25), q(0.75));
+    // El tramo común va del valor más chico al más grande que quedan dentro de los cortes.
+    let (fence_lo, fence_hi) = (q1 - 3.0 * (q3 - q1), q3 + 3.0 * (q3 - q1));
+    let lo = *v.iter().find(|x| **x >= fence_lo)?;
+    let hi = *v.iter().rev().find(|x| **x <= fence_hi)?;
+    if hi <= lo {
+        return None;
+    }
+    let (low_tail, high_tail) = (lo > min, hi < max);
+    let inner = BINS - low_tail as usize - high_tail as usize;
+    let step = (hi - lo) / inner as f64;
+    let mut edges: Vec<f64> = Vec::with_capacity(BINS + 1);
+    if low_tail {
+        edges.push(min);
+    }
+    edges.extend((0..inner).map(|i| lo + i as f64 * step));
+    edges.push(hi);
+    if high_tail {
+        edges.push(max);
+    }
+    let mut counts = [0usize; BINS];
+    for x in s {
+        // El tramo i va de edges[i] (incluido) a edges[i + 1]; el último incluye el máximo.
+        let k = edges[1..BINS].partition_point(|e| e <= x);
+        counts[k] += 1;
+    }
+    Some((edges, counts))
+}
 
 /// Los bordes y las cuentas de `np.histogram(s, bins=8)`, en la precisión de la columna: cada valor
 /// va al rango que da la cuenta, corregido si quedó justo sobre un borde.
@@ -496,7 +542,9 @@ fn days(f: &Frame, name: &str) -> Vec<Option<i64>> {
     }
 }
 
-/// La evolución de `target` en el tiempo: promedio por día, semana (hasta el domingo) o mes.
+/// La evolución de `target` en el tiempo por día, semana (hasta el domingo) o mes. Una columna que se suma (lo
+/// vendido) va sumada por período, como la agrupa la predicción (`forecaster::aggregate`, que deja afuera una
+/// semana cortada en las puntas); otra (un precio, un stock), promediada. El título dice cuál de las dos.
 fn time_series(f: &Frame, date: &str, target: &str) -> Option<Value> {
     let vals = numbers(f, target)?;
     let pts: Vec<(i64, f64)> = days(f, date).into_iter().zip(vals.iter()).filter_map(|(d, v)| Some((d?, *v)).filter(|(_, v)| !v.is_nan())).collect();
@@ -506,26 +554,38 @@ fn time_series(f: &Frame, date: &str, target: &str) -> Option<Value> {
     let (first, last) = pts.iter().fold((i64::MAX, i64::MIN), |(a, b), (d, _)| (a.min(*d), b.max(*d)));
     let n_dates = pts.iter().map(|(d, _)| *d).collect::<rustc_hash::FxHashSet<_>>().len();
     let span = last - first;
-    let (period, insight): (fn(i64) -> i64, String) = if span > 1095 {
-        (month_start, format!("Promedio mensual de {target} en el tiempo."))
+    let (period, freq, every): (fn(i64) -> i64, Freq, [&str; 2]) = if span > 1095 {
+        (month_start, Freq::MonthStart, ["mensual", "mes"])
     } else if span > 90 || n_dates > 90 {
-        (week_end, format!("Promedio semanal de {target} para ver la tendencia."))
+        (week_end, Freq::Week, ["semanal", "semana"])
     } else {
-        (|d| d, format!("Valores diarios de {target} registrados."))
+        (|d| d, Freq::Day, ["diario", "día"])
     };
-    let single = is_f32(f, target);
-    let mut by: std::collections::BTreeMap<i64, Kahan> = std::collections::BTreeMap::new();
-    for (d, v) in &pts {
-        by.entry(period(*d)).or_default().add(*v, single);
-    }
-    if by.len() < 3 {
+    let total = adds_up(target);
+    let (title, insight) = if total {
+        let adj = if every[0] == "diario" { "diaria" } else { every[0] };
+        (format!("Suma {adj} de {target}"), format!("Lo sumado de {target} en cada {}, igual que en la predicción.", every[1]))
+    } else {
+        (format!("Promedio {} de {target}", every[0]), format!("Promedio de {target} por {} para ver la tendencia.", every[1]))
+    };
+    let rows: Vec<Vec<Value>> = if total {
+        let (ds, ys, _, _) = aggregate(&pts, freq, true);
+        ds.iter().zip(ys).map(|(d, y)| vec![json!(ymd(*d as i64)), json!(np_round(y, 2, false))]).collect()
+    } else {
+        let single = is_f32(f, target);
+        let mut by: BTreeMap<i64, Kahan> = BTreeMap::new();
+        for (d, v) in &pts {
+            by.entry(period(*d)).or_default().add(*v, single);
+        }
+        // El promedio por período sale en la precisión de la columna y el resultado ya es float64.
+        by.iter().map(|(d, k)| vec![json!(ymd(*d)), json!(np_round(k.mean(single), 2, false))]).collect()
+    };
+    if rows.len() < 3 {
         return None;
     }
-    // El promedio por período sale en la precisión de la columna y el resultado ya es float64.
-    let rows = by.iter().map(|(d, k)| vec![json!(ymd(*d)), json!(np_round(k.mean(single), 2, false))]).collect();
     let gaps = pts.iter().map(|(d, _)| *d).collect();
     Some(payload(
-        Spec { id: "time_evo".into(), title: format!("Evolucion Temporal de {target}"), insight, kind: "LineChart",
+        Spec { id: "time_evo".into(), title, insight, kind: "LineChart",
             log_from: vec![Cow::Owned(pts.iter().map(|(_, v)| *v).collect())], gaps_from: Some(gaps), is_time: true, trendline: None },
         Source { dims: vec![date.into(), target.into()], rows },
     ))
@@ -669,12 +729,24 @@ pub fn auto_charts(f: &Frame, p: &Profile, target: &str, imputed: &BTreeMap<Stri
 
 #[cfg(test)]
 mod tests {
-    use super::bins;
+    use super::{bins, tail_bins, BINS};
 
     /// Con estos valores, 2.0 cae justo sobre un borde: numpy lo corrige al rango siguiente.
     #[test]
     fn el_histograma_cuenta_como_numpy() {
         let s = [7.7, 2.0, 3.0, 6.0, 3.6, 7.4, 5.9, 2.1, 6.1, 0.1, 1.1, 1.6];
         assert_eq!(bins(&s, false).1, [1, 2, 2, 2, 0, 0, 3, 2]);
+    }
+
+    #[test]
+    fn unos_pocos_gigantes_no_meten_todo_en_un_tramo() {
+        // 200 montos entre 100 y 299 y tres gigantes: con rangos iguales, 200 de 203 caen en el primero.
+        let mut s: Vec<f64> = (0..200).map(|i| 100.0 + i as f64).collect();
+        s.extend([50_000.0, 80_000.0, 120_000.0]);
+        assert!(bins(&s, false).1[0] > 195);
+        let (edges, counts) = tail_bins(&s).unwrap();
+        assert_eq!(counts.iter().sum::<usize>(), s.len());
+        assert_eq!((edges[0], edges[BINS]), (100.0, 120_000.0));
+        assert!(counts.iter().all(|&n| n < 60), "{counts:?}");
     }
 }

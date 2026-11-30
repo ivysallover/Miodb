@@ -14,10 +14,11 @@ const capture = () => import('../../../dashboard-ia/frontend/src/components/char
  * - `white` y `paper`: los de los gráficos (blanco y lila apenas teñido; en oscuro, la base y la losa), para
  *   que dos gráficos uno arriba del otro no sean del mismo color;
  * - `violet` (el acento), `deep` (el acento hondo), `lav` y `dusk` (dos lilas), `mute` (el neutro) e `ink`
- *   (obsidiana): los de color, para las notas y lo que se cuenta. `ResultadoMejorado` los reparte para que
+ *   (obsidiana): los de color, para las notas y lo que se cuenta; `sage` (claro) y `shade` (oscuro), dos más
+ *   que en una paleta sobria salen de sus colores 5.º y 6.º. `ResultadoMejorado` los reparte para que
  *   ningún bloque tenga encima uno del mismo tipo.
  */
-export type Tone = 'white' | 'paper' | 'violet' | 'deep' | 'ink' | 'lav' | 'dusk' | 'mute';
+export type Tone = 'white' | 'paper' | 'violet' | 'deep' | 'ink' | 'lav' | 'dusk' | 'mute' | 'sage' | 'shade';
 export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   white: isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950',
   paper: isDark ? 'bg-pal-night-4 text-white' : 'bg-pal-soft-3 text-zinc-950',
@@ -27,12 +28,20 @@ export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   lav: isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-950',
   dusk: isDark ? 'bg-pal-night-2 text-white' : 'bg-pal-soft-4 text-zinc-950',
   mute: isDark ? 'bg-pal-night-3 text-zinc-200' : 'bg-pal-mute text-zinc-800',
+  sage: isDark ? 'bg-pal-sage-dark text-white' : 'bg-pal-sage text-zinc-950',
+  shade: isDark ? 'bg-pal-shade-dark text-white' : 'bg-pal-shade text-white',
 });
 /** Saturated or black blocks: the only ones that get the lima spark. */
-export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || (isDark && (t === 'lav' || t === 'dusk'));
+export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade' || (isDark && (t === 'lav' || t === 'dusk' || t === 'sage'));
 /** Blocks with a dark background, where text is white. */
-export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink';
+export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade';
 const accentFor = (t: Tone, isDark: boolean) => (strongTone(t, isDark) ? 'text-pal-lime' : isDark ? 'text-pal-lavender' : 'text-pal-violet');
+/**
+ * El rótulo chico (13 px) de un bloque: lima sobre violeta da 4,2:1 y violeta sobre lila 4,1:1, debajo del 4,5:1
+ * que pide un texto de ese tamaño: blanco sobre los bloques oscuros y violeta oscuro sobre los claros.
+ * La lima queda para las cifras grandes, que con 3:1 alcanzan.
+ */
+const kickerFor = (t: Tone, isDark: boolean) => (darkTone(t, isDark) ? 'text-white' : 'text-pal-violet-deep');
 export const SPAN: Record<number, string> = {
   3: 'lg:col-span-3', 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6',
   7: 'lg:col-span-7', 8: 'lg:col-span-8', 9: 'lg:col-span-9', 12: 'lg:col-span-12',
@@ -57,7 +66,7 @@ export const Block: React.FC<BlockProps> = ({ span, tone, kicker, isDark, classN
     {(kicker || actions) && (
       <div className="mb-3 flex min-h-[28px] items-start justify-between gap-3">
         {kicker && (
-          <p className={`text-[13px] font-bold ${accentFor(tone, isDark)}`}>{kicker}</p>
+          <p className={`text-[13px] font-bold ${kickerFor(tone, isDark)}`}>{kicker}</p>
         )}
         {actions}
       </div>

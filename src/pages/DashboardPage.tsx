@@ -174,7 +174,7 @@ export const DashboardPage: React.FC = () => {
     try { localStorage.setItem('mio_dash_mode', m); } catch {}
   };
   const modeSwitch = (
-    <div role="radiogroup" aria-label="Cómo ver el análisis" className={`inline-flex rounded-full border p-1 font-mono text-xs font-bold ${isDark ? 'border-white/15 bg-white/[0.04]' : 'border-zinc-300 bg-white'}`}>
+    <div role="radiogroup" aria-label="Cómo ver el análisis" className={`inline-flex rounded-mio border p-1 font-mono text-xs font-bold ${isDark ? 'border-white/15 bg-white/[0.04]' : 'border-zinc-300 bg-white'}`}>
       {([['clasico', 'Trabajo', 'Todos los gráficos y métricas a la vista'], ['mejorado', 'Presentación', 'Lo importante, explicado y listo para mostrar']] as const).map(([m, label, hint]) => (
         <button
           key={m}
@@ -183,7 +183,7 @@ export const DashboardPage: React.FC = () => {
           aria-checked={dashMode === m}
           title={hint}
           onClick={() => chooseMode(m)}
-          className={`min-h-[36px] rounded-full px-4 transition-colors duration-200 cursor-pointer ${dashMode === m ? 'bg-[#7647eb] text-white' : isDark ? 'text-zinc-300 hover:text-white' : 'text-zinc-700 hover:text-zinc-950'}`}
+          className={`min-h-[36px] rounded-mio-sm px-4 transition-colors duration-200 cursor-pointer ${dashMode === m ? 'bg-pal-violet text-white' : isDark ? 'text-zinc-300 hover:text-white' : 'text-zinc-700 hover:text-zinc-950'}`}
         >
           {label}
         </button>
@@ -891,7 +891,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('/')}
-            className={`inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer ${
+            className={`inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-1.5 rounded-mio-sm border transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer ${
               isDark
                 ? 'border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.06]'
                 : 'border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 shadow-sm'
@@ -903,7 +903,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="flex items-baseline gap-1.5 font-mono font-bold">
             <span className="text-sm tracking-tight text-zinc-950 dark:text-white">MIO</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-pal-lime" />
           </div>
         </div>
 
@@ -912,7 +912,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
-            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200 active:scale-[0.95] cursor-pointer ${
+            className={`w-8 h-8 rounded-mio-sm border flex items-center justify-center transition-all duration-200 active:scale-[0.95] cursor-pointer ${
               isDark
                 ? 'border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.06]'
                 : 'border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 shadow-sm'
@@ -924,7 +924,7 @@ export const DashboardPage: React.FC = () => {
           {isFounder && <button
             type="button"
             onClick={() => navigateTo('/admin')}
-            className="text-xs font-mono font-bold px-3 py-1.5 rounded-full bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/30 hover:bg-[#bdf559]/30 transition-all duration-200 active:scale-[0.97] cursor-pointer hidden sm:block"
+            className="text-xs font-mono font-bold px-3 py-1.5 rounded-mio-sm bg-pal-lime/20 text-emerald-800 dark:text-pal-lime border border-pal-lime/30 hover:bg-pal-lime/30 transition-all duration-200 active:scale-[0.97] cursor-pointer hidden sm:block"
           >
             Admin
           </button>}
@@ -935,17 +935,17 @@ export const DashboardPage: React.FC = () => {
                 handleResetAnalysis();
                 navigateTo('/dashboard?new=1');
               }}
-              className="text-xs font-mono font-bold px-3.5 py-1.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center gap-1.5 shadow-sm"
+              className="text-xs font-mono font-bold px-3.5 py-1.5 rounded-mio-sm bg-pal-violet hover:bg-pal-violet-strong text-white transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center gap-1.5 shadow-sm"
               title="Subir y analizar un nuevo dataset"
             >
-              <UploadCloud className="w-3.5 h-3.5 text-[#bdf559]" />
+              <UploadCloud className="w-3.5 h-3.5 text-pal-lime" />
               <span>Nuevo análisis</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => navigateTo('/projects')}
-            className={`text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer ${
+            className={`text-xs font-semibold px-3.5 py-1.5 rounded-mio-sm border transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer ${
               isDark
                 ? 'border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.06]'
                 : 'border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 shadow-sm'
@@ -984,7 +984,7 @@ export const DashboardPage: React.FC = () => {
           />
         ) : isProfiling ? (
           <div className="max-w-md mx-auto py-20 text-center space-y-4 select-none">
-            <div className="w-14 h-14 rounded-full border-4 border-[#7647eb] border-t-transparent animate-spin mx-auto" />
+            <div className="w-14 h-14 rounded-full border-4 border-pal-violet border-t-transparent animate-spin mx-auto" />
             <h3 className="text-xl font-bold font-sans text-zinc-950 dark:text-white">Perfilando Dataset</h3>
             <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
               Analizando tipos de variables, nulos y detectando la columna objetivo más influyente...
@@ -1012,7 +1012,7 @@ export const DashboardPage: React.FC = () => {
               {signedIn && (
                 <div className="pt-3 flex flex-col items-center gap-1.5">
                   {modeSwitch}
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">Podés cambiarlo después, sin volver a analizar</span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Podés cambiarlo después, sin volver a analizar</span>
                 </div>
               )}
             </div>
@@ -1020,24 +1020,24 @@ export const DashboardPage: React.FC = () => {
             {signedIn === false ? (
               /* Without an account nothing is uploaded: the example first, the account next to it */
               <div className="grid gap-2.5 text-left sm:grid-cols-2">
-                <div className="flex flex-col rounded-mio bg-[#7647eb] p-6 text-white sm:p-7">
+                <div className="flex flex-col rounded-mio bg-pal-violet p-6 text-white sm:p-7">
                   <h2 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.03em]">Mirá un ejemplo ya analizado</h2>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#ece6ff]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-pal-on-dark">
                     Una planilla de ventas de muestra con todo lo que MIO encuentra: qué se salió de lo normal, qué lo mueve y qué puede venir. Sin cuenta.
                   </p>
                   <div className="mt-auto pt-6">
-                    <button type="button" onClick={handleLoadSample} className="min-h-[44px] rounded-full bg-[#bdf559] px-5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-[#cbff6e] active:scale-[0.97] cursor-pointer">
+                    <button type="button" onClick={handleLoadSample} className="min-h-[44px] rounded-mio-sm bg-pal-lime px-5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer">
                       Ver el ejemplo
                     </button>
                   </div>
                 </div>
-                <div className="flex flex-col rounded-mio bg-[#0b0914] p-6 text-white sm:p-7">
+                <div className="flex flex-col rounded-mio bg-pal-ink p-6 text-white sm:p-7">
                   <h2 className="text-2xl font-extrabold leading-[1.1] tracking-[-0.03em]">Analizá la tuya</h2>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#cfc8f5]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-pal-on-dark-2">
                     Creá tu cuenta gratis, con Google o con tu mail. Cada análisis queda guardado en tus proyectos.
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
-                    <button type="button" onClick={() => navigateTo('/login?desde=planilla')} className="min-h-[44px] rounded-full bg-white px-5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-[#e4dcff] active:scale-[0.97] cursor-pointer">
+                    <button type="button" onClick={() => navigateTo('/login?desde=planilla')} className="min-h-[44px] rounded-mio-sm bg-white px-5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-pal-soft active:scale-[0.97] cursor-pointer">
                       Crear cuenta gratis
                     </button>
                     <button type="button" onClick={() => navigateTo('/login')} className="min-h-[44px] text-sm font-bold text-white underline decoration-white/40 underline-offset-4 transition-colors duration-200 hover:decoration-white cursor-pointer">
@@ -1047,7 +1047,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
             ) : signedIn === null ? (
-              <div aria-hidden className="h-56 rounded-mio bg-white dark:bg-[#0e0d16]" />
+              <div aria-hidden className="h-56 rounded-mio bg-white dark:bg-pal-surface-dark" />
             ) : (
               <>
             {/* Drag & Drop Card */}
@@ -1057,7 +1057,7 @@ export const DashboardPage: React.FC = () => {
               onDrop={handleDrop}
               className={`p-8 sm:p-10 rounded-mio-sm border border-dashed transition-all text-center cursor-pointer ${
                 isDragging
-                  ? 'border-[#7647eb] bg-[#7647eb]/10 scale-[1.01]'
+                  ? 'border-pal-violet bg-pal-violet/10 scale-[1.01]'
                   : isDark
                   ? 'border-white/15 bg-white/[0.02] hover:border-white/30 hover:bg-white/[0.04]'
                   : 'border-zinc-300 bg-white hover:border-zinc-400 shadow-sm'
@@ -1073,13 +1073,13 @@ export const DashboardPage: React.FC = () => {
                 className="hidden"
               />
 
-              <div className="w-16 h-16 rounded-mio bg-[#7647eb]/10 dark:bg-[#7647eb]/20 border border-[#7647eb]/30 flex items-center justify-center mx-auto mb-4 text-[#7647eb] dark:text-[#a78bfa]">
+              <div className="w-16 h-16 rounded-mio bg-pal-violet/10 dark:bg-pal-violet/20 border border-pal-violet/30 flex items-center justify-center mx-auto mb-4 text-pal-violet dark:text-pal-lavender">
                 <FileSpreadsheet className="w-8 h-8" />
               </div>
 
               {files.length > 1 ? (
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#7647eb]/15 text-[#7647eb] dark:text-[#bdf559] border border-[#7647eb]/30">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-mio-sm text-xs font-mono font-bold bg-pal-violet/15 text-pal-violet dark:text-pal-lime border border-pal-violet/30">
                     <span>MULTI-DATASET // AUTO-JOIN INTELIGENTE ({files.length} ARCHIVOS)</span>
                   </div>
                   <div className="flex flex-wrap gap-2 justify-center max-h-36 overflow-y-auto p-2">
@@ -1088,9 +1088,9 @@ export const DashboardPage: React.FC = () => {
                         key={idx}
                         className="flex items-center gap-2 px-3 py-1.5 rounded-mio-sm bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 text-xs font-mono"
                       >
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-[#7647eb] dark:text-[#bdf559]" />
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-pal-violet dark:text-pal-lime" />
                         <span className="font-bold truncate max-w-[140px]" title={f.name}>{f.name}</span>
-                        <span className="text-[10px] text-zinc-500">({(f.size / 1024).toFixed(0)} KB)</span>
+                        <span className="text-[11px] text-zinc-500">({(f.size / 1024).toFixed(0)} KB)</span>
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1116,7 +1116,7 @@ export const DashboardPage: React.FC = () => {
               ) : file ? (
                 <div className="space-y-1">
                   <div className="font-bold text-base text-zinc-950 dark:text-white flex items-center justify-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#bdf559]" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-pal-lime" />
                     <span>{file.name}</span>
                   </div>
                   <div className="text-xs font-mono text-zinc-600 dark:text-zinc-400 font-medium">
@@ -1147,7 +1147,7 @@ export const DashboardPage: React.FC = () => {
                   value={targetCol}
                   onChange={(e) => setTargetCol(e.target.value)}
                   placeholder="Ej: ventas, turnos, gastos"
-                  className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] ${
+                  className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-pal-violet ${
                     isDark
                       ? 'bg-white/[0.04] border-white/10 text-white placeholder-zinc-500'
                       : 'bg-white border-zinc-300 text-zinc-950 placeholder-zinc-500'
@@ -1160,9 +1160,9 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleLoadSample}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs font-semibold text-[#7647eb] dark:text-[#a78bfa] bg-[#7647eb]/10 hover:bg-[#7647eb]/20 px-4 py-2.5 rounded-full border border-[#7647eb]/20 transition-all cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-xs font-semibold text-pal-violet dark:text-pal-lavender bg-pal-violet/10 hover:bg-pal-violet/20 px-4 py-2.5 rounded-mio-sm border border-pal-violet/20 transition-all cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-[#bdf559]" />
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-pal-lime" />
                   <span>Ver un ejemplo ya analizado</span>
                 </button>
 
@@ -1170,9 +1170,9 @@ export const DashboardPage: React.FC = () => {
                   type="button"
                   disabled={!file}
                   onClick={handleStartAnalysis}
-                  className="w-full sm:w-auto px-8 py-3 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold tracking-wider shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-8 py-3 rounded-mio-sm bg-pal-violet hover:bg-pal-violet-strong text-white font-mono text-xs font-bold tracking-wider shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <Sparkles className="w-4 h-4 text-[#bdf559]" />
+                  <Sparkles className="w-4 h-4 text-pal-lime" />
                   <span>Analizar mi planilla</span>
                 </button>
               </div>
@@ -1182,8 +1182,8 @@ export const DashboardPage: React.FC = () => {
             )}
 
             {/* What happens next, so nobody uploads blind */}
-            <div className="rounded-mio bg-white p-5 sm:p-6 dark:bg-[#0e0d16]">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">Qué va a pasar</p>
+            <div className="rounded-mio bg-white p-5 sm:p-6 dark:bg-pal-surface-dark">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-pal-violet dark:text-pal-lavender">Qué va a pasar</p>
               <ol className="mt-3 grid gap-2 sm:grid-cols-3">
                 {([
                   ['Subís la planilla', 'Excel o CSV, tal como está. No hace falta ordenarla.'],
@@ -1191,7 +1191,7 @@ export const DashboardPage: React.FC = () => {
                   ['Leés el diagnóstico', 'Qué se salió de lo normal, qué lo mueve y qué puede venir, en palabras simples.'],
                 ] as const).map(([title, text], i) => (
                   <li key={title} className="rounded-mio-sm bg-[#f3f3f5] p-4 dark:bg-white/[0.05]">
-                    <span className="font-mono text-xs font-bold text-[#7647eb] dark:text-[#a78bfa]">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-mono text-xs font-bold text-pal-violet dark:text-pal-lavender">{String(i + 1).padStart(2, '0')}</span>
                     <p className="mt-1.5 text-sm font-bold leading-tight text-zinc-950 dark:text-white">{title}</p>
                     <p className="mt-1 text-[13px] leading-snug text-zinc-600 dark:text-zinc-400">{text}</p>
                   </li>
@@ -1203,10 +1203,10 @@ export const DashboardPage: React.FC = () => {
           /* RESULTS VIEW */
           <div ref={resultsRef} className={dashMode === 'mejorado' ? 'space-y-2.5 sm:space-y-3' : 'space-y-5'}>
             {/* One header for both views: what was analysed, how to see it, what to do with it */}
-            <div className="relative z-[35] rounded-mio bg-white p-5 sm:p-7 dark:bg-[#0e0d16]">
+            <div className="relative z-[35] rounded-mio bg-white p-5 sm:p-7 dark:bg-pal-surface-dark">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
-                  {!result.demo && <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">Análisis listo</p>}
+                  {!result.demo && <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-pal-violet dark:text-pal-lavender">Análisis listo</p>}
                   <h2 className="mt-1.5 text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] leading-[1.05] [overflow-wrap:anywhere] text-zinc-950 dark:text-white">
                     {result.demo ? 'Planilla de ejemplo' : result.filename || file?.name || 'Tu planilla'}
                   </h2>
@@ -1221,7 +1221,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="flex flex-col items-start gap-1.5 lg:items-end">
                   {modeSwitch}
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     {dashMode === 'mejorado' ? 'Lo importante, explicado y listo para mostrar' : 'Todos los gráficos y métricas a la vista'}
                   </span>
                 </div>
@@ -1231,10 +1231,10 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { playMioDevSound('select'); setPresenting(true); }}
-                  className="min-h-[44px] rounded-full bg-[#7647eb] px-5 text-sm font-bold text-white transition-all duration-200 hover:bg-[#602cd1] active:scale-[0.97] cursor-pointer flex items-center gap-2"
+                  className="min-h-[44px] rounded-mio-sm bg-pal-violet px-5 text-sm font-bold text-white transition-all duration-200 hover:bg-pal-violet-strong active:scale-[0.97] cursor-pointer flex items-center gap-2"
                   title="Mostrar el análisis a pantalla completa, una idea por pantalla"
                 >
-                  <Play className="w-4 h-4 fill-[#bdf559] text-[#bdf559]" />
+                  <Play className="w-4 h-4 fill-pal-lime text-pal-lime" />
                   <span>Presentar</span>
                 </button>
 
@@ -1242,7 +1242,7 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={startOwn}
-                    className="min-h-[44px] rounded-full bg-[#0b0914] px-5 text-sm font-bold text-white transition-all duration-200 hover:bg-[#241a4d] active:scale-[0.97] cursor-pointer dark:bg-white dark:text-zinc-950 dark:hover:bg-[#e4dcff]"
+                    className="min-h-[44px] rounded-mio-sm bg-pal-ink px-5 text-sm font-bold text-white transition-all duration-200 hover:bg-pal-night-2 active:scale-[0.97] cursor-pointer dark:bg-white dark:text-zinc-950 dark:hover:bg-pal-soft"
                   >
                     Probar con mi planilla
                   </button>
@@ -1254,14 +1254,14 @@ export const DashboardPage: React.FC = () => {
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
                     onClick={() => setExportOpen((o) => !o)}
-                    className="min-h-[44px] rounded-full bg-[#f3f3f5] px-5 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-[#e4dcff] active:scale-[0.97] cursor-pointer flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
+                    className="min-h-[44px] rounded-mio-sm bg-[#f3f3f5] px-5 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-pal-soft active:scale-[0.97] cursor-pointer flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
                   >
                     {downloadingPdf || downloadingPptx || downloadingCleanData ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                     <span>{downloadingPdf || downloadingPptx || downloadingCleanData ? 'Preparando…' : 'Exportar'}</span>
                     <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${exportOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {exportOpen && (
-                    <div role="menu" className="mio-pop absolute left-0 top-full z-30 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] origin-top-left rounded-mio bg-[#0b0914] p-1.5 text-white">
+                    <div role="menu" className="mio-pop absolute left-0 top-full z-30 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] origin-top-left rounded-mio bg-pal-ink p-1.5 text-white">
                       {([
                         ['Informe en PDF', 'Con los gráficos y lo que encontró MIO', () => handleDownloadPdf(), downloadingPdf],
                         ['Presentación en PowerPoint', 'Para editar y proyectar', () => handleDownloadPptx(), downloadingPptx],
@@ -1287,14 +1287,14 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={copySummary}
-                  className={`min-h-[44px] rounded-full px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                  className={`min-h-[44px] rounded-mio-sm px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     copied
-                      ? 'bg-[#e4dcff] text-zinc-950 dark:bg-[#2a1766] dark:text-white'
-                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-[#e4dcff] dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
+                      ? 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white'
+                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
                   }`}
                   title="Copiar lo que encontró MIO, para pegarlo en WhatsApp o en un mail"
                 >
-                  {copied ? <Check className="w-4 h-4 text-[#7647eb] dark:text-[#bdf559]" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <Check className="w-4 h-4 text-pal-violet dark:text-pal-lime" /> : <Copy className="w-4 h-4" />}
                   <span aria-live="polite">{copied ? 'Resumen copiado' : 'Copiar resumen'}</span>
                 </button>
 
@@ -1307,14 +1307,14 @@ export const DashboardPage: React.FC = () => {
                       setIsProjectSaved(true);
                     }
                   }}
-                  className={`min-h-[44px] rounded-full px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                  className={`min-h-[44px] rounded-mio-sm px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     isProjectSaved
-                      ? 'bg-[#e4dcff] text-zinc-950 dark:bg-[#2a1766] dark:text-white'
-                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-[#e4dcff] dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
+                      ? 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white'
+                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
                   }`}
                   title="Guardar este análisis en Mis proyectos"
                 >
-                  {isProjectSaved ? <Check className="w-4 h-4 text-[#7647eb] dark:text-[#bdf559]" /> : <Bookmark className="w-4 h-4" />}
+                  {isProjectSaved ? <Check className="w-4 h-4 text-pal-violet dark:text-pal-lime" /> : <Bookmark className="w-4 h-4" />}
                   <span>{isProjectSaved ? 'Guardado en Mis proyectos' : 'Guardar'}</span>
                 </button>}
               </div>
@@ -1329,23 +1329,23 @@ export const DashboardPage: React.FC = () => {
             {result.demo ? (
               /* The example ends on the next step, not on controls that cannot answer */
               <div id="t-chat" className="scroll-mt-36 grid gap-2.5 lg:grid-cols-[1.15fr_1fr]">
-                <div className="rounded-mio bg-[#7647eb] p-6 text-white sm:p-9">
+                <div className="rounded-mio bg-pal-violet p-6 text-white sm:p-9">
                   <h3 className="text-3xl sm:text-5xl font-extrabold leading-[1.02] tracking-[-0.04em]">Ahora, con tu planilla.</h3>
-                  <p className="mt-3 max-w-lg text-base leading-relaxed text-[#ece6ff]">
+                  <p className="mt-3 max-w-lg text-base leading-relaxed text-pal-on-dark">
                     {signedIn
                       ? 'Subila tal como la tenés, en Excel o CSV. El análisis queda guardado en tus proyectos y lo podés exportar.'
                       : 'Creá tu cuenta gratis y subila tal como la tenés. El análisis queda guardado en tus proyectos y lo podés exportar.'}
                   </p>
-                  <button type="button" onClick={startOwn} className="mt-6 min-h-[48px] rounded-full bg-[#bdf559] px-6 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-[#cbff6e] active:scale-[0.97] cursor-pointer">
+                  <button type="button" onClick={startOwn} className="mt-6 min-h-[48px] rounded-mio-sm bg-pal-lime px-6 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer">
                     {signedIn ? 'Subir mi planilla' : 'Crear cuenta gratis'}
                   </button>
                 </div>
-                <div className="rounded-mio bg-[#0b0914] p-6 text-white sm:p-9">
+                <div className="rounded-mio bg-pal-ink p-6 text-white sm:p-9">
                   <div className="flex items-center gap-3">
                     <MioPet2D mood="reposo" size={44} showShadow={false} animated={true} />
                     <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.03em]">Y le vas a poder preguntar a MIO.</h3>
                   </div>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#cfc8f5]">Sobre tus números, en castellano. Por ejemplo:</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-pal-on-dark-2">Sobre tus números, en castellano. Por ejemplo:</p>
                   <ul className="mt-3 space-y-2">
                     {(model ? suggestedQuestions(model) : []).slice(0, 3).map((q) => (
                       <li key={q} className="rounded-mio-sm bg-white/[0.08] px-4 py-2.5 text-sm leading-snug text-white">{q}</li>
@@ -1354,7 +1354,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-            <div id="t-chat" className={`scroll-mt-36 ${dashMode === 'mejorado' ? 'p-6 sm:p-9 rounded-mio bg-[#0b0914] text-white space-y-5' : 'p-6 sm:p-8 rounded-mio bg-white dark:bg-[#0e0d16] space-y-4'}`}>
+            <div id="t-chat" className={`scroll-mt-36 ${dashMode === 'mejorado' ? 'p-6 sm:p-9 rounded-mio bg-pal-ink text-white space-y-5' : 'p-6 sm:p-8 rounded-mio bg-white dark:bg-pal-surface-dark space-y-4'}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="shrink-0 flex items-center justify-center">
@@ -1363,7 +1363,7 @@ export const DashboardPage: React.FC = () => {
                   <div>
                     <h3 className={`font-sans flex items-center gap-2 ${dashMode === 'mejorado' ? 'text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] text-white' : 'text-base sm:text-lg font-bold text-zinc-950 dark:text-white'}`}>
                       <span>{dashMode === 'mejorado' ? 'Preguntale a MIO' : 'MIO Copilot'}</span>
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold tracking-normal ${dashMode === 'mejorado' ? 'bg-white/10 text-[#bdf559]' : 'bg-[#7647eb]/10 text-[#7647eb] dark:text-[#bdf559] border border-[#7647eb]/20'}`}>
+                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded-mio-sm font-bold tracking-normal ${dashMode === 'mejorado' ? 'bg-white/10 text-pal-lime' : 'bg-pal-violet/10 text-pal-violet dark:text-pal-lime border border-pal-violet/20'}`}>
                         {isSendingChat ? 'Analizando...' : 'En línea'}
                       </span>
                     </h3>
@@ -1376,9 +1376,9 @@ export const DashboardPage: React.FC = () => {
                   aria-checked={confidential}
                   onClick={() => setConfidential(!confidential)}
                   title="Con el modo confidencial, nada de esta planilla sale hacia la IA y el chat queda apagado"
-                  className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-full px-3.5 text-xs font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7647eb] ${dashMode === 'mejorado' || isDark ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-[#e4dcff]'}`}
+                  className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-mio-sm px-3.5 text-xs font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${dashMode === 'mejorado' || isDark ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft'}`}
                 >
-                  <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors duration-200 ${confidential ? 'bg-[#bdf559]' : dashMode === 'mejorado' || isDark ? 'bg-white/25' : 'bg-zinc-300'}`}>
+                  <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors duration-200 ${confidential ? 'bg-pal-lime' : dashMode === 'mejorado' || isDark ? 'bg-white/25' : 'bg-zinc-300'}`}>
                     <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform duration-200 ${confidential ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
                   </span>
                   Modo confidencial
@@ -1387,7 +1387,7 @@ export const DashboardPage: React.FC = () => {
 
               {confidential ? (
                 <div className={`flex items-start gap-4 rounded-mio-sm p-5 ${dashMode === 'mejorado' ? 'bg-white/[0.06]' : 'bg-[#f3f3f5] dark:bg-white/[0.04]'}`}>
-                  <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#7647eb] dark:text-[#bdf559]" aria-hidden />
+                  <Lock className="mt-0.5 h-5 w-5 shrink-0 text-pal-violet dark:text-pal-lime" aria-hidden />
                   <div>
                     <p className="text-base font-bold">Nada de esta planilla sale hacia la IA.</p>
                     <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${dashMode === 'mejorado' ? 'text-zinc-300' : 'text-zinc-600 dark:text-zinc-300'}`}>
@@ -1414,7 +1414,7 @@ export const DashboardPage: React.FC = () => {
                       <div
                         className={`max-w-md px-4 py-2.5 rounded-mio text-xs sm:text-sm leading-relaxed ${
                           !isAssistant
-                            ? 'bg-[#7647eb] text-white rounded-br-none'
+                            ? 'bg-pal-violet text-white rounded-br-none'
                             : isDark || dashMode === 'mejorado'
                             ? 'bg-white/[0.08] text-zinc-100 rounded-tl-none'
                             : 'bg-white text-zinc-900 border border-zinc-300 shadow-sm font-medium rounded-tl-none'
@@ -1435,9 +1435,9 @@ export const DashboardPage: React.FC = () => {
                     <div className="px-4 py-2.5 rounded-mio rounded-tl-none text-xs sm:text-sm bg-white dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-white/10 shadow-xs flex items-center gap-2">
                       <span className="font-mono text-xs">MIO está pensando…</span>
                       <span className="flex gap-1 items-center">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#7647eb] animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#7647eb] animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#7647eb] animate-bounce" style={{ animationDelay: '300ms' }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '0ms' }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '150ms' }} />
+                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '300ms' }} />
                       </span>
                     </div>
                   </div>
@@ -1451,7 +1451,7 @@ export const DashboardPage: React.FC = () => {
                       key={q}
                       type="button"
                       onClick={() => setChatInput(q)}
-                      className={`min-h-[40px] rounded-full px-4 text-left text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${dashMode === 'mejorado' || isDark ? 'bg-white/[0.08] text-white hover:bg-[#7647eb]' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-[#e4dcff]'}`}
+                      className={`min-h-[40px] rounded-mio-sm px-4 text-left text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${dashMode === 'mejorado' || isDark ? 'bg-white/[0.08] text-white hover:bg-pal-violet' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft'}`}
                     >
                       {q}
                     </button>
@@ -1465,7 +1465,7 @@ export const DashboardPage: React.FC = () => {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Hacé una pregunta sobre tu planilla (ej: ¿cuál fue el día con mayores ventas?)..."
-                  className={`flex-1 px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] ${
+                  className={`flex-1 px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-pal-violet ${
                     isDark || dashMode === 'mejorado'
                       ? 'bg-white/[0.06] border-white/10 text-white placeholder-zinc-500'
                       : 'bg-white border-zinc-300 text-zinc-950 placeholder-zinc-500'
@@ -1474,7 +1474,7 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSendingChat || !chatInput.trim()}
-                  className={`px-5 py-2.5 rounded-mio-sm font-mono text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${dashMode === 'mejorado' ? 'bg-[#bdf559] hover:bg-[#cbff6e] text-black' : 'bg-[#7647eb] hover:bg-[#602cd1] text-white'}`}
+                  className={`px-5 py-2.5 rounded-mio-sm font-mono text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${dashMode === 'mejorado' ? 'bg-pal-lime hover:bg-pal-lime-hover text-black' : 'bg-pal-violet hover:bg-pal-violet-strong text-white'}`}
                 >
                   {isSendingChat ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   <span>Enviar</span>

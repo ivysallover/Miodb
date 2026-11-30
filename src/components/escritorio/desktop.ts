@@ -173,6 +173,12 @@ const api = () => (typeof window !== 'undefined' ? (window as any).__TAURI__ : u
 /** Si la pantalla corre dentro de la app de escritorio. */
 export const inDesktop = () => !!api();
 
+/**
+ * En Mac la ventana no tiene barra de título (`tauri.macos.conf.json`: transparente, con los tres botones
+ * flotando arriba a la izquierda): la pantalla deja una franja libre arriba para ellos y para arrastrarla.
+ */
+export const macFrame = () => inDesktop() && /Mac/.test(navigator.userAgent);
+
 export const desktop = {
   open: (path: string, hoja?: string | null): Promise<Opening> => api().core.invoke('abrir_planilla', { path, hoja: hoja ?? null }),
   /** Cómo quedarían unidas varias planillas (`combine.rs`), sin analizarlas. */

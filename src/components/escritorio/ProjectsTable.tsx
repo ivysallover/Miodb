@@ -33,7 +33,7 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
           <Renombrar value={p.titulo ?? ''} placeholder={p.archivo} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className="min-h-[40px] text-[15px] font-extrabold" />
         ) : (
         <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className={`flex min-w-0 max-w-full items-center gap-2.5 rounded-mio-sm text-left ${FOCUS}`}>
-          <span className={`w-12 shrink-0 rounded-mio-sm py-0.5 text-center font-mono text-[10px] font-bold uppercase ${isDark ? 'bg-pal-violet/30 text-pal-soft-5' : 'bg-pal-violet/12 text-pal-violet-text'}`} title={many ? `${p.archivos.length} planillas unidas` : undefined}>
+          <span className={`w-12 shrink-0 rounded-mio-sm py-0.5 text-center font-mono text-[11px] font-bold uppercase ${isDark ? 'bg-pal-violet/30 text-pal-soft-5' : 'bg-pal-violet/12 text-pal-violet-text'}`} title={many ? `${p.archivos.length} planillas unidas` : undefined}>
             {base ? 'base' : many ? `${p.archivos.length} arch` : extension(p.path)}
           </span>
           <span className="min-w-0">

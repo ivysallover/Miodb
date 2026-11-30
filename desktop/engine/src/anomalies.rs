@@ -34,7 +34,7 @@ const SCORE: f64 = 0.62;
 const ROBUST_Z: f64 = 3.5;
 /// Cuántas filas raras se marcan como mucho (las más fáciles de aislar).
 const MAX_ODD: usize = 40;
-const TITLE: &str = "Detección de Anomalías";
+const TITLE: &str = "Lo que se sale de lo normal";
 const SEED: u64 = 42;
 
 /// Longitud media de un camino sin éxito en un árbol binario de `n` elementos (`_average_path_length`).

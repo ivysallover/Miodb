@@ -63,7 +63,7 @@ export const EscritorioGooglePage: React.FC = () => {
               {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <span className="rounded-full bg-white p-1"><GoogleMark /></span>}
               Continuar con Google
             </button>
-            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c0264a]">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
           </>
         ) : (
           <>

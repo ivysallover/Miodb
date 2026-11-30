@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useMemo } from 'react';
 import { anomalyInsight, buildModel, cap, chartEntries, forecastInsight, tidy, type Chart, type Insight } from '@/components/dashboard/insights';
 import { plainCleaning } from '@/components/dashboard/limpieza';
-import { moved } from '@/components/dashboard/PorQue';
+import { moved, periodNames, stateTags } from '@/components/dashboard/PorQue';
 import { Membrete } from './Informe';
 import type { Summary } from './resumen';
 import type { Brand } from './usePreferences';
@@ -82,15 +82,15 @@ export const InformeImpreso: React.FC<{ result: Result; summary: Summary; brand:
               <thead>
                 <tr className="text-zinc-600">
                   <th scope="col" className="pb-1.5 pr-3 font-bold">{cap(why.nombre)}</th>
-                  <th scope="col" className="pb-1.5 pr-3 text-right font-bold">Antes</th>
-                  <th scope="col" className="pb-1.5 pr-3 text-right font-bold">Ahora</th>
+                  <th scope="col" className="pb-1.5 pr-3 text-right font-bold">{cap(periodNames(result.variation!).before)}</th>
+                  <th scope="col" className="pb-1.5 pr-3 text-right font-bold">{cap(periodNames(result.variation!).after)}</th>
                   <th scope="col" className="pb-1.5 text-right font-bold">Diferencia</th>
                 </tr>
               </thead>
               <tbody>
                 {why.valores.map((x) => (
                   <tr key={x.valor}>
-                    <td className="py-1 pr-3">{x.valor}{x.estado === 'nuevo' ? ' (nuevo)' : x.estado === 'perdido' ? ' (ya no está)' : ''}</td>
+                    <td className="py-1 pr-3">{x.valor}{x.estado === 'nuevo' ? ` (${stateTags(result.variation!).nuevo})` : x.estado === 'perdido' ? ` (${stateTags(result.variation!).perdido})` : ''}</td>
                     <td className="py-1 pr-3 text-right tabular-nums">{cell(x.antes)}</td>
                     <td className="py-1 pr-3 text-right tabular-nums">{cell(x.despues)}</td>
                     <td className="py-1 text-right font-bold tabular-nums">{moved(x.diferencia)}</td>

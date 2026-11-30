@@ -79,7 +79,7 @@ export const VerifyEmail: React.FC<{
         Te mandamos un mail a <strong className={isDark ? 'text-white' : 'text-zinc-950'}>{user.email}</strong> con un enlace. Tocalo y volvé acá: la cuenta se abre sola.
         Si no llega en un par de minutos, mirá en correo no deseado.
       </p>
-      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c0264a]">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm font-bold text-pal-violet">{notice}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button

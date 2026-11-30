@@ -27,7 +27,8 @@ es una variable `--pal-*` que la paleta elegida reemplaza.
 - **No redefinas una variable `--pal-*` en un contenedor** (`#escritorio { --pal-… }`): pisa la de la paleta
   elegida, que se pone en `<html>`.
 - Excepciones toleradas: el blanco de los bloques claros (`bg-white`), la página `#f3f3f5` y los rojos de
-  error/borrar (`#7a1022`, `#c2283f`), que no cambian con la paleta.
+  error/borrar (`#7a1022` para botones, `#c2283f` para textos y marcas; `#ff8a9b` sobre fondo oscuro, donde
+  los otros no se leen), que no cambian con la paleta.
 - Sombras: con el color de la tinta, `rgb(var(--pal-ink) / α)`, no con negro puro.
 
 ### Las paletas están aprobadas: no se tocan sin preguntar
@@ -42,7 +43,7 @@ haga falta (como `well`) se suma a la receta sin mover los demás.
 
 La variedad sale de **qué tipo de bloque le toca a cada uno**, no de cambiar colores. Hay ocho (`Tone` en
 `src/components/dashboard/blocks.tsx`), todos con variables que la paleta ya tiene: `white` y `paper` para los
-gráficos; `violet`, `deep`, `lav`, `dusk`, `mute` e `ink` para notas y hallazgos. En Presentación
+gráficos; `violet`, `deep`, `lav`, `dusk`, `mute`, `ink`, `sage` y `shade` para notas y hallazgos. En Presentación
 (`ResultadoMejorado.tsx`) se reparten en orden y **ningún bloque tiene encima, en su mitad de la grilla, uno del
 mismo tipo** (`pick` saltea el de arriba). Un bloque nuevo en esa vista elige su tipo con `pick` y avisa con
 `row` qué quedó arriba.
@@ -58,6 +59,7 @@ Los papeles de cada color (los mismos en todas las paletas):
 | `surface-dark` | el bloque en modo oscuro |
 | `well` | un control hundido en un bloque claro (botón secundario, riel, campo) |
 | `mute` | bloques neutros |
+| `sage`, `shade` (+ `-dark`) | dos bloques más de Presentación (claro y oscuro), de los colores 5.º y 6.º de cada paleta sobria; en MIO, lilas y noches que ya tiene. Sumados el 29/11/2026 a pedido, sin mover los demás |
 
 ## 2. Forma: un radio, sin píldoras
 

@@ -140,7 +140,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
           </button>
         </div>
 
-        {error && <p className="mt-5 text-sm font-bold text-[#b4233a]" role="alert">{error}</p>}
+        {error && <p className="mt-5 text-sm font-bold text-[#c2283f]" role="alert">{error}</p>}
         {!fields && !error && (
           <p className={`mt-6 flex items-center gap-2 text-sm ${muted(isDark)}`}>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Leyendo las columnas…

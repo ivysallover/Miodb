@@ -485,7 +485,7 @@
         "chart_id": "dist_hist",
         "metadata": {
           "title": "Distribucion de monto",
-          "insight_subtitle": "La mayoria de registros se concentra en el rango 55.0 - 140.0.",
+          "insight_subtitle": "La mayoria de registros se concentra en el rango 87.4 - 94.8.",
           "source_metric": "Frecuencia"
         },
         "layout_directives": {
@@ -504,35 +504,35 @@
           ],
           "source": [
             {
-              "Rango": "55.0 - 140.0",
-              "Frecuencia": 60
+              "Rango": "87.4 - 94.8",
+              "Frecuencia": 17
             },
             {
-              "Rango": "-200.0 - -115.0",
+              "Rango": "94.8 - 102.2",
+              "Frecuencia": 17
+            },
+            {
+              "Rango": "102.2 - 109.6",
+              "Frecuencia": 12
+            },
+            {
+              "Rango": "80.0 - 87.4",
+              "Frecuencia": 7
+            },
+            {
+              "Rango": "109.6 - 116.9",
+              "Frecuencia": 6
+            },
+            {
+              "Rango": "124.3 - 480.0",
+              "Frecuencia": 2
+            },
+            {
+              "Rango": "-200.0 - 80.0",
               "Frecuencia": 1
             },
             {
-              "Rango": "395.0 - 480.0",
-              "Frecuencia": 1
-            },
-            {
-              "Rango": "-115.0 - -30.0",
-              "Frecuencia": 0
-            },
-            {
-              "Rango": "-30.0 - 55.0",
-              "Frecuencia": 0
-            },
-            {
-              "Rango": "140.0 - 225.0",
-              "Frecuencia": 0
-            },
-            {
-              "Rango": "225.0 - 310.0",
-              "Frecuencia": 0
-            },
-            {
-              "Rango": "310.0 - 395.0",
+              "Rango": "116.9 - 124.3",
               "Frecuencia": 0
             }
           ]

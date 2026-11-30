@@ -39,15 +39,41 @@ const WORDS: Record<string, string> = {
 };
 const WORD_RE = new RegExp(`\\b(${Object.keys(WORDS).join('|')})\\b`, 'gi');
 
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Títulos del motor que todavía suenan técnicos (los de la web: el de escritorio ya escribe los nuevos), en
+ * castellano llano. Se miran con las tildes ya puestas y valen solo para el título entero.
+ */
+const TITLES: [RegExp, (...m: string[]) => string][] = [
+  [/^detección de anomalías$/i, () => 'Lo que se sale de lo normal'],
+  [/^distribución de segmentos$/i, () => 'Cuántas filas hay en cada grupo'],
+  [/^perfil: (.+) por segmento$/i, (_, c) => `Promedio de ${c.toLowerCase()} en cada grupo`],
+  [/^evolución temporal de (.+)$/i, (_, c) => `${upper(c)} en el tiempo`],
+];
+
+/** "Segmento Estrella" → "Grupo estrella": los nombres de los grupos, como los escribe la app. */
+export const groupName = (s: string) =>
+  s.replace(/\bSegmento (Estrella|Activo|Ocasional|Dormido|Nuevo|Fiel|en Riesgo|\d+)\b/g, (_, w: string) => `Grupo ${w.toLowerCase()}`);
+
 /** Readable title or sentence: no underscores, accents back, decimal comma, no stray quotes. */
-export const tidy = (s: any): string =>
-  pretty(columnsIn(String(s ?? '')))
+export const tidy = (s: any): string => {
+  const out = groupName(pretty(columnsIn(String(s ?? ''))))
     .replace(WORD_RE, (m) => {
       const to = WORDS[m.toLowerCase()];
-      return m[0] === m[0].toUpperCase() ? to.charAt(0).toUpperCase() + to.slice(1) : to;
+      return m[0] === m[0].toUpperCase() ? upper(to) : to;
     })
     .replace(/(\d)\.(\d)/g, '$1,$2')
+    // Las cifras del motor en miles y millones («22,3K», «3,8M»), como en el resto de la app.
+    .replace(/(\d)K\b/g, '$1 mil')
+    .replace(/(\d)M\b/g, '$1 M')
     .replace(/['‘’]/g, '');
+  for (const [re, to] of TITLES) {
+    const m = re.exec(out);
+    if (m) return to(...m);
+  }
+  return out;
+};
 
 /**
  * Un porcentaje para leer: entero desde 10, con un decimal debajo. Un valor que no es 100 nunca se

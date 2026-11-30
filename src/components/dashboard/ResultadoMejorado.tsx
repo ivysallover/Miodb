@@ -25,7 +25,8 @@ interface Props { result: any; isDark: boolean; onRows?: (rows: NonNullable<Find
 // [chart, note, note first]: sizes and sides rotate so the grid stays lively instead of a uniform stack.
 const PATTERNS: [number, number, boolean][] = [[8, 4, false], [7, 5, true], [7, 5, false], [8, 4, true]];
 // The notes' colours, in turn; `pick` skips the one right above, so no block sits on one of its own kind.
-const NOTE_TONES: Tone[] = ['lav', 'violet', 'mute', 'deep', 'dusk', 'ink'];
+/** Los tipos de bloque de las notas, en orden (`sage` claro y `shade` oscuro, de los colores 5.º y 6.º de la paleta). */
+const NOTE_TONES: Tone[] = ['lav', 'violet', 'sage', 'mute', 'deep', 'shade', 'dusk', 'ink'];
 const CHART_TONES: Tone[] = ['white', 'paper'];
 /** The first tone of `from` (starting at `start`) that is not in `avoid`. */
 const pick = (from: Tone[], avoid: Tone[], start = 0): Tone => {

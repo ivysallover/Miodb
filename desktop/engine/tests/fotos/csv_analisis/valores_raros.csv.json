@@ -2715,8 +2715,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de total_venta",
-          "insight_subtitle": "Promedio semanal de total_venta para ver la tendencia.",
+          "title": "Suma semanal de total_venta",
+          "insight_subtitle": "Lo sumado de total_venta en cada semana, igual que en la predicción.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -2736,147 +2736,143 @@
           "source": [
             {
               "fecha": "2022-01-09",
-              "total_venta": 59927.71
+              "total_venta": 419493.94
             },
             {
               "fecha": "2022-01-16",
-              "total_venta": 27153.48
+              "total_venta": 190074.39
             },
             {
               "fecha": "2022-01-23",
-              "total_venta": 14655.11
+              "total_venta": 102585.77
             },
             {
               "fecha": "2022-01-30",
-              "total_venta": 29778.08
+              "total_venta": 208446.59
             },
             {
               "fecha": "2022-02-06",
-              "total_venta": 337379.43
+              "total_venta": 2699035.45
             },
             {
               "fecha": "2022-02-13",
-              "total_venta": 16424.43
+              "total_venta": 114970.99
             },
             {
               "fecha": "2022-02-20",
-              "total_venta": 13795.91
+              "total_venta": 96571.34
             },
             {
               "fecha": "2022-02-27",
-              "total_venta": 29515.36
+              "total_venta": 206607.53
             },
             {
               "fecha": "2022-03-06",
-              "total_venta": 21458.91
+              "total_venta": 150212.38
             },
             {
               "fecha": "2022-03-13",
-              "total_venta": 24695.01
+              "total_venta": 172865.05
             },
             {
               "fecha": "2022-03-20",
-              "total_venta": 17852.55
+              "total_venta": 124967.85
             },
             {
               "fecha": "2022-03-27",
-              "total_venta": 23577.8
+              "total_venta": 165044.63
             },
             {
               "fecha": "2022-04-03",
-              "total_venta": 255949.33
+              "total_venta": 2047594.65
             },
             {
               "fecha": "2022-04-10",
-              "total_venta": 33848.52
+              "total_venta": 236939.64
             },
             {
               "fecha": "2022-04-17",
-              "total_venta": 17793.99
+              "total_venta": 124557.92
             },
             {
               "fecha": "2022-04-24",
-              "total_venta": 17414.38
+              "total_venta": 121900.67
             },
             {
               "fecha": "2022-05-01",
-              "total_venta": 17597.61
+              "total_venta": 123183.3
             },
             {
               "fecha": "2022-05-08",
-              "total_venta": 25520.94
+              "total_venta": 178646.58
             },
             {
               "fecha": "2022-05-15",
-              "total_venta": 19864.96
+              "total_venta": 139054.73
             },
             {
               "fecha": "2022-05-22",
-              "total_venta": 25745.16
+              "total_venta": 180216.11
             },
             {
               "fecha": "2022-05-29",
-              "total_venta": 15996.93
+              "total_venta": 111978.51
             },
             {
               "fecha": "2022-06-05",
-              "total_venta": 403622.91
+              "total_venta": 3228983.29
             },
             {
               "fecha": "2022-06-12",
-              "total_venta": 34013.38
+              "total_venta": 238093.67
             },
             {
               "fecha": "2022-06-19",
-              "total_venta": 24894.54
+              "total_venta": 174261.77
             },
             {
               "fecha": "2022-06-26",
-              "total_venta": 32551.72
+              "total_venta": 227862.01
             },
             {
               "fecha": "2022-07-03",
-              "total_venta": 13677.44
+              "total_venta": 95742.1
             },
             {
               "fecha": "2022-07-10",
-              "total_venta": 18582.19
+              "total_venta": 130075.33
             },
             {
               "fecha": "2022-07-17",
-              "total_venta": 19134.44
+              "total_venta": 133941.07
             },
             {
               "fecha": "2022-07-24",
-              "total_venta": 15914.73
+              "total_venta": 111403.09
             },
             {
               "fecha": "2022-07-31",
-              "total_venta": 17034.03
+              "total_venta": 119238.24
             },
             {
               "fecha": "2022-08-07",
-              "total_venta": 289179.45
+              "total_venta": 2313435.58
             },
             {
               "fecha": "2022-08-14",
-              "total_venta": 16484.45
+              "total_venta": 115391.18
             },
             {
               "fecha": "2022-08-21",
-              "total_venta": 36733.85
+              "total_venta": 257136.94
             },
             {
               "fecha": "2022-08-28",
-              "total_venta": 20942.22
+              "total_venta": 146595.51
             },
             {
               "fecha": "2022-09-04",
-              "total_venta": 19413.45
-            },
-            {
-              "fecha": "2022-09-11",
-              "total_venta": 21009.6
+              "total_venta": 135894.17
             }
           ]
         }
@@ -2926,7 +2922,7 @@
         "chart_id": "dist_hist",
         "metadata": {
           "title": "Distribucion de total_venta",
-          "insight_subtitle": "La mayoria de registros se concentra en el rango 1.4K - 388.7K.",
+          "insight_subtitle": "La mayoria de registros se concentra en el rango 1.4K - 13.4K.",
           "source_metric": "Frecuencia"
         },
         "layout_directives": {
@@ -2945,36 +2941,36 @@
           ],
           "source": [
             {
-              "Rango": "1.4K - 388.7K",
-              "Frecuencia": 246
+              "Rango": "1.4K - 13.4K",
+              "Frecuencia": 86
             },
             {
-              "Rango": "1.6M - 1.9M",
-              "Frecuencia": 1
+              "Rango": "13.4K - 25.4K",
+              "Frecuencia": 77
             },
             {
-              "Rango": "1.9M - 2.3M",
-              "Frecuencia": 1
+              "Rango": "25.4K - 37.4K",
+              "Frecuencia": 44
             },
             {
-              "Rango": "2.3M - 2.7M",
-              "Frecuencia": 1
+              "Rango": "37.4K - 49.4K",
+              "Frecuencia": 22
             },
             {
-              "Rango": "2.7M - 3.1M",
-              "Frecuencia": 1
+              "Rango": "85.4K - 3.1M",
+              "Frecuencia": 8
             },
             {
-              "Rango": "388.7K - 776.0K",
-              "Frecuencia": 0
+              "Rango": "49.4K - 61.4K",
+              "Frecuencia": 5
             },
             {
-              "Rango": "776.0K - 1.2M",
-              "Frecuencia": 0
+              "Rango": "61.4K - 73.4K",
+              "Frecuencia": 5
             },
             {
-              "Rango": "1.2M - 1.6M",
-              "Frecuencia": 0
+              "Rango": "73.4K - 85.4K",
+              "Frecuencia": 3
             }
           ]
         }
@@ -4442,109 +4438,18 @@
       }
     },
     "feature_importance": {
-      "chart_importance": {
-        "chart_id": "feat_importance",
-        "metadata": {
-          "title": "Impacto de Variables en total_venta",
-          "insight_subtitle": "Importancia Gini (LGBM)",
-          "source_metric": "importance"
-        },
-        "layout_directives": {
-          "chart_type": "HorizontalBar",
-          "x_axis_type": "value",
-          "y_axis_type": "category",
-          "is_log_scale": false,
-          "has_time_gaps": false,
-          "high_cardinality": false,
-          "show_confidence_bands": false
-        },
-        "dataset": {
-          "dimensions": [
-            "feature",
-            "importance"
-          ],
-          "source": [
-            {
-              "feature": "cantidad",
-              "importance": 67
-            },
-            {
-              "feature": "precio_unitario",
-              "importance": 73
-            },
-            {
-              "feature": "costo",
-              "importance": 86
-            }
-          ]
-        }
-      },
-      "chart_shap": {
-        "chart_id": "feat_shap",
-        "metadata": {
-          "title": "Factores de Atribución (SHAP) en total_venta",
-          "insight_subtitle": "Direccionalidad del Impacto",
-          "source_metric": "shap_importance"
-        },
-        "layout_directives": {
-          "chart_type": "Tornado",
-          "x_axis_type": "value",
-          "y_axis_type": "category",
-          "is_log_scale": false,
-          "has_time_gaps": false,
-          "high_cardinality": false,
-          "show_confidence_bands": false
-        },
-        "dataset": {
-          "dimensions": [
-            "feature",
-            "shap_importance"
-          ],
-          "source": [
-            {
-              "feature": "costo",
-              "shap_importance": -15622.10465203216
-            },
-            {
-              "feature": "precio_unitario",
-              "shap_importance": 21368.575310595857
-            },
-            {
-              "feature": "cantidad",
-              "shap_importance": 31914.27771417435
-            }
-          ]
-        }
-      },
+      "chart_importance": null,
+      "chart_shap": null,
       "metrics": {
-        "top_features": [
-          {
-            "feature": "costo",
-            "importance": 86
-          },
-          {
-            "feature": "precio_unitario",
-            "importance": 73
-          },
-          {
-            "feature": "cantidad",
-            "importance": 67
-          }
-        ],
-        "shap_summary": {
-          "cantidad": 31914.2777,
-          "precio_unitario": 21368.5753,
-          "costo": 15622.1047
-        },
-        "n_features": 3,
-        "shap_disponible": true
+        "error": "Ninguna de las otras columnas explica bien total_venta: probado con filas que el modelo no vio, acierta menos del 10 %.",
+        "r2_fuera_de_muestra": -1.317
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_time",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Valores atípicos detectados sobre la serie temporal de total_venta",
           "source_metric": "total_venta"
         },
@@ -8216,8 +8121,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 3 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 2 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -8236,16 +8141,12 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "cantidad": 180
+              "_segment": "Grupo activo",
+              "cantidad": 89
             },
             {
-              "_segment": "Segmento Activo",
-              "cantidad": 66
-            },
-            {
-              "_segment": "Segmento Ocasional",
-              "cantidad": 4
+              "_segment": "Grupo estrella",
+              "cantidad": 161
             }
           ]
         }
@@ -8253,8 +8154,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Total venta por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de total_venta",
+          "title": "Promedio de total_venta en cada grupo",
+          "insight_subtitle": "Cuánto vale total_venta en promedio en cada grupo.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -8273,52 +8174,39 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "total_venta": 14976.48
+              "_segment": "Grupo activo",
+              "total_venta": 7520.75
             },
             {
-              "_segment": "Segmento Activo",
-              "total_venta": 44973.41
-            },
-            {
-              "_segment": "Segmento Ocasional",
-              "total_venta": 2425000.0
+              "_segment": "Grupo estrella",
+              "total_venta": 91271.21
             }
           ]
         }
       },
       "metrics": {
-        "k": 3,
+        "k": 2,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 180,
-          "Segmento Activo": 66,
-          "Segmento Ocasional": 4
+          "Grupo activo": 89,
+          "Grupo estrella": 161
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
-            "Cantidad": 180,
-            "cantidad": 5.81,
-            "precio_unitario": 2783.04,
-            "total_venta": 14976.48,
-            "costo": 9550.19
+            "Segmento": "Grupo activo",
+            "Cantidad": 89,
+            "cantidad": 3.3,
+            "precio_unitario": 2948.47,
+            "total_venta": 7520.75,
+            "costo": 4762.56
           },
           {
-            "Segmento": "Segmento Activo",
-            "Cantidad": 66,
-            "cantidad": 7.12,
-            "precio_unitario": 6658.47,
-            "total_venta": 44973.41,
-            "costo": 29191.56
-          },
-          {
-            "Segmento": "Segmento Ocasional",
-            "Cantidad": 4,
-            "cantidad": 55.0,
-            "precio_unitario": 3575.79,
-            "total_venta": 2425000.0,
-            "costo": 12270.69
+            "Segmento": "Grupo estrella",
+            "Cantidad": 161,
+            "cantidad": 8.95,
+            "precio_unitario": 4299.98,
+            "total_venta": 91271.21,
+            "costo": 20316.11
           }
         ]
       }

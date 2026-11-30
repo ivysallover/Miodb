@@ -254,7 +254,7 @@
       "chart_data": {
         "chart_id": "anom_scatter",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Dispersión monto vs chico",
           "source_metric": "chico"
         },
@@ -466,8 +466,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 2 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 2 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -486,11 +486,11 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo activo",
               "cantidad": 7
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo estrella",
               "cantidad": 5
             }
           ]
@@ -499,8 +499,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Monto por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de monto",
+          "title": "Promedio de monto en cada grupo",
+          "insight_subtitle": "Cuánto vale monto en promedio en cada grupo.",
           "source_metric": "monto"
         },
         "layout_directives": {
@@ -519,11 +519,11 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo activo",
               "monto": 15137.94
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo estrella",
               "monto": 21242.16
             }
           ]
@@ -533,18 +533,18 @@
         "k": 2,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 7,
-          "Segmento Activo": 5
+          "Grupo activo": 7,
+          "Grupo estrella": 5
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
+            "Segmento": "Grupo activo",
             "Cantidad": 7,
             "monto": 15137.94,
             "chico": 0.75
           },
           {
-            "Segmento": "Segmento Activo",
+            "Segmento": "Grupo estrella",
             "Cantidad": 5,
             "monto": 21242.16,
             "chico": 2.25

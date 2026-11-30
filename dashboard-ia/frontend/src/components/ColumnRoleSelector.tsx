@@ -289,7 +289,7 @@ export default function ColumnRoleSelector({
                   {isSelected && <CheckCircle className="w-4 h-4" />}
                   <span>{col.name.replace(/_/g, ' ')}</span>
                   {isDefaultWeight && (
-                    <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full font-bold ${isSelected ? 'bg-zinc-950/10 text-zinc-950' : 'bg-white/15 text-white/80'}`}>
+                    <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded-full font-bold ${isSelected ? 'bg-zinc-950/10 text-zinc-950' : 'bg-white/15 text-white/80'}`}>
                       Sugerida
                     </span>
                   )}
@@ -365,12 +365,12 @@ export default function ColumnRoleSelector({
                           {col.name}
                         </span>
                         {isTarget && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#7647eb] text-white">
+                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#7647eb] text-white">
                             Se analiza
                           </span>
                         )}
                         {!isTarget && isDefaultWeight && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/30">
+                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/30">
                             Sugerida
                           </span>
                         )}

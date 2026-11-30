@@ -3,6 +3,7 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { ForecastMetricsSchema } from '@/types/analysis';
+import { pct } from '../../../components/charts/plainText';
 
 interface ForecastMetricsBarProps {
   metrics: ForecastMetricsSchema;
@@ -28,21 +29,21 @@ export const ForecastMetricsBar: React.FC<ForecastMetricsBarProps> = ({ metrics 
   if (!metrics || metrics.error) return null;
   const m: any = metrics;
 
-  const mape = num(m.mape);
-  const precision = num(m.precisionPct) ?? (mape != null ? Math.max(0, 100 - mape) : null);
+  // Una sola cifra de confianza, la misma que el resumen («Error de predicción»): cuánto se equivocó.
+  const mape = num(m.mape) ?? (num(m.precisionPct) != null ? Math.max(0, 100 - num(m.precisionPct)!) : null);
   const mae = num(m.mae), rmse = num(m.rmse), r2 = num(m.r2);
   const trend = num(m.tendenciaPct);
   const last = num(m.ultimoValorReal), end = num(m.valorFinalForecast);
   const periods = num(m.periodos);
 
   const cells: { label: string; value: string; sub?: string; title: string; tag?: string; icon?: React.ReactNode }[] = [];
-  if (precision != null) {
+  if (mape != null) {
     cells.push({
-      label: 'Precisión',
-      value: `${loc(precision, 1)} %`,
-      sub: mape != null ? `Se desvía un ${loc(mape, 1)} % en promedio` : undefined,
-      title: `Qué tan cerca estuvo la estimación del valor real cuando se la probó con tus propios datos${mape != null ? ` (MAPE ${loc(mape)} %)` : ''}`,
-      tag: precision >= 85 ? 'Alta' : precision >= 70 ? 'Aceptable' : 'Baja',
+      label: 'Error de predicción',
+      value: `${pct(mape)} %`,
+      sub: 'En promedio, sobre lo que le escondimos de tus datos',
+      title: `Cuánto se desvió la estimación del valor real cuando se la probó con tus propios datos (MAPE ${loc(mape)} %)`,
+      tag: mape <= 15 ? 'Confiable' : mape <= 30 ? 'Aceptable' : 'Tomala con cuidado',
     });
   }
   if (mae != null) {

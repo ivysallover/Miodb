@@ -78,7 +78,7 @@ export function buildCorrelationHeatmap(baseOptions: any, ctx: ChartBuildContext
     itemWidth: 14,
     itemHeight: 130,
     text: [isCorrelation ? '+1.0' : fmtNum(vmMax), isCorrelation ? '-1.0' : fmtNum(vmMin)],
-    textStyle: { fontWeight: 700, fontSize: 10, color: palette.text },
+    textStyle: { fontWeight: 700, fontSize: 11, color: palette.text },
     // Blue (negative) → White (zero) → Orange (positive) — visually distinct, accessible
     inRange: {
       color: ['#3b82f6', '#93c5fd', '#e0f2fe', '#ffffff', '#fed7aa', '#fb923c', '#ea580c'],

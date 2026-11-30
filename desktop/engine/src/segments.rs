@@ -18,7 +18,7 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use serde_json::{json, Map, Value};
 
-const LABELS: [&str; 7] = ["Segmento Estrella", "Segmento Activo", "Segmento Ocasional", "Segmento Dormido", "Segmento Nuevo", "Segmento Fiel", "Segmento en Riesgo"];
+const LABELS: [&str; 7] = ["Grupo estrella", "Grupo activo", "Grupo ocasional", "Grupo dormido", "Grupo nuevo", "Grupo fiel", "Grupo en riesgo"];
 const SEED: u64 = 42;
 
 fn failed(msg: &str) -> Value {
@@ -35,11 +35,26 @@ fn rows_of(x: &Array2<f64>, rows: &[usize]) -> Array2<f64> {
     x.select(ndarray::Axis(0), rows)
 }
 
-/// `_find_optimal_k`: de 2 a 5 grupos, el de mejor silueta sobre una muestra.
-fn best_k(x: &Array2<f64>) -> usize {
+/// Silueta desde la que hay grupos de verdad (Kaufman y Rousseeuw: debajo de 0,25 no hay una estructura que
+/// valga). A diferencia de Python, que muestra grupos siempre, con menos se dice que no hay grupos claros.
+pub const MIN_SILHOUETTE: f64 = 0.25;
+/// Ningún grupo puede tener menos que esta parte de las filas.
+pub const MIN_GROUP_SHARE: f64 = 0.02;
+
+/// Asimetría de una columna (como la de los gráficos): con más de 1 en valor absoluto, está muy sesgada.
+fn skewness(v: &[f64]) -> f64 {
+    let m = mean(v);
+    let m2 = v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / v.len() as f64;
+    let m3 = v.iter().map(|x| (x - m).powi(3)).sum::<f64>() / v.len() as f64;
+    if m2 > 0.0 { m3 / m2.powf(1.5) } else { 0.0 }
+}
+
+/// `_find_optimal_k`: de 2 a 5 grupos, el de mejor silueta sobre una muestra, y esa silueta (`None` si no se
+/// pudo medir).
+fn best_k(x: &Array2<f64>) -> (usize, Option<f64>) {
     let n = x.nrows();
     if n < 10 {
-        return 3.min(2.max(n / 2));
+        return (3.min(2.max(n / 2)), None);
     }
     let sample = rows_of(x, &spread((0..n).collect(), 1000));
     let check = spread((0..sample.nrows()).collect(), 300);
@@ -52,14 +67,7 @@ fn best_k(x: &Array2<f64>) -> usize {
             (best, best_score) = (k, score);
         }
     }
-    best
-}
-
-/// `"texto_largo".replace("_", " ").capitalize()` de Python.
-fn capitalize(s: &str) -> String {
-    let t = s.replace('_', " ").to_lowercase();
-    let mut c = t.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+    (best, (best_score > -1.0).then_some(best_score))
 }
 
 /// `run_clustering` sobre las filas `rows`: el gráfico de tamaños, el de un valor por grupo y el perfil.
@@ -78,17 +86,33 @@ pub fn segments(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&s
     if cols.len() < 2 {
         return failed("Las columnas numéricas no tienen suficiente varianza para segmentar.");
     }
-    // Estandarizadas como `StandardScaler` (desvío poblacional).
+    // Una columna muy sesgada (montos: muchas ventas chicas y unas pocas enormes) se mira en escala
+    // logarítmica, como en los valores raros: si no, K-Means separa los gigantes del resto (99,9 % y 0,1 %) en
+    // lugar de encontrar grupos. Después, estandarizadas como `StandardScaler` (desvío poblacional).
+    let shaped: Vec<Vec<f64>> = cols.iter().map(|(_, v)| if skewness(v).abs() > 1.0 { v.iter().map(|x| x.signum() * x.abs().ln_1p()).collect() } else { v.clone() }).collect();
     let x = Array2::from_shape_fn((n, cols.len()), |(r, j)| {
-        let v = &cols[j].1;
+        let v = &shaped[j];
         let m = mean(v);
         let sd = (v.iter().map(|a| (a - m).powi(2)).sum::<f64>() / n as f64).sqrt();
-        (v[r] - m) / sd
+        if sd > 0.0 { (v[r] - m) / sd } else { 0.0 }
     });
-    let k = best_k(&x).min(6.min(n - 1)).max(2);
+    let (k, silhouette) = best_k(&x);
+    if silhouette.is_some_and(|s| s < MIN_SILHOUETTE) {
+        return json!({ "scatter_data": null, "radar_data": null, "metrics": {
+            "error": "No hay grupos claros: las filas no se separan en grupos que se distingan entre sí.",
+            "silueta": py_round(silhouette.unwrap_or(0.0), 3),
+        } });
+    }
+    let k = k.min(6.min(n - 1)).max(2);
     let Some(labels) = kmeans(&x, k) else { return failed("No se pudieron formar los grupos.") };
-    let names: Vec<String> = (0..k).map(|i| LABELS.get(i).map_or(format!("Segmento {}", i + 1), |l| l.to_string())).collect();
     let sizes: Vec<usize> = (0..k).map(|g| labels.iter().filter(|l| **l == g).count()).collect();
+    // Un "grupo" de unas pocas filas no es un grupo: son filas muy distintas, que ya están en los valores raros.
+    if sizes.iter().any(|&s| (s as f64) < MIN_GROUP_SHARE * n as f64) {
+        return json!({ "scatter_data": null, "radar_data": null, "metrics": {
+            "error": "No hay grupos claros: lo único que se separa son unas pocas filas muy distintas al resto (están en los valores raros).",
+            "silueta": silhouette.map(|s| py_round(s, 3)),
+        } });
+    }
 
     // El promedio de cada columna por grupo, con los valores de la planilla (los vacíos no cuentan).
     let raw = |c: &str| -> Vec<f64> {
@@ -108,6 +132,14 @@ pub fn segments(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&s
         }).fold((-1.0, &cols[0].0), |best, (d, c)| if d > best.0 { (d, c) } else { best }).1.clone(),
     };
     let metric_means = group_means(&metric);
+    // Los nombres van por lo que vale cada grupo en lo que se analiza, de mayor a menor: «Grupo estrella» es el
+    // de promedio más alto (K-Means numera los grupos al azar del arranque, y así el más bajo podía ser la estrella).
+    let mut by_value: Vec<usize> = (0..k).collect();
+    by_value.sort_by(|a, b| metric_means[*b].total_cmp(&metric_means[*a]));
+    let mut names = vec![String::new(); k];
+    for (rank, &g) in by_value.iter().enumerate() {
+        names[g] = LABELS.get(rank).map_or(format!("Grupo {}", rank + 1), |l| l.to_string());
+    }
     let kind = if k <= 5 { "Donut" } else { "HorizontalBar" };
     let (x_axis, y_axis) = if kind == "Donut" { ("category", "value") } else { ("value", "category") };
     let profile: Vec<Value> = (0..k).map(|g| {
@@ -120,10 +152,10 @@ pub fn segments(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&s
         Value::Object(row)
     }).collect();
     json!({
-        "scatter_data": chart("seg_distribution", "Distribución de Segmentos", &format!("Participación de los {k} grupos detectados"), "cantidad",
+        "scatter_data": chart("seg_distribution", "Cuántas filas hay en cada grupo", &format!("Cómo se reparten las filas entre los {k} grupos"), "cantidad",
             Layout::new(kind, x_axis, y_axis), &["_segment", "cantidad"],
             (0..k).map(|g| json!({ "_segment": names[g], "cantidad": sizes[g] })).collect()),
-        "radar_data": chart("seg_profile_value", &format!("Perfil: {} por Segmento", capitalize(&metric)), &format!("Comparativa de valor medio de {metric}"), &metric,
+        "radar_data": chart("seg_profile_value", &format!("Promedio de {metric} en cada grupo"), &format!("Cuánto vale {metric} en promedio en cada grupo."), &metric,
             Layout::new("HorizontalBar", "value", "category"), &["_segment", metric.as_str()],
             (0..k).map(|g| json!({ "_segment": names[g], metric.as_str(): py_round(metric_means[g], 2) })).collect()),
         "metrics": {

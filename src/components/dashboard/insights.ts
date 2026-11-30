@@ -54,7 +54,8 @@ export const toTime = (v: any): number | null => {
 export const fmt = (n: number): string => {
   const a = Math.abs(n);
   if (a >= 1e6) return (n / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M';
-  if (a >= 1e4) return Math.round(n).toLocaleString('es-AR');
+  // Redondeadas para leer de un vistazo, como el resto de la app (`compact`): «978,8 mil», no «978.774».
+  if (a >= 1e4) return (n / 1e3).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' mil';
   return n.toLocaleString('es-AR', { maximumFractionDigits: a < 100 ? 2 : 0 });
 };
 export const fmtDate = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -93,7 +94,14 @@ export const rangeStart = (label: any): number => {
 };
 export const isHistogram = (c: Chart) => String(c.chartId || '').startsWith('dist') || /^frecuencia$/i.test(String(c.dataset?.dimensions?.[1] || ''));
 const localDecimals = (s: string) => s.replace(/(\d)\.(\d)/g, '$1,$2');
-const binLabel = (l: string) => localDecimals(l).replace(/\s+-\s+/, ' a ');
+/** "22.3K - 44.6K" → "22,3 a 44,6 mil": como se escriben las cifras en el resto de la app. */
+const binLabel = (l: string) =>
+  localDecimals(l)
+    .replace(/\s+-\s+/, ' a ')
+    .replace(/(\d)[Kk]\b/g, '$1 mil')
+    .replace(/(\d)M\b/g, '$1 M')
+    // La unidad una sola vez si se repite («22,3 a 44,6 mil»): así entra en el eje.
+    .replace(/^(-?[\d.,]+) (mil|M) a (-?[\d.,]+) \2$/, '$1 a $3 $2');
 const BIN_SPLIT = /\s+(?:-|a)\s+/;
 /**
  * A distribution reads in value order, not by how tall each bar is: low to high, left to right

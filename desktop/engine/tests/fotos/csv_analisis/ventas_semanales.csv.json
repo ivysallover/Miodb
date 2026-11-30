@@ -2715,8 +2715,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de total_venta",
-          "insight_subtitle": "Promedio semanal de total_venta para ver la tendencia.",
+          "title": "Suma semanal de total_venta",
+          "insight_subtitle": "Lo sumado de total_venta en cada semana, igual que en la predicción.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -2736,147 +2736,143 @@
           "source": [
             {
               "fecha": "2022-01-09",
-              "total_venta": 26007.79
+              "total_venta": 182054.52
             },
             {
               "fecha": "2022-01-16",
-              "total_venta": 18386.95
+              "total_venta": 128708.64
             },
             {
               "fecha": "2022-01-23",
-              "total_venta": 17893.9
+              "total_venta": 125257.31
             },
             {
               "fecha": "2022-01-30",
-              "total_venta": 21577.71
+              "total_venta": 151043.95
             },
             {
               "fecha": "2022-02-06",
-              "total_venta": 11612.74
+              "total_venta": 81289.16
             },
             {
               "fecha": "2022-02-13",
-              "total_venta": 20116.4
+              "total_venta": 140814.81
             },
             {
               "fecha": "2022-02-20",
-              "total_venta": 17061.61
+              "total_venta": 119431.27
             },
             {
               "fecha": "2022-02-27",
-              "total_venta": 24209.99
+              "total_venta": 169469.91
             },
             {
               "fecha": "2022-03-06",
-              "total_venta": 38695.96
+              "total_venta": 270871.74
             },
             {
               "fecha": "2022-03-13",
-              "total_venta": 18592.45
+              "total_venta": 130147.13
             },
             {
               "fecha": "2022-03-20",
-              "total_venta": 29157.75
+              "total_venta": 204104.25
             },
             {
               "fecha": "2022-03-27",
-              "total_venta": 30156.57
+              "total_venta": 211095.98
             },
             {
               "fecha": "2022-04-03",
-              "total_venta": 16518.09
+              "total_venta": 115626.6
             },
             {
               "fecha": "2022-04-10",
-              "total_venta": 15637.29
+              "total_venta": 109461.04
             },
             {
               "fecha": "2022-04-17",
-              "total_venta": 17970.26
+              "total_venta": 125791.83
             },
             {
               "fecha": "2022-04-24",
-              "total_venta": 14900.67
+              "total_venta": 104304.69
             },
             {
               "fecha": "2022-05-01",
-              "total_venta": 21971.68
+              "total_venta": 153801.77
             },
             {
               "fecha": "2022-05-08",
-              "total_venta": 21063.1
+              "total_venta": 147441.7
             },
             {
               "fecha": "2022-05-15",
-              "total_venta": 19357.55
+              "total_venta": 135502.88
             },
             {
               "fecha": "2022-05-22",
-              "total_venta": 21006.77
+              "total_venta": 147047.39
             },
             {
               "fecha": "2022-05-29",
-              "total_venta": 15655.79
+              "total_venta": 109590.54
             },
             {
               "fecha": "2022-06-05",
-              "total_venta": 33117.12
+              "total_venta": 231819.87
             },
             {
               "fecha": "2022-06-12",
-              "total_venta": 26737.7
+              "total_venta": 187163.87
             },
             {
               "fecha": "2022-06-19",
-              "total_venta": 16397.28
+              "total_venta": 114780.96
             },
             {
               "fecha": "2022-06-26",
-              "total_venta": 30006.17
+              "total_venta": 210043.17
             },
             {
               "fecha": "2022-07-03",
-              "total_venta": 10554.35
+              "total_venta": 73880.46
             },
             {
               "fecha": "2022-07-10",
-              "total_venta": 22510.24
+              "total_venta": 157571.7
             },
             {
               "fecha": "2022-07-17",
-              "total_venta": 14942.33
+              "total_venta": 104596.32
             },
             {
               "fecha": "2022-07-24",
-              "total_venta": 12597.32
+              "total_venta": 88181.21
             },
             {
               "fecha": "2022-07-31",
-              "total_venta": 21167.6
+              "total_venta": 148173.21
             },
             {
               "fecha": "2022-08-07",
-              "total_venta": 21044.87
+              "total_venta": 147314.06
             },
             {
               "fecha": "2022-08-14",
-              "total_venta": 12679.75
+              "total_venta": 88758.24
             },
             {
               "fecha": "2022-08-21",
-              "total_venta": 23550.6
+              "total_venta": 164854.23
             },
             {
               "fecha": "2022-08-28",
-              "total_venta": 15466.39
+              "total_venta": 108264.75
             },
             {
               "fecha": "2022-09-04",
-              "total_venta": 22234.35
-            },
-            {
-              "fecha": "2022-09-11",
-              "total_venta": 31833.96
+              "total_venta": 155640.44
             }
           ]
         }
@@ -4403,7 +4399,7 @@
         "chart_id": "forecast",
         "metadata": {
           "title": "Proyección del total por semana (12 semanas)",
-          "insight_subtitle": "Tendencia estimada del -9.2% (estable/estacionaria)",
+          "insight_subtitle": "Tendencia estimada del -7.4% (estable/estacionaria)",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -4700,128 +4696,120 @@
             {
               "date": "2022-09-04",
               "historical": 155640.44,
-              "forecast": null,
-              "lower": null,
-              "upper": null,
-              "band_width": null
+              "forecast": 155640.44,
+              "lower": 155640.44,
+              "upper": 155640.44,
+              "band_width": 0.0
             },
             {
               "date": "2022-09-11",
-              "historical": 159169.8,
-              "forecast": 159169.8,
-              "lower": 159169.8,
-              "upper": 159169.8,
-              "band_width": 0.0
+              "historical": null,
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-09-18",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 97831.22,
-              "upper": 191220.11,
-              "band_width": 93388.89
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-09-25",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 97831.22,
-              "upper": 191220.11,
-              "band_width": 93388.89
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-10-02",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 84233.16,
-              "upper": 204818.16,
-              "band_width": 120585.0
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-10-09",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 68655.45,
-              "upper": 220395.87,
-              "band_width": 151740.42
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-10-16",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 68655.45,
-              "upper": 220395.87,
-              "band_width": 151740.42
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-10-23",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 68655.45,
-              "upper": 220395.87,
-              "band_width": 151740.42
+              "forecast": 144107.17,
+              "lower": 58131.02,
+              "upper": 230083.32,
+              "band_width": 171952.3
             },
             {
               "date": "2022-10-30",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 63704.93,
-              "upper": 225346.4,
-              "band_width": 161641.47
+              "forecast": 144107.17,
+              "lower": 52194.8,
+              "upper": 236019.54,
+              "band_width": 183824.74
             },
             {
               "date": "2022-11-06",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 58124.66,
-              "upper": 230926.67,
-              "band_width": 172802.01
+              "forecast": 144107.17,
+              "lower": 46619.38,
+              "upper": 241594.96,
+              "band_width": 194975.58
             },
             {
               "date": "2022-11-13",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 52883.56,
-              "upper": 236167.77,
-              "band_width": 183284.21
+              "forecast": 144107.17,
+              "lower": 41346.01,
+              "upper": 246868.32,
+              "band_width": 205522.31
             },
             {
               "date": "2022-11-20",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 47926.41,
-              "upper": 241124.92,
-              "band_width": 193198.51
+              "forecast": 144107.17,
+              "lower": 36330.36,
+              "upper": 251883.98,
+              "band_width": 215553.62
             },
             {
               "date": "2022-11-27",
               "historical": null,
-              "forecast": 144525.66,
-              "lower": 43211.51,
-              "upper": 245839.82,
-              "band_width": 202628.31
-            },
-            {
-              "date": "2022-12-04",
-              "historical": null,
-              "forecast": 144525.66,
-              "lower": 38706.48,
-              "upper": 250344.85,
-              "band_width": 211638.37
+              "forecast": 144107.17,
+              "lower": 31537.96,
+              "upper": 256676.38,
+              "band_width": 225138.42
             }
           ]
         }
       },
       "metrics": {
-        "ultimo_valor_real": 159169.8,
-        "valor_final_forecast": 144525.66,
-        "tendencia_pct": -9.2,
+        "ultimo_valor_real": 155640.44,
+        "valor_final_forecast": 144107.17,
+        "tendencia_pct": -7.4,
         "periodos": 12,
         "motor": "Prophet (Estacionario)",
-        "mae": 31347.13,
-        "rmse": 39080.14,
-        "mape": 22.62,
-        "precision_pct": 77.4,
+        "mae": 32367.24,
+        "rmse": 39475.73,
+        "mape": 22.88,
+        "precision_pct": 77.1,
         "r2": 0.02,
         "confianza": "Media",
         "validacion": "Fuera de muestra",
@@ -4832,23 +4820,23 @@
             {
               "id": "prophet",
               "nombre": "Prophet",
-              "error": 22.62
+              "error": 22.88
             },
             {
               "id": "holt",
               "nombre": "Holt-Winters amortiguado",
-              "error": 24.24
+              "error": 25.36
             },
             {
               "id": "theta",
               "nombre": "Theta",
-              "error": 25.2
+              "error": 27.46
             }
           ],
           "ganador": "Prophet",
           "promedio_de_dos": false,
-          "error_ganador": 22.62,
-          "error_regla_simple": 22.63,
+          "error_ganador": 22.88,
+          "error_regla_simple": 22.88,
           "tramos": 3,
           "puntos_por_tramo": 7
         }
@@ -4950,14 +4938,15 @@
           "costo": 10521.1041
         },
         "n_features": 3,
-        "shap_disponible": true
+        "shap_disponible": true,
+        "r2_fuera_de_muestra": 0.545
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_time",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Valores atípicos detectados sobre la serie temporal de total_venta",
           "source_metric": "total_venta"
         },
@@ -8554,8 +8543,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 2 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 2 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -8574,12 +8563,12 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "cantidad": 205
+              "_segment": "Grupo estrella",
+              "cantidad": 142
             },
             {
-              "_segment": "Segmento Activo",
-              "cantidad": 45
+              "_segment": "Grupo activo",
+              "cantidad": 108
             }
           ]
         }
@@ -8587,8 +8576,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Total venta por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de total_venta",
+          "title": "Promedio de total_venta en cada grupo",
+          "insight_subtitle": "Cuánto vale total_venta en promedio en cada grupo.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -8607,12 +8596,12 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "total_venta": 13662.62
+              "_segment": "Grupo estrella",
+              "total_venta": 31189.4
             },
             {
-              "_segment": "Segmento Activo",
-              "total_venta": 53382.94
+              "_segment": "Grupo activo",
+              "total_venta": 7168.29
             }
           ]
         }
@@ -8621,25 +8610,25 @@
         "k": 2,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 205,
-          "Segmento Activo": 45
+          "Grupo estrella": 142,
+          "Grupo activo": 108
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
-            "Cantidad": 205,
-            "cantidad": 5.54,
-            "precio_unitario": 2667.07,
-            "total_venta": 13662.62,
-            "costo": 8937.2
+            "Segmento": "Grupo estrella",
+            "Cantidad": 142,
+            "cantidad": 8.26,
+            "precio_unitario": 3935.63,
+            "total_venta": 31189.4,
+            "costo": 20293.35
           },
           {
-            "Segmento": "Segmento Activo",
-            "Cantidad": 45,
-            "cantidad": 8.98,
-            "precio_unitario": 6267.42,
-            "total_venta": 53382.94,
-            "costo": 34816.45
+            "Segmento": "Grupo activo",
+            "Cantidad": 108,
+            "cantidad": 3.39,
+            "precio_unitario": 2499.3,
+            "total_venta": 7168.29,
+            "costo": 4788.99
           }
         ]
       }

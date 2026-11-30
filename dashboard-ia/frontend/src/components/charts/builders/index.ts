@@ -27,7 +27,7 @@ const mix = (a: string, b: string, t: number) => {
  * Un nombre de columna para leer: sin guiones bajos, con mayúscula al principio y en castellano si es una
  * de las que pone el motor ("periodo" → "Período").
  */
-const NAMES: Record<string, string> = { date: 'Fecha', fecha: 'Fecha', periodo: 'Período', period: 'Período', frecuencia: 'Cantidad de filas', cantidad_filas: 'Cantidad de filas' };
+const NAMES: Record<string, string> = { date: 'Fecha', fecha: 'Fecha', periodo: 'Período', period: 'Período', frecuencia: 'Cantidad de filas', cantidad_filas: 'Cantidad de filas', _segment: 'Grupo', segmento: 'Grupo', feature: 'Columna', importance: 'Peso en el resultado', shap_importance: 'Cuánto empuja' };
 const readable = (name: string) => {
   const n = String(name || '').trim();
   // Una columna de lo que se está mirando: su nombre legible (columnNames.ts).
@@ -57,6 +57,9 @@ function titleAxes(o: any, ctx: ChartBuildContext) {
     value = 'Cantidad de filas';
   } else if (/^promedio de /i.test(title)) {
     value = `Promedio de ${readable(metric)}`;
+  } else if (/^(suma|promedio) (semanal|mensual|diari[ao]) de /i.test(title)) {
+    // La serie en el tiempo dice si suma o promedia cada período (la predicción suma lo que se suma).
+    value = `${title.split(' de ')[0]} de ${readable(metric).toLowerCase()}`;
   }
   if (type === 'BoxPlot') category = / por (.+)$/i.exec(title)?.[1] || '';
   if (type === 'FanChart') category = 'Fecha';

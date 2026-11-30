@@ -2810,14 +2810,15 @@
           "ticket": 0.066
         },
         "n_features": 3,
-        "shap_disponible": true
+        "shap_disponible": true,
+        "r2_fuera_de_muestra": 0.986
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_scatter",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Dispersión gasto vs visitas",
           "source_metric": "visitas"
         },
@@ -5738,8 +5739,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 3 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 3 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -5758,15 +5759,15 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo ocasional",
               "cantidad": 60
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo activo",
               "cantidad": 80
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo estrella",
               "cantidad": 100
             }
           ]
@@ -5775,8 +5776,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Antiguedad por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de antiguedad",
+          "title": "Promedio de antiguedad en cada grupo",
+          "insight_subtitle": "Cuánto vale antiguedad en promedio en cada grupo.",
           "source_metric": "antiguedad"
         },
         "layout_directives": {
@@ -5795,15 +5796,15 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo ocasional",
               "antiguedad": 1.09
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo activo",
               "antiguedad": 6.02
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo estrella",
               "antiguedad": 14.96
             }
           ]
@@ -5813,13 +5814,13 @@
         "k": 3,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 60,
-          "Segmento Activo": 80,
-          "Segmento Ocasional": 100
+          "Grupo ocasional": 60,
+          "Grupo activo": 80,
+          "Grupo estrella": 100
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
+            "Segmento": "Grupo ocasional",
             "Cantidad": 60,
             "gasto": 905.86,
             "visitas": 1.83,
@@ -5827,7 +5828,7 @@
             "ticket": 5177.92
           },
           {
-            "Segmento": "Segmento Activo",
+            "Segmento": "Grupo activo",
             "Cantidad": 80,
             "gasto": 299.86,
             "visitas": 11.94,
@@ -5835,7 +5836,7 @@
             "ticket": 4853.27
           },
           {
-            "Segmento": "Segmento Ocasional",
+            "Segmento": "Grupo estrella",
             "Cantidad": 100,
             "gasto": 79.69,
             "visitas": 30.0,

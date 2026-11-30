@@ -19,15 +19,18 @@ const css = (c: Rgb) => c.join(' ');
  * - el acento (0): los bloques principales, los botones y los textos de acento;
  * - la chispa (1, aclarada): los números grandes y lo resaltado sobre un bloque oscuro (lo que en MIO es el lima);
  * - el segundo tono (2): los bloques suaves (claros) y los tintados (oscuros), y el acento sobre oscuro;
- * - el tercero (3): los bloques neutros.
+ * - el tercero (3): los bloques neutros;
+ * - el cuarto y el quinto (4, 5): dos bloques más de Presentación (`sage`, claro, y `shade`, oscuro).
  */
-const RECIPE: Record<string, [0 | 1 | 2 | 3 | 'n', number]> = {
+const RECIPE: Record<string, [0 | 1 | 2 | 3 | 4 | 5 | 'n', number]> = {
   violet: [0, 0], 'violet-strong': [0, -0.16], 'violet-text': [0, -0.24], 'violet-deep': [0, -0.42],
   lime: [1, 0.42], 'lime-hover': [1, 0.55],
   lavender: [2, 0.42], 'lavender-2': [2, 0.46], 'lavender-3': [2, 0.56],
   soft: [2, 0.74], 'soft-2': [2, 0.82], 'soft-3': [2, 0.88], 'soft-4': [2, 0.68], 'soft-5': [2, 0.64],
   night: [2, -0.5], 'night-2': [2, -0.62], 'night-6': [2, -0.4],
   mute: [3, 0.82], 'night-3': [3, -0.7], 'night-5': [3, -0.64],
+  // Dos tonos más para los bloques de Presentación (29/11/2026, a pedido): el quinto color aclarado y el sexto, oscuro.
+  sage: [4, 0.72], 'sage-dark': [4, -0.6], shade: [5, -0.05], 'shade-dark': [5, -0.35],
   'on-dark': [0, 0.88], 'on-dark-2': [0, 0.72],
   'night-4': ['n', -0.74], ink: ['n', -0.82], 'surface-dark': ['n', -0.84], 'surface-dark-2': ['n', -0.83], well: ['n', 0.86],
 };
@@ -35,7 +38,7 @@ const RECIPE: Record<string, [0 | 1 | 2 | 3 | 'n', number]> = {
 /** Las variables `--pal-*` de una paleta sobria. */
 export function soberVars(id: Sobria): Record<string, string> {
   const p = SOBRIAS[id];
-  const colors = [p.acento, p.series[1], p.series[2], p.series[3]].map(rgb);
+  const colors = [p.acento, p.series[1], p.series[2], p.series[3], p.series[4], p.series[5]].map(rgb);
   // Las superficies de fondo casi sin color: el acento apenas se nota en ellas.
   const neutral = toward(colors[0], 128, 0.7);
   const out: Record<string, string> = {};

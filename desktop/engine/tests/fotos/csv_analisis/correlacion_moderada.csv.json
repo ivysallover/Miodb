@@ -985,14 +985,15 @@
           "d": 0.0312
         },
         "n_features": 3,
-        "shap_disponible": true
+        "shap_disponible": true,
+        "r2_fuera_de_muestra": 0.346
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_scatter",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Dispersión a vs b",
           "source_metric": "b"
         },
@@ -2000,8 +2001,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 4 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 4 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -2020,19 +2021,19 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo dormido",
               "cantidad": 9
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo ocasional",
               "cantidad": 12
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo estrella",
               "cantidad": 27
             },
             {
-              "_segment": "Segmento Dormido",
+              "_segment": "Grupo activo",
               "cantidad": 12
             }
           ]
@@ -2041,8 +2042,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: A por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de a",
+          "title": "Promedio de a en cada grupo",
+          "insight_subtitle": "Cuánto vale a en promedio en cada grupo.",
           "source_metric": "a"
         },
         "layout_directives": {
@@ -2061,19 +2062,19 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo dormido",
               "a": -1.2
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo ocasional",
               "a": -0.71
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo estrella",
               "a": 0.41
             },
             {
-              "_segment": "Segmento Dormido",
+              "_segment": "Grupo activo",
               "a": -0.4
             }
           ]
@@ -2083,14 +2084,14 @@
         "k": 4,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 9,
-          "Segmento Activo": 12,
-          "Segmento Ocasional": 27,
-          "Segmento Dormido": 12
+          "Grupo dormido": 9,
+          "Grupo ocasional": 12,
+          "Grupo estrella": 27,
+          "Grupo activo": 12
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
+            "Segmento": "Grupo dormido",
             "Cantidad": 9,
             "a": -1.2,
             "b": -0.92,
@@ -2098,7 +2099,7 @@
             "d": 1.01
           },
           {
-            "Segmento": "Segmento Activo",
+            "Segmento": "Grupo ocasional",
             "Cantidad": 12,
             "a": -0.71,
             "b": -0.42,
@@ -2106,7 +2107,7 @@
             "d": -1.36
           },
           {
-            "Segmento": "Segmento Ocasional",
+            "Segmento": "Grupo estrella",
             "Cantidad": 27,
             "a": 0.41,
             "b": 0.32,
@@ -2114,7 +2115,7 @@
             "d": -0.08
           },
           {
-            "Segmento": "Segmento Dormido",
+            "Segmento": "Grupo activo",
             "Cantidad": 12,
             "a": -0.4,
             "b": -0.3,

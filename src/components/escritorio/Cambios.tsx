@@ -49,7 +49,7 @@ const Exam: React.FC<{ periods: NonNullable<Changes['prediccion']>['periodos']; 
           <g key={p.fecha}>
             <rect x={x - 8} y={y(p.arriba)} width={16} height={Math.max(2, y(p.abajo) - y(p.arriba))} rx={8} className={isDark ? 'fill-white/10' : 'fill-pal-violet/15'} />
             <line x1={x - 8} x2={x + 8} y1={y(p.predicho)} y2={y(p.predicho)} strokeWidth={2} strokeLinecap="round" className={isDark ? 'stroke-white/50' : 'stroke-zinc-950/40'} />
-            <circle cx={x} cy={y(p.real)} r={4.5} className={inside ? 'fill-pal-violet' : isDark ? 'fill-[#ff8a9b]' : 'fill-[#b4233a]'} />
+            <circle cx={x} cy={y(p.real)} r={4.5} className={inside ? 'fill-pal-violet' : isDark ? 'fill-[#ff8a9b]' : 'fill-[#c2283f]'} />
           </g>
         );
       })}

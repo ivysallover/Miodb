@@ -12,6 +12,8 @@ export function buildTornado(baseOptions: any, ctx: ChartBuildContext) {
 
   const dec = smartDecimals(dataset.source.map((r: any) => r[tnumD]));
   baseOptions.grid = { containLabel: true, left: 16, right: 52, top: 24, bottom: 28 };
+  // El largo de cada barra es cuánto empuja: el eje arranca en cero (si no, una barra de 31 mil parece corta).
+  baseOptions.xAxis = { ...baseOptions.xAxis, scale: false };
   baseOptions.tooltip = {
     trigger: 'axis',
     axisPointer: { type: 'shadow' },
@@ -24,7 +26,7 @@ export function buildTornado(baseOptions: any, ctx: ChartBuildContext) {
       const p = params[0];
       const cat = p.name || (Array.isArray(p.value) ? p.value[1] : '');
       const rawVal = Array.isArray(p.value) ? p.value[0] : (p.value?.[tnumD] ?? p.value ?? 0);
-      return `<div style="font-weight:bold;margin-bottom:2px;color:${palette.tooltipText};">${cat}</div><div style="color:${palette.tooltipText};">Atribución (SHAP): <b>${fmtNum(rawVal, 2)}</b></div>`;
+      return `<div style="font-weight:bold;margin-bottom:2px;color:${palette.tooltipText};">${cat}</div><div style="color:${palette.tooltipText};">Cuánto empuja: <b>${fmtNum(rawVal, 2)}</b></div>`;
     },
   };
 
@@ -34,7 +36,7 @@ export function buildTornado(baseOptions: any, ctx: ChartBuildContext) {
     const isPos = val >= 0;
     const barColor = isColorblind
       ? (isPos ? '#ffe500' : '#0033bb')
-      : (isPos ? (ctx.isDark ? palette.lime : palette.violet) : '#ff6b6b');
+      : (isPos ? (ctx.isDark ? palette.lime : palette.violet) : palette.red);
 
     return {
       value: [val, row[tcatD]],

@@ -34,7 +34,7 @@ export function createBaseOptions(ctx: ChartBuildContext) {
   const yFormatter = (value: any) => {
     if (resolvedYAxisType === 'value' || resolvedYAxisType === 'log') return valueAxisFormatter(value);
     if (resolvedYAxisType === 'time') return timeAxisFormatter(value);
-    return categoryAxisFormatter(value, layoutDirectives.highCardinality, 16);
+    return categoryAxisFormatter(value, layoutDirectives.highCardinality, 18);
   };
 
   const isLegendChart = ['FanChart', 'Scatter', 'BoxPlot', 'LineChart'].includes(layoutDirectives.chartType);

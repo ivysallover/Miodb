@@ -3,6 +3,9 @@
 import React from 'react';
 import { ArrowRight, Database, Link2 } from 'lucide-react';
 
+/** Cómo se unió, en palabras («LEFT JOIN» es jerga). */
+const JOIN_WORDS: Record<string, string> = { left: 'Todas las filas de la primera', inner: 'Solo lo que está en las dos', outer: 'Todo, esté o no en las dos', right: 'Todas las filas de la segunda' };
+
 interface JoinStep {
   left: string;
   right: string;
@@ -49,10 +52,10 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
   if (tables.length <= 1) return null;
 
   return (
-    <div className="bg-white dark:bg-[#0e0d16] rounded-mio p-6 sm:p-8">
+    <div className={`bg-white rounded-mio p-6 sm:p-8 ${'dark:bg-pal-surface-dark'}`}>
       {/* Header */}
       <div className="flex items-start gap-3 mb-4">
-        <Link2 className="mt-1 w-5 h-5 shrink-0 text-[#7647eb] dark:text-[#a78bfa]" />
+        <Link2 className={`mt-1 w-5 h-5 shrink-0 ${'text-pal-violet dark:text-pal-lavender'}`} />
         <div>
           <h3 className="text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">
             MIO unió tus {tables.length} archivos en una sola tabla
@@ -68,7 +71,7 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
       <div className="flex items-center gap-2 flex-wrap mb-4">
         {tables.map((table, idx) => (
           <React.Fragment key={table}>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-mio-sm bg-[#e4dcff] text-zinc-950 dark:bg-[#2a1766] dark:text-white">
+            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-mio-sm text-zinc-950 dark:text-white ${'bg-pal-soft dark:bg-pal-night-2'}`}>
               <Database className="w-3.5 h-3.5" />
               <span className="text-xs font-mono font-bold">{table}</span>
             </div>
@@ -89,7 +92,7 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
             {keys.map((key) => (
               <span
                 key={key}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-mio-sm bg-[#f3f3f5] text-xs font-mono font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white"
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-mio-sm text-xs font-mono font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white ${'bg-[rgb(var(--pal-well))]'}`}
               >
                 <span>{key}</span>
               </span>
@@ -111,14 +114,14 @@ export default function DatasetJoinPanel({ joinSummary }: DatasetJoinPanelProps)
               return (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs rounded-mio-sm bg-[#f3f3f5] dark:bg-white/[0.05] px-3.5 py-2.5 font-mono"
+                  className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-mio-sm dark:bg-white/[0.05] px-3.5 py-2.5 ${'text-[13px] bg-[rgb(var(--pal-well))]'}`}
                 >
-                  <span className="font-bold text-[#7647eb] dark:text-[#a78bfa] uppercase">{step.type} JOIN</span>
+                  <span className="font-bold text-pal-violet-deep dark:text-pal-lavender" title={`${String(step.type).toUpperCase()} JOIN`}>{JOIN_WORDS[String(step.type).toLowerCase()] ?? String(step.type)}</span>
                   <span className="text-zinc-500">
                     <span className="font-bold text-zinc-900 dark:text-zinc-200">{step.left}</span>
                     {' + '}
                     <span className="font-bold text-zinc-900 dark:text-zinc-200">{step.right}</span>
-                    {' vía '}
+                    {' por '}
                     <code className="bg-zinc-200 dark:bg-white/10 px-1 py-0.5 rounded text-zinc-800 dark:text-zinc-200">{step.key}</code>
                   </span>
                   <span className="ml-auto text-zinc-400">

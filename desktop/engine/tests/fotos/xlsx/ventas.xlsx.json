@@ -321,8 +321,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de ventas",
-          "insight_subtitle": "Valores diarios de ventas registrados.",
+          "title": "Suma diaria de ventas",
+          "insight_subtitle": "Lo sumado de ventas en cada día, igual que en la predicción.",
           "source_metric": "ventas"
         },
         "layout_directives": {
@@ -1330,14 +1330,15 @@
           "unidades": 0.0
         },
         "n_features": 1,
-        "shap_disponible": true
+        "shap_disponible": true,
+        "r2_fuera_de_muestra": null
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_time",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Valores atípicos detectados sobre la serie temporal de ventas",
           "source_metric": "ventas"
         },
@@ -2025,8 +2026,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 3 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 3 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -2045,15 +2046,15 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo estrella",
               "cantidad": 14
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo activo",
               "cantidad": 13
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo ocasional",
               "cantidad": 13
             }
           ]
@@ -2062,8 +2063,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Ventas por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de ventas",
+          "title": "Promedio de ventas en cada grupo",
+          "insight_subtitle": "Cuánto vale ventas en promedio en cada grupo.",
           "source_metric": "ventas"
         },
         "layout_directives": {
@@ -2082,15 +2083,15 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
+              "_segment": "Grupo estrella",
               "ventas": 2091.29
             },
             {
-              "_segment": "Segmento Activo",
+              "_segment": "Grupo activo",
               "ventas": 1884.88
             },
             {
-              "_segment": "Segmento Ocasional",
+              "_segment": "Grupo ocasional",
               "ventas": 1298.25
             }
           ]
@@ -2100,25 +2101,25 @@
         "k": 3,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 14,
-          "Segmento Activo": 13,
-          "Segmento Ocasional": 13
+          "Grupo estrella": 14,
+          "Grupo activo": 13,
+          "Grupo ocasional": 13
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
+            "Segmento": "Grupo estrella",
             "Cantidad": 14,
             "ventas": 2091.29,
             "unidades": 2.86
           },
           {
-            "Segmento": "Segmento Activo",
+            "Segmento": "Grupo activo",
             "Cantidad": 13,
             "ventas": 1884.88,
             "unidades": 7.77
           },
           {
-            "Segmento": "Segmento Ocasional",
+            "Segmento": "Grupo ocasional",
             "Cantidad": 13,
             "ventas": 1298.25,
             "unidades": 3.62

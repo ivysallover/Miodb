@@ -53,7 +53,7 @@ import { Consultar, Desactualizado } from '@/components/escritorio/Recalcular';
 import { Compartir } from '@/components/escritorio/Compartir';
 import { useImpresion, type PrintKind } from '@/components/escritorio/useImpresion';
 import { summaryOf, summaryText } from '@/components/escritorio/resumen';
-import { SQLITE_EXTENSIONS, desktop, extension, inDesktop } from '@/components/escritorio/desktop';
+import { SQLITE_EXTENSIONS, desktop, extension, inDesktop, macFrame } from '@/components/escritorio/desktop';
 import { PRIMARY, muted, surface } from '@/components/escritorio/ui';
 import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
@@ -124,6 +124,8 @@ export const EscritorioPage: React.FC = () => {
     return (
       <MotionConfig reducedMotion={prefs.motion === 'reducido' ? 'always' : 'user'}>
         <Fondo kind={prefs.fondo} isDark={isDark} sober={prefs.palette === 'sobria' ? prefs.sobria : null} />
+      {/* En Mac, la franja donde estaba la barra de título: los tres botones de la ventana y de donde se la arrastra. */}
+      {macFrame() && <div data-tauri-drag-region aria-hidden className="fixed inset-x-0 top-0 z-[60] h-10" />}
         <div className="mio-app contents">
           <Adentro user={{ uid: 'puente', email: 'desarrollo@localhost', displayName: 'Desarrollo' } as User} theme={theme} prefs={prefs} onLeave={() => undefined} daysLeft={null} />
         </div>
@@ -134,6 +136,8 @@ export const EscritorioPage: React.FC = () => {
   return (
     <MotionConfig reducedMotion={prefs.motion === 'reducido' ? 'always' : 'user'}>
       <Fondo kind={prefs.fondo} isDark={isDark} sober={prefs.palette === 'sobria' ? prefs.sobria : null} />
+      {/* En Mac, la franja donde estaba la barra de título: los tres botones de la ventana y de donde se la arrastra. */}
+      {macFrame() && <div data-tauri-drag-region aria-hidden className="fixed inset-x-0 top-0 z-[60] h-10" />}
       <div className="mio-app contents">
         {account.kind === 'cargando' && (
           <main className="flex min-h-screen w-full items-center justify-center" aria-busy="true">
@@ -288,6 +292,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       );
     }
     if (phase.kind === 'listo') {
+      const joined = phase.opened.combinado?.length > 0;
+      const leftOut = joined && phase.opened.combinado.some((s) => s.tipo === 'omitido');
       return (
         <>
           <ResultHeader result={phase.result} opened={phase.opened} busy={d.reanalyzing} progress={d.progress} isDark={isDark} onCancel={d.cancel} onExport={saving.exportAs} onPdf={() => setAskingPdf(true)} onShare={() => setSharing(true)} onPresent={() => setPresenting(true)} exporting={saving.exporting} onAnalyze={d.reanalyze} onSheet={(hoja) => d.open(phase.paths.slice(0, 1), hoja)} partLabel={SQLITE_EXTENSIONS.includes(extension(phase.paths[0])) ? 'Tabla' : 'Hoja'}  onRename={(t) => phase.opened.proyecto && d.rename(phase.opened.proyecto, t)} />
@@ -301,9 +307,17 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           ) : (
             <>
               {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
-              {phase.opened.combinado?.length > 0 && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
+              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, en Trabajo va al final, como una sección más del índice, para que los datos aparezcan antes que las barras. */}
+              {joined && (view !== 'trabajo' || leftOut) && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
               {view === 'trabajo' ? (
-                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop="top-3" />
+                <>
+                  <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
+                  {joined && !leftOut && (
+                    <div id="t-union" className="scroll-mt-36">
+                      <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
+                    </div>
+                  )}
+                </>
               ) : (
                 <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
               )}
@@ -370,8 +384,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
 
   return (
     <ChartsOnDemand.Provider value>
-      <div id="escritorio" className="flex w-full gap-3 p-3">
-        <Menu section={section} phase={phase} busy={d.busy} isDark={isDark} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
+      <div id="escritorio" className={`flex w-full gap-3 px-3 pb-3 ${macFrame() ? 'pt-10' : 'pt-3'}`}>
+        <Menu section={section} phase={phase} busy={d.busy} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
           {/* Cada pantalla entra apenas desde abajo; el menú queda quieto. */}
           <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className="space-y-2.5 sm:space-y-3">

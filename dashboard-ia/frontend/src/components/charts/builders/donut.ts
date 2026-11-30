@@ -30,13 +30,18 @@ export function buildDonut(baseOptions: any, ctx: ChartBuildContext) {
   };
   baseOptions.series = [{
     type: 'pie',
-    radius: ['38%', '72%'],
+    // Con rótulos afuera, la torta deja lugar a los costados para que el nombre entre entero.
+    radius: dataset.source.length <= 8 ? ['34%', '60%'] : ['38%', '72%'],
     center: ['50%', hasLegend ? '44%' : '50%'],
     avoidLabelOverlap: true,
     itemStyle: { borderColor: ctx.isDark ? '#0e0c19' : palette.black, borderWidth: 2 },
     label: {
       show: dataset.source.length <= 8,
-      formatter: '{b}\n{d}%',
+      formatter: (p: any) => `${p.name}\n${pct(p.percent ?? 0)} %`,
+      // Pegados al borde del gráfico y partidos en renglones si no entran: nunca cortados por el costado.
+      alignTo: 'edge',
+      edgeDistance: 8,
+      overflow: 'break',
       fontWeight: 700,
       fontSize: 12,
       color: palette.text,

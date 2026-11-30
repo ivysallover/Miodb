@@ -62,7 +62,7 @@ export const Actualizacion: React.FC<{ isDark: boolean }> = ({ isDark }) => {
           </ul>
         </div>
       )}
-      {typeof state === 'object' && <p className="mt-3 text-sm text-[#c0264a]">{state.error}</p>}
+      {typeof state === 'object' && <p className="mt-3 text-sm text-[#c2283f]">{state.error}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={install} disabled={state === 'instalando'} className={`${PRIMARY} min-h-[44px] px-5 text-sm`}>
           {state === 'instalando' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}

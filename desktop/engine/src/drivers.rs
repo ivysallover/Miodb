@@ -4,6 +4,11 @@
 //!
 //! Se entrena con las filas que elige `Sheet` para los modelos (`model_rows`). SHAP se mide sobre todas
 //! ellas (en Python, sobre 250 al azar; con 250 filas o menos son las mismas).
+//!
+//! Antes, a diferencia de Python, se mide si el modelo explica algo (`explains`): entrenado sin 1 de cada 5
+//! filas, cuánto de lo que se analiza acierta en esas filas que no vio (R² fuera de muestra). Si es menos de
+//! `MIN_R2`, no se muestra qué pesa más: un modelo que no explica nada igual ordena las columnas, y ese orden
+//! es ruido (ajustar no es pronosticar).
 
 use crate::charts::{chart, Layout};
 use crate::clean::{filled_numbers, Frame};
@@ -16,6 +21,27 @@ use serde_json::{json, Map, Value};
 const PARAMS: &str = "boosting=gbdt objective=regression metric=l2 num_iterations=40 learning_rate=0.08 num_leaves=31 \
     max_depth=4 min_data_in_leaf=20 min_sum_hessian_in_leaf=0.001 min_gain_to_split=0 lambda_l1=0 lambda_l2=0 \
     feature_fraction=1 bagging_fraction=1 bagging_freq=0 bin_construct_sample_cnt=200000 seed=42 num_threads=1 verbosity=-1";
+
+/// Desde cuánto R² fuera de muestra se dice qué pesa más: debajo, ninguna columna explica lo que se analiza.
+pub const MIN_R2: f64 = 0.1;
+
+/// R² del modelo en las filas que no vio: entrenado con 4 de cada 5 filas, sobre la quinta (siempre las
+/// mismas). `None` si no alcanzan las filas para separar.
+fn explains(x: &[f64], y: &[f64], k: usize) -> Option<f64> {
+    let n = y.len();
+    let (train, test): (Vec<usize>, Vec<usize>) = (0..n).partition(|i| i % 5 != 4);
+    if train.len() < 40 || test.len() < 10 {
+        return None;
+    }
+    let rows_of = |idx: &[usize]| idx.iter().flat_map(|&r| x[r * k..(r + 1) * k].iter().copied()).collect::<Vec<f64>>();
+    let labels: Vec<f32> = train.iter().map(|&r| y[r] as f32).collect();
+    let model = lgbm::train(&rows_of(&train), train.len(), k, &labels, PARAMS, 40).ok()?;
+    let pred = model.predict(&rows_of(&test)).ok()?;
+    let mean = train.iter().map(|&r| y[r]).sum::<f64>() / train.len() as f64;
+    let sse: f64 = test.iter().zip(&pred).map(|(&r, p)| (y[r] - p).powi(2)).sum();
+    let sst: f64 = test.iter().map(|&r| (y[r] - mean).powi(2)).sum();
+    (sst > 0.0).then(|| 1.0 - sse / sst)
+}
 
 fn failed(msg: &str) -> Value {
     json!({ "chart_importance": null, "chart_shap": null, "metrics": { "error": msg } })
@@ -46,6 +72,13 @@ pub fn feature_importance(f: &Frame, rows: &[usize], target: &str, features: &[S
     }
     let k = cols.len();
     let x: Vec<f64> = (0..rows.len()).flat_map(|r| cols.iter().map(move |(_, v)| v[r])).collect();
+    let r2 = explains(&x, &y, k);
+    if r2.is_some_and(|r| r < MIN_R2) {
+        return json!({ "chart_importance": null, "chart_shap": null, "metrics": {
+            "error": format!("Ninguna de las otras columnas explica bien {target}: probado con filas que el modelo no vio, acierta menos del {:.0} %.", MIN_R2 * 100.0),
+            "r2_fuera_de_muestra": py_round(r2.unwrap_or(0.0), 3),
+        } });
+    }
     let labels: Vec<f32> = y.iter().map(|v| *v as f32).collect();
     let model = match lgbm::train(&x, rows.len(), k, &labels, PARAMS, 40) {
         Ok(m) => m,
@@ -78,6 +111,6 @@ pub fn feature_importance(f: &Frame, rows: &[usize], target: &str, features: &[S
     json!({
         "chart_importance": by_feature("feat_importance", format!("Impacto de Variables en {target}"), "Importancia Gini (LGBM)", "HorizontalBar", "importance", &imp_rows),
         "chart_shap": by_feature("feat_shap", format!("Factores de Atribución (SHAP) en {target}"), "Direccionalidad del Impacto", "Tornado", "shap_importance", &shap_rows),
-        "metrics": { "top_features": top_features, "shap_summary": summary, "n_features": k, "shap_disponible": true },
+        "metrics": { "top_features": top_features, "shap_summary": summary, "n_features": k, "shap_disponible": true, "r2_fuera_de_muestra": r2.map(|r| py_round(r, 3)) },
     })
 }

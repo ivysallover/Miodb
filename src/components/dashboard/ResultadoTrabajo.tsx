@@ -9,7 +9,7 @@ import {
 import DatasetJoinPanel from '@/components/DatasetJoinPanel';
 import { CompetitionBlock } from './Competition';
 import { SectionIndex, type IndexItem } from './SectionIndex';
-import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct } from './insights';
+import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct, tidy } from './insights';
 
 /**
  * "Trabajo": the same analysis as "Presentación", with every chart and metric in sight: the framing
@@ -38,14 +38,19 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
       ? [{ label: 'Error de predicción', value: `${fmtPct(model.mape)} %`, sub: 'sobre lo que le escondimos de tus datos', title: 'En promedio, cuánto se desvía la estimación del valor real', tone: 'bg-pal-violet text-white' }]
       : []),
   ];
+  // Lo que se midió y no hay: se dice con su motivo (ver `Nothing`).
+  const segM = r?.segmentation?.metrics;
+  const fiM = (r?.featureImportance || r?.feature_importance)?.metrics;
+  const noGroups: string | null = segM?.silueta != null && segM?.error ? tidy(segM.error) : null;
+  const noDrivers: string | null = fiM?.r2_fuera_de_muestra != null && fiM?.error ? tidy(fiM.error) : null;
   const workCharts = useMemo(() => (Array.isArray(r?.charts) ? r.charts.filter(Boolean).map(inValueOrder) : []), [r]);
   const workIndex: IndexItem[] = !r ? [] : [
     { id: 't-resumen', label: 'Resumen' },
     ...((r.charts?.length ?? 0) > 0 ? [{ id: 't-graficos', label: 'Gráficos' }] : []),
     ...(model?.fChart ? [{ id: 't-prediccion', label: 'Predicción' }] : []),
-    ...(r.segmentation?.scatterData || r.segmentation?.scatter_data || r.segmentation?.radarData || r.segmentation?.radar_data ? [{ id: 't-grupos', label: 'Grupos' }] : []),
+    ...(r.segmentation?.scatterData || r.segmentation?.scatter_data || r.segmentation?.radarData || r.segmentation?.radar_data || noGroups ? [{ id: 't-grupos', label: 'Grupos' }] : []),
     ...(r.anomalies?.chartData || r.anomalies?.chart_data ? [{ id: 't-raros', label: 'Valores raros' }] : []),
-    ...(r.featureImportance?.chartImportance || r.feature_importance?.chart_importance || r.featureImportance?.chartShap || r.feature_importance?.chart_shap ? [{ id: 't-peso', label: 'Qué pesa más' }] : []),
+    ...(r.featureImportance?.chartImportance || r.feature_importance?.chart_importance || r.featureImportance?.chartShap || r.feature_importance?.chart_shap || noDrivers ? [{ id: 't-peso', label: 'Qué pesa más' }] : []),
     ...extraIndex,
   ];
 
@@ -138,6 +143,8 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
           </div>
         )}
 
+        {noGroups && <Nothing id="t-grupos" title="Sin grupos claros" text={noGroups} />}
+
         {/* Detección de Anomalías (Isolation Forest) con Gráfico de Dispersión y Tabla Interactiva */}
         {((result as any).anomalies?.chartData || (result as any).anomalies?.chart_data) && (
           <div id="t-raros" className="w-full scroll-mt-36">
@@ -159,7 +166,20 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
             />
           </div>
         )}
+        {noDrivers && <Nothing id="t-peso" title="Ninguna columna explica el resultado" text={noDrivers} />}
       </div>
     </>
   );
 };
+
+/**
+ * Lo que el motor midió que no hay (grupos que no se separan, columnas que no explican lo que se analiza):
+ * también es un resultado, y se dice en lugar de esconder la sección. Solo con esa medición, no con cualquier
+ * falla (`silueta`, `r2_fuera_de_muestra` en las métricas).
+ */
+const Nothing: React.FC<{ id: string; title: string; text: string }> = ({ id, title, text }) => (
+  <div id={id} className="w-full scroll-mt-36 rounded-mio bg-white p-6 sm:p-8 dark:bg-pal-surface-dark">
+    <h3 className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">{title}</h3>
+    <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{text}</p>
+  </div>
+);

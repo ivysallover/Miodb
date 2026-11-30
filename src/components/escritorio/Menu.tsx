@@ -40,7 +40,9 @@ export const Menu: React.FC<{
   onSection: (s: Section) => void;
   onChoose: () => void;
   onToggleTheme: (from: { x: number; y: number }) => void;
-}> = ({ section, phase, busy, isDark, onSection, onChoose, onToggleTheme }) => {
+  /** En Mac, debajo de la franja de los botones de la ventana (`macFrame`). */
+  macFrame?: boolean;
+}> = ({ section, phase, busy, isDark, onSection, onChoose, onToggleTheme, macFrame = false }) => {
   const name = openedName(phase);
   const item = (active: boolean) =>
     `relative isolate flex w-full min-h-[44px] [@media(max-height:640px)]:min-h-[36px] items-center gap-3 rounded-mio-sm px-3 text-left text-[15px] font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${active ? 'text-white' : `${slabText(isDark)} ${slabHover(isDark)}`}`;
@@ -56,7 +58,7 @@ export const Menu: React.FC<{
               {section === m.id && <ActivePill group="menu" />}
               <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
               <span className="flex-1">{m.label}</span>
-              <kbd className="font-mono text-[10px] font-medium opacity-60">⌘{i + 1}</kbd>
+              <kbd className="font-mono text-[11px] font-medium opacity-60">⌘{i + 1}</kbd>
             </button>
           </li>
         );
@@ -64,7 +66,7 @@ export const Menu: React.FC<{
     </ul>
   );
   return (
-    <nav aria-label="Menú" data-no-print className={`sticky top-3 flex h-[calc(100vh-1.5rem)] w-[232px] shrink-0 flex-col overflow-y-auto rounded-mio p-3 ${slab(isDark)}`}>
+    <nav aria-label="Menú" data-no-print className={`sticky ${macFrame ? 'top-10 h-[calc(100vh-3.25rem)]' : 'top-3 h-[calc(100vh-1.5rem)]'} flex w-[232px] shrink-0 flex-col overflow-y-auto rounded-mio p-3 ${slab(isDark)}`}>
       {/* En una ventana baja (o con la app agrandada) todo se compacta; si igual no entra, el menú se desplaza por dentro. */}
       <div className="flex items-center gap-2 pb-5 pl-3 pt-1 [@media(max-height:640px)]:pb-2 [@media(max-height:640px)]:pt-0">
         <p className="flex-1 font-climate text-2xl leading-none tracking-[0.06em]">MIO</p>

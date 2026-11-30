@@ -126,7 +126,7 @@ export const CuentaPage: React.FC = () => {
                 className={`min-h-[48px] w-full rounded-mio-sm px-3 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[#f3f3f5] text-zinc-950 placeholder:text-zinc-500'}`}
               />
             </label>
-            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c0264a]">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
             <button
               type="submit"
               disabled={busy}

@@ -164,7 +164,7 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
       </p>
 
       {check && (
-        <p role={check.ok ? 'status' : 'alert'} className={`mt-5 flex items-start gap-2 text-sm font-bold ${check.ok ? (check.cifrada ? 'text-pal-violet' : '') : 'text-[#c0264a]'}`}>
+        <p role={check.ok ? 'status' : 'alert'} className={`mt-5 flex items-start gap-2 text-sm font-bold ${check.ok ? (check.cifrada ? 'text-pal-violet' : '') : 'text-[#c2283f]'}`}>
           {check.ok ? (
             <>
               {check.cifrada ? <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <LockOpen className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
@@ -235,7 +235,7 @@ const Elegir: React.FC<{ c: Saved; isDark: boolean; onEdit: () => void; onOpen: 
       {mode === 'tabla' ? (
         <div className="mt-5">
           {error ? (
-            <p role="alert" className="text-sm font-bold text-[#c0264a]">{error}</p>
+            <p role="alert" className="text-sm font-bold text-[#c2283f]">{error}</p>
           ) : !tables ? (
             <p className={`inline-flex items-center gap-2 text-sm ${muted(isDark)}`}><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Conectando…</p>
           ) : (

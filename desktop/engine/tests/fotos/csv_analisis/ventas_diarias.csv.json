@@ -1415,8 +1415,8 @@
       {
         "chart_id": "time_evo",
         "metadata": {
-          "title": "Evolucion Temporal de total_venta",
-          "insight_subtitle": "Valores diarios de total_venta registrados.",
+          "title": "Suma diaria de total_venta",
+          "insight_subtitle": "Lo sumado de total_venta en cada día, igual que en la predicción.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -1436,159 +1436,159 @@
           "source": [
             {
               "fecha": "2022-01-03",
-              "total_venta": 12085.8
+              "total_venta": 48343.2
             },
             {
               "fecha": "2022-01-04",
-              "total_venta": 11509.5
+              "total_venta": 34528.51
             },
             {
               "fecha": "2022-01-05",
-              "total_venta": 13180.25
+              "total_venta": 39540.75
             },
             {
               "fecha": "2022-01-06",
-              "total_venta": 13822.85
+              "total_venta": 41468.56
             },
             {
               "fecha": "2022-01-07",
-              "total_venta": 19400.54
+              "total_venta": 58201.63
             },
             {
               "fecha": "2022-01-08",
-              "total_venta": 26007.78
+              "total_venta": 78023.34
             },
             {
               "fecha": "2022-01-09",
-              "total_venta": 16990.13
+              "total_venta": 50970.39
             },
             {
               "fecha": "2022-01-10",
-              "total_venta": 34813.26
+              "total_venta": 104439.78
             },
             {
               "fecha": "2022-01-11",
-              "total_venta": 15846.67
+              "total_venta": 47540.02
             },
             {
               "fecha": "2022-01-12",
-              "total_venta": 25299.26
+              "total_venta": 75897.77
             },
             {
               "fecha": "2022-01-13",
-              "total_venta": 19565.52
+              "total_venta": 58696.57
             },
             {
               "fecha": "2022-01-14",
-              "total_venta": 12185.56
+              "total_venta": 36556.68
             },
             {
               "fecha": "2022-01-15",
-              "total_venta": 34768.8
+              "total_venta": 104306.4
             },
             {
               "fecha": "2022-01-16",
-              "total_venta": 14446.28
+              "total_venta": 43338.84
             },
             {
               "fecha": "2022-01-17",
-              "total_venta": 29760.31
+              "total_venta": 89280.94
             },
             {
               "fecha": "2022-01-18",
-              "total_venta": 7249.65
+              "total_venta": 21748.95
             },
             {
               "fecha": "2022-01-19",
-              "total_venta": 65176.09
+              "total_venta": 195528.26
             },
             {
               "fecha": "2022-01-20",
-              "total_venta": 11501.67
+              "total_venta": 34505.01
             },
             {
               "fecha": "2022-01-21",
-              "total_venta": 14667.54
+              "total_venta": 44002.61
             },
             {
               "fecha": "2022-01-22",
-              "total_venta": 23839.17
+              "total_venta": 71517.51
             },
             {
               "fecha": "2022-01-23",
-              "total_venta": 5625.04
+              "total_venta": 16875.12
             },
             {
               "fecha": "2022-01-24",
-              "total_venta": 42675.22
+              "total_venta": 128025.67
             },
             {
               "fecha": "2022-01-25",
-              "total_venta": 37890.8
+              "total_venta": 113672.4
             },
             {
               "fecha": "2022-01-26",
-              "total_venta": 28229.27
+              "total_venta": 84687.82
             },
             {
               "fecha": "2022-01-27",
-              "total_venta": 29261.7
+              "total_venta": 87785.11
             },
             {
               "fecha": "2022-01-28",
-              "total_venta": 18575.99
+              "total_venta": 55727.96
             },
             {
               "fecha": "2022-01-29",
-              "total_venta": 12933.67
+              "total_venta": 38801.01
             },
             {
               "fecha": "2022-01-30",
-              "total_venta": 48966.8
+              "total_venta": 146900.41
             },
             {
               "fecha": "2022-01-31",
-              "total_venta": 11631.39
+              "total_venta": 34894.16
             },
             {
               "fecha": "2022-02-01",
-              "total_venta": 34245.12
+              "total_venta": 102735.35
             },
             {
               "fecha": "2022-02-02",
-              "total_venta": 25977.31
+              "total_venta": 77931.94
             },
             {
               "fecha": "2022-02-03",
-              "total_venta": 10934.91
+              "total_venta": 32804.72
             },
             {
               "fecha": "2022-02-04",
-              "total_venta": 15222.98
+              "total_venta": 45668.95
             },
             {
               "fecha": "2022-02-05",
-              "total_venta": 17839.66
+              "total_venta": 71358.62
             },
             {
               "fecha": "2022-02-06",
-              "total_venta": 41290.44
+              "total_venta": 123871.33
             },
             {
               "fecha": "2022-02-07",
-              "total_venta": 20204.5
+              "total_venta": 60613.51
             },
             {
               "fecha": "2022-02-08",
-              "total_venta": 20144.61
+              "total_venta": 60433.84
             },
             {
               "fecha": "2022-02-09",
-              "total_venta": 31480.55
+              "total_venta": 94441.66
             },
             {
               "fecha": "2022-02-10",
-              "total_venta": 25725.47
+              "total_venta": 77176.4
             },
             {
               "fecha": "2022-02-11",
@@ -2717,14 +2717,15 @@
           "costo": 10587.8376
         },
         "n_features": 3,
-        "shap_disponible": true
+        "shap_disponible": true,
+        "r2_fuera_de_muestra": 0.906
       }
     },
     "anomalies": {
       "chart_data": {
         "chart_id": "anom_time",
         "metadata": {
-          "title": "Detección de Anomalías",
+          "title": "Lo que se sale de lo normal",
           "insight_subtitle": "Valores atípicos detectados sobre la serie temporal de total_venta",
           "source_metric": "total_venta"
         },
@@ -5180,8 +5181,8 @@
       "scatter_data": {
         "chart_id": "seg_distribution",
         "metadata": {
-          "title": "Distribución de Segmentos",
-          "insight_subtitle": "Participación de los 2 grupos detectados",
+          "title": "Cuántas filas hay en cada grupo",
+          "insight_subtitle": "Cómo se reparten las filas entre los 2 grupos",
           "source_metric": "cantidad"
         },
         "layout_directives": {
@@ -5200,12 +5201,12 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "cantidad": 81
+              "_segment": "Grupo activo",
+              "cantidad": 50
             },
             {
-              "_segment": "Segmento Activo",
-              "cantidad": 39
+              "_segment": "Grupo estrella",
+              "cantidad": 70
             }
           ]
         }
@@ -5213,8 +5214,8 @@
       "radar_data": {
         "chart_id": "seg_profile_value",
         "metadata": {
-          "title": "Perfil: Total venta por Segmento",
-          "insight_subtitle": "Comparativa de valor medio de total_venta",
+          "title": "Promedio de total_venta en cada grupo",
+          "insight_subtitle": "Cuánto vale total_venta en promedio en cada grupo.",
           "source_metric": "total_venta"
         },
         "layout_directives": {
@@ -5233,12 +5234,12 @@
           ],
           "source": [
             {
-              "_segment": "Segmento Estrella",
-              "total_venta": 11551.67
+              "_segment": "Grupo activo",
+              "total_venta": 6881.89
             },
             {
-              "_segment": "Segmento Activo",
-              "total_venta": 46245.64
+              "_segment": "Grupo estrella",
+              "total_venta": 34216.73
             }
           ]
         }
@@ -5247,25 +5248,25 @@
         "k": 2,
         "varianza_explicada_pca": 100.0,
         "distribucion": {
-          "Segmento Estrella": 81,
-          "Segmento Activo": 39
+          "Grupo activo": 50,
+          "Grupo estrella": 70
         },
         "perfil": [
           {
-            "Segmento": "Segmento Estrella",
-            "Cantidad": 81,
-            "cantidad": 4.88,
-            "precio_unitario": 2611.08,
-            "total_venta": 11551.67,
-            "costo": 7428.71
+            "Segmento": "Grupo activo",
+            "Cantidad": 50,
+            "cantidad": 3.6,
+            "precio_unitario": 2253.97,
+            "total_venta": 6881.89,
+            "costo": 4436.67
           },
           {
-            "Segmento": "Segmento Activo",
-            "Cantidad": 39,
-            "cantidad": 8.28,
-            "precio_unitario": 5847.75,
-            "total_venta": 46245.64,
-            "costo": 29246.75
+            "Segmento": "Grupo estrella",
+            "Cantidad": 70,
+            "cantidad": 7.69,
+            "precio_unitario": 4669.44,
+            "total_venta": 34216.73,
+            "costo": 21721.66
           }
         ]
       }

@@ -1,21 +1,109 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ChevronsUpDown, Pencil, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { ArrowLeft, ChevronDown, ChevronsUpDown, Download, Pencil, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
 import type { ExportFormat } from './useSaving';
-import { CambiarColumna } from './Columnas';
+import { CambiarColumna, moveFocus } from './Columnas';
 import { Renombrar } from './Renombrar';
-import { FOCUS, PAD, TITLE, action, lilac, muted, rail, soft, surface, tool } from './ui';
+import { FOCUS, PAD, TITLE, action, lilac, muted, slab, slabHover, soft, surface } from './ui';
 import { STAGES, num, size, type Choosing, type Opened, type Progress, type Result } from './desktop';
 
-const EXPORTS: { id: ExportFormat; label: string; icon: React.FC<{ className?: string }> }[] = [
-  { id: 'mail', label: 'Mail', icon: Mail },
-  { id: 'xlsx', label: 'Excel', icon: FileSpreadsheet },
-  { id: 'csv', label: 'CSV', icon: Sheet },
+type Format = ExportFormat | 'pdf';
+const FORMATS: { id: Format; label: string; hint: string; icon: React.FC<{ className?: string }> }[] = [
+  { id: 'pdf', label: 'PDF', hint: 'El informe, para leer o imprimir', icon: FileText },
+  { id: 'mail', label: 'Mail', hint: 'Un resumen para pegar en un mail', icon: Mail },
+  { id: 'xlsx', label: 'Excel', hint: 'La planilla limpia, para seguir trabajando', icon: FileSpreadsheet },
+  { id: 'csv', label: 'CSV', hint: 'La planilla limpia, en texto', icon: Sheet },
 ];
+const LAST = 'mio_ultimo_formato';
+const lastFormat = (): Format | null => {
+  try {
+    const v = localStorage.getItem(LAST);
+    return FORMATS.some((f) => f.id === v) ? (v as Format) : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Un solo botón para llevarse el análisis, que abre los formatos; el último que se usó va primero. Se
+ * cierra con Esc o tocando afuera, y se recorre con las flechas.
+ */
+const Exportar: React.FC<{ isDark: boolean; busy: boolean; exporting: ExportFormat | null; onPdf: () => void; onExport: (format: ExportFormat) => void }> = ({ isDark, busy, exporting, onPdf, onExport }) => {
+  const [open, setOpen] = useState(false);
+  const [last, setLast] = useState(lastFormat);
+  const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const order = last ? [...FORMATS.filter((f) => f.id === last), ...FORMATS.filter((f) => f.id !== last)] : FORMATS;
+
+  const close = (refocus = true) => {
+    setOpen(false);
+    if (refocus) trigger.current?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => !box.current?.contains(e.target as Node) && close(false);
+    document.addEventListener('pointerdown', outside);
+    box.current?.querySelector<HTMLElement>('[data-opcion]')?.focus();
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+
+  const pick = (id: Format) => {
+    close();
+    setLast(id);
+    try {
+      localStorage.setItem(LAST, id);
+    } catch {
+      /* sin lugar para recordarlo: el orden queda el de siempre */
+    }
+    if (id === 'pdf') onPdf();
+    else onExport(id);
+  };
+
+  return (
+    <div
+      ref={box}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return;
+        e.stopPropagation();
+        close();
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        onClick={() => (open ? close() : setOpen(true))}
+        disabled={busy || exporting !== null}
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-haspopup="menu"
+        className={action(isDark)}
+      >
+        {exporting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
+        {exporting ? 'Exportando…' : 'Exportar'}
+        <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />
+      </button>
+      {open && (
+        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 shadow-[0_28px_60px_-24px_rgba(11,9,20,0.45)] ${slab(isDark)}`}>
+          {order.map(({ id, label, hint, icon: Icon }) => (
+            <button key={id} type="button" role="menuitem" data-opcion onClick={() => pick(id)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-mio-sm px-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="min-w-0">
+                <span className="block text-sm font-bold">{label}{id === last && <span className={`ml-2 text-xs font-bold ${muted(isDark)}`}>el último que usaste</span>}</span>
+                <span className={`block text-xs ${muted(isDark)}`}>{hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /**
  * Lo que se analizó y cómo se leyó; a la derecha, la hoja (en un Excel con varias) y lo que se
  * analiza, para cambiarlos. Abajo, en una sola fila y a la misma altura: presentarlo, compartirlo,
- * y exportarlo (un riel con los cuatro formatos). Abrir otra planilla está en el menú.
+ * y exportarlo (un botón con los cuatro formatos). Abrir otra planilla está en el menú.
  */
 export const ResultHeader: React.FC<{
   result: Result;
@@ -55,8 +143,6 @@ export const ResultHeader: React.FC<{
     opened.filas_titulo > 0 ? `${opened.filas_titulo} filas de título salteadas` : null,
     opened.guardado ? 'abierto de lo guardado' : `analizada en ${num(opened.segundos, 1)} s`,
   ].filter(Boolean);
-  // Dentro del riel de exportar, cada formato se aclara al pasar por encima.
-  const inRail = isDark ? 'hover:!bg-white/[0.1]' : 'hover:!bg-white';
   return (
     <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -122,18 +208,7 @@ export const ResultHeader: React.FC<{
         <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
           <Link2 className="h-4 w-4" aria-hidden /> Compartir
         </button>
-        {/* Con la ventana angosta, los formatos quedan solo con su ícono (el nombre, al pasar el mouse). */}
-        <div role="group" aria-label="Exportar" className={`flex items-center gap-1 pl-4 ${rail(isDark)}`}>
-          <span className={`mr-1.5 text-sm font-bold ${muted(isDark)}`}>Exportar</span>
-          <button type="button" onClick={onPdf} disabled={busy} aria-label="PDF" title="Informe en PDF" className={`${tool(isDark)} !px-3 lg:!px-3.5 ${inRail}`}>
-            <FileText className="h-4 w-4" aria-hidden /> <span className="hidden lg:inline">PDF</span>
-          </button>
-          {EXPORTS.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={() => onExport(id)} disabled={busy || exporting !== null} aria-label={label} title={id === 'mail' ? 'Copiar un resumen para pegar en un mail' : label} className={`${tool(isDark)} !px-3 lg:!px-3.5 ${inRail}`}>
-              {exporting === id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Icon className="h-4 w-4" aria-hidden />} <span className="hidden lg:inline">{label}</span>
-            </button>
-          ))}
-        </div>
+        <Exportar isDark={isDark} busy={busy} exporting={exporting} onPdf={onPdf} onExport={onExport} />
       </div>
     </section>
   );

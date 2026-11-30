@@ -42,3 +42,42 @@ Lo que dice:
 - Con productos sueltos se equivoca alrededor del 50 %: va con «Precaución» o no se muestra.
 - Mercado Litoral (por semana, total): erra 6,1 % contra 11,5 % de lo obvio.
 - El ejemplo de la app tiene ventas que crecen en el año, bajan en julio y suben en noviembre y diciembre: MIO Predict erra 28 % por semana contra 32 % de lo obvio, y se muestra con «Precaución» (cada semana varía mucho).
+
+### Probado y descartado: ganarle a lo obvio en los tramos (29/11/2026)
+
+Idea (criterio «le gana de forma consistente»): mostrar la predicción solo si, además de errar menos en promedio,
+le gana a lo obvio en 2 de los 3 tramos escondidos, o en los 3. Medido con M5:
+
+| Caso | Para quien la usa: hoy → 2 de 3 → 3 de 3 | Predice: hoy → 2 de 3 → 3 de 3 |
+|---|---|---|
+| Meses · sumadas | 6,9 → 6,9 → 7,6 % | 68 → 64 → 24 % |
+| Semanas · sumadas | 8,1 → 8,1 → 8,3 % | 89 → 85 → 39 % |
+| Días · sumadas | 10,8 → 10,9 → 13,5 % | 90 → 86 → 53 % |
+| Meses · productos | 48,1 → 46,2 → 45,9 % | 44 → 19 → 3 % |
+| Semanas · productos | 64,6 → 63,3 → 59,6 % | 68 → 57 → 14 % |
+
+No sirve: en las sumadas (lo que más se usa) no mejora o empeora, y deja de predecir mucho. Con semanas sigue
+ganándole a lo obvio en la mitad de los casos: ganar en los tramos escondidos no anticipa ganar después, porque
+las ventas semanales estables se comportan casi como una caminata al azar. Solo mejora un poco en productos
+sueltos, a costa de callarse casi siempre, y ahí ya va con «Precaución».
+
+## Qué pesa más y grupos: solo si hay algo (29/11/2026)
+
+- **Qué pesa más** se mide antes con filas que el modelo no vio (entrenado sin 1 de cada 5 filas): si explica
+  menos del 10 % de lo que se analiza (R² fuera de muestra < 0,1), se dice que ninguna columna lo explica en vez
+  de ordenar ruido. Hace falta 50 filas para medirlo. En las 51 planillas de prueba, se deja de mostrar en una
+  (R² −1,3: erraba más que el promedio).
+- **Grupos**: con una silueta menor que 0,25 (Kaufman y Rousseeuw) se dice que no hay grupos claros en vez de
+  inventarlos. Las columnas muy sesgadas (montos) se agrupan en escala logarítmica: con el ejemplo de la app,
+  K-Means separaba 4 filas gigantes del resto (99,9 % y 0,1 %); ahora arma dos grupos de 55 % y 45 % (promedio
+  79,6 mil y 13,3 mil). Un grupo con menos del 2 % de las filas no cuenta como grupo. Los nombres van por el
+  promedio, de mayor a menor («Grupo estrella» es el más alto). En las 51 planillas de prueba no se pierde ninguno.
+- **Series que suman**: una semana (o mes) en la punta a la que le falta un día queda afuera (antes, si tenía menos
+  del 70 % de los días). Con el ejemplo de la app, la primera semana (5 días) hacía decir «subió +522 %»; ahora,
+  +119 %. M5 da igual que antes.
+
+### Probado y descartado: sacar de la predicción los vacíos completados (29/11/2026)
+
+Un monto vacío se completa con la mediana y entra en la suma semanal. Sacarlo parecía más honesto, pero la fila
+es una venta que pasó: en Mercado Litoral (`compras.cantidad_recibida`, 3,9 % vacíos), completar con la mediana
+deja el total ≈ 0,6 % abajo y sacar las filas, ≈ 3,9 % abajo. Queda como está. En las ventas no hay montos vacíos.

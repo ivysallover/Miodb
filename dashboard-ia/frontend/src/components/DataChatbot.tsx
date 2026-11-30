@@ -113,7 +113,7 @@ export default function DataChatbot({ context, charts, messages, onMessagesChang
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-white text-sm">Copilot Analítico MIO</h3>
-              <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full border uppercase tracking-wider font-semibold transition-all ${
+              <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full border uppercase tracking-wider font-semibold transition-all ${
                 mioMood === 'trabajando' ? 'bg-[#bdf559]/25 border-[#bdf559]/60 text-[#bdf559] animate-pulse' :
                 mioMood === 'celebrando' ? 'bg-amber-400/25 border-amber-400/60 text-amber-300' :
                 mioMood === 'anomalia' ? 'bg-rose-500/25 border-rose-500/60 text-rose-300' :
@@ -123,7 +123,7 @@ export default function DataChatbot({ context, charts, messages, onMessagesChang
                 {mioMood}
               </span>
             </div>
-            <p className="text-white/70 text-[10px] font-mono">Inferencia autónoma · Consulta tus datos</p>
+            <p className="text-white/70 text-[11px] font-mono">Inferencia autónoma · Consulta tus datos</p>
           </div>
         </div>
         <button
@@ -223,7 +223,7 @@ export default function DataChatbot({ context, charts, messages, onMessagesChang
             <Send className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-[10px] font-mono text-zinc-400 mt-1.5 pl-2">Podés pedirle análisis de quiebres o variaciones en los datos</p>
+        <p className="text-[11px] font-mono text-zinc-400 mt-1.5 pl-2">Podés pedirle análisis de quiebres o variaciones en los datos</p>
       </div>
     </div>
   );

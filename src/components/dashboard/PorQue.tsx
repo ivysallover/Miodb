@@ -46,8 +46,12 @@ export const headline = (v: VariationSchema): string => {
   return `${when}, ${what} ${how}${much} frente a ${before}.`;
 };
 
-const stateText = (s: VariationValue['estado']) => (s === 'nuevo' ? ', nuevo' : s === 'perdido' ? ', ya no está' : '');
-const mover = (x: VariationValue) => `${x.valor} (${signed(x.diferencia)}${stateText(x.estado)})`;
+/** "pablo (+5,3 M, no estaba en noviembre)": cuánto movió y, si llegó o se fue, contra qué período. */
+const mover = (v: VariationSchema) => (x: VariationValue) => {
+  const tags = stateTags(v);
+  const state = x.estado === 'nuevo' ? `, ${tags.nuevo}` : x.estado === 'perdido' ? `, ${tags.perdido}` : '';
+  return `${x.valor} (${signed(x.diferencia)}${state})`;
+};
 const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0]);
 
 /** De dónde sale, en la categoría que mejor lo explica: los dos valores que más empujaron hacia el mismo lado (o, si se compensó, el que más subió y el que más bajó). */
@@ -58,19 +62,20 @@ export const explanation = (v: VariationSchema, c: VariationCategory): string =>
     const up = real.find((x) => x.diferencia > 0);
     const down = real.find((x) => x.diferencia < 0);
     if (!up || !down) return '';
-    return `Se compensó: en «${c.nombre}», ${mover(up)} subió y ${mover(down)} bajó.`;
+    return `Se compensó: en «${c.nombre}», ${mover(v)(up)} subió y ${mover(v)(down)} bajó.`;
   }
   const toward = real.filter((x) => x.diferencia * v.diferencia > 0).slice(0, 2);
   if (!toward.length) return '';
   const most = c.explica >= 0.5 ? ` ${toward.length > 1 ? 'Entre los dos explican' : 'Explica'} el ${share(c.explica)} de la diferencia.` : '';
-  return `Lo que más pesó, por «${c.nombre}»: ${list(toward.map(mover))}.${most}`;
+  return `Lo que más pesó, por «${c.nombre}»: ${list(toward.map(mover(v)))}.${most}`;
 };
 
 /** Los que llegaron y los que se fueron en una categoría, si hay. */
-export const comings = (c: VariationCategory): string => {
+export const comings = (v: VariationSchema, c: VariationCategory): string => {
+  const { after, before } = periodNames(v);
   const out: string[] = [];
-  if (c.nuevos.cantidad) out.push(`${c.nuevos.cantidad === 1 ? '1 nuevo sumó' : `${c.nuevos.cantidad} nuevos sumaron`} ${signed(c.nuevos.suma)}`);
-  if (c.perdidos.cantidad) out.push(`${c.perdidos.cantidad === 1 ? '1 que estaba ya no aparece' : `${c.perdidos.cantidad} que estaban ya no aparecen`} (${signed(c.perdidos.suma)})`);
+  if (c.nuevos.cantidad) out.push(`${c.nuevos.cantidad === 1 ? '1 que no estaba en' : `${c.nuevos.cantidad} que no estaban en`} ${before} ${c.nuevos.cantidad === 1 ? 'sumó' : 'sumaron'} ${signed(c.nuevos.suma)}`);
+  if (c.perdidos.cantidad) out.push(`${c.perdidos.cantidad === 1 ? '1 que estaba no aparece' : `${c.perdidos.cantidad} que estaban no aparecen`} en ${after} (${signed(c.perdidos.suma)})`);
   return out.length ? `En «${c.nombre}», ${list(out)}.` : '';
 };
 
@@ -97,42 +102,49 @@ export const totals = (v: VariationSchema): string => {
 export const whyLines = (v: VariationSchema): string[] => {
   const first = v.categorias[0];
   const price = priceText(v);
-  return [headline(v), totals(v), first ? explanation(v, first) : '', first ? comings(first) : '', price ? `${price.title}${price.text ? ` ${price.text}` : ''}` : ''].filter(Boolean);
+  return [headline(v), totals(v), first ? explanation(v, first) : '', first ? comings(v, first) : '', price ? `${price.title}${price.text ? ` ${price.text}` : ''}` : ''].filter(Boolean);
 };
 
 /** Cuánto movió cada valor, con su signo: para la tabla del informe. */
 export const moved = signed;
 
-/** Una fila del puente: el valor, si es nuevo o se fue, y su barra hacia un lado o al otro (con todo para el mismo lado, una sola dirección a lo ancho). */
-const Row: React.FC<{ x: VariationValue; max: number; both: boolean; isDark: boolean; onRows?: () => void }> = ({ x, max, both, isDark, onRows }) => {
-  const width = `${Math.max(2, (Math.abs(x.diferencia) / max) * 100)}%`;
+/**
+ * Qué dicen «nuevo» y «ya no está», con el período: un valor que no estaba en el anterior, o que estaba y en
+ * el último no aparece. Corto, para que entre al lado del nombre.
+ */
+export const stateTags = (v: VariationSchema): { nuevo: string; perdido: string } => {
+  if (v.periodo === 'semana') return { nuevo: 'no estaba la semana anterior', perdido: 'no está esta semana' };
+  const [ya, ma] = parts(v.despues.desde);
+  const [yb, mb] = parts(v.antes.desde);
+  const name = (y: number, m: number) => month(y, m, ya !== yb);
+  return { nuevo: `no estaba en ${name(yb, mb)}`, perdido: `no está en ${name(ya, ma)}` };
+};
+
+/** Una fila del puente: el valor, si es nuevo o se fue (contra qué período), y su barra. */
+const Row: React.FC<{ x: VariationValue; max: number; tags: { nuevo: string; perdido: string }; isDark: boolean; onRows?: () => void }> = ({ x, max, tags, isDark, onRows }) => {
+  // Raíz cuadrada: con un valor que se lleva casi todo (+349 M), los de +5 M siguen viéndose y en orden. La cifra de al lado es la exacta.
+  const width = `${Math.max(3, Math.sqrt(Math.abs(x.diferencia) / max) * 100)}%`;
   const up = x.diferencia >= 0;
   const bar = up ? 'bg-pal-violet' : isDark ? 'bg-zinc-500' : 'bg-pal-ink';
-  const tag = x.estado === 'nuevo' ? 'nuevo' : x.estado === 'perdido' ? 'ya no está' : null;
+  const tag = x.estado === 'nuevo' ? tags.nuevo : x.estado === 'perdido' ? tags.perdido : null;
   const name = (
     <span className="flex min-w-0 items-center gap-2">
       <span className="truncate font-bold">{x.valor}</span>
       {tag && <span className={`shrink-0 rounded-mio-sm px-2 py-0.5 text-[11px] font-bold ${up ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.12]' : 'bg-pal-mute'}`}>{tag}</span>}
     </span>
   );
+  // Todas las barras arrancan en el mismo lugar: el largo es cuánto movió, el color si subió (violeta) o bajó (gris).
   return (
-    <li className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
+    <li className="col-span-3 grid grid-cols-subgrid items-center text-sm">
       {onRows ? (
         <button type="button" onClick={onRows} className="min-w-0 text-left underline-offset-4 hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-pal-violet" title="Ver las filas">
           {name}
         </button>
       ) : name}
-      {both ? (
-        <span className="grid grid-cols-2" aria-hidden>
-          <span className="flex justify-end">{!up && <span className={`h-3 rounded-l-full ${bar}`} style={{ width }} />}</span>
-          <span className="flex">{up && <span className={`h-3 rounded-r-full ${bar}`} style={{ width }} />}</span>
-        </span>
-      ) : (
-        <span className={`flex ${up ? '' : 'justify-end'}`} aria-hidden>
-          <span className={`h-3 rounded-full ${bar}`} style={{ width }} />
-        </span>
-      )}
-      <span className="font-mono text-[13px] tabular-nums">{signed(x.diferencia)}</span>
+      <span className="flex" aria-hidden>
+        <span className={`h-4 rounded-mio-sm ${bar}`} style={{ width }} />
+      </span>
+      <span className="text-right font-mono text-[13px] tabular-nums">{signed(x.diferencia)}</span>
     </li>
   );
 };
@@ -147,11 +159,11 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
   const big = v.variacion != null ? signedShare(v.variacion) : signed(v.diferencia);
   // El titular se explica con la categoría que mejor lo cuenta (la primera), mire lo que mire la persona abajo.
   const why = cats.length ? explanation(v, cats[0]) : '';
-  const came = cats.length ? comings(cats[0]) : '';
+  const came = cats.length ? comings(v, cats[0]) : '';
   const price = priceText(v);
   const tall = slide ? 'lg:h-full lg:overflow-y-auto' : '';
   const max = c ? Math.max(...c.valores.map((x) => Math.abs(x.diferencia)), 1e-9) : 1;
-  const both = !!c && c.valores.some((x) => x.diferencia > 0) && c.valores.some((x) => x.diferencia < 0);
+  const tags = stateTags(v);
   const p = v.precio_cantidad;
   const tiles = p && price
     ? ([
@@ -186,9 +198,10 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
           <p className={`mb-4 text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
             Cuánto subió o bajó cada valor de «{c.nombre}» frente a {before}. Suman la diferencia total.
           </p>
-          <ul className="space-y-2.5">
+          {/* El nombre toma solo lo que necesita (hasta 20rem, con su etiqueta) y la barra arranca enseguida. */}
+          <ul className="grid grid-cols-[fit-content(20rem)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5">
             {c.valores.map((x) => (
-              <Row key={x.valor} x={x} max={max} both={both} isDark={isDark} onRows={onRows && x.estado != null ? () => onRows({ column: c.nombre, values: [x.valor] }) : undefined} />
+              <Row key={x.valor} x={x} max={max} tags={tags} isDark={isDark} onRows={onRows && x.estado != null ? () => onRows({ column: c.nombre, values: [x.valor] }) : undefined} />
             ))}
           </ul>
         </Block>

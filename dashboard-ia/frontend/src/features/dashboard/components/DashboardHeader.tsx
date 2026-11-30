@@ -73,7 +73,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 className="px-3.5 py-2 text-left text-xs font-medium hover:bg-zinc-50 dark:hover:bg-white/[0.04] text-zinc-800 dark:text-zinc-200 border-b border-zinc-100 dark:border-white/5 flex items-center justify-between"
               >
                 <span>Descargar CSV</span>
-                <span className="text-[10px] text-zinc-400 font-mono">.csv</span>
+                <span className="text-[11px] text-zinc-400 font-mono">.csv</span>
               </button>
               <button
                 type="button"
@@ -81,7 +81,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 className="px-3.5 py-2 text-left text-xs font-medium hover:bg-zinc-50 dark:hover:bg-white/[0.04] text-zinc-800 dark:text-zinc-200 flex items-center justify-between"
               >
                 <span>Excel + Auditoría</span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">.xlsx</span>
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-semibold">.xlsx</span>
               </button>
             </div>
           </div>

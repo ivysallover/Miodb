@@ -176,7 +176,7 @@ export const Comparar: React.FC<{
                 {c.diferencias.map((d) => (
                   <li key={`${d.columna}-${d.valor}`}>
                     <p className="text-[15px] font-bold [overflow-wrap:anywhere]">{d.valor} <span className={`text-[13px] font-medium ${muted(isDark)}`}>en {d.columna}</span></p>
-                    <div className="mt-1.5 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)_3.5rem] items-center gap-x-2 gap-y-1 text-[13px]">
+                    <div className="mt-1.5 grid grid-cols-[fit-content(8rem)_minmax(0,1fr)_3.5rem] items-center gap-x-2 gap-y-1 text-[13px]">
                       <span className="truncate" title={c.a.valor}>{c.a.valor}</span>
                       {bar(d.a, 'bg-pal-violet')}
                       <span className="text-right font-mono tabular-nums">{pct(d.a)}</span>
