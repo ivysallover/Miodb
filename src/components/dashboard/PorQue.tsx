@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { VariationCategory, VariationSchema, VariationValue } from '../../../dashboard-ia/frontend/src/types/analysis';
 import { Segmented } from '@/components/escritorio/Segmented';
+import { desktop, inDesktop } from '@/components/escritorio/desktop';
 import { Block, H2 } from './blocks';
 import { cap, fmt, pct, type Finding } from './insights';
 
@@ -25,25 +26,65 @@ const dm = (iso: string) => {
 };
 const month = (y: number, m: number, withYear: boolean) => new Date(y, m - 1, 1).toLocaleDateString('es-AR', withYear ? { month: 'long', year: 'numeric' } : { month: 'long' });
 
-/** Cómo se llaman los dos períodos: «diciembre» y «noviembre», «del 1 al 15 de marzo» y «los mismos días de febrero», o semanas. */
+const monthOnly = (m: number) => month(2000, m, false);
+const lastDay = (iso: string) => {
+  const [y, m, d] = parts(iso);
+  return d === new Date(y, m, 0).getDate();
+};
+/** «de julio a septiembre» (con el año al final si hace falta). */
+const months = (p: VariationSchema['antes'], withYear: boolean) => {
+  const [y, m1] = parts(p.desde);
+  const [, m2] = parts(p.hasta);
+  return m1 === m2 ? month(y, m2, withYear) : `${monthOnly(m1)} a ${month(y, m2, withYear)}`;
+};
+/** «del 1 de octubre al 15 de noviembre». */
+const days = (p: VariationSchema['antes'], withYear: boolean) => {
+  const [, m1, d1] = parts(p.desde);
+  const [y2, m2, d2] = parts(p.hasta);
+  return `del ${d1} de ${monthOnly(m1)} al ${d2} de ${month(y2, m2, withYear)}`;
+};
+
+/**
+ * Cómo se llaman los dos períodos: «diciembre» y «noviembre», «del 1 al 15 de marzo» y «los mismos días de
+ * febrero», «el trimestre de octubre a diciembre» y «el trimestre de julio a septiembre», o semanas.
+ */
 export const periodNames = (v: VariationSchema): { after: string; before: string } => {
   const [ya, ma] = parts(v.despues.desde);
   const [yb, mb] = parts(v.antes.desde);
   if (v.periodo === 'semana') return { after: `la semana del ${dm(v.despues.desde)} al ${dm(v.despues.hasta)}`, before: 'la semana anterior' };
-  const name = (y: number, m: number) => month(y, m, ya !== yb);
+  const year = ya !== yb;
+  if (v.periodo === 'trimestre') {
+    if (!lastDay(v.despues.hasta)) return { after: days(v.despues, year), before: `los mismos días de ${months(v.antes, year).replace(' a ', ' y ')}` };
+    return { after: `el trimestre de ${months(v.despues, year)}`, before: `el trimestre de ${months(v.antes, year)}` };
+  }
+  const name = (y: number, m: number) => month(y, m, year);
   if (v.parcial) return { after: `del 1 al ${parts(v.despues.hasta)[2]} de ${name(ya, ma)}`, before: `los mismos días de ${name(yb, mb)}` };
   return { after: name(ya, ma), before: name(yb, mb) };
+};
+
+/** «frente a» un período: «frente a noviembre», «frente al trimestre de…». */
+const against = (name: string) => (name.startsWith('el ') ? `al ${name.slice(3)}` : `a ${name}`);
+/** «en» un período: «en noviembre», pero «del 1 al 15 de marzo» va solo. */
+const during = (name: string) => (name.startsWith('del ') ? name : `en ${name}`);
+
+/** Las comparaciones que se pueden elegir, con su nombre corto. */
+export const COMPARE_LABELS: Record<NonNullable<VariationSchema['comparacion']>, string> = {
+  mes: 'Mes anterior',
+  mes_anio: 'Mismo mes del año pasado',
+  trimestre: 'Trimestre anterior',
+  trimestre_anio: 'Mismo trimestre del año pasado',
+  semana: 'Semana anterior',
 };
 
 /** El titular: cuánto subió o bajó lo que se mira, y entre qué períodos. */
 export const headline = (v: VariationSchema): string => {
   const { after, before } = periodNames(v);
   const what = `«${v.columna}»`;
-  const when = v.periodo === 'semana' ? `En ${after}` : cap(v.parcial ? after : `en ${after}`);
-  if (v.variacion != null && Math.abs(v.variacion) < SAME) return `${when}, ${what} quedó casi igual que en ${before}.`;
+  const when = cap(during(after));
+  if (v.variacion != null && Math.abs(v.variacion) < SAME) return `${when}, ${what} quedó casi igual que ${during(before)}.`;
   const how = v.diferencia > 0 ? 'subió' : 'bajó';
   const much = v.variacion != null ? ` ${share(v.variacion)}` : '';
-  return `${when}, ${what} ${how}${much} frente a ${before}.`;
+  return `${when}, ${what} ${how}${much} frente ${against(before)}.`;
 };
 
 /** "pablo (+5,3 M, no estaba en noviembre)": cuánto movió y, si llegó o se fue, contra qué período. */
@@ -74,8 +115,8 @@ export const explanation = (v: VariationSchema, c: VariationCategory): string =>
 export const comings = (v: VariationSchema, c: VariationCategory): string => {
   const { after, before } = periodNames(v);
   const out: string[] = [];
-  if (c.nuevos.cantidad) out.push(`${c.nuevos.cantidad === 1 ? '1 que no estaba en' : `${c.nuevos.cantidad} que no estaban en`} ${before} ${c.nuevos.cantidad === 1 ? 'sumó' : 'sumaron'} ${signed(c.nuevos.suma)}`);
-  if (c.perdidos.cantidad) out.push(`${c.perdidos.cantidad === 1 ? '1 que estaba no aparece' : `${c.perdidos.cantidad} que estaban no aparecen`} en ${after} (${signed(c.perdidos.suma)})`);
+  if (c.nuevos.cantidad) out.push(`${c.nuevos.cantidad === 1 ? '1 que no estaba' : `${c.nuevos.cantidad} que no estaban`} ${during(before)} ${c.nuevos.cantidad === 1 ? 'sumó' : 'sumaron'} ${signed(c.nuevos.suma)}`);
+  if (c.perdidos.cantidad) out.push(`${c.perdidos.cantidad === 1 ? '1 que estaba no aparece' : `${c.perdidos.cantidad} que estaban no aparecen`} ${during(after)} (${signed(c.perdidos.suma)})`);
   return out.length ? `En «${c.nombre}», ${list(out)}.` : '';
 };
 
@@ -114,10 +155,14 @@ export const moved = signed;
  */
 export const stateTags = (v: VariationSchema): { nuevo: string; perdido: string } => {
   if (v.periodo === 'semana') return { nuevo: 'no estaba la semana anterior', perdido: 'no está esta semana' };
+  const year = parts(v.despues.desde)[0] !== parts(v.antes.desde)[0];
+  if (v.periodo === 'trimestre') {
+    const at = (p: VariationSchema['antes']) => (lastDay(p.hasta) ? `de ${months(p, year)}` : days(p, year));
+    return { nuevo: `no estaba ${at(v.antes)}`, perdido: `no está ${at(v.despues)}` };
+  }
   const [ya, ma] = parts(v.despues.desde);
   const [yb, mb] = parts(v.antes.desde);
-  const name = (y: number, m: number) => month(y, m, ya !== yb);
-  return { nuevo: `no estaba en ${name(yb, mb)}`, perdido: `no está en ${name(ya, ma)}` };
+  return { nuevo: `no estaba en ${month(yb, mb, year)}`, perdido: `no está en ${month(ya, ma, year)}` };
 };
 
 /** Una fila del puente: el valor, si es nuevo o se fue (contra qué período), y su barra. */
@@ -150,8 +195,29 @@ const Row: React.FC<{ x: VariationValue; max: number; tags: { nuevo: string; per
 };
 
 /** `slide`: en una sola pantalla (Presentar), los dos bloques a lo alto y precio o cantidad como frase. */
-export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean }> = ({ v, isDark, onRows, slide }) => {
+export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean }> = ({ v: first, isDark, onRows, slide }) => {
   const [pick, setPick] = useState(0);
+  // Otra comparación elegida (la pide al motor); con otro análisis, vuelve a la de siempre.
+  const [chosen, setChosen] = useState<VariationSchema | null>(null);
+  const [failed, setFailed] = useState(false);
+  const asked = useRef(0);
+  useEffect(() => {
+    asked.current++;
+    setChosen(null);
+    setFailed(false);
+  }, [first]);
+  const v = chosen ?? first;
+  const ids = first.comparaciones ?? [];
+  const canChoose = !slide && inDesktop() && ids.length > 1 && first.comparacion != null;
+  const choose = (id: (typeof ids)[number]) => {
+    const n = ++asked.current;
+    setFailed(false);
+    if (id === first.comparacion || id === 'semana') return setChosen(null);
+    desktop.why(first.columna, id).then(
+      (r) => n === asked.current && (r ? setChosen(r) : setFailed(true)),
+      () => n === asked.current && setFailed(true),
+    );
+  };
   const cats = v.categorias;
   const at = Math.min(pick, cats.length - 1);
   const c = cats[at];
@@ -177,6 +243,13 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
   return (
     <>
       <Block span={c ? 5 : 12} tone="ink" kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
+        {canChoose && (
+          <div className="mb-6">
+            {/* El bloque es oscuro en los dos modos: el riel va como sobre oscuro. */}
+            <Segmented label="Comparar con" group="por-que-periodo" value={v.comparacion ?? first.comparacion!} isDark onChange={choose} options={ids.map((id) => ({ id, label: COMPARE_LABELS[id] }))} />
+            {failed && <p className="mt-2 text-sm text-white/75">No pude calcular esa comparación. Probá de nuevo.</p>}
+          </div>
+        )}
         <p className="text-5xl font-extrabold leading-none tracking-[-0.045em] text-pal-lime sm:text-6xl">{big}</p>
         <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.025em] sm:text-[1.7rem]">{headline(v)}</h3>
         <p className="mt-2 text-sm text-white/75">{totals(v)}</p>
@@ -196,7 +269,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
             </div>
           )}
           <p className={`mb-4 text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-            Cuánto subió o bajó cada valor de «{c.nombre}» frente a {before}. Suman la diferencia total.
+            Cuánto subió o bajó cada valor de «{c.nombre}» frente {against(before)}. Suman la diferencia total.
           </p>
           {/* El nombre toma solo lo que necesita (hasta 20rem, con su etiqueta) y la barra arranca enseguida. */}
           <ul className="grid grid-cols-[fit-content(20rem)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5">

@@ -41,6 +41,7 @@ async fn invoke(app: AppHandle, cmd: &str, args: Value) -> Result<Value, String>
         "tabla_dinamica" => json(tabla_dinamica(app.clone(), args["pedido"].clone(), open).await),
         "exportar_tabla" => exportar_tabla(app.clone(), args["pedido"].clone(), text(&args, "formato")?, text(&args, "destino")?, open).await.map(|_| Value::Null),
         "comparar" => json(comparar(app.clone(), text(&args, "columna")?, text(&args, "a")?, text(&args, "b")?, maybe(&args, "objetivo"), open).await),
+        "por_que_cambio" => json(por_que_cambio(app.clone(), text(&args, "objetivo")?, text(&args, "comparacion")?, open).await),
         "proyectos" => proyectos(store).await.map(|p| json!(p)),
         "carpeta_proyectos" => Ok(json!(carpeta_proyectos(store))),
         "exportar" => exportar(app.clone(), text(&args, "formato")?, text(&args, "destino")?, open).await.map(|_| Value::Null),

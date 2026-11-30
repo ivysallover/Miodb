@@ -8214,6 +8214,11 @@
     "variation": {
       "columna": "total_venta",
       "periodo": "mes",
+      "comparacion": "mes",
+      "comparaciones": [
+        "mes",
+        "trimestre"
+      ],
       "parcial": true,
       "antes": {
         "desde": "2022-08-01",

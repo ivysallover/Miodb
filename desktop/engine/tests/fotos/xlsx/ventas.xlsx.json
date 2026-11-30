@@ -2130,6 +2130,10 @@
     "variation": {
       "columna": "ventas",
       "periodo": "mes",
+      "comparacion": "mes",
+      "comparaciones": [
+        "mes"
+      ],
       "parcial": true,
       "antes": {
         "desde": "2024-01-01",
