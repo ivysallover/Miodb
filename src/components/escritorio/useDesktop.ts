@@ -57,9 +57,22 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   /** Por qué se vuelve a analizar un proyecto guardado (`motor`: otra versión de MIO; `archivo`: la planilla cambió). */
   const [reason, setReason] = useState<Reason | null>(null);
   const [touring, setTouring] = useState(() => readPref(GUIDE_KEY) !== '1');
+  /** Cuándo empezó lo que está en curso: el reloj sigue bien aunque se vaya a otra pantalla y se vuelva. */
+  const [since, setSince] = useState(() => Date.now());
+  /** Terminó mientras se miraba otra pantalla: el menú lo marca hasta que se lo mira. */
+  const [unseen, setUnseen] = useState(false);
   const busy = phase.kind === 'abriendo' || reanalyzing;
   const busyRef = useRef(busy);
   busyRef.current = busy;
+  const sectionRef = useRef(section);
+  sectionRef.current = section;
+  useEffect(() => {
+    if (section === 'analisis') setUnseen(false);
+  }, [section]);
+  /** Lo que estaba en curso terminó (bien o mal): si se está en otra pantalla, queda marcado en el menú. */
+  const finished = () => {
+    if (sectionRef.current !== 'analisis') setUnseen(true);
+  };
 
   const reopen = useRef(reopenLast);
   const projectsRef = useRef(projects);
@@ -105,24 +118,32 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
 
   /**
    * Hace `task` mostrando la espera (`name`) y después lo que devuelve; si falla, lo dice; si se
-   * cancela, vuelve a `back`. Una sola cosa por vez.
+   * cancela, vuelve a `back`. Una sola cosa por vez: si ya hay algo en curso, se muestra eso.
+   *
+   * Lo que está en curso sigue aunque se vaya a otra pantalla (el motor corta solo con `cancel`): al
+   * volver se ve el avance o, si terminó, el resultado.
    */
   const run = useCallback(async (name: string, task: () => Promise<Phase>, back: Phase = { kind: 'nada' }) => {
-    if (busyRef.current) return;
+    if (busyRef.current) return setSection('analisis');
     busyRef.current = true;
     backTo.current = back;
     const id = ++job.current;
     setProgress(null);
     setReason(null);
+    setSince(Date.now());
+    setUnseen(false);
     setSection('analisis');
     setPhase({ kind: 'abriendo', name });
     try {
       const next = await task();
       if (id !== job.current) return;
       setPhase(next);
+      finished();
       refresh();
     } catch (e) {
-      if (id === job.current) setPhase({ kind: 'error', message: message(e) });
+      if (id !== job.current) return;
+      setPhase({ kind: 'error', message: message(e) });
+      finished();
     }
   }, [refresh]);
 
@@ -230,11 +251,14 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
     const { paths, union } = phase;
     const id = ++job.current;
     setProgress(null);
+    setSince(Date.now());
+    setUnseen(false);
     setReanalyzing(true);
     try {
       const opened = await task();
       if (id !== job.current) return;
       setPhase(ready(paths, opened, union));
+      finished();
       refresh();
     } catch (e) {
       if (id === job.current) throw e;
@@ -334,7 +358,7 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   }, [choose]);
 
   return {
-    section, setSection, phase, busy, projects, dragging, reanalyzing, progress, reason, touring, startTour, endTour,
+    section, setSection, phase, busy, projects, dragging, reanalyzing, progress, since, unseen, reason, touring, startTour, endTour,
     open, openProject, openBase, tryExample, choose, reanalyze, recalculate, queryAgain, filter, analyzeFirst, cancel, remove, rename, clearProjects, setUnion, confirmUnion, changeUnion, back,
   };
 }

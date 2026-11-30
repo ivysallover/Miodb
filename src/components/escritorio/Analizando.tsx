@@ -10,18 +10,21 @@ const WHY: Record<Reason, string> = {
   base: 'De una base no se guardan filas: la consulto de nuevo, la analizo y después te digo qué cambió desde la última vez.',
 };
 
+const elapsed = (since: number) => Math.max(0, Math.floor((Date.now() - since) / 1000));
+
 /**
  * Mientras se abre y analiza una planilla: el MIO bot trabajando, las etapas que ya pasaron, la que
  * está corriendo (con cuánto lleva, si el motor lo sabe), el tiempo desde que empezó y cancelar
- * (también con Esc). Si es un proyecto guardado, por qué se vuelve a analizar.
+ * (también con Esc). Si es un proyecto guardado, por qué se vuelve a analizar. El tiempo cuenta desde
+ * `since`: si se fue a otra pantalla y se vuelve, sigue donde iba.
  */
-export const Analizando: React.FC<{ name: string; progress: Progress | null; reason?: Reason | null; isDark: boolean; onCancel: () => void }> = ({ name, progress, reason, isDark, onCancel }) => {
-  const [seconds, setSeconds] = useState(0);
+export const Analizando: React.FC<{ name: string; progress: Progress | null; since: number; reason?: Reason | null; isDark: boolean; onCancel: () => void }> = ({ name, progress, since, reason, isDark, onCancel }) => {
+  const [seconds, setSeconds] = useState(() => elapsed(since));
   useEffect(() => {
-    const started = Date.now();
-    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    setSeconds(elapsed(since));
+    const id = window.setInterval(() => setSeconds(elapsed(since)), 1000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [since]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
     window.addEventListener('keydown', onKey);

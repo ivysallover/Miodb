@@ -241,7 +241,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
 
   /** La planilla abierta: mientras se lee o analiza, qué analizar (la primera vez), si no se pudo abrir o su resultado. */
   const analysis = () => {
-    if (phase.kind === 'abriendo') return <Analizando name={phase.name} progress={d.progress} reason={d.reason} isDark={isDark} onCancel={d.cancel} />;
+    if (phase.kind === 'abriendo') return <Analizando name={phase.name} progress={d.progress} since={d.since} reason={d.reason} isDark={isDark} onCancel={d.cancel} />;
     if (phase.kind === 'uniendo') {
       return <Union plan={phase.plan} choices={phase.choices} updating={phase.updating} isDark={isDark} onChange={d.setUnion} onConfirm={d.confirmUnion} onCancel={d.back} />;
     }
@@ -385,7 +385,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   return (
     <ChartsOnDemand.Provider value>
       <div id="escritorio" className={`flex w-full gap-3 px-3 pb-3 ${macFrame() ? 'pt-10' : 'pt-3'}`}>
-        <Menu section={section} phase={phase} busy={d.busy} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
+        <Menu section={section} phase={phase} busy={d.busy} progress={d.progress} unseen={d.unseen} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
           {/* Cada pantalla entra apenas desde abajo; el menú queda quieto. */}
           <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className="space-y-2.5 sm:space-y-3">

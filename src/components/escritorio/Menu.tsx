@@ -2,7 +2,7 @@ import React from 'react';
 import { BookOpen, Database, UserRound, FileSpreadsheet, FolderOpen, Home, Layers, Loader2, Moon, Settings, ShieldCheck, Sun } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { ActivePill } from './ActivePill';
-import { fileName } from './desktop';
+import { STAGES, fileName, num, type Progress } from './desktop';
 import { FOCUS, slab, slabHover, slabText } from './ui';
 import { originOf } from '@/lib/themeTransition';
 import { MENU, type Phase, type Section } from './useDesktop';
@@ -17,9 +17,10 @@ const ICONS: Record<(typeof MENU)[number]['id'], React.FC<{ className?: string }
   ajustes: Settings,
 };
 
-/** La planilla abierta (o abriéndose), para su lugar en el menú. */
-const openedName = (phase: Phase) => {
+/** La planilla abierta (o abriéndose), para su lugar en el menú. Si no se pudo abrir, mientras eso se mira o no se vio. */
+const openedName = (phase: Phase, keepError: boolean) => {
   if (phase.kind === 'abriendo') return phase.name;
+  if (phase.kind === 'error') return keepError ? 'No se pudo abrir' : null;
   if (phase.kind === 'uniendo') return `${phase.paths.length} planillas`;
   if (phase.kind !== 'listo' && phase.kind !== 'eligiendo') return null;
   const [facts, name] = phase.kind === 'listo' ? [phase.opened, phase.result.filename] : [phase.choosing, phase.choosing.nombre];
@@ -36,14 +37,22 @@ export const Menu: React.FC<{
   section: Section;
   phase: Phase;
   busy: boolean;
+  /** Por dónde va lo que está en curso: se ve debajo del nombre, desde cualquier pantalla. */
+  progress: Progress | null;
+  /** Terminó mientras se miraba otra pantalla. */
+  unseen: boolean;
   isDark: boolean;
   onSection: (s: Section) => void;
   onChoose: () => void;
   onToggleTheme: (from: { x: number; y: number }) => void;
   /** En Mac, debajo de la franja de los botones de la ventana (`macFrame`). */
   macFrame?: boolean;
-}> = ({ section, phase, busy, isDark, onSection, onChoose, onToggleTheme, macFrame = false }) => {
-  const name = openedName(phase);
+}> = ({ section, phase, busy, progress, unseen, isDark, onSection, onChoose, onToggleTheme, macFrame = false }) => {
+  const name = openedName(phase, unseen || section === 'analisis');
+  const step = progress ? STAGES.findIndex((s) => s.id === progress.etapa) : -1;
+  // Mientras analiza: el paso en que va (y cuánto de él, si el motor lo sabe), para seguirlo desde otra pantalla.
+  const doing = busy ? (step < 0 ? 'Empezando…' : `${step + 1} de ${STAGES.length} · ${STAGES[step].label}`) : null;
+  const share = busy && progress?.avance != null ? ` · ${num(progress.avance * 100)} %` : '';
   const item = (active: boolean) =>
     `relative isolate flex w-full min-h-[44px] [@media(max-height:640px)]:min-h-[36px] items-center gap-3 rounded-mio-sm px-3 text-left text-[15px] font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${active ? 'text-white' : `${slabText(isDark)} ${slabHover(isDark)}`}`;
   // Cada pantalla con su atajo: el número es su lugar en todo el menú (⌘1 a ⌘7).
@@ -88,10 +97,21 @@ export const Menu: React.FC<{
       {name && (
         <div className="mt-5 [@media(max-height:640px)]:mt-2">
           <p className={`px-3 pb-1.5 text-xs font-bold ${slabText(isDark)}`}>Abierta</p>
-          <button type="button" onClick={() => onSection('analisis')} aria-current={section === 'analisis' ? 'page' : undefined} className={item(section === 'analisis')} title={name}>
+          <button type="button" onClick={() => onSection('analisis')} aria-current={section === 'analisis' ? 'page' : undefined} className={`${item(section === 'analisis')} ${doing ? 'py-2' : ''}`} title={name}>
             {section === 'analisis' && <ActivePill group="menu" />}
             {busy ? <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin" aria-hidden /> : <FileSpreadsheet className="h-[18px] w-[18px] shrink-0" aria-hidden />}
-            <span className="min-w-0 flex-1 truncate">{name}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{name}</span>
+              {doing && (
+                <span className="block truncate text-xs font-medium opacity-75" aria-live="polite">
+                  {doing}
+                  <span className="font-mono tabular-nums">{share}</span>
+                </span>
+              )}
+            </span>
+            {unseen && section !== 'analisis' && (
+              <span className="shrink-0 rounded-mio-sm bg-pal-lime px-1.5 py-0.5 text-[11px] font-bold text-zinc-950">{phase.kind === 'error' ? 'Ver' : 'Listo'}</span>
+            )}
           </button>
         </div>
       )}
