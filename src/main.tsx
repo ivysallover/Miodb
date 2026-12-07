@@ -14,6 +14,19 @@ interface ErrorBoundaryState {
   where: string;
 }
 
+/**
+ * Si la web se publicó con la pestaña abierta, las piezas que pide ya no existen (Cloudflare devuelve la página y
+ * el navegador dice «'text/html' is not a valid JavaScript MIME type»): se recarga una vez para traer la nueva.
+ * La marca evita recargar en círculo si el problema es otro.
+ */
+window.addEventListener('vite:preloadError', (event) => {
+  if (sessionStorage.getItem('mio_recargada')) return;
+  sessionStorage.setItem('mio_recargada', '1');
+  event.preventDefault();
+  window.location.reload();
+});
+window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('mio_recargada'), 10_000));
+
 /** En la app de escritorio, anota el error en el registro de la compu (`tauri-plugin-log`, nivel 5 = error). */
 const keepInLog = (message: string) => {
   const invoke = (window as { __TAURI__?: { core?: { invoke?: (cmd: string, args: unknown) => Promise<unknown> } } }).__TAURI__?.core?.invoke;
