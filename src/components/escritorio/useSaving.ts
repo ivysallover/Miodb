@@ -66,7 +66,7 @@ export function useSaving(base: string | null, mailText: () => string | null) {
   storeRef.current = store;
   useEffect(() => {
     let undo: (() => void) | undefined;
-    import('../../../dashboard-ia/frontend/src/components/charts/capture').then((c) => {
+    import('../../panel/components/charts/capture').then((c) => {
       c.setSaver((name, file) =>
         // Con el filtro, el diálogo deja la extensión que la app acepta escribir (`destination` en `main.rs`).
         storeRef.current(name, (path) => desktop.writeFile(path, 'dataUrl' in file ? file.dataUrl.split(',')[1] : textToBase64(file.text)), FILTERS['dataUrl' in file ? 'png' : 'csv']),

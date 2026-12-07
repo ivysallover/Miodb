@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { AnomalyTableInspector } from '../../../dashboard-ia/frontend/src/features/dashboard/components/AnomalyTableInspector';
+import { AnomalyTableInspector } from '../../panel/features/dashboard/components/AnomalyTableInspector';
 import { Block, ChartBlock, FINDING_TONES, FindingBlock, H2, NoteBody, findingSpans, type Tone } from './blocks';
 import { CompetitionBlock } from './Competition';
 import { PorQue, priceText } from './PorQue';

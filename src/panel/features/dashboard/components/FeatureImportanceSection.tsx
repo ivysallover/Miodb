@@ -3,8 +3,8 @@ import dynamic from 'next/dynamic';
 import { ChartSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
-import { Block } from '../../../../../../src/components/dashboard/blocks';
-import { HEADING } from '../../../../../../src/components/escritorio/ui';
+import { Block } from '../../../../components/dashboard/blocks';
+import { HEADING } from '../../../../components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 

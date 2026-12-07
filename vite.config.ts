@@ -15,7 +15,7 @@ export default defineConfig({
       'next/navigation': path.resolve(__dirname, './src/shims/next-navigation.ts'),
       'next/dynamic': path.resolve(__dirname, './src/shims/next-dynamic.tsx'),
       '@': path.resolve(__dirname, './src'),
-      '@dashboard-ia': path.resolve(__dirname, './dashboard-ia/frontend/src'),
+      '@panel': path.resolve(__dirname, './src/panel'),
       '~components': path.resolve(__dirname, './src/components'),
       '~features': path.resolve(__dirname, './src/features'),
       '~types': path.resolve(__dirname, './src/types'),

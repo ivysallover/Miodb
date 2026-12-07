@@ -1,1 +1,1 @@
-export { default } from '../../dashboard-ia/frontend/src/components/LogDetailsRenderer';
+export { default } from '../panel/components/LogDetailsRenderer';

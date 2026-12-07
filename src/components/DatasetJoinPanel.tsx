@@ -1,1 +1,1 @@
-export { default } from '../../dashboard-ia/frontend/src/components/DatasetJoinPanel';
+export { default } from '../panel/components/DatasetJoinPanel';

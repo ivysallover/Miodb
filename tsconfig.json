@@ -27,7 +27,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@dashboard-ia/*": ["dashboard-ia/frontend/src/*"],
+      "@panel/*": ["src/panel/*"],
       "~components/*": ["src/components/*"],
       "~features/*": ["src/features/*"],
       "~types/*": ["src/types/*"],

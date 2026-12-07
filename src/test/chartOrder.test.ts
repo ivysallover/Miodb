@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasOwnOrder } from '../../dashboard-ia/frontend/src/components/charts/helpers';
+import { hasOwnOrder } from '../panel/components/charts/helpers';
 
 describe('qué grupos tienen un orden propio', () => {
   it('respeta los meses, los días, los trimestres, los años, las fechas y los rangos', () => {

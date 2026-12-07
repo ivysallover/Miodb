@@ -12,13 +12,14 @@
 ### 📐 Arquitectura "Dual-Surface" + "Bridge"
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
-2. **Motor AutoML (`/dashboard-ia`)**: 
-   - `dashboard-ia/frontend/`: Suite de visualizaciones (ECharts, acabado suave v3), análisis exploratorio, series temporales, detección de anomalías (Isolation Forest con inspector $\pm\sigma$), segmentación (K-Means) y atribución (SHAP/Gini).
+2. **Dashboard y motor AutoML**: 
+   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`). Se importan con el alias `@panel` o por ruta relativa.
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
-   - `vite.config.ts` define el alias `@dashboard-ia` apuntando a `./dashboard-ia/frontend/src`.
-   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `dashboard-ia/frontend` corran en Vite sin cambios.
+   - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
+   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
    - `src/components/` contiene re-exportaciones de puente (`DynamicChartRenderer`, `FileUploader`, `ColumnRoleSelector`, etc.) para que ambos lados compartan contratos sin duplicar código.
+4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
 
@@ -29,7 +30,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | Regla | Descripción | Consecuencia de violarla |
 | :--- | :--- | :--- |
 | **EL BACKEND NO SE TOCA** | El directorio `dashboard-ia/backend/` es **ESTRICTAMENTE DE SÓLO LECTURA**. | Rechazo inmediato del PR. Todo ajuste debe resolverse en el frontend. |
-| **RAMA DE TRABAJO** | Se desarrolla en `frontpro` (o ramas locales derivadas de ella, como `3Dreact`). Push solo si el usuario lo pide. | Prohibido hacer commit o push a `main` o `tyc`. |
+| **RAMA DE TRABAJO** | La que diga `CLAUDE.md` (sección Git). Push solo si el usuario lo pide. | Pushear a `main` publica en `miodb.pages.dev`: solo con permiso explícito del usuario. |
 | **REMOTO** | Verificá con `git remote -v`; hoy `origin` es `ivysallover/Miodb` y Cloudflare Pages publica desde ahí. | No pushear sin pedido explícito. |
 | **PREVENCIÓN DE MEMORY LEAKS** | Prohibido instanciar `new THREE.Geometry`, `new THREE.Material` o `new THREE.Raycaster` dentro de bucles `useFrame` o `requestAnimationFrame`. | Fugas de VRAM y congelamiento del navegador. |
 | **THROTTLING DE RENDERIZADO** | El pixel ratio de Three.js debe estar estrictamente limitado a `Math.min(window.devicePixelRatio, 1.5)`. | Degeneración de FPS en pantallas Retina/4K. |
@@ -58,7 +59,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) |
 | **Hidratación y validación de respuestas JSON del análisis** | [`src/utils/projectAnalysisHydrator.ts`](src/utils/projectAnalysisHydrator.ts) |
 | **Perfilado de CSV en el cliente (nulos, tipos, z-scores)** | [`src/utils/clientDataProfiler.ts`](src/utils/clientDataProfiler.ts) |
-| **Modificar o agregar un gráfico ECharts al Dashboard** | [`dashboard-ia/frontend/src/features/dashboard/components/`](dashboard-ia/frontend/src/features/dashboard/components/) & [`dashboard-ia/frontend/src/components/charts/`](dashboard-ia/frontend/src/components/charts/) |
+| **Modificar o agregar un gráfico ECharts al Dashboard** | [`src/panel/features/dashboard/components/`](src/panel/features/dashboard/components/) & [`src/panel/components/charts/`](src/panel/components/charts/) |
 | **Cambiar lo que dice el dashboard (hallazgos, notas, próximos pasos)** | [`src/components/dashboard/insights.ts`](src/components/dashboard/insights.ts) (funciones puras, con tests en `src/test/insights.test.ts`) |
 | **Vista Presentación, modo Presentar e índice de Trabajo** | [`src/components/dashboard/`](src/components/dashboard/) (`ResultadoMejorado`, `Presentar`, `blocks`, `SectionIndex`); el encabezado y la vista Trabajo viven en [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
 | **Modificar la vista principal del Dashboard AutoML** | [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
@@ -169,7 +170,7 @@ MIo/
 │   │   │   ├── DataConsentModal.tsx # Modal de consentimiento previo a la carga de datos
 │   │   │   └── AuthAndWorkspaceModal.tsx # Modal unificado de login y selección de workspace
 │   │   │
-│   │   └── [Bridges al Dashboard] # Re-exportaciones para compartir componentes con @dashboard-ia
+│   │   └── [Bridges al Dashboard] # Re-exportaciones para compartir componentes con src/panel
 │   │       ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
 │   │       ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
 │   │       ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
@@ -239,42 +240,20 @@ MIo/
 │       ├── routes.test.ts         # Pruebas de resolución de rutas SPA
 │       └── useMioStore.test.ts    # Pruebas de mutación de estado en Zustand
 │
-├── dashboard-ia/                  # MOTOR AUTOML Y MÓDULOS DEL DASHBOARD
-│   │
-│   ├── frontend/                  # SUITE DE COMPONENTES DEL DASHBOARD
-│   │   └── src/
-│   │       ├── features/
-│   │       │   ├── dashboard/     # Módulos analíticos del dashboard
-│   │       │   │   ├── components/
-│   │       │   │   │   ├── ExploratoryCharts.tsx   # Gráficos exploratorios (Barras, Dispersión)
-│   │       │   │   │   ├── AnomaliesSection.tsx    # Detección Isolation Forest + tabla $\pm\sigma$
-│   │       │   │   │   ├── ForecastSection.tsx     # Pronóstico de series temporales (Fan Charts)
-│   │       │   │   │   ├── SegmentationSection.tsx # Clusters K-Means (Donut + Radar)
-│   │       │   │   │   ├── FeatureImportanceSection.tsx # Atribución SHAP y Gini
-│   │       │   │   │   └── AnomalyTableInspector.tsx    # Inspector detallado de anomalías
-│   │       │   │   ├── useDashboardState.ts        # Manejador del estado del dashboard
-│   │       │   │   └── useChartExport.ts           # Exportador de gráficos a PNG / PDF
-│   │       │   ├── admin/         # Componentes y estado de administración
-│   │       │   │   ├── useAdminState.tsx           # Estado y sondeo de métricas de telemetría
-│   │       │   │   └── components/                 # Tablas y tarjetas de administración
-│   │       │   └── projects/      # Gestión de proyectos de datos
-│   │       │       └── useProjectsState.ts         # Estado de proyectos activos
-│   │       ├── components/
-│   │       │   └── charts/        # Constructores y temas de ECharts
-│   │       │       ├── baseOptions.ts              # Opciones base de visualización
-│   │       │       ├── normalizer.ts               # Normalizador de datos crudos
-│   │       │       ├── palettes.ts                 # Paletas Neo-Brutalistas
-│   │       │       └── builders/                   # Constructores por tipo de gráfico
-│   │       └── lib/
-│   │           ├── echartsNeoBrutalistTheme.ts     # Tema oficial Neo-Brutalista para ECharts
-│   │           ├── pdfExport.ts                    # Generador de reportes PDF ejecutivos
-│   │           └── formatters.ts                   # Formateadores numéricos y de moneda
+├── dashboard-ia/                  # BACKEND FASTAPI Y REGLAS DE FIRESTORE
 │   │
 │   └── backend/                   # ⚠️ FASTAPI BACKEND (ESTRICTAMENTE DE SÓLO LECTURA)
-│       └── app/
-│           ├── main.py            # Servidor FastAPI y configuración CORS
-│           ├── api/endpoints/     # Rutas (/upload, /analyze, /chat, /health, /logs)
-│           └── services/          # Modelos ML (Isolation Forest, K-Means, Prophet, SHAP)
+│       ├── main.py                # Servidor FastAPI y configuración CORS
+│       ├── api/routes/            # Rutas (análisis, chat, cola, salud)
+│       ├── core/                  # Configuración, auth (token de Firebase), cola, contexto para Gemini
+│       ├── models/                # Pronóstico y competencia de modelos
+│       ├── services/              # Pipeline de análisis y limpieza
+│       └── tests/                 # pytest (corre en la CI)
+│
+├── desktop/                       # APP DE ESCRITORIO (Tauri 2 + Rust)
+│   ├── engine/src/                # Motor: reader, clean, explore, forecast, prophet, lgbm, database…
+│   ├── engine/tests/              # Pruebas del motor (fotos de 51 planillas, igual que Python, trampas)
+│   └── src-tauri/src/             # La app: main.rs, commands.rs, session.rs, analysis.rs, bases.rs
 │
 ├── public/                        # RECURSOS ESTÁTICOS
 │   ├── models/                    # Modelos 3D (.glb comprimidos con Draco) y HDRs
@@ -322,7 +301,10 @@ npm install
 # 2. Iniciar servidor de desarrollo local (Puerto 3000 con proxy a :10000)
 npm run dev
 
-# 3. Comprobar tipos de TypeScript (debe pasar con 0 errores)
+# 3. Verificar todo (tsc + tests + armado, tres líneas). Es lo mismo que corre la CI
+npm run check
+
+# 3b. Solo tipos de TypeScript (debe pasar con 0 errores)
 npm run lint
 
 # 4. Ejecutar la batería de pruebas unitarias (Vitest)
@@ -355,7 +337,7 @@ npm run preview
 
 ## 🔒 7. Git & Remote Governance (Resumen Operativo)
 
-1. **Rama de Trabajo:** `frontpro` (o una rama local derivada, p. ej. `3Dreact`).
-2. **Prohibido:** No hagas commits a `main`, no hagas push a `main`, no hagas push a `tyc`.
-3. **Pull Requests:** No abras Pull Requests automáticos dirigidos a `main`.
+1. **Rama de Trabajo:** la que diga `CLAUDE.md` (sección Git), que es la fuente única de estas reglas.
+2. **Producción:** Cloudflare Pages publica desde `main`. Nada llega a `main` sin el permiso explícito del usuario.
+3. **Verificación:** cada push corre la CI (`.github/workflows/verify.yml`): web, backend, motor y dependencias.
 4. **Remoto:** revisá `git remote -v` antes de pushear; no pushear sin pedido del usuario.

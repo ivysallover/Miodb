@@ -1,1 +1,1 @@
-export * from '../../dashboard-ia/frontend/src/lib/targetScore';
+export * from '../panel/lib/targetScore';

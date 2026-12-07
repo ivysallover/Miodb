@@ -1,1 +1,1 @@
-export * from '../../dashboard-ia/frontend/src/components/ChartLegendExplainer';
+export * from '../panel/components/ChartLegendExplainer';

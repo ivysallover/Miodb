@@ -17,3 +17,11 @@ codegen-units = 1
 # Una cuenta que se pasa del tamaño de un número corta con un error en lugar de dar la vuelta en silencio:
 # mejor "no pude" que un número equivocado.
 overflow-checks = true
+
+# Para las pruebas en GitHub: optimizado como release (las pruebas grandes tardan mucho sin optimizar) pero
+# sin LTO ni una sola unidad, que solo sirven para el programa que se publica y hacen el armado mucho más lento.
+[profile.ci]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

@@ -4,7 +4,7 @@ import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type CompareRequest, type CompareSide, type Comparison, type Fields } from './desktop';
 import { FROM_FILE } from './panorama';
 import { Leyendo, Selector, numeric, useCampos } from './Selector';
-import { pretty } from '@dashboard-ia/components/charts/plainText';
+import { pretty } from '@panel/components/charts/plainText';
 import { muted, surface } from './ui';
 
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));

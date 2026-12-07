@@ -17,7 +17,7 @@ export class ApiError extends Error {
 export const getCandidateBases = (): string[] => {
   // Entorno de producción o dominio remoto
   if (typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    const envUrl = (import.meta as any).env?.VITE_API_URL;
+    const envUrl = import.meta.env.VITE_API_URL;
     if (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
       const clean = envUrl.replace(/\/+$/, '');
       const primary = clean.endsWith('/api/v1') || clean.endsWith('/api') ? clean : `${clean}/api`;
@@ -100,7 +100,7 @@ async function fetchWithFallback(endpoint: string, init?: RequestInit): Promise<
   const candidates = getCandidateBases();
   let cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 
-  let lastError: any = null;
+  let lastError: unknown = null;
 
   for (let i = 0; i < candidates.length; i++) {
     const candidateBase = candidates[i].replace(/\/+$/, '');
@@ -138,9 +138,9 @@ async function fetchWithFallback(endpoint: string, init?: RequestInit): Promise<
       }
 
       return response;
-    } catch (err: any) {
+    } catch (err: unknown) {
       lastError = err;
-      console.warn(`[MIO API] Fallo al conectar con ${url}:`, err?.message || err);
+      console.warn(`[MIO API] Fallo al conectar con ${url}:`, err instanceof Error ? err.message : err);
       // Falla de red: probar siguiente candidato
       if (i < candidates.length - 1) {
         continue;
@@ -206,7 +206,7 @@ export const apiClient = {
     return handleResponse<T>(response);
   },
 
-  post: async <T>(endpoint: string, body?: any, init?: RequestInit): Promise<T> => {
+  post: async <T>(endpoint: string, body?: unknown, init?: RequestInit): Promise<T> => {
     const isFormData = body instanceof FormData;
     const headers = new Headers(init?.headers);
     if (!isFormData && body) {
@@ -221,7 +221,7 @@ export const apiClient = {
     return handleResponse<T>(response);
   },
   
-  postBlob: async (endpoint: string, body?: any, init?: RequestInit): Promise<Blob> => {
+  postBlob: async (endpoint: string, body?: unknown, init?: RequestInit): Promise<Blob> => {
     const isFormData = body instanceof FormData;
     const headers = new Headers(init?.headers);
     if (!isFormData && body) {
