@@ -15,6 +15,7 @@ import {
   ChevronRight,
   AlertTriangle,
 } from 'lucide-react';
+import { FOCUS } from '../../../../../../src/components/escritorio/ui';
 
 export interface AnomalyTableInspectorProps {
   anomalyRecords?: Record<string, any>[];
@@ -22,6 +23,8 @@ export interface AnomalyTableInspectorProps {
   tableColumns?: string[];
   columnRoles?: Record<string, string>;
   filename?: string;
+  /** Modo oscuro de la app; la web vieja de Next no lo pasa. */
+  isDark?: boolean;
 }
 
 type FilterMode = 'anomalies' | 'all' | 'normal';
@@ -47,7 +50,7 @@ interface AnomalyAttribution {
  */
 function formatCellValue(val: any, colName: string = '', colRole?: string): React.ReactNode {
   if (val === null || val === undefined || val === '') {
-    return <span className="text-gray-400 italic font-mono text-xs">—</span>;
+    return <span className="text-xs text-zinc-500 dark:text-zinc-400">—</span>;
   }
 
   // 1. Identificadores / IDs / Códigos / DNI: preservar como string literal limpio
@@ -57,14 +60,14 @@ function formatCellValue(val: any, colName: string = '', colRole?: string): Reac
     /(^|_)(id|cod|codigo|código|key|uuid|dni|cuit|cuil)($|_)/i.test(colName);
 
   if (isIdentifier) {
-    return <span className="font-mono text-gray-800 dark:text-zinc-200">{String(val)}</span>;
+    return <span className="font-mono text-zinc-800 dark:text-zinc-200">{String(val)}</span>;
   }
 
   if (typeof val === 'boolean') {
     return (
       <span
-        className={`px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
-          val ? 'bg-emerald-300 text-black' : 'bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-zinc-300'
+        className={`rounded-mio-sm px-1.5 py-0.5 text-xs font-bold ${
+          val ? 'bg-pal-soft text-pal-violet-deep dark:bg-pal-night-2 dark:text-white' : 'bg-[rgb(var(--pal-well))] text-zinc-700 dark:bg-white/10 dark:text-zinc-300'
         }`}
       >
         {val ? 'true' : 'false'}
@@ -91,7 +94,7 @@ function formatCellValue(val: any, colName: string = '', colRole?: string): Reac
       const d = new Date(trimmed.replace(' ', 'T'));
       if (!isNaN(d.getTime())) {
         return (
-          <span className="font-mono text-xs whitespace-nowrap text-gray-700 dark:text-zinc-300">
+          <span className="font-mono text-xs whitespace-nowrap text-zinc-700 dark:text-zinc-300">
             {d.toLocaleDateString('es-AR', {
               year: 'numeric',
               month: '2-digit',
@@ -103,7 +106,7 @@ function formatCellValue(val: any, colName: string = '', colRole?: string): Reac
         );
       }
     } else if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-      return <span className="font-mono text-xs text-gray-700 dark:text-zinc-300">{trimmed}</span>;
+      return <span className="font-mono text-xs text-zinc-700 dark:text-zinc-300">{trimmed}</span>;
     }
 
     // 3. String numérico (ej. Decimal "1200.50" o "-3456.78")
@@ -127,7 +130,7 @@ function formatCellValue(val: any, colName: string = '', colRole?: string): Reac
   }
 
   if (typeof val === 'object') {
-    return <span className="font-mono text-xs text-gray-500 dark:text-zinc-400">{JSON.stringify(val)}</span>;
+    return <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">{JSON.stringify(val)}</span>;
   }
 
   return <span>{String(val)}</span>;
@@ -139,12 +142,16 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   tableColumns = [],
   columnRoles = {},
   filename = 'dataset',
+  isDark = false,
 }) => {
   // Colores de la paleta, controles de 40 px, sin mono mayúscula y sin "±σ" como etiqueta (va al pasar el mouse).
-  const off = 'bg-white dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 border-transparent hover:bg-pal-soft dark:hover:bg-white/[0.08]';
-  const stateBtn = 'min-h-[40px] px-4 text-sm font-bold rounded-mio-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97]';
-  const chosen = 'bg-pal-violet text-white';
-  const th = 'p-3 font-bold text-zinc-900 dark:text-zinc-100 whitespace-nowrap border-r border-zinc-950/10 dark:border-white/10';
+  // Los controles se apoyan sobre el fondo hundido de la tabla: blancos en claro, apenas más claros en oscuro.
+  const off = isDark ? 'bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12] hover:text-white' : 'bg-white text-zinc-700 hover:bg-pal-soft hover:text-zinc-950';
+  const stateBtn = `min-h-[40px] px-4 text-sm font-bold rounded-mio-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${FOCUS}`;
+  const chosen = 'bg-pal-violet text-white hover:bg-pal-violet-strong';
+  const line = isDark ? 'border-white/10' : 'border-zinc-950/10';
+  const th = `p-3 font-bold whitespace-nowrap border-r ${line} ${isDark ? 'text-white' : 'text-zinc-950'}`;
+  const sub = isDark ? 'text-pal-on-dark-2' : 'text-zinc-600';
 
   const [filterMode, setFilterMode] = useState<FilterMode>('anomalies');
   const [selectedFeatureFilter, setSelectedFeatureFilter] = useState<string | null>(null);
@@ -437,12 +444,12 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
 
   if (allRecords.length === 0) {
     return (
-      <div className="mt-6 p-6 rounded-mio bg-zinc-100 dark:bg-white/[0.04] text-center">
-        <TableIcon className="w-8 h-8 text-zinc-400 mx-auto mb-2" />
-        <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200 uppercase font-sans">
+      <div className={`mt-6 rounded-mio p-6 text-center ${isDark ? 'bg-white/[0.04]' : 'bg-[rgb(var(--pal-well))]'}`}>
+        <TableIcon className={`mx-auto mb-2 h-8 w-8 ${sub}`} aria-hidden />
+        <p className="text-sm font-bold">
           No hay registros detallados disponibles para esta vista
         </p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-mono">
+        <p className={`mt-1 text-[13px] ${sub}`}>
           El análisis no devolvió muestras individuales de anomalías.
         </p>
       </div>
@@ -450,7 +457,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   }
 
   return (
-    <div className="mt-8 bg-[#f3f3f5] dark:bg-white/[0.04] rounded-mio overflow-hidden">
+    <div className={`mt-6 overflow-hidden rounded-mio ${isDark ? 'bg-white/[0.04]' : 'bg-[rgb(var(--pal-well))]'}`}>
       {/* Barra de herramientas / Header */}
       <div className="p-4 sm:p-5 bg-transparent flex flex-col gap-3">
         <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
@@ -498,11 +505,12 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
           {/* Búsqueda y descarga rápida */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1 md:w-64">
-              <Search className={`w-4 h-4 absolute left-3 text-zinc-400 ${'top-3'}`} />
+              <Search className={`absolute left-3 top-3 h-4 w-4 ${sub}`} aria-hidden />
               <input
                 type="text"
                 placeholder="Buscar en registros..."
-                className={`w-full pl-9 pr-4 rounded-mio-sm ${'min-h-[40px] text-sm'} border-transparent bg-white dark:bg-white/[0.06] text-zinc-900 dark:text-white placeholder-zinc-400 font-medium focus:outline-none focus:ring-2 focus:ring-pal-violet`}
+                aria-label="Buscar en las filas"
+                className={`min-h-[40px] w-full rounded-mio-sm pl-9 pr-4 text-sm font-medium placeholder:text-zinc-500 ${FOCUS} ${isDark ? 'bg-white/[0.06] text-white' : 'bg-white text-zinc-950'}`}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -515,7 +523,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
               type="button"
               onClick={handleExportCsv}
               title="Exportar vista filtrada a CSV con factores atípicos"
-              className={`${'min-h-[40px] px-4 text-sm font-bold'} rounded-mio-sm border-transparent bg-white dark:bg-white/[0.06] hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer`}
+              className={`${stateBtn} whitespace-nowrap ${off}`}
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Exportar CSV</span>
@@ -526,7 +534,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
         {/* Filtros rápidos por característica atípica causante */}
         {filterMode === 'anomalies' && Object.keys(anomalyFeatureCounts).length > 1 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-2">
-            <span className={'mr-1 text-sm font-bold text-zinc-600 dark:text-zinc-400'}>
+            <span className={`mr-1 text-sm font-bold ${sub}`}>
               La columna que se sale:
             </span>
             <button
@@ -535,7 +543,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                 setSelectedFeatureFilter(null);
                 setCurrentPage(1);
               }}
-              className={`${'min-h-[40px] px-3.5 text-sm font-semibold'} rounded-mio-sm transition-all cursor-pointer ${(selectedFeatureFilter === null ? chosen : off)}`}
+              className={`${stateBtn} ${(selectedFeatureFilter === null ? chosen : off)}`}
             >
               Todas ({anomCount})
             </button>
@@ -547,10 +555,10 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                   setSelectedFeatureFilter(feat === selectedFeatureFilter ? null : feat);
                   setCurrentPage(1);
                 }}
-                className={`${'min-h-[40px] px-3.5 text-sm font-semibold'} rounded-mio-sm transition-all flex items-center gap-1.5 cursor-pointer ${(selectedFeatureFilter === feat ? chosen : off)}`}
+                className={`${stateBtn} ${(selectedFeatureFilter === feat ? chosen : off)}`}
               >
                 <span>{feat}</span>
-                <span className={`rounded-mio-sm px-1.5 font-mono text-xs font-bold tabular-nums ${selectedFeatureFilter === feat ? 'bg-white/20' : 'bg-[rgb(var(--pal-well))] dark:bg-white/10'}`}>
+                <span className={`rounded-mio-sm px-1.5 font-mono text-xs font-bold tabular-nums ${selectedFeatureFilter === feat ? 'bg-white/20' : isDark ? 'bg-white/10' : 'bg-[rgb(var(--pal-well))]'}`}>
                   {c}
                 </span>
               </button>
@@ -560,16 +568,16 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
       </div>
 
       {/* Banner explicativo visual */}
-      <div className="px-4 py-2 bg-pal-soft dark:bg-pal-night dark:text-zinc-100 flex items-center gap-2 text-xs text-gray-800 dark:text-zinc-200">
-        <span className="text-[13px] font-medium text-zinc-800 dark:text-zinc-200">
-          En <strong className="font-bold text-[#7a1022] dark:text-white">rojo</strong>, el valor que hizo rara a cada fila; al lado, si es muy alto o muy bajo y cuántas veces se aleja de lo normal.
+      <div className={`flex items-center gap-2 px-4 py-2.5 ${isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-900'}`}>
+        <span className="text-[13px] font-medium">
+          En <strong className={`font-bold ${isDark ? 'text-[#ff8a9b]' : 'text-[#7a1022]'}`}>rojo</strong>, el valor que hizo rara a cada fila; al lado, si es muy alto o muy bajo y cuántas veces se aleja de lo normal.
         </span>
       </div>
 
       {/* Contenedor de la tabla scrollable */}
       <div className="overflow-x-auto max-h-[500px]">
         <table className="w-full text-left border-collapse text-xs">
-          <thead className="bg-pal-mute dark:bg-pal-night-3 sticky top-0 z-10 select-none">
+          <thead className={`sticky top-0 z-10 select-none ${isDark ? 'bg-pal-night-3' : 'bg-pal-mute'}`}>
             <tr>
               <th className={th}>
                 Estado
@@ -583,23 +591,23 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                   <th
                     key={col}
                     onClick={() => handleSort(col)}
-                    className={`${th} cursor-pointer hover:bg-gray-200 dark:hover:bg-white/10 transition-colors`}
+                    className={`${th} cursor-pointer transition-colors ${isDark ? 'hover:bg-white/10' : 'hover:bg-zinc-950/[0.06]'}`}
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5">
                         <span>{col}</span>
                         {(columnRoles[col] === 'identificador' || /(^|_)(id|cod|dni)($|_)/i.test(col)) && (
-                          <span className="px-1 py-0.2 bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-zinc-300 text-[11px] font-mono font-bold border-gray-400 dark:border-white/20">
+                          <span className={`rounded-mio-sm px-1.5 text-[11px] font-bold ${isDark ? 'bg-white/10 text-zinc-200' : 'bg-white text-zinc-700'}`} title="Código: se muestra tal cual, sin puntos de miles">
                             ID
                           </span>
                         )}
                       </div>
-                      <span className="text-gray-400">
+                      <span className={sub}>
                         {isSorted ? (
                           sortDirection === 'asc' ? (
-                            <ArrowUp className="w-3.5 h-3.5 text-gray-900 dark:text-zinc-100 font-bold" />
+                            <ArrowUp className="w-3.5 h-3.5 text-current" />
                           ) : (
-                            <ArrowDown className="w-3.5 h-3.5 text-gray-900 dark:text-zinc-100 font-bold" />
+                            <ArrowDown className="w-3.5 h-3.5 text-current" />
                           )
                         ) : (
                           <ArrowUpDown className="w-3 h-3 opacity-40 hover:opacity-100" />
@@ -611,12 +619,12 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 dark:divide-white/10">
+          <tbody className={`divide-y ${isDark ? 'divide-white/10' : 'divide-zinc-950/10'}`}>
             {paginatedRecords.length === 0 ? (
               <tr>
                 <td
                   colSpan={displayColumns.length + 2}
-                  className={`p-8 text-center text-gray-500 dark:text-zinc-400 font-bold ${'text-sm'}`}
+                  className={`p-8 text-center text-sm font-bold ${sub}`}
                 >
                   No se encontraron registros que coincidan con la búsqueda.
                 </td>
@@ -631,46 +639,46 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                     key={idx}
                     className={`transition-colors ${
                       isAnom
-                        ? 'bg-[#c2283f]/[0.06] dark:bg-[#c2283f]/15 hover:bg-[#c2283f]/10'
-                        : 'bg-white dark:bg-pal-surface-dark-2 hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
+                        ? isDark ? 'bg-[#c2283f]/15 hover:bg-[#c2283f]/20' : 'bg-[#c2283f]/[0.06] hover:bg-[#c2283f]/10'
+                        : isDark ? 'bg-pal-surface-dark-2 hover:bg-white/[0.03]' : 'bg-white hover:bg-[rgb(var(--pal-well))]'
                     }`}
                   >
                     {/* Columna Estado */}
-                    <td className="p-3 whitespace-nowrap border-r border-gray-200 dark:border-white/10">
+                    <td className={`p-3 whitespace-nowrap border-r ${line}`}>
                       {isAnom ? (
                         <span className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold bg-[#c2283f] text-white ${'text-xs'}`}>
                           <ShieldAlert className="w-3 h-3" />
                           Raro
                         </span>
                       ) : (
-                        <span className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold ${'text-xs bg-[rgb(var(--pal-well))] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300'}`}>
-                          <CheckCircle2 className={`w-3 h-3 ${'text-pal-violet dark:text-pal-lavender'}`} />
+                        <span className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold ${isDark ? 'text-xs bg-white/[0.06] text-zinc-200' : 'text-xs bg-[rgb(var(--pal-well))] text-zinc-700'}`}>
+                          <CheckCircle2 className={`w-3 h-3 ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`} />
                           Normal
                         </span>
                       )}
                     </td>
 
                     {/* Columna Factor Atípico / Causa */}
-                    <td className={`p-3 border-r border-gray-200 dark:border-white/10 ${'min-w-[16rem] max-w-[26rem] align-top'}`}>
+                    <td className={`p-3 border-r ${line} ${'min-w-[16rem] max-w-[26rem] align-top'}`}>
                       {isAnom && attr.topFeature ? (
                         <div className="flex flex-col gap-0.5">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold w-fit ${'text-xs bg-pal-soft text-pal-violet-deep dark:bg-pal-night-2 dark:text-white'}`}
+                            className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold w-fit ${isDark ? 'text-xs bg-pal-night-2 text-white' : 'text-xs bg-pal-soft text-pal-violet-deep'}`}
                             title={attr.reason || `Valor inusual detectado en ${attr.topFeature}`}
                           >
-                            <AlertTriangle className={`w-3 h-3 shrink-0 ${'text-pal-violet dark:text-pal-lavender'}`} />
+                            <AlertTriangle className={`w-3 h-3 shrink-0 ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`} />
                             <span className="truncate max-w-[130px]">{attr.topFeature}</span>
                           </span>
                           {attr.reason && (
-                            <span className={'pl-0.5 text-xs leading-snug text-zinc-600 dark:text-zinc-400'}>
+                            <span className={`pl-0.5 text-xs leading-snug ${sub}`}>
                               {attr.reason.replace(`${attr.topFeature}: `, '')}
                             </span>
                           )}
                         </div>
                       ) : isAnom ? (
-                        <span className="text-xs text-zinc-600 dark:text-zinc-400">Varias columnas a la vez</span>
+                        <span className={`text-xs ${sub}`}>Varias columnas a la vez</span>
                       ) : (
-                        <span className="text-gray-400 font-mono text-[11px]">—</span>
+                        <span className={`text-xs ${sub}`}>—</span>
                       )}
                     </td>
 
@@ -692,10 +700,10 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                         return (
                           <td
                             key={col}
-                            className={'p-3 whitespace-nowrap border-r border-zinc-950/10 dark:border-white/10 bg-[#c2283f]/[0.12] dark:bg-[#c2283f]/30 transition-colors'}
+                            className={`p-3 whitespace-nowrap border-r ${line} transition-colors ${isDark ? 'bg-[#c2283f]/30' : 'bg-[#c2283f]/[0.12]'}`}
                           >
                             <div className="flex items-center justify-between gap-2.5">
-                              <span className={'font-bold text-[#7a1022] dark:text-white'}>
+                              <span className={`font-bold ${isDark ? 'text-white' : 'text-[#7a1022]'}`}>
                                 {formatCellValue(row[col], col, columnRoles[col])}
                               </span>
                               <span
@@ -711,7 +719,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                       }
 
                       return (
-                        <td key={col} className="p-3 whitespace-nowrap border-r border-gray-200 dark:border-white/10">
+                        <td key={col} className={`p-3 whitespace-nowrap border-r ${line}`}>
                           {formatCellValue(row[col], col, columnRoles[col])}
                         </td>
                       );
@@ -726,31 +734,32 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
 
       {/* Barra de paginación y totales */}
       <div className="p-4 bg-transparent flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
-        <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400 font-medium font-mono text-[11px]">
+        <div className={`flex items-center gap-2 text-[13px] font-medium tabular-nums ${sub}`}>
           <span>
             Mostrando{' '}
-            <strong className="text-zinc-950 dark:text-white">
+            <strong className={isDark ? 'text-white' : 'text-zinc-950'}>
               {totalRows === 0 ? 0 : (validCurrentPage - 1) * pageSize + 1}
             </strong>{' '}
             a{' '}
-            <strong className="text-zinc-950 dark:text-white">
+            <strong className={isDark ? 'text-white' : 'text-zinc-950'}>
               {Math.min(validCurrentPage * pageSize, totalRows)}
             </strong>{' '}
-            de <strong className="text-zinc-950 dark:text-white">{totalRows}</strong> registros
+            de <strong className={isDark ? 'text-white' : 'text-zinc-950'}>{totalRows}</strong> registros
           </span>
         </div>
 
         <div className="flex items-center gap-4">
           {/* Selector de tamaño de página */}
           <div className="flex items-center gap-1.5">
-            <span className="text-zinc-600 dark:text-zinc-400 font-medium text-xs">Filas:</span>
+            <label htmlFor="mio-filas-por-pagina" className={`text-[13px] font-medium ${sub}`}>Filas por página</label>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="px-2.5 py-1 rounded-mio-sm border-transparent bg-white dark:bg-white/[0.06] text-xs font-mono font-medium focus:outline-none"
+              id="mio-filas-por-pagina"
+              className={`min-h-[40px] rounded-mio-sm px-3 text-sm font-medium tabular-nums cursor-pointer ${FOCUS} ${isDark ? 'bg-white/[0.06] text-white' : 'bg-white text-zinc-950'}`}
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -764,13 +773,13 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
               type="button"
               disabled={validCurrentPage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-mio-sm border-transparent bg-white dark:bg-white/[0.06] hover:bg-zinc-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-all cursor-pointer"
+              className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-mio-sm transition-colors cursor-pointer disabled:cursor-default disabled:opacity-30 active:scale-[0.97] ${FOCUS} ${off}`}
               title="Página anterior"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="h-4 w-4" aria-hidden />
             </button>
 
-            <span className="px-2 font-mono text-xs font-bold text-zinc-700 dark:text-zinc-300">
+            <span className="px-2 text-sm font-bold tabular-nums">
               {validCurrentPage} / {totalPages}
             </span>
 
@@ -778,10 +787,10 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
               type="button"
               disabled={validCurrentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-mio-sm border-transparent bg-white dark:bg-white/[0.06] hover:bg-zinc-100 dark:hover:bg-white/[0.08] disabled:opacity-30 transition-all cursor-pointer"
+              className={`flex min-h-[40px] min-w-[40px] items-center justify-center rounded-mio-sm transition-colors cursor-pointer disabled:cursor-default disabled:opacity-30 active:scale-[0.97] ${FOCUS} ${off}`}
               title="Página siguiente"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="h-4 w-4" aria-hidden />
             </button>
           </div>
         </div>

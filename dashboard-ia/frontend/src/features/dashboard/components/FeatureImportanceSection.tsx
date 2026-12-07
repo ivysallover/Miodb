@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic';
 import { ChartSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { Block } from '../../../../../../src/components/dashboard/blocks';
+import { HEADING } from '../../../../../../src/components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 
@@ -10,26 +12,26 @@ interface FeatureImportanceSectionProps {
   chartImportance?: ChartSchema;
   chartShap?: ChartSchema;
   filename: string;
+  isDark?: boolean;
 }
 
 export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> = ({
   chartImportance,
   chartShap,
   filename,
+  isDark = false,
 }) => {
   if (!chartImportance) return null;
 
   const hasBoth = Boolean(chartImportance && chartShap);
 
   return (
-    <div className={`w-full ${hasBoth ? 'grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3' : ''}`}>
-      <div className="bg-white dark:bg-pal-surface-dark p-6 sm:p-8 rounded-mio flex flex-col justify-between">
+    <div className="grid w-full grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
+      <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
         <div>
           <div className="mb-6">
-            <h3 className="text-xl font-bold font-sans tracking-tight text-zinc-950 dark:text-white">
-              Qué pesa más en el resultado
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Cuánto influye cada dato; la barra más larga es la que más mueve el resultado</p>
+            <h3 className={HEADING}>Qué pesa más en el resultado</h3>
+            <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>Cuánto influye cada dato; la barra más larga es la que más mueve el resultado</p>
           </div>
           <div className="relative w-full h-[420px]">
             <ChartErrorBoundary>
@@ -49,16 +51,14 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
           collapsible={true}
           defaultOpen={false}
         />
-      </div>
+      </Block>
 
       {chartShap && (
-        <div className="bg-white dark:bg-pal-surface-dark p-6 sm:p-8 rounded-mio flex flex-col justify-between">
+        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
           <div>
             <div className="mb-6">
-              <h3 className="text-xl font-bold font-sans tracking-tight text-zinc-950 dark:text-white">
-                Hacia dónde empuja cada dato
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Si ayuda a subir o a bajar el resultado, y cuánto</p>
+              <h3 className={HEADING}>Hacia dónde empuja cada dato</h3>
+              <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>Si ayuda a subir o a bajar el resultado, y cuánto</p>
             </div>
             <div className="relative w-full h-[420px]">
               <ChartErrorBoundary>
@@ -78,7 +78,7 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
             collapsible={true}
             defaultOpen={false}
           />
-        </div>
+        </Block>
       )}
     </div>
   );

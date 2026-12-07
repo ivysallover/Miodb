@@ -7,6 +7,7 @@ import { pct } from '../../../components/charts/plainText';
 
 interface ForecastMetricsBarProps {
   metrics: ForecastMetricsSchema;
+  isDark?: boolean;
 }
 
 const num = (v: any): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -25,7 +26,7 @@ const short = (v: number) => {
  * How far to trust the forecast, in the engine's own measures. Each cell appears only when the
  * engine reported that figure: nothing here is a default.
  */
-export const ForecastMetricsBar: React.FC<ForecastMetricsBarProps> = ({ metrics }) => {
+export const ForecastMetricsBar: React.FC<ForecastMetricsBarProps> = ({ metrics, isDark = false }) => {
   if (!metrics || metrics.error) return null;
   const m: any = metrics;
 
@@ -75,17 +76,17 @@ export const ForecastMetricsBar: React.FC<ForecastMetricsBarProps> = ({ metrics 
 
   return (
     <div className="mt-6">
-      <h4 className="mb-3 text-base font-extrabold tracking-[-0.015em] text-zinc-950 dark:text-white">Qué tan confiable es</h4>
+      <h4 className="mb-3 text-base font-extrabold tracking-[-0.015em]">Qué tan confiable es</h4>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         {cells.map((c) => (
-          <div key={c.label} title={c.title} className="rounded-mio-sm bg-[rgb(var(--pal-well))] dark:bg-white/[0.06] p-4">
+          <div key={c.label} title={c.title} className={`rounded-mio-sm p-4 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">{c.label}</span>
-              {c.tag && <span className="rounded-mio-sm bg-white px-2 py-0.5 text-xs font-bold text-zinc-900 dark:bg-pal-night dark:text-white">{c.tag}</span>}
-              {c.icon && <span className="text-zinc-600 dark:text-zinc-300">{c.icon}</span>}
+              <span className={`text-[13px] font-bold ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{c.label}</span>
+              {c.tag && <span className={`rounded-mio-sm px-2 py-0.5 text-xs font-bold ${isDark ? 'bg-pal-night text-white' : 'bg-white text-zinc-950'}`}>{c.tag}</span>}
+              {c.icon && <span className={isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}>{c.icon}</span>}
             </div>
-            <div className="mt-2 text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-zinc-950 dark:text-white">{c.value}</div>
-            {c.sub && <p className="mt-1 text-xs leading-snug text-zinc-600 dark:text-zinc-400">{c.sub}</p>}
+            <div className="mt-2 text-2xl font-extrabold tracking-[-0.03em] tabular-nums">{c.value}</div>
+            {c.sub && <p className={`mt-1 text-xs leading-snug ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{c.sub}</p>}
           </div>
         ))}
       </div>

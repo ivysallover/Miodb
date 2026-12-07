@@ -214,7 +214,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
               <details ref={oddRows} open={!m.aPlottable} className="scroll-mt-4">
                 <summary className="cursor-pointer text-lg font-bold">Ver los registros fuera de lo normal</summary>
                 <div className="mt-4">
-                  <AnomalyTableInspector anomalyRecords={m.anomalyRecords} sampleRecords={m.sampleRecords} tableColumns={m.tableColumns} columnRoles={m.columnRoles} filename={filename} />
+                  <AnomalyTableInspector anomalyRecords={m.anomalyRecords} sampleRecords={m.sampleRecords} tableColumns={m.tableColumns} columnRoles={m.columnRoles} filename={filename} isDark={isDark} />
                 </div>
               </details>
             </Block>
