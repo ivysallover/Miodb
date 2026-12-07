@@ -11,7 +11,7 @@ use crate::segments::segments;
 use crate::forecaster::run_forecast;
 use crate::profile::{profile, Profile};
 use crate::problems::{self, Problem};
-use crate::progress::{Progress, Stage};
+use crate::progress::{Progress, Stage, CANCELLED};
 use crate::pynum::{cast, count_label, format_number, np_sum};
 use crate::combine::{combine_with, Choices, Part, Step};
 use crate::explore::{fields, label, matching, Condition};
@@ -60,8 +60,22 @@ pub const ENGINE_VERSION: u32 = 8;
 /// Una portada vacía adelante no tiene que hacer creer que el archivo está vacío.
 pub fn first_part(path: &Path) -> Result<Option<String>, String> {
     let Some(names) = parts(path)? else { return Ok(None) };
-    let has_data = |name: &str| if is_excel(path) { read_excel(path, Some(name)).is_ok_and(|x| x.table.rows() > 0) } else { read_sqlite(path, name).is_ok_and(|t| t.rows() > 0) };
-    Ok(names.iter().find(|n| has_data(n)).or(names.first()).cloned())
+    Ok(first_read(path, &names).map(|(name, _)| name.clone()))
+}
+
+/// La hoja o tabla que se abre si no se pide ninguna (la primera con datos, o la primera) y cómo se leyó:
+/// así quien la necesita leída no la lee dos veces (leer un Excel es lo que más tarda).
+fn first_read<'n>(path: &Path, names: &'n [String]) -> Option<(&'n String, Result<Table, String>)> {
+    let read = |name: &str| if is_excel(path) { read_excel(path, Some(name)).map(|x| x.table) } else { read_sqlite(path, name) };
+    let mut first = None;
+    for name in names {
+        let table = read(name);
+        if table.as_ref().is_ok_and(|t| t.rows() > 0) {
+            return Some((name, table));
+        }
+        first.get_or_insert((name, table));
+    }
+    first
 }
 
 /// Períodos que se proyectan (los mismos que la web).
@@ -113,19 +127,26 @@ fn read(path: &Path, sheet: Option<&str>, progress: &Progress) -> Result<(Source
     if is_excel(path) {
         progress.report(Stage::Reading, None)?;
         fits(path, EXCEL_MAX_BYTES)?;
-        let first = if sheet.is_none() { first_part(path)? } else { None };
-        let x = read_excel(path, sheet.or(first.as_deref()))?;
+        if sheet.is_none() {
+            let sheets = excel_sheets(path)?;
+            if let Some((name, table)) = first_read(path, &sheets) {
+                return Ok((Source::Book { sheet: name.clone(), sheets: sheets.clone() }, table?));
+            }
+        }
+        let x = read_excel(path, sheet)?;
         Ok((Source::Book { sheets: x.sheets, sheet: x.sheet }, x.table))
     } else if is_sqlite(path) {
         progress.report(Stage::Reading, None)?;
         let sheets = sqlite_tables(path)?;
-        let name = match sheet {
-            Some(s) if sheets.iter().any(|n| n == s) => s.to_string(),
+        let (name, table) = match sheet {
+            Some(s) if sheets.iter().any(|n| n == s) => (s.to_string(), read_sqlite(path, s)),
             Some(s) => return Err(format!("La base no tiene una tabla \"{s}\".")),
-            None => first_part(path)?.unwrap_or_else(|| sheets[0].clone()),
+            None => match first_read(path, &sheets) {
+                Some((name, table)) => (name.clone(), table),
+                None => (sheets[0].clone(), read_sqlite(path, &sheets[0])),
+            },
         };
-        let table = read_sqlite(path, &name)?;
-        Ok((Source::Book { sheets, sheet: name }, table))
+        Ok((Source::Book { sheets, sheet: name }, table?))
     } else if JSON_EXTENSIONS.contains(&ext.as_str()) {
         progress.report(Stage::Reading, None)?;
         fits(path, JSON_MAX_BYTES)?;
@@ -178,13 +199,32 @@ impl Sheet {
     }
 
     /// Lee varias planillas tal cual (de cada Excel, la primera hoja), para unirlas; con lo que pesan juntas.
+    /// Se leen a la vez (cada una en su hilo): es la etapa que más tarda, y una no espera a la otra. El
+    /// avance es el de todas juntas (cuántas ya se leyeron); si una falla, se dice la primera en el orden elegido.
     pub fn read_parts(paths: &[&Path], progress: &Progress) -> Result<(Vec<Part>, usize), String> {
+        use rayon::prelude::*;
+        progress.report(Stage::Reading, Some(0.0))?;
+        let quiet = progress.silent();
+        // Contar y avisar juntos: así el avance nunca va para atrás aunque dos terminen a la vez.
+        let done = std::sync::Mutex::new(0usize);
+        let read: Vec<Result<(usize, Part), String>> = paths
+            .par_iter()
+            .map(|path| {
+                let bytes = size(path)?;
+                let (_, table) = read(path, None, &quiet).map_err(|e| if e == CANCELLED { e } else { format!("{}: {e}", file_name(path)) })?;
+                let mut n = done.lock().unwrap_or_else(|e| e.into_inner());
+                *n += 1;
+                progress.report(Stage::Reading, Some(*n as f64 / paths.len() as f64))?;
+                drop(n);
+                Ok((bytes, Part { file: file_name(path), table }))
+            })
+            .collect();
         let mut parts = Vec::with_capacity(paths.len());
         let mut bytes = 0;
-        for path in paths {
-            bytes += size(path)?;
-            let (_, table) = read(path, None, progress).map_err(|e| format!("{}: {e}", file_name(path)))?;
-            parts.push(Part { file: file_name(path), table });
+        for r in read {
+            let (b, part) = r?;
+            bytes += b;
+            parts.push(part);
         }
         Ok((parts, bytes))
     }
@@ -444,6 +484,33 @@ impl Sheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Varias planillas se leen a la vez, pero quedan en el orden elegido, el avance es el de todas
+    /// juntas (siempre para adelante) y, si una falla, se dice cuál.
+    #[test]
+    fn lee_varias_a_la_vez_en_orden() {
+        let dir = std::env::temp_dir().join("mio_read_parts_test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let paths: Vec<_> = (1..=6).map(|m| {
+            let p = dir.join(format!("ventas_{m:02}.csv"));
+            let rows: String = (0..200).map(|i| format!("{:02}/{m:02}/2025;{}\n", i % 28 + 1, i * m)).collect();
+            std::fs::write(&p, format!("fecha;ventas\n{rows}")).unwrap();
+            p
+        }).collect();
+        let refs: Vec<&Path> = paths.iter().map(|p| p.as_path()).collect();
+        let seen = std::sync::Mutex::new(Vec::new());
+        let tell = |_: Stage, done: Option<f64>| seen.lock().unwrap().push(done.unwrap_or(0.0));
+        let (parts, bytes) = Sheet::read_parts(&refs, &Progress::new(&tell)).unwrap();
+        let files: Vec<_> = parts.iter().map(|p| p.file.as_str()).collect();
+        assert_eq!(files, ["ventas_01.csv", "ventas_02.csv", "ventas_03.csv", "ventas_04.csv", "ventas_05.csv", "ventas_06.csv"]);
+        assert_eq!(bytes, paths.iter().map(|p| std::fs::metadata(p).unwrap().len() as usize).sum::<usize>());
+        let seen = seen.into_inner().unwrap();
+        assert!(seen.windows(2).all(|w| w[0] <= w[1]), "{seen:?}");
+        assert_eq!(seen.last(), Some(&1.0));
+        let missing = dir.join("no_esta.csv");
+        let err = Sheet::read_parts(&[refs[0], missing.as_path(), refs[1]], &Progress::NONE).err().unwrap();
+        assert!(err.contains("no_esta.csv"), "{err}");
+    }
 
     /// Montos argentinos como texto, una fila duplicada y una celda "s/d": la planilla sale limpia,
     /// el análisis elige las ventas, trae los gráficos y el pronóstico corre la competencia.

@@ -81,3 +81,12 @@ sueltos, a costa de callarse casi siempre, y ahí ya va con «Precaución».
 Un monto vacío se completa con la mediana y entra en la suma semanal. Sacarlo parecía más honesto, pero la fila
 es una venta que pasó: en Mercado Litoral (`compras.cantidad_recibida`, 3,9 % vacíos), completar con la mediana
 deja el total ≈ 0,6 % abajo y sacar las filas, ≈ 3,9 % abajo. Queda como está. En las ventas no hay montos vacíos.
+
+## Abrir varias planillas juntas (07/12/2026)
+
+`cargo run --profile ci --example varias_planillas -- <archivos>`: cuánto tarda cada etapa. Leer era lo que más tardaba: las planillas se leían de a una y cada Excel se leía dos veces (una para ver qué hoja tiene datos y otra para abrirla). Ahora se leen todas a la vez y cada Excel una sola vez. Medido en una máquina de 4 núcleos (con más núcleos, mejora más).
+
+| Archivos | Leer (antes → ahora) | Unir + limpiar + perfilar | Analizar |
+|---|---|---|---|
+| 12 CSV de ventas (60.000 filas c/u, 28 MB) | 903 → 226 ms | ~400 ms | ~550 ms |
+| 12 Excel de ventas (25.000 filas c/u, 11 MB) | 2.151 → 259 ms | ~170 ms | ~430 ms |
