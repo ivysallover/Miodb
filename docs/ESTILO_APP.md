@@ -15,6 +15,10 @@ Los valores viven en código, en un solo lugar cada uno:
 | Profundidad (sombras de los bloques, subir al pasar el mouse) | `src/styles/globals.css`, bloque «Profundidad de la app de escritorio» |
 | Colores de los gráficos | `dashboard-ia/frontend/src/components/charts/palettes.ts` |
 
+Las secciones de la vista Trabajo (`dashboard-ia/frontend/src/features/dashboard/components/`, `DatasetJoinPanel`)
+usan `Block` y `ui.ts` de la app por ruta relativa, con `isDark` como prop; la web vieja de Next las sigue armando
+gracias a `experimental.externalDir` en su `next.config.js`.
+
 ## 1. Colores: siempre por la paleta
 
 La app tiene **paletas a elegir** (la de MIO y las sobrias de Ajustes → Paletas). Cada color de la interfaz

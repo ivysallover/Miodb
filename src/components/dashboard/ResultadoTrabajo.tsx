@@ -9,6 +9,8 @@ import {
 import DatasetJoinPanel from '@/components/DatasetJoinPanel';
 import { CompetitionBlock } from './Competition';
 import { SectionIndex, type IndexItem } from './SectionIndex';
+import { Block } from './blocks';
+import { HEADING } from '../escritorio/ui';
 import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct, tidy } from './insights';
 
 /**
@@ -70,9 +72,9 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
       </div>
 
       {/* Written summary: the AI's when there is one, otherwise what the data itself shows */}
-      <div className="rounded-mio bg-white p-6 sm:p-8 dark:bg-pal-surface-dark space-y-3">
+      <Block span={12} tone="white" isDark={isDark} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">Resumen de MIO</h3>
+          <h3 className={HEADING}>Resumen de MIO</h3>
           {narrativeText && (
             <span className="rounded-mio-sm bg-pal-soft px-2.5 py-1 text-xs font-bold text-zinc-900 dark:bg-pal-night dark:text-white">Redactado con IA</span>
           )}
@@ -95,11 +97,11 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
             MIO procesó la planilla{nRows ? ` (${nRows.toLocaleString('es-AR')} filas, ${nCols} columnas)` : ''}. Los gráficos de abajo muestran lo que hay en los datos.
           </p>
         )}
-      </div>
+      </Block>
 
       {/* Panel de unión relacional si proviene de auto-join */}
       {Boolean((result as any).joinSummary || (result as any).join_summary) && (
-        <DatasetJoinPanel joinSummary={(result as any).joinSummary || (result as any).join_summary} />
+        <DatasetJoinPanel joinSummary={(result as any).joinSummary || (result as any).join_summary} isDark={isDark} />
       )}
 
       {/* Grid Integral de Gráficas y Modelos AutoML */}
@@ -108,6 +110,7 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
         {((result as any).charts?.length ?? 0) > 0 && (
           <div id="t-graficos" className="w-full scroll-mt-36">
             <ExploratoryCharts
+              isDark={isDark}
               charts={workCharts}
               filename={filename}
             />
@@ -118,6 +121,7 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
         {model?.fChart && (
           <div id="t-prediccion" className="w-full scroll-mt-36">
             <ForecastSection
+              isDark={isDark}
               chartData={model.fChart as any}
               metrics={model.fLocal ? undefined : (result as any).forecast?.metrics}
               filename={filename}
@@ -126,16 +130,14 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
         )}
         {model?.competition && <CompetitionBlock c={model.competition} isDark={isDark} className="w-full" />}
         {model && !model.fChart && !model.hasSeries && (
-          <div className="w-full rounded-mio bg-white p-6 sm:p-8 dark:bg-pal-surface-dark">
-            <h3 className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">Sin predicción en el tiempo</h3>
-            <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{NO_DATES_REASON}</p>
-          </div>
+          <Nothing title="Sin predicción en el tiempo" text={NO_DATES_REASON} isDark={isDark} />
         )}
 
         {/* Segmentación K-Means de Clientes / Operaciones (Distribución Donut y Radar de Perfil) */}
         {((result as any).segmentation?.scatterData || (result as any).segmentation?.scatter_data || (result as any).segmentation?.radarData || (result as any).segmentation?.radar_data) && (
           <div id="t-grupos" className="w-full scroll-mt-36">
             <SegmentationSection
+              isDark={isDark}
               scatterData={(result as any).segmentation?.scatterData || (result as any).segmentation?.scatter_data}
               radarData={(result as any).segmentation?.radarData || (result as any).segmentation?.radar_data}
               filename={filename}
@@ -143,12 +145,13 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
           </div>
         )}
 
-        {noGroups && <Nothing id="t-grupos" title="Sin grupos claros" text={noGroups} />}
+        {noGroups && <Nothing id="t-grupos" title="Sin grupos claros" text={noGroups} isDark={isDark} />}
 
         {/* Detección de Anomalías (Isolation Forest) con Gráfico de Dispersión y Tabla Interactiva */}
         {((result as any).anomalies?.chartData || (result as any).anomalies?.chart_data) && (
           <div id="t-raros" className="w-full scroll-mt-36">
             <AnomaliesSection
+              isDark={isDark}
               chartData={(result as any).anomalies?.chartData || (result as any).anomalies?.chart_data}
               metrics={(result as any).anomalies?.metrics}
               filename={filename}
@@ -160,13 +163,14 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
         {((result as any).featureImportance?.chartImportance || (result as any).feature_importance?.chart_importance || (result as any).featureImportance?.chartShap || (result as any).feature_importance?.chart_shap) && (
           <div id="t-peso" className="w-full scroll-mt-36">
             <FeatureImportanceSection
+              isDark={isDark}
               chartImportance={(result as any).featureImportance?.chartImportance || (result as any).feature_importance?.chart_importance}
               chartShap={(result as any).featureImportance?.chartShap || (result as any).feature_importance?.chart_shap}
               filename={filename}
             />
           </div>
         )}
-        {noDrivers && <Nothing id="t-peso" title="Ninguna columna explica el resultado" text={noDrivers} />}
+        {noDrivers && <Nothing id="t-peso" title="Ninguna columna explica el resultado" text={noDrivers} isDark={isDark} />}
       </div>
     </>
   );
@@ -177,9 +181,9 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
  * también es un resultado, y se dice en lugar de esconder la sección. Solo con esa medición, no con cualquier
  * falla (`silueta`, `r2_fuera_de_muestra` en las métricas).
  */
-const Nothing: React.FC<{ id: string; title: string; text: string }> = ({ id, title, text }) => (
-  <div id={id} className="w-full scroll-mt-36 rounded-mio bg-white p-6 sm:p-8 dark:bg-pal-surface-dark">
-    <h3 className="text-xl sm:text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">{title}</h3>
-    <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">{text}</p>
-  </div>
+const Nothing: React.FC<{ id?: string; title: string; text: string; isDark: boolean }> = ({ id, title, text, isDark }) => (
+  <Block id={id} span={12} tone="white" isDark={isDark} className="w-full scroll-mt-36">
+    <h3 className={HEADING}>{title}</h3>
+    <p className={`mt-2 max-w-3xl text-[15px] leading-relaxed ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>{text}</p>
+  </Block>
 );

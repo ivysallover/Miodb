@@ -8,6 +8,8 @@ import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ForecastTimeRangeFilter, ForecastTimeRange } from './ForecastTimeRangeFilter';
 import { ForecastMetricsBar } from './ForecastMetricsBar';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { Block } from '../../../../../../src/components/dashboard/blocks';
+import { HEADING } from '../../../../../../src/components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 
@@ -15,12 +17,14 @@ interface ForecastSectionProps {
   chartData?: ChartSchema;
   metrics?: ForecastMetricsSchema;
   filename: string;
+  isDark?: boolean;
 }
 
 export const ForecastSection: React.FC<ForecastSectionProps> = ({
   chartData,
   metrics,
   filename,
+  isDark = false,
 }) => {
   const [timeRange, setTimeRange] = useState<ForecastTimeRange>('ALL');
 
@@ -61,29 +65,27 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
   if (!chartData) return null;
 
   return (
-    <div className="w-full bg-white dark:bg-pal-surface-dark p-6 md:p-8 rounded-mio">
-      {/* Encabezado: qué es, cada cuánto, y qué tan confiable (sin íconos ni píldoras: el título habla) */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+    <Block span={12} tone="paper" isDark={isDark} className="w-full">
+      {/* Qué es, cada cuánto y qué tan confiable (sin íconos ni píldoras: el título habla) */}
+      <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white">
-            Lo que viene
-          </h3>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <h3 className={HEADING}>Lo que viene</h3>
+          <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
             {tidy(chartData.metadata?.insightSubtitle || 'La estimación, con el rango donde es razonable que caiga')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           {hasMultipleRanges && (
-            <ForecastTimeRangeFilter value={timeRange} onChange={setTimeRange} />
+            <ForecastTimeRangeFilter value={timeRange} onChange={setTimeRange} isDark={isDark} />
           )}
           {metrics?.frecuencia && (
-            <span className="inline-flex min-h-[52px] items-center rounded-mio-sm bg-pal-soft px-3.5 text-sm font-bold text-zinc-900 dark:bg-pal-night dark:text-white">
+            <span className={`inline-flex min-h-[52px] items-center rounded-mio-sm px-4 text-sm font-bold ${isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-950'}`}>
               {metrics.frecuencia.charAt(0).toUpperCase() + metrics.frecuencia.slice(1).toLowerCase()}
             </span>
           )}
           {metrics?.confianza && (
-            <span className="inline-flex min-h-[52px] items-center rounded-mio-sm bg-[rgb(var(--pal-well))] px-3.5 text-sm font-bold text-zinc-900 dark:bg-white/[0.08] dark:text-white">
+            <span className={`inline-flex min-h-[52px] items-center rounded-mio-sm px-4 text-sm font-bold ${isDark ? 'bg-white/[0.08] text-white' : 'bg-[rgb(var(--pal-well))] text-zinc-950'}`}>
               Confianza {String(confidence).toLowerCase()}
             </span>
           )}
@@ -102,7 +104,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
       </div>
 
       {/* Modular Prediction Metrics Bar */}
-      {metrics && <ForecastMetricsBar metrics={metrics} />}
+      {metrics && <ForecastMetricsBar metrics={metrics} isDark={isDark} />}
 
       <ChartLegendExplainer
         whatItDoes="Proyecta hacia adelante cómo evolucionará tu métrica en los próximos meses basándose en lo ocurrido en el pasado."
@@ -111,6 +113,6 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
         collapsible={true}
         defaultOpen={true}
       />
-    </div>
+    </Block>
   );
 };

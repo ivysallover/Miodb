@@ -1,10 +1,11 @@
 import React from 'react';
 import { tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
-import { PieChart, BarChart3 } from 'lucide-react';
 import { ChartSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { Block } from '../../../../../../src/components/dashboard/blocks';
+import { HEADING } from '../../../../../../src/components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 
@@ -12,30 +13,25 @@ interface SegmentationSectionProps {
   scatterData?: ChartSchema;
   radarData?: ChartSchema;
   filename: string;
+  isDark?: boolean;
 }
 
 export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
   scatterData,
   radarData,
   filename,
+  isDark = false,
 }) => {
   if (!scatterData && !radarData) return null;
 
   const hasBoth = Boolean(scatterData && radarData);
 
   return (
-    <div className={`w-full ${hasBoth ? 'grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3' : ''}`}>
+    <div className="grid w-full grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
       {scatterData && (
-        <div className="bg-white dark:bg-pal-surface-dark p-6 sm:p-8 rounded-mio flex flex-col justify-between">
+        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 rounded-mio bg-pal-violet/15 text-pal-violet">
-                <PieChart className="w-5 h-5" />
-              </div>
-              <h3 className="text-xl font-bold font-sans tracking-tight text-zinc-950 dark:text-white">
-                {tidy(scatterData.metadata?.title || 'Cuántos registros hay en cada grupo')}
-              </h3>
-            </div>
+            <h3 className={`mb-6 ${HEADING}`}>{tidy(scatterData.metadata?.title || 'Cuántos registros hay en cada grupo')}</h3>
             <div className="relative w-full h-[460px]">
               <ChartErrorBoundary>
                 <DynamicChartRenderer
@@ -54,20 +50,13 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
             collapsible={true}
             defaultOpen={false}
           />
-        </div>
+        </Block>
       )}
 
       {radarData && (
-        <div className="bg-white dark:bg-pal-surface-dark p-6 sm:p-8 rounded-mio flex flex-col justify-between">
+        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 rounded-mio bg-pal-violet/15 text-pal-violet">
-                <BarChart3 className="w-5 h-5" />
-              </div>
-              <h3 className="text-xl font-bold font-sans tracking-tight text-zinc-950 dark:text-white">
-                {tidy(radarData.metadata?.title || 'En qué se diferencia cada grupo')}
-              </h3>
-            </div>
+            <h3 className={`mb-6 ${HEADING}`}>{tidy(radarData.metadata?.title || 'En qué se diferencia cada grupo')}</h3>
             <div className="relative w-full h-[460px]">
               <ChartErrorBoundary>
                 <DynamicChartRenderer
@@ -86,7 +75,7 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
             collapsible={true}
             defaultOpen={false}
           />
-        </div>
+        </Block>
       )}
     </div>
   );

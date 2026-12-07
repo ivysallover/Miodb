@@ -8,6 +8,8 @@ import { ChartSchema, AnomalyMetricsSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
 import { AnomalyTableInspector } from './AnomalyTableInspector';
+import { Block } from '../../../../../../src/components/dashboard/blocks';
+import { HEADING, soft } from '../../../../../../src/components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 
@@ -15,12 +17,14 @@ interface AnomaliesSectionProps {
   chartData?: ChartSchema;
   metrics?: AnomalyMetricsSchema;
   filename: string;
+  isDark?: boolean;
 }
 
 export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
   chartData,
   metrics,
   filename,
+  isDark = false,
 }) => {
   const [showTable, setShowTable] = useState<boolean>(true);
 
@@ -63,19 +67,17 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
     : 'Los registros que más se alejan del resto. Revisalos uno por uno en la tabla.';
 
   return (
-    <div className="w-full bg-white dark:bg-pal-surface-dark p-6 md:p-8 rounded-mio">
+    <Block span={12} tone="paper" isDark={isDark} className="w-full">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.025em] text-zinc-950 dark:text-white">
-            Lo que se sale de lo normal
-          </h3>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <h3 className={HEADING}>Lo que se sale de lo normal</h3>
+          <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
             {subtitle}
           </p>
         </div>
 
         {count > 0 && (
-          <span className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-mio-sm bg-pal-ink px-3.5 text-sm font-bold text-white sm:self-auto dark:bg-black">
+          <span className={`inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-mio-sm px-4 text-sm font-bold text-white sm:self-auto ${isDark ? 'bg-black' : 'bg-pal-ink'}`}>
             <strong className="text-pal-lime tabular-nums">{count.toLocaleString('es-AR')}</strong> {count === 1 ? 'fila' : 'filas'} · {String(pct).replace('.', ',')} %
           </span>
         )}
@@ -107,10 +109,8 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
       <div className={plottable ? 'mt-8' : ''}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-base font-extrabold tracking-[-0.015em] text-zinc-950 dark:text-white">
-              Las filas, una por una
-            </h4>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <h4 className="text-base font-extrabold tracking-[-0.015em]">Las filas, una por una</h4>
+            <p className={`text-sm ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
               Filtrá, buscá y mirá por qué MIO marcó cada fila
             </p>
           </div>
@@ -119,7 +119,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
             type="button"
             onClick={() => setShowTable(!showTable)}
             aria-expanded={showTable}
-            className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-mio-sm bg-[rgb(var(--pal-well))] px-4 text-sm font-bold text-zinc-900 transition-colors hover:bg-pal-soft active:scale-[0.97] cursor-pointer sm:self-auto dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.14]"
+            className={`${soft(isDark)} self-start sm:self-auto`}
           >
             {showTable ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
             {showTable ? 'Ocultar la tabla' : `Ver la tabla (${anomalyRecords.length + sampleRecords.length})`}
@@ -133,9 +133,10 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
             tableColumns={tableColumns}
             columnRoles={columnRoles}
             filename={filename}
+            isDark={isDark}
           />
         )}
       </div>
-    </div>
+    </Block>
   );
 };

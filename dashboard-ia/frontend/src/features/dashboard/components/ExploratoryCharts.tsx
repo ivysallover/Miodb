@@ -4,6 +4,8 @@ import { LayoutGrid, Square, Maximize2, X } from 'lucide-react';
 import { ChartSchema } from '@/types/analysis';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
 import { tidy } from '../../../components/charts/plainText';
+import { Block } from '../../../../../../src/components/dashboard/blocks';
+import { FOCUS, HEADING, rail, soft, tool } from '../../../../../../src/components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 
@@ -11,6 +13,8 @@ interface ExploratoryChartsProps {
   charts?: ChartSchema[];
   filename: string;
   onChartReady?: (instance: any, chartId: string, title: string) => void;
+  /** Modo oscuro de la app; la web vieja de Next no lo pasa. */
+  isDark?: boolean;
 }
 
 function getExploratoryChartGuide(c: ChartSchema) {
@@ -226,10 +230,11 @@ function formatStatNumber(val: number): string {
 interface CompanionCardProps {
   chart: ChartSchema;
   onExpandChart: () => void;
+  isDark: boolean;
 }
 
-const FACT_CELL = 'min-w-0 rounded-mio-sm bg-[#f3f3f5] dark:bg-white/[0.05] p-3.5';
-const FACT_LABEL = 'block text-xs font-bold text-zinc-500 dark:text-zinc-400';
+const FACT_CELL = 'min-w-0 rounded-mio-sm bg-[rgb(var(--pal-well))] dark:bg-white/[0.05] p-3.5';
+const FACT_LABEL = 'block text-xs font-bold text-zinc-600 dark:text-zinc-400';
 
 /** What a chart says in numbers: its one-line reading and the four figures that frame it. */
 const ChartFacts: React.FC<{ chart: ChartSchema; subtitle: string }> = ({ chart, subtitle }) => {
@@ -238,7 +243,7 @@ const ChartFacts: React.FC<{ chart: ChartSchema; subtitle: string }> = ({ chart,
     <div className="flex flex-col gap-2">
       {subtitle && (
         <div className="rounded-mio-sm bg-pal-soft p-4 dark:bg-pal-night">
-          <span className={`${FACT_LABEL} !text-pal-violet dark:!text-pal-lime`}>En una frase</span>
+          <span className={`${FACT_LABEL} !text-pal-violet-deep dark:!text-pal-lime`}>En una frase</span>
           <p className="mt-1.5 text-sm font-semibold leading-snug text-zinc-950 dark:text-white">{subtitle}</p>
         </div>
       )}
@@ -270,26 +275,23 @@ const ChartFacts: React.FC<{ chart: ChartSchema; subtitle: string }> = ({ chart,
   );
 };
 
-const ExploratoryCompanionCard: React.FC<CompanionCardProps> = ({ chart, onExpandChart }) => {
+const ExploratoryCompanionCard: React.FC<CompanionCardProps> = ({ chart, onExpandChart, isDark }) => {
   const chartTitle = tidy(chart.metadata?.title || 'Gráfico');
   const subtitle = tidy(chart.metadata?.insightSubtitle || (chart as any).description || '');
 
   return (
-    <div className="bg-white dark:bg-pal-surface-dark p-6 md:p-8 flex flex-col gap-5 rounded-mio md:col-span-12 lg:col-span-6 min-h-[440px]">
-      <div>
-        <span className="text-xs font-bold text-pal-violet dark:text-pal-lavender">En números</span>
-        <h4 className="mt-1 text-lg md:text-xl font-bold tracking-tight text-zinc-950 dark:text-white leading-tight">{chartTitle}</h4>
-      </div>
+    <Block span={6} tone="paper" kicker="En números" isDark={isDark} className="min-h-[440px] gap-5">
+      <h4 className={HEADING}>{chartTitle}</h4>
       <ChartFacts chart={chart} subtitle={subtitle} />
       <button
         type="button"
         onClick={onExpandChart}
-        className="mt-auto self-start min-h-[40px] rounded-mio-sm bg-[#f3f3f5] px-4 text-sm font-bold text-zinc-900 transition-colors hover:bg-pal-soft cursor-pointer flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
+        className={`${soft(isDark)} mt-auto self-start`}
       >
-        <Maximize2 className="w-4 h-4" />
+        <Maximize2 className="h-4 w-4" aria-hidden />
         <span>Ver en grande, con su tabla</span>
       </button>
-    </div>
+    </Block>
   );
 };
 
@@ -420,7 +422,7 @@ function buildSummaryTable(chart: ChartSchema): { headers: string[]; rows: (stri
 async function downloadChart(from: HTMLElement, chart: ChartSchema, title: string, kind: 'png' | 'csv') {
   const c = await import('../../../components/charts/capture');
   if (kind === 'csv') return c.saveText(c.chartCsv(chart as any), `${c.slug(title)}.csv`);
-  const url = c.chartPng(from.closest('[data-chart-card]'), document.documentElement.classList.contains('dark'));
+  const url = c.chartPng(from.closest('section'), document.documentElement.classList.contains('dark'));
   if (url) c.save(url, `${c.slug(title)}.png`);
 }
 
@@ -436,16 +438,16 @@ const ChartSummaryTable: React.FC<ChartSummaryTableProps> = ({ chart }) => {
     <div className="flex flex-col h-full">
       <div className="flex items-baseline justify-between gap-2 mb-3 flex-shrink-0">
         <span className="text-sm font-bold text-zinc-950 dark:text-white">Los datos del gráfico</span>
-        <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{table.rows.length} filas</span>
+        <span className="text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{table.rows.length} filas</span>
       </div>
-      <div className="flex-1 overflow-auto rounded-mio-sm bg-[#f3f3f5] dark:bg-white/[0.04]">
+      <div className="flex-1 overflow-auto rounded-mio-sm bg-[rgb(var(--pal-well))] dark:bg-white/[0.04]">
         <table className="w-full text-xs border-collapse">
           <thead className="sticky top-0 z-10">
             <tr>
               {table.headers.map((h, i) => (
                 <th
                   key={i}
-                  className="px-3 py-2.5 text-left font-mono font-bold uppercase tracking-wider bg-pal-ink text-white whitespace-nowrap text-[11px]"
+                  className="px-3 py-2.5 text-left text-xs font-bold bg-pal-ink text-white whitespace-nowrap dark:bg-black"
                 >
                   {tidy(h)}
                 </th>
@@ -457,7 +459,7 @@ const ChartSummaryTable: React.FC<ChartSummaryTableProps> = ({ chart }) => {
               <tr
                 key={ri}
                 className={`transition-colors hover:bg-pal-soft dark:hover:bg-pal-night ${
-                  ri % 2 === 0 ? 'bg-white dark:bg-pal-surface-dark' : 'bg-[#f8f8fa] dark:bg-[#141224]'
+                  ri % 2 === 0 ? 'bg-white dark:bg-pal-surface-dark' : 'dark:bg-pal-surface-dark-2'
                 }`}
               >
                 {row.map((cell, ci) => {
@@ -516,19 +518,19 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative bg-[#f3f3f5] dark:bg-[#07070a] rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
+        className="relative bg-[#f3f3f5] dark:bg-black rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
         style={{ height: '94vh', maxHeight: '94vh' }}
       >
         <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 flex-shrink-0">
           <div className="min-w-0">
-            <span className="text-xs font-bold text-pal-violet dark:text-pal-lavender">Gráfico en grande</span>
-            <h3 className="text-lg md:text-2xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white leading-tight truncate">{title}</h3>
+            <span className="text-[13px] font-bold text-pal-violet-deep dark:text-pal-lavender">Gráfico en grande</span>
+            <h3 className={`${HEADING} truncate text-zinc-950 dark:text-white`}>{title}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             title="Cerrar (Esc)"
-            className="min-h-[40px] rounded-mio-sm bg-white px-4 text-sm font-bold text-zinc-900 transition-colors hover:bg-pal-soft cursor-pointer flex-shrink-0 flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
+            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-mio-sm bg-white px-5 text-sm font-bold text-zinc-950 transition-colors hover:bg-pal-soft active:scale-[0.97] cursor-pointer dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16] ${FOCUS}`}
           >
             <X className="w-4 h-4" />
             <span>Cerrar</span>
@@ -563,6 +565,7 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
   charts,
   filename,
   onChartReady,
+  isDark = false,
 }) => {
   const [layoutMode, setLayoutMode] = useState<'adaptive' | 'full'>('adaptive');
   const [modalChart, setModalChart] = useState<{ chart: ChartSchema; title: string } | null>(null);
@@ -683,7 +686,7 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
     c: ChartSchema,
     i: number,
     chartKey: string,
-    spanClass: string,
+    span: 6 | 12,
     chartHeight: number
   ) => {
     const guide = getExploratoryChartGuide(c);
@@ -693,49 +696,23 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
     );
 
     return (
-      <div
-        key={chartKey}
-        data-chart-card
-        className={`bg-white dark:bg-pal-surface-dark p-6 md:p-8 flex flex-col rounded-mio ${spanClass}`}
-      >
-        {/* Header del Card con botón de expandir a pantalla completa */}
-        <div className="flex items-start justify-between gap-4 mb-2">
-          <div>
-            <h4 className="text-lg md:text-xl font-bold font-sans tracking-tight text-zinc-950 dark:text-white leading-tight">
-              {chartTitle}
-            </h4>
-            {subtitle && (
-              <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1 font-medium">
-                {subtitle}
-              </p>
-            )}
+      <Block key={chartKey} span={span} tone="white" isDark={isDark}>
+        <div className="mb-2 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h4 className={HEADING}>{chartTitle}</h4>
+            {subtitle && <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{subtitle}</p>}
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={(e) => downloadChart(e.currentTarget, c, chartTitle, 'png')}
-              title="Descargar el gráfico como imagen"
-              className="min-h-[36px] rounded-mio-sm bg-zinc-100 px-3 text-xs font-bold text-zinc-600 transition-colors hover:bg-pal-soft hover:text-zinc-950 cursor-pointer dark:bg-white/[0.07] dark:text-zinc-300 dark:hover:bg-white/15 dark:hover:text-white"
-            >
+          <div className={`flex shrink-0 items-center gap-1 ${rail(isDark)}`}>
+            <button type="button" onClick={(e) => downloadChart(e.currentTarget, c, chartTitle, 'png')} title="Guardar el gráfico como imagen" className={tool(isDark)}>
               Imagen
             </button>
-            <button
-              type="button"
-              onClick={(e) => downloadChart(e.currentTarget, c, chartTitle, 'csv')}
-              title="Descargar los datos del gráfico para Excel"
-              className="min-h-[36px] rounded-mio-sm bg-zinc-100 px-3 text-xs font-bold text-zinc-600 transition-colors hover:bg-pal-soft hover:text-zinc-950 cursor-pointer dark:bg-white/[0.07] dark:text-zinc-300 dark:hover:bg-white/15 dark:hover:text-white"
-            >
+            <button type="button" onClick={(e) => downloadChart(e.currentTarget, c, chartTitle, 'csv')} title="Guardar los datos del gráfico para Excel" className={tool(isDark)}>
               Datos
             </button>
-          <button
-            type="button"
-            onClick={() => openModal(c, chartTitle)}
-            title="Ver en pantalla completa"
-            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-mio-sm bg-zinc-100 dark:bg-white/[0.07] hover:bg-pal-soft dark:hover:bg-white/15 text-zinc-700 dark:text-zinc-300 transition-all flex-shrink-0 cursor-pointer"
-          >
-            <Maximize2 className="w-4 h-4" />
-          </button>
+            <button type="button" onClick={() => openModal(c, chartTitle)} title="Ver en grande, con su tabla" aria-label="Ver en grande, con su tabla" className={`${tool(isDark)} !px-3`}>
+              <Maximize2 className="h-4 w-4" aria-hidden />
+            </button>
           </div>
         </div>
 
@@ -759,7 +736,7 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
             defaultOpen={false}
           />
         </div>
-      </div>
+      </Block>
     );
   };
 
@@ -775,17 +752,17 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
       )}
 
       {/* Section header and layout choice */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 sm:px-7 bg-white dark:bg-pal-surface-dark rounded-mio">
+      <Block span={12} tone="white" isDark={isDark} className="gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">
-            Gráficos <span className="font-mono text-sm font-bold text-zinc-500 dark:text-zinc-400">{charts.length}</span>
+          <h3 className={HEADING}>
+            Gráficos <span className={`tabular-nums ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-500'}`}>{charts.length}</span>
           </h3>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className={`mt-1 text-sm ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
             Tocá <Maximize2 className="w-3 h-3 inline-block mb-0.5" /> para ver un gráfico en grande, con su tabla de datos.
           </p>
         </div>
 
-        <div role="radiogroup" aria-label="Cómo acomodar los gráficos" className="inline-flex gap-1 self-start sm:self-auto rounded-mio bg-[#f3f3f5] p-1.5 dark:bg-white/[0.06]">
+        <div role="radiogroup" aria-label="Cómo acomodar los gráficos" className={`inline-flex gap-1 self-start sm:self-auto ${rail(isDark)}`}>
           {([['adaptive', 'Dos columnas', LayoutGrid], ['full', 'Una columna', Square]] as const).map(([mode, label, Icon]) => (
             <button
               key={mode}
@@ -793,24 +770,20 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
               role="radio"
               aria-checked={layoutMode === mode}
               onClick={() => setLayoutMode(mode)}
-              className={`min-h-[40px] px-4 text-sm font-bold rounded-mio-sm transition-colors flex items-center gap-1.5 cursor-pointer ${
-                layoutMode === mode
-                  ? 'bg-pal-violet text-white'
-                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white'
-              }`}
+              className={tool(isDark, layoutMode === mode)}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{label}</span>
             </button>
           ))}
         </div>
-      </div>
+      </Block>
 
       {/* Grilla ordenada sin espacios vacíos */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
         {layoutItems.map((item) => {
           if (item.type === 'full') {
-            return renderChartCard(item.chart, item.index, item.key, 'md:col-span-12 lg:col-span-12', 480);
+            return renderChartCard(item.chart, item.index, item.key, 12, 480);
           }
 
           if (item.type === 'pair') {
@@ -820,14 +793,14 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
                   item.left.chart,
                   item.left.index,
                   item.left.key,
-                  'md:col-span-12 lg:col-span-6',
+                  6,
                   440
                 )}
                 {renderChartCard(
                   item.right.chart,
                   item.right.index,
                   item.right.key,
-                  'md:col-span-12 lg:col-span-6',
+                  6,
                   440
                 )}
               </React.Fragment>
@@ -841,11 +814,12 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
                   item.chart,
                   item.index,
                   item.key,
-                  'md:col-span-12 lg:col-span-6',
+                  6,
                   440
                 )}
                 <ExploratoryCompanionCard
                   chart={item.chart}
+                  isDark={isDark}
                   onExpandChart={() => openModal(item.chart, tidy(item.chart.metadata?.title || `Gráfico ${item.index + 1}`))}
                 />
               </React.Fragment>
