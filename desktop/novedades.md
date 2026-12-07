@@ -1,10 +1,7 @@
-- Compartir un análisis: un enlace que se abre en el navegador, solo para mirar, sin subir la planilla. Elegís si van filas y cuándo vence, y lo das de baja cuando quieras.
-- Conectar una base de datos PostgreSQL o MySQL, siempre solo para leer: no se guarda ninguna fila en tu compu y la contraseña queda en el llavero.
-- Por qué cambió: el último mes contra el anterior, de dónde sale la diferencia y si pesó más el precio o la cantidad. También en el PDF, el mail y Presentar.
-- Los gráficos dicen qué mide cada eje.
-- Seis paletas sobrias para elegir en Ajustes; en el resultado, un botón las prende y las apaga.
-- Después de una actualización, tus proyectos se abren como estaban y recalculás cuando quieras. De una base, MIO pregunta antes de volver a consultarla.
-- MIO Predict: varios modelos compiten y solo se muestra la estimación que le gana a lo obvio.
-- Valores raros más precisos, completar vacíos con lo que dice la planilla, filtrar, comparar y tabla dinámica.
-- Lee mejor las planillas de oficina: filas de total, monedas con letras, fechas en palabras, Excel con portada y mucho más.
-- Los proyectos guardados ocupan unas diez veces menos.
+- Por qué cambió: elegís qué comparar (el mes anterior, el mismo mes del año pasado, el trimestre anterior o el mismo trimestre del año pasado), y las etiquetas dicen contra qué mes o trimestre.
+- El análisis sigue aunque cambies de pantalla, y el menú muestra cómo va.
+- Gráficos que no engañan: los valores raros gigantes ya no aplastan al resto, el histograma reparte bien los montos y la serie en el tiempo suma lo que se suma, igual que la predicción.
+- Grupos y qué pesa más solo aparecen si hay algo real; si no, MIO lo dice.
+- Un solo botón Exportar, con el último formato que usaste primero.
+- Más colores en Presentación, mejor contraste y una vista Trabajo con el mismo estilo que el resto de la app.
+- En Mac, la barra de la ventana es transparente.
