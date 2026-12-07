@@ -281,29 +281,36 @@ fn best_dependency(f: &Frame, x: usize, keys: &[usize], known: &[usize], holes: 
     let cx = &f.cols[x];
     let nx = null_codes(cx);
     let mut best: Option<(usize, usize, f64)> = None;
+    // Un solo mapa por par (grupo, valor), con el lugar reservado: los mapas anidados pedían memoria por cada grupo.
+    let mut pairs: FxHashMap<(u64, u64), u32> = FxHashMap::with_capacity_and_hasher(known.len(), Default::default());
+    let mut per_group: FxHashMap<u64, u32> = FxHashMap::default();
+    let mut overall: FxHashMap<u64, u32> = FxHashMap::default();
+    let values: Vec<Option<u64>> = known.iter().map(|&i| key_of(cx, &nx, i)).collect();
     for &k in keys.iter().filter(|&&k| k != x) {
         let ck = &f.cols[k];
         let nk = null_codes(ck);
-        let mut groups: FxHashMap<u64, FxHashMap<u64, u32>> = FxHashMap::default();
-        for &i in known {
-            if let (Some(a), Some(b)) = (key_of(ck, &nk, i), key_of(cx, &nx, i)) {
-                *groups.entry(a).or_default().entry(b).or_default() += 1;
+        pairs.clear();
+        for (&i, b) in known.iter().zip(&values) {
+            if let (Some(a), Some(b)) = (key_of(ck, &nk, i), b) {
+                *pairs.entry((a, *b)).or_default() += 1;
             }
         }
-        let reach = holes.iter().filter(|&&i| key_of(ck, &nk, i).is_some_and(|a| groups.contains_key(&a))).count();
-        if reach == 0 || groups.len() < 2 {
+        // Lo más repetido de cada grupo, y cuánto aparece cada valor en toda la columna.
+        per_group.clear();
+        overall.clear();
+        for (&(a, b), &n) in &pairs {
+            let m = per_group.entry(a).or_default();
+            *m = (*m).max(n);
+            *overall.entry(b).or_default() += n;
+        }
+        let reach = holes.iter().filter(|&&i| key_of(ck, &nk, i).is_some_and(|a| per_group.contains_key(&a))).count();
+        if reach == 0 || per_group.len() < 2 {
             continue;
         }
-        let total: u32 = groups.values().flat_map(|g| g.values()).sum();
-        let right: u32 = groups.values().map(|g| g.values().copied().max().unwrap_or(0)).sum();
+        let total: u32 = pairs.values().sum();
+        let right: u32 = per_group.values().sum();
         let purity = f64::from(right) / f64::from(total.max(1));
-        let enough = f64::from(total) / groups.len() as f64 >= DEPENDENCY_GROUP;
-        let mut overall: FxHashMap<u64, u32> = FxHashMap::default();
-        for g in groups.values() {
-            for (v, n) in g {
-                *overall.entry(*v).or_default() += n;
-            }
-        }
+        let enough = f64::from(total) / per_group.len() as f64 >= DEPENDENCY_GROUP;
         let common = f64::from(overall.values().copied().max().unwrap_or(0)) / f64::from(total.max(1));
         let explains = 1.0 - purity <= DEPENDENCY_GAIN * (1.0 - common) && common < 1.0;
         if purity >= DEPENDENCY_PURITY && enough && explains && best.as_ref().is_none_or(|b| reach > b.1) {
@@ -371,7 +378,7 @@ fn hold_out(values: &[f64], rows: &[usize], key: impl Fn(usize) -> Option<(u64, 
 }
 
 /// Completa una columna de números con la mediana de su grupo en el mismo mes, si se comprueba que acierta.
-fn fill_with_group(f: &mut Frame, r: &mut Report, x: usize, keys: &[usize], date: Option<usize>, sample: &[usize]) {
+fn fill_with_group(f: &mut Frame, r: &mut Report, x: usize, keys: &[usize], months: Option<&[Option<i64>]>, sample: &[usize]) {
     let n = f.rows();
     let Data::Float(values) = &f.cols[x].data else { return };
     let values = values.clone();
@@ -380,12 +387,7 @@ fn fill_with_group(f: &mut Frame, r: &mut Report, x: usize, keys: &[usize], date
         return;
     }
     let global = median(known.iter().map(|&i| values[i]).collect());
-    let month = |i: usize| -> Option<i64> {
-        date.map_or(Some(0), |d| match &f.cols[d].data {
-            Data::Time(t) => t[i].map(month_number),
-            _ => Some(0),
-        })
-    };
+    let month = |i: usize| -> Option<i64> { months.map_or(Some(0), |m| m[i]) };
     let mut best: Option<(usize, f64)> = None;
     for &k in keys.iter().filter(|&&k| k != x) {
         let ck = &f.cols[k];
@@ -409,7 +411,7 @@ fn fill_with_group(f: &mut Frame, r: &mut Report, x: usize, keys: &[usize], date
     if fills.is_empty() {
         return;
     }
-    let (name, key, dated) = (f.cols[x].name.clone(), ck.name.clone(), date.is_some());
+    let (name, key, dated) = (f.cols[x].name.clone(), ck.name.clone(), months.is_some());
     if let Data::Float(v) = &mut f.cols[x].data {
         fills.iter().for_each(|&(i, m)| v[i] = m);
     }
@@ -435,11 +437,20 @@ pub(crate) fn infer(f: &mut Frame, r: &mut Report) {
     // 2. Un valor determina a otro, y 3. grupo y período.
     let keys = key_columns(f, r);
     let date = f.cols.iter().position(|c| r.type_of(&c.name) == Some(crate::clean::DATE));
+    // El mes de cada fila, una sola vez (antes se recalculaba por cada columna y cada grupo probado).
+    let months: Option<Vec<Option<i64>>> = date.map(|d| match &f.cols[d].data {
+        Data::Time(t) => t.iter().map(|v| v.map(month_number)).collect(),
+        _ => vec![Some(0); n],
+    });
     // Por índice: adentro se completa `f`, que no puede quedar tomado por el recorrido.
     #[allow(clippy::needless_range_loop)]
     for x in 0..f.cols.len() {
         let c = &f.cols[x];
-        if c.name.starts_with('_') || c.null_count() == 0 || c.null_count() as f64 > MEANINGFUL_EMPTY * n as f64 || matches!(c.data, Data::Time(_)) {
+        if c.name.starts_with('_') || matches!(c.data, Data::Time(_)) {
+            continue;
+        }
+        let empty = c.null_count();
+        if empty == 0 || empty as f64 > MEANINGFUL_EMPTY * n as f64 {
             continue;
         }
         let nulls = null_codes(c);
@@ -458,7 +469,7 @@ pub(crate) fn infer(f: &mut Frame, r: &mut Report) {
             fill_with_dependency(f, r, x, k, purity);
         }
         if kinds[x] && f.cols[x].null_count() > 0 {
-            fill_with_group(f, r, x, &keys, date, &sample);
+            fill_with_group(f, r, x, &keys, months.as_deref(), &sample);
         }
     }
 }
