@@ -2,7 +2,7 @@ import React from 'react';
 import { Database, RefreshCw } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { num, type Asking } from './desktop';
-import { pretty } from '@dashboard-ia/components/charts/plainText';
+import { pretty } from '@panel/components/charts/plainText';
 import { PRIMARY, TITLE, lilac, muted, slab, slabText, soft } from './ui';
 
 const when = (secs: number) => new Date(secs * 1000).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });

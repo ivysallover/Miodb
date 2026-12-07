@@ -1,6 +1,6 @@
 import { Bytes, Timestamp, collection, doc, getDoc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
-import { SOBRIAS, type Sobria } from '../../dashboard-ia/frontend/src/components/charts/palettes';
+import { SOBRIAS, type Sobria } from '../panel/components/charts/palettes';
 
 /**
  * Compartir un análisis: la app de escritorio sube el resultado ya calculado y devuelve un enlace que se

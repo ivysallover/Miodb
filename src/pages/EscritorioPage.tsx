@@ -59,7 +59,7 @@ import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
 import { useSaving } from '@/components/escritorio/useSaving';
 import { useTheme } from '@/components/escritorio/useTheme';
-import { ChartsOnDemand } from '@dashboard-ia/components/charts/onDemand';
+import { ChartsOnDemand } from '@panel/components/charts/onDemand';
 import { installBridge, viaBridge } from '@/components/escritorio/puente';
 
 // En desarrollo, con `?puente`: la app desde un navegador común (ver `puente.ts`).

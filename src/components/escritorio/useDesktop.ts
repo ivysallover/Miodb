@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { keepPref, readPref } from '@/utils/prefs';
-import { knowColumns } from '@dashboard-ia/components/charts/columnNames';
+import { knowColumns } from '@panel/components/charts/columnNames';
 import { EXTENSIONS, desktop, extension, fileName, inDesktop, isBase, type Asking, type Choosing, type Condition, type Opened, type Opening, type Pick, type Progress, type Project, type Reason, type Result, type UnionChoices, type UnionPlan } from './desktop';
 
 /** Lo que pasa con la planilla abierta. */

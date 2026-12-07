@@ -6,7 +6,7 @@
  * a statement, the field is simply left out.
  */
 
-import { pct, pretty, tidy } from '../../../dashboard-ia/frontend/src/components/charts/plainText';
+import { pct, pretty, tidy } from '../../panel/components/charts/plainText';
 
 export type AnyRow = Record<string, any>;
 export type Chart = {

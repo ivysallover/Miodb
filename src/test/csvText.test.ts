@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plain } from '../../dashboard-ia/frontend/src/lib/csvText';
+import { plain } from '../panel/lib/csvText';
 
 describe('CSV exportado', () => {
   it('un texto con forma de fórmula no se ejecuta al abrirlo en Excel', () => {

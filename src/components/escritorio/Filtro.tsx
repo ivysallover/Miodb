@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Filter, Loader2, Search, X } from 'lucide-react';
 import { desktop, num, type ActiveFilter, type Condition, type Field, type Fields } from './desktop';
-import { pretty } from '@dashboard-ia/components/charts/plainText';
+import { pretty } from '@panel/components/charts/plainText';
 import { FOCUS, PRIMARY, field as fieldStyle, lilac, muted, slab, slabHover, soft } from './ui';
 
 /** "01/02/2025" de "2025-02-01". */

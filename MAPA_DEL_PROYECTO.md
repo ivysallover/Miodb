@@ -12,12 +12,12 @@
 ### 📐 Arquitectura "Dual-Surface" + "Bridge"
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
-2. **Motor AutoML (`/dashboard-ia`)**: 
-   - `dashboard-ia/frontend/`: era una app Next.js aparte; hoy **no se arma ni se publica** (la CI tampoco la arma). La web toma módulos sueltos de acá por el alias `@dashboard-ia` (gráficos, nombres de columnas, admin). Suite de visualizaciones (ECharts, acabado suave v3), análisis exploratorio, series temporales, detección de anomalías (Isolation Forest con inspector $\pm\sigma$), segmentación (K-Means) y atribución (SHAP/Gini).
+2. **Dashboard y motor AutoML**: 
+   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`). Se importan con el alias `@panel` o por ruta relativa.
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
-   - `vite.config.ts` define el alias `@dashboard-ia` apuntando a `./dashboard-ia/frontend/src`.
-   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `dashboard-ia/frontend` corran en Vite sin cambios.
+   - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
+   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
    - `src/components/` contiene re-exportaciones de puente (`DynamicChartRenderer`, `FileUploader`, `ColumnRoleSelector`, etc.) para que ambos lados compartan contratos sin duplicar código.
 4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
@@ -59,7 +59,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) |
 | **Hidratación y validación de respuestas JSON del análisis** | [`src/utils/projectAnalysisHydrator.ts`](src/utils/projectAnalysisHydrator.ts) |
 | **Perfilado de CSV en el cliente (nulos, tipos, z-scores)** | [`src/utils/clientDataProfiler.ts`](src/utils/clientDataProfiler.ts) |
-| **Modificar o agregar un gráfico ECharts al Dashboard** | [`dashboard-ia/frontend/src/features/dashboard/components/`](dashboard-ia/frontend/src/features/dashboard/components/) & [`dashboard-ia/frontend/src/components/charts/`](dashboard-ia/frontend/src/components/charts/) |
+| **Modificar o agregar un gráfico ECharts al Dashboard** | [`src/panel/features/dashboard/components/`](src/panel/features/dashboard/components/) & [`src/panel/components/charts/`](src/panel/components/charts/) |
 | **Cambiar lo que dice el dashboard (hallazgos, notas, próximos pasos)** | [`src/components/dashboard/insights.ts`](src/components/dashboard/insights.ts) (funciones puras, con tests en `src/test/insights.test.ts`) |
 | **Vista Presentación, modo Presentar e índice de Trabajo** | [`src/components/dashboard/`](src/components/dashboard/) (`ResultadoMejorado`, `Presentar`, `blocks`, `SectionIndex`); el encabezado y la vista Trabajo viven en [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
 | **Modificar la vista principal del Dashboard AutoML** | [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
@@ -170,7 +170,7 @@ MIo/
 │   │   │   ├── DataConsentModal.tsx # Modal de consentimiento previo a la carga de datos
 │   │   │   └── AuthAndWorkspaceModal.tsx # Modal unificado de login y selección de workspace
 │   │   │
-│   │   └── [Bridges al Dashboard] # Re-exportaciones para compartir componentes con @dashboard-ia
+│   │   └── [Bridges al Dashboard] # Re-exportaciones para compartir componentes con src/panel
 │   │       ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
 │   │       ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
 │   │       ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
@@ -240,36 +240,7 @@ MIo/
 │       ├── routes.test.ts         # Pruebas de resolución de rutas SPA
 │       └── useMioStore.test.ts    # Pruebas de mutación de estado en Zustand
 │
-├── dashboard-ia/                  # MOTOR AUTOML Y MÓDULOS DEL DASHBOARD
-│   │
-│   ├── frontend/                  # SUITE DE COMPONENTES DEL DASHBOARD
-│   │   └── src/
-│   │       ├── features/
-│   │       │   ├── dashboard/     # Módulos analíticos del dashboard
-│   │       │   │   ├── components/
-│   │       │   │   │   ├── ExploratoryCharts.tsx   # Gráficos exploratorios (Barras, Dispersión)
-│   │       │   │   │   ├── AnomaliesSection.tsx    # Detección Isolation Forest + tabla $\pm\sigma$
-│   │       │   │   │   ├── ForecastSection.tsx     # Pronóstico de series temporales (Fan Charts)
-│   │       │   │   │   ├── SegmentationSection.tsx # Clusters K-Means (Donut + Radar)
-│   │       │   │   │   ├── FeatureImportanceSection.tsx # Atribución SHAP y Gini
-│   │       │   │   │   └── AnomalyTableInspector.tsx    # Inspector detallado de anomalías
-│   │       │   │   ├── useDashboardState.ts        # Manejador del estado del dashboard
-│   │       │   │   └── useChartExport.ts           # Exportador de gráficos a PNG / PDF
-│   │       │   ├── admin/         # Componentes y estado de administración
-│   │       │   │   ├── useAdminState.tsx           # Estado y sondeo de métricas de telemetría
-│   │       │   │   └── components/                 # Tablas y tarjetas de administración
-│   │       │   └── projects/      # Gestión de proyectos de datos
-│   │       │       └── useProjectsState.ts         # Estado de proyectos activos
-│   │       ├── components/
-│   │       │   └── charts/        # Constructores y temas de ECharts
-│   │       │       ├── baseOptions.ts              # Opciones base de visualización
-│   │       │       ├── normalizer.ts               # Normalizador de datos crudos
-│   │       │       ├── palettes.ts                 # Paletas Neo-Brutalistas
-│   │       │       └── builders/                   # Constructores por tipo de gráfico
-│   │       └── lib/
-│   │           ├── echartsNeoBrutalistTheme.ts     # Tema oficial Neo-Brutalista para ECharts
-│   │           ├── pdfExport.ts                    # Generador de reportes PDF ejecutivos
-│   │           └── formatters.ts                   # Formateadores numéricos y de moneda
+├── dashboard-ia/                  # BACKEND FASTAPI Y REGLAS DE FIRESTORE
 │   │
 │   └── backend/                   # ⚠️ FASTAPI BACKEND (ESTRICTAMENTE DE SÓLO LECTURA)
 │       ├── main.py                # Servidor FastAPI y configuración CORS

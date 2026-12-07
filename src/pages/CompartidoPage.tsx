@@ -4,7 +4,7 @@ import { ResultadoMejorado } from '@/components/dashboard/ResultadoMejorado';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { openShare, type Share } from '@/lib/compartir';
-import { ChartsOnDemand } from '@dashboard-ia/components/charts/onDemand';
+import { ChartsOnDemand } from '@panel/components/charts/onDemand';
 import { applyPalette } from '@/lib/sobrias';
 
 const Presentar = lazy(() => import('@/components/dashboard/Presentar'));

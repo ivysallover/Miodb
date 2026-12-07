@@ -1,1 +1,1 @@
-export * from '../../dashboard-ia/frontend/src/types/analysis';
+export * from '../panel/types/analysis';

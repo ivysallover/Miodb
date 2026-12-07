@@ -15,7 +15,7 @@ import {
   ChevronRight,
   AlertTriangle,
 } from 'lucide-react';
-import { FOCUS } from '../../../../../../src/components/escritorio/ui';
+import { FOCUS } from '../../../../components/escritorio/ui';
 
 export interface AnomalyTableInspectorProps {
   anomalyRecords?: Record<string, any>[];

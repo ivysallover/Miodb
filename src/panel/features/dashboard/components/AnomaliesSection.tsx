@@ -8,8 +8,8 @@ import { ChartSchema, AnomalyMetricsSchema } from '@/types/analysis';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
 import { AnomalyTableInspector } from './AnomalyTableInspector';
-import { Block } from '../../../../../../src/components/dashboard/blocks';
-import { HEADING, soft } from '../../../../../../src/components/escritorio/ui';
+import { Block } from '../../../../components/dashboard/blocks';
+import { HEADING, soft } from '../../../../components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 

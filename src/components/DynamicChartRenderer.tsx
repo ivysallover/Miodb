@@ -1,1 +1,1 @@
-export { default, normalizeChartPayload } from '../../dashboard-ia/frontend/src/components/DynamicChartRenderer';
+export { default, normalizeChartPayload } from '../panel/components/DynamicChartRenderer';

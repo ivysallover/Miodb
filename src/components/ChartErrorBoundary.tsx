@@ -1,1 +1,1 @@
-export { default } from '../../dashboard-ia/frontend/src/components/ChartErrorBoundary';
+export { default } from '../panel/components/ChartErrorBoundary';

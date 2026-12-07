@@ -1,5 +1,5 @@
 import type { Finding } from '@/components/dashboard/insights';
-import { columnsIn, pretty } from '@dashboard-ia/components/charts/plainText';
+import { columnsIn, pretty } from '@panel/components/charts/plainText';
 import { num, type Overview, type OverviewColumn } from './desktop';
 
 /** La columna que agrega la unión de varias planillas (de qué archivo salió cada fila): no es un hallazgo. */

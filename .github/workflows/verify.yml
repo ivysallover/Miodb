@@ -1,8 +1,7 @@
 name: Verificar
 
 # Corre en cada push y PR: la web que se publica (tsc + tests + armado), el backend, el motor de escritorio
-# y los avisos de seguridad de las dependencias. La app Next vieja de dashboard-ia/frontend no se arma:
-# la web real solo toma algunos módulos de ahí por el alias @dashboard-ia, y esos los cubre `npm run check`.
+# y los avisos de seguridad de las dependencias.
 
 on:
   push:

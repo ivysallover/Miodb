@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, FileSpreadsheet, Loader2, Sheet } from 'lucide-reac
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
 import { Leyendo, Selector, groupable, numeric, useCampos } from './Selector';
-import { pretty } from '@dashboard-ia/components/charts/plainText';
+import { pretty } from '@panel/components/charts/plainText';
 import { muted, soft, surface } from './ui';
 
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));

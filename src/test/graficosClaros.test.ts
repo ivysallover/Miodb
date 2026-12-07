@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { tidy, groupName } from '../../dashboard-ia/frontend/src/components/charts/plainText';
-import { clipRange } from '../../dashboard-ia/frontend/src/components/charts/builders/scatter';
+import { tidy, groupName } from '../panel/components/charts/plainText';
+import { clipRange } from '../panel/components/charts/builders/scatter';
 
 describe('títulos del motor en castellano llano', () => {
   it('cambia los técnicos por lo que dicen', () => {
@@ -38,7 +38,7 @@ describe('eje de los valores raros', () => {
 
 describe('los tramos de un histograma tienen su propio orden', () => {
   it('también con miles y millones', async () => {
-    const { hasOwnOrder } = await import('../../dashboard-ia/frontend/src/components/charts/helpers');
+    const { hasOwnOrder } = await import('../panel/components/charts/helpers');
     expect(hasOwnOrder(['0 a 22,3K', '89,2K a 111,5K', '156,1K a 3,8M'])).toBe(true);
     expect(hasOwnOrder(['0 a 22,3 mil', '89,2 mil a 111,5 mil', '156,1 mil a 3,8 M'])).toBe(true);
     expect(hasOwnOrder(['Kiosco 24', 'Maxi Ahorro'])).toBe(false);
