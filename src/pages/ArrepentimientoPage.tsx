@@ -3,6 +3,8 @@ import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShel
 import { CheckCircle2, ShieldAlert, Copy, Check, FileText } from 'lucide-react';
 import { useMioStore } from '@/utils/useMioStore';
 import { playMioDevSound } from '@/lib/sound';
+import { auth } from '@/lib/firebaseAuth';
+import { enviarSolicitud, problema, MAX } from '@/lib/solicitudes';
 
 const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-tipo', title: 'Tipo de Trámite' },
@@ -40,31 +42,35 @@ export const ArrepentimientoPage: React.FC = () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [enviadoEn, setEnviadoEn] = useState<Date | null>(null);
+
+  // La solicitud se guarda en Firestore (src/lib/solicitudes.ts) y recién entonces se muestra el código:
+  // si no se pudo guardar, no se da por hecho el trámite.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombre.trim() || !email.trim()) return;
-
+    if (sending) return;
+    const datos = { tipo: mode, nombre, email, transaccionId, fechaContratacion: fecha, motivo, origen: 'pagina' as const, uid: auth.currentUser?.uid ?? null };
+    const p = problema(datos);
+    if (p) {
+      setError(p);
+      return;
+    }
     playMioDevSound('buttonA');
-    const prefix = mode === 'baja' ? 'BAJA-2026' : 'ARR-2026';
-    const codigo = `${prefix}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    setCodigoTramite(codigo);
-    setSubmitted(true);
-
+    setSending(true);
+    setError(null);
     try {
-      const registro = {
-        codigo,
-        tipo: mode,
-        nombre,
-        email,
-        transaccionId,
-        fecha: fecha || new Date().toISOString(),
-        motivo,
-        timestamp: new Date().toISOString(),
-      };
-      const key = mode === 'baja' ? 'mio_baja_solicitudes' : 'mio_arrepentimiento_solicitudes';
-      const solicitudesPrevias = JSON.parse(localStorage.getItem(key) || '[]');
-      localStorage.setItem(key, JSON.stringify([registro, ...solicitudesPrevias]));
-    } catch {}
+      const codigo = await enviarSolicitud(datos);
+      setCodigoTramite(codigo);
+      setEnviadoEn(new Date());
+      setSubmitted(true);
+    } catch (err) {
+      console.warn('[arrepentimiento] no se pudo guardar la solicitud', err);
+      setError('No pudimos registrar tu solicitud. Revisá tu conexión y probá de nuevo: hasta que no veas el código, no quedó registrada.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleCopyCode = () => {
@@ -95,6 +101,7 @@ export const ArrepentimientoPage: React.FC = () => {
               playMioDevSound('select');
               setMode('arrepentimiento');
               setSubmitted(false);
+              setError(null);
             }}
             className={`flex-1 py-2.5 text-xs font-mono font-bold rounded-mio-sm transition-all duration-200 cursor-pointer ${
               mode === 'arrepentimiento'
@@ -110,6 +117,7 @@ export const ArrepentimientoPage: React.FC = () => {
               playMioDevSound('select');
               setMode('baja');
               setSubmitted(false);
+              setError(null);
             }}
             className={`flex-1 py-2.5 text-xs font-mono font-bold rounded-mio-sm transition-all duration-200 cursor-pointer ${
               mode === 'baja'
@@ -158,8 +166,8 @@ export const ArrepentimientoPage: React.FC = () => {
                 </h2>
                 <p className="text-xs sm:text-sm mt-1.5 text-zinc-600 dark:text-zinc-400">
                   {mode === 'baja'
-                    ? 'Tu baja ha sido procesada de conformidad con la Resolución 271/2020. No se generarán nuevas renovaciones.'
-                    : 'Tu revocación ha sido procesada de forma inmediata. No se realizarán nuevos débitos en tu cuenta.'}
+                    ? 'Recibimos tu pedido de baja (Res. 271/2020). Guardá este código: es tu constancia. Te escribimos a tu mail para confirmarla.'
+                    : 'Recibimos tu revocación (Res. 424/2020). Guardá este código: es tu constancia. Te escribimos a tu mail para confirmarla.'}
                 </p>
               </div>
 
@@ -179,7 +187,7 @@ export const ArrepentimientoPage: React.FC = () => {
                 <div className="pt-2 text-[11px] text-zinc-500 border-t border-black/[0.06] dark:border-white/[0.08] space-y-1">
                   <div><strong>Titular:</strong> {nombre}</div>
                   <div><strong>Email:</strong> {email}</div>
-                  <div><strong>Fecha y Hora:</strong> {new Date().toLocaleString('es-AR')}</div>
+                  <div><strong>Fecha y Hora:</strong> {(enviadoEn ?? new Date()).toLocaleString('es-AR')}</div>
                 </div>
               </div>
 
@@ -204,6 +212,7 @@ export const ArrepentimientoPage: React.FC = () => {
                   required
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
+                  maxLength={MAX.nombre}
                   placeholder="Ej. Martín García"
                   className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
@@ -218,6 +227,7 @@ export const ArrepentimientoPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  maxLength={MAX.email}
                   placeholder="tu@correo.com"
                   className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
@@ -232,6 +242,7 @@ export const ArrepentimientoPage: React.FC = () => {
                     type="text"
                     value={transaccionId}
                     onChange={(e) => setTransaccionId(e.target.value)}
+                    maxLength={MAX.transaccionId}
                     placeholder="Ej. #INV-9281 o ID Stripe"
                     className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                   />
@@ -258,20 +269,28 @@ export const ArrepentimientoPage: React.FC = () => {
                   rows={3}
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
+                  maxLength={MAX.motivo}
                   placeholder="Comentario adicional (no obligatorio para el ejercicio de tu derecho)."
                   className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] resize-none transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
               </div>
 
+              {error && (
+                <p role="alert" className="text-xs sm:text-sm text-red-600 dark:text-red-400">
+                  {error}
+                </p>
+              )}
+
               <div className="pt-2">
                 <button
                   type="submit"
-                  className={`w-full py-3.5 px-6 rounded-mio text-white font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 shadow-lg ${
+                  disabled={sending}
+                  className={`w-full py-3.5 px-6 rounded-mio text-white font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 shadow-lg ${
                     mode === 'baja' ? 'bg-[#7647eb] hover:bg-[#602cd1]' : 'bg-red-600 hover:bg-red-700'
                   }`}
                 >
                   <FileText className="w-4 h-4 text-[#bdf559]" />
-                  <span>{mode === 'baja' ? 'Confirmar Solicitud de Baja' : 'Confirmar Revocación de Servicio'}</span>
+                  <span>{sending ? 'Enviando…' : mode === 'baja' ? 'Confirmar Solicitud de Baja' : 'Confirmar Revocación de Servicio'}</span>
                 </button>
               </div>
             </form>

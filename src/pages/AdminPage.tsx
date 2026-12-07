@@ -6,6 +6,7 @@ import { playMioDevSound } from '@/lib/sound';
 import { useFounderAuth } from '@/utils/useFounderAuth';
 import { useAdminState } from '@dashboard-ia/features/admin/useAdminState';
 import { AdminHeader, AdminStats, AdminLogsTable } from '@dashboard-ia/features/admin/components';
+import { SolicitudesAdmin } from '@/components/dom/SolicitudesAdmin';
 
 export const AdminPage: React.FC = () => {
   const theme = useMioStore((s) => s.theme);
@@ -19,7 +20,8 @@ export const AdminPage: React.FC = () => {
   const [fastApiLogs, setFastApiLogs] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [fastApiSearch, setFastApiSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<'system' | 'fastapi'>('system');
+  const [activeTab, setActiveTab] = useState<'system' | 'fastapi' | 'solicitudes'>('system');
+  const [solicitudesCount, setSolicitudesCount] = useState<number | null>(null);
 
   // Firebase/Firestore Admin state from the original admin features
   const {
@@ -291,6 +293,19 @@ export const AdminPage: React.FC = () => {
             <Terminal className="w-3.5 h-3.5 text-[#7647eb] dark:text-[#a78bfa]" />
             <span>Terminal de Operaciones FastAPI ({fastApiLogs.length})</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('solicitudes')}
+            className={`px-4 py-2 rounded-full text-xs font-mono font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+              activeTab === 'solicitudes'
+                ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-sm'
+                : 'bg-white dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.08]'
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5 text-red-500" />
+            <span>Arrepentimiento y bajas{solicitudesCount != null ? ` (${solicitudesCount})` : ''}</span>
+          </button>
         </div>
 
         {/* Tab 1: System Events, Admin Stats & Logs Table */}
@@ -312,6 +327,9 @@ export const AdminPage: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* Tab 3: solicitudes de arrepentimiento y baja (Firestore) */}
+        {activeTab === 'solicitudes' && <SolicitudesAdmin onCount={setSolicitudesCount} />}
 
         {/* Tab 2: FastAPI Operations Terminal View */}
         {activeTab === 'fastapi' && (
