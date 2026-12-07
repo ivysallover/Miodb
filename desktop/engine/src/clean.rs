@@ -554,7 +554,8 @@ impl Eq for Row<'_> {}
 /// Las filas que no repiten a una anterior (`~duplicated()`).
 pub(crate) fn first_rows(f: &Frame) -> Vec<usize> {
     let cols: Vec<Comparable> = f.cols.iter().map(Comparable::new).collect();
-    let mut seen = FxHashSet::default();
+    // Con el lugar reservado de entrada: si no, con un millón de filas el conjunto se rehace una veintena de veces.
+    let mut seen = FxHashSet::with_capacity_and_hasher(f.rows(), Default::default());
     (0..f.rows()).filter(|&i| seen.insert(Row { cols: &cols, i })).collect()
 }
 
