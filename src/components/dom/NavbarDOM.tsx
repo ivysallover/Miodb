@@ -457,17 +457,17 @@ export const NavbarDOM: React.FC = () => {
             >
               <div className="w-5 h-4 relative flex items-center justify-center">
                 <span
-                  className={`absolute h-0.5 w-4.5 bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  className={`absolute h-0.5 w-[18px] bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     mobileMenuOpen ? 'rotate-45 translate-y-0' : '-translate-y-1.5'
                   }`}
                 />
                 <span
-                  className={`absolute h-0.5 w-4.5 bg-current rounded-full transition-all duration-200 ${
+                  className={`absolute h-0.5 w-[18px] bg-current rounded-full transition-all duration-200 ${
                     mobileMenuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
                   }`}
                 />
                 <span
-                  className={`absolute h-0.5 w-4.5 bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  className={`absolute h-0.5 w-[18px] bg-current rounded-full transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                     mobileMenuOpen ? '-rotate-45 translate-y-0' : 'translate-y-1.5'
                   }`}
                 />
@@ -498,8 +498,8 @@ export const NavbarDOM: React.FC = () => {
               transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
               className={`fixed inset-x-4 top-20 z-50 p-6 rounded-mio border shadow-2xl backdrop-blur-2xl xl:hidden max-h-[85vh] overflow-y-auto ${
                 isDark
-                  ? 'bg-[#0e0d16]/98 border-white/[0.1] text-white shadow-black/80'
-                  : 'bg-white/98 border-zinc-200 text-zinc-950 shadow-zinc-900/10'
+                  ? 'bg-[#0e0d16] border-white/[0.1] text-white shadow-black/80'
+                  : 'bg-white border-zinc-200 text-zinc-950 shadow-zinc-900/10'
               }`}
             >
               <div className="space-y-4">
@@ -601,7 +601,7 @@ export const NavbarDOM: React.FC = () => {
                       isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-zinc-100'
                     }`}
                   >
-                    <span>Cómo Funciona (Pipeline)</span>
+                    <span>Cómo funciona</span>
                     <ArrowRight className="w-4 h-4 text-zinc-400" />
                   </button>
                   <button
@@ -611,7 +611,7 @@ export const NavbarDOM: React.FC = () => {
                       isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-zinc-100'
                     }`}
                   >
-                    <span>Equipo Fundador</span>
+                    <span>Quiénes somos</span>
                     <ArrowRight className="w-4 h-4 text-zinc-400" />
                   </button>
 
@@ -639,7 +639,7 @@ export const NavbarDOM: React.FC = () => {
 
                 {/* Theme Selector for Mobile */}
                 <div className="pt-2 flex items-center justify-between border-t border-black/[0.06] dark:border-white/[0.08]">
-                  <span className="text-xs text-zinc-600 dark:text-zinc-400 font-mono">TEMA VISUAL</span>
+                  <span className="text-xs text-zinc-600 dark:text-zinc-400 font-semibold">Tema</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -671,9 +671,9 @@ export const NavbarDOM: React.FC = () => {
                       setMobileMenuOpen(false);
                       scrollTo('#estudio-analisis');
                     }}
-                    className="w-full py-3.5 px-4 min-h-[48px] rounded-mio-sm bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-4 min-h-[48px] rounded-mio-sm bg-[#7647eb] hover:bg-[#602cd1] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>CARGAR PLANILLA / INICIAR INGESTA</span>
+                    <span>Cargar una planilla</span>
                     <ArrowRight className="w-4 h-4 text-[#bdf559]" />
                   </button>
                 </div>

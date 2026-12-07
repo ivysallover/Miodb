@@ -75,9 +75,13 @@ jobs:
           toolchain: 1.99.1
       # En Windows, el armado de LightGBM copia carpetas con un comando que lee la "/" de
       # desktop/target.nosync como una opción: ahí la carpeta de armado va con barras de Windows.
+      # Desde diciembre de 2026 la máquina trae Visual Studio 18, cuya biblioteca de C++ exige Clang 22 y
+      # corta el armado de LightGBM (bindgen usa el Clang de la máquina, más viejo): se le pide que siga igual.
       - if: runner.os == 'Windows'
         shell: pwsh
-        run: echo "CARGO_TARGET_DIR=$env:GITHUB_WORKSPACE\desktop\target" >> $env:GITHUB_ENV
+        run: |
+          echo "CARGO_TARGET_DIR=$env:GITHUB_WORKSPACE\desktop\target" >> $env:GITHUB_ENV
+          echo "BINDGEN_EXTRA_CLANG_ARGS=-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" >> $env:GITHUB_ENV
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: desktop -> ${{ runner.os == 'Windows' && 'target' || 'target.nosync' }}
