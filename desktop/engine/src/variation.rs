@@ -57,57 +57,172 @@ impl Span {
     }
 }
 
+/// Qué se compara con qué. Sin elegir, el último mes contra el anterior (o semanas, si no hay dos meses).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Compare {
+    /// El último mes contra el anterior.
+    Month,
+    /// El último mes contra el mismo mes del año anterior.
+    MonthYear,
+    /// El último trimestre contra el anterior.
+    Quarter,
+    /// El último trimestre contra el mismo trimestre del año anterior.
+    QuarterYear,
+}
+
+impl Compare {
+    pub const ALL: [Compare; 4] = [Compare::Month, Compare::MonthYear, Compare::Quarter, Compare::QuarterYear];
+
+    /// Cómo se llama para la pantalla (`comparacion` y `comparaciones`).
+    pub fn id(self) -> &'static str {
+        match self {
+            Compare::Month => "mes",
+            Compare::MonthYear => "mes_anio",
+            Compare::Quarter => "trimestre",
+            Compare::QuarterYear => "trimestre_anio",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Compare> {
+        Compare::ALL.into_iter().find(|c| c.id() == id)
+    }
+
+    /// Cuántos meses hacia atrás está el período de antes.
+    fn back(self) -> i64 {
+        match self {
+            Compare::Month => 1,
+            Compare::Quarter => 3,
+            Compare::MonthYear | Compare::QuarterYear => 12,
+        }
+    }
+
+    fn quarter(self) -> bool {
+        matches!(self, Compare::Quarter | Compare::QuarterYear)
+    }
+}
+
 #[derive(Debug, PartialEq)]
 struct Periods {
+    /// `mes`, `trimestre` o `semana`.
     kind: &'static str,
+    /// Qué comparación es (`Compare::id`, o `semana`).
+    id: &'static str,
     before: Span,
     after: Span,
-    /// El último mes está a medio cargar: se comparan los mismos días.
+    /// El último período está a medio cargar: se comparan los mismos días.
     partial: bool,
+    /// El mismo período del año anterior (solo el total), si antes no es ya ese.
     year_ago: Option<Span>,
 }
 
-/// El mismo tramo `months` meses antes: el mes entero si `s` es un mes entero; si no, los mismos días
-/// (recortados al largo de aquel mes).
-fn months_back(s: Span, months: i64) -> Span {
-    let (y, m, _) = civil_from_days(s.from);
-    let whole = s.to == next_month_start(s.from) - 1;
-    let total = y * 12 + (m - 1) - months;
-    let (y, m) = (total.div_euclid(12), total.rem_euclid(12) + 1);
-    let from = days_from_civil(y, m, 1);
-    let last = days_in_month(y, m) - 1;
-    Span { from, to: from + if whole { last } else { (s.to - s.from).min(last) } }
+/// El mismo tramo `months` meses antes. `s` empieza el 1 de un mes; si termina a fin de mes, el de antes
+/// también; si no, el mismo día del mes (recortado al largo de aquel mes).
+fn shift(s: Span, months: i64) -> Span {
+    let back = |day: i64| {
+        let (y, m, d) = civil_from_days(day);
+        let total = y * 12 + (m - 1) - months;
+        (total.div_euclid(12), total.rem_euclid(12) + 1, d)
+    };
+    let (y, m, _) = back(s.from);
+    let (ty, tm, td) = back(s.to);
+    let last = days_in_month(ty, tm);
+    let to = if s.to == next_month_start(s.to) - 1 { last } else { td.min(last) };
+    Span { from: days_from_civil(y, m, 1), to: days_from_civil(ty, tm, to) }
 }
 
-/// Qué dos períodos se comparan, según los días que tienen datos.
-fn periods(days: &BTreeSet<i64>) -> Option<Periods> {
-    let (&first, &last) = (days.first()?, days.last()?);
-    let months: BTreeSet<i64> = days.iter().map(|&d| month_start(d)).collect();
-    // Más de dos fechas por mes: datos por día o por semana (no un resumen mensual).
-    let fine = days.len() > months.len() * 2;
-    let after_start = month_start(last);
-    let after_end = next_month_start(after_start) - 1;
-    let whole = |s: Span| !fine || first <= s.from + GRACE;
-    let partial = fine && last < after_end - GRACE;
-    let after = Span { from: after_start, to: if partial { last } else { after_end } };
-    let before = months_back(after, 1);
-    if months.contains(&before.from) && whole(before) {
-        let year_ago = Some(months_back(after, 12)).filter(|s| months.contains(&s.from) && whole(*s));
-        return Some(Periods { kind: "mes", before, after, partial, year_ago });
+/// El primer día del trimestre de `day`.
+fn quarter_start(day: i64) -> i64 {
+    let (y, m, _) = civil_from_days(day);
+    days_from_civil(y, (m - 1) / 3 * 3 + 1, 1)
+}
+
+/// Los días con datos, vistos de arriba: dónde empiezan y terminan, qué meses tienen algo y si son datos por
+/// día o por semana (más de dos fechas por mes) y no un resumen mensual.
+struct Coverage<'a> {
+    days: &'a BTreeSet<i64>,
+    first: i64,
+    last: i64,
+    months: BTreeSet<i64>,
+    fine: bool,
+}
+
+impl<'a> Coverage<'a> {
+    fn of(days: &'a BTreeSet<i64>) -> Option<Coverage<'a>> {
+        let (&first, &last) = (days.first()?, days.last()?);
+        let months: BTreeSet<i64> = days.iter().map(|&d| month_start(d)).collect();
+        let fine = days.len() > months.len() * 2;
+        Some(Coverage { days, first, last, months, fine })
     }
-    if !fine {
-        return None;
+
+    /// Si un tramo tiene datos en todos sus meses y, con datos por día, empieza a tiempo.
+    fn covers(&self, s: Span) -> bool {
+        let mut m = s.from;
+        while m <= s.to {
+            if !self.months.contains(&m) {
+                return false;
+            }
+            m = next_month_start(m);
+        }
+        !self.fine || self.first <= s.from + GRACE
     }
-    // Sin dos meses enteros: la última semana completa (una que termina en domingo sin ventas, también)
-    // contra la anterior.
-    let mut end = week_end(last);
-    if last < end - 1 {
-        end -= 7;
+
+    /// El último mes: entero, o hasta el último día con datos si está a medio cargar.
+    fn last_month(&self) -> (Span, bool) {
+        let from = month_start(self.last);
+        let end = next_month_start(from) - 1;
+        let partial = self.fine && self.last < end - GRACE;
+        (Span { from, to: if partial { self.last } else { end } }, partial)
     }
-    let after = Span { from: end - 6, to: end };
-    let before = Span { from: end - 13, to: end - 7 };
-    let any = |s: Span| days.range(s.from..=s.to).next().is_some();
-    (first <= before.from + 1 && any(before) && any(after)).then_some(Periods { kind: "semana", before, after, partial: false, year_ago: None })
+
+    /// `c` si se puede: el último mes (o trimestre) contra el que corresponde, los dos con datos.
+    fn compare(&self, c: Compare) -> Option<Periods> {
+        let (month, partial) = self.last_month();
+        let after = if c.quarter() { Span { from: quarter_start(month.from), to: month.to } } else { month };
+        let before = shift(after, c.back());
+        if !self.covers(before) || !self.covers(Span { from: after.from, to: month.from }) {
+            return None;
+        }
+        let year_ago = (c.back() < 12).then(|| shift(after, 12)).filter(|s| self.covers(*s));
+        // Un trimestre al que le falta un mes también se compara por los mismos días.
+        let partial = partial || (c.quarter() && after.to < shift(Span { from: after.from, to: after.from }, -3).from - 1);
+        Some(Periods { kind: if c.quarter() { "trimestre" } else { "mes" }, id: c.id(), before, after, partial, year_ago })
+    }
+
+    /// Sin dos meses enteros: la última semana completa (una que termina en domingo sin ventas, también)
+    /// contra la anterior.
+    fn weeks(&self) -> Option<Periods> {
+        if !self.fine {
+            return None;
+        }
+        let mut end = week_end(self.last);
+        if self.last < end - 1 {
+            end -= 7;
+        }
+        let after = Span { from: end - 6, to: end };
+        let before = Span { from: end - 13, to: end - 7 };
+        let any = |s: Span| self.days.range(s.from..=s.to).next().is_some();
+        (self.first <= before.from + 1 && any(before) && any(after)).then_some(Periods { kind: "semana", id: "semana", before, after, partial: false, year_ago: None })
+    }
+}
+
+/// Qué dos períodos se comparan, según los días que tienen datos: `c`, o sin elegir, mes contra mes (o
+/// semanas).
+fn periods(days: &BTreeSet<i64>, c: Option<Compare>) -> Option<Periods> {
+    let cov = Coverage::of(days)?;
+    match c {
+        Some(c) => cov.compare(c),
+        None => cov.compare(Compare::Month).or_else(|| cov.weeks()),
+    }
+}
+
+/// Qué comparaciones se pueden elegir con estos días (la que va sin elegir, siempre que haya alguna).
+fn choices(days: &BTreeSet<i64>, auto: &Periods) -> Vec<&'static str> {
+    let Some(cov) = Coverage::of(days) else { return Vec::new() };
+    let mut out: Vec<&'static str> = Compare::ALL.into_iter().filter(|&c| cov.compare(c).is_some()).map(Compare::id).collect();
+    if !out.contains(&auto.id) {
+        out.insert(0, auto.id);
+    }
+    out
 }
 
 fn finite(x: f64) -> Value {
@@ -286,6 +401,12 @@ fn price_and_quantity(qty_name: &str, q: &[f64], product: &Col, picked: &Picked,
 /// Por qué cambió `target` entre los dos últimos períodos; `null` si no se puede decir (sin fecha, sin
 /// dos períodos con datos, o una columna que sumada no dice nada, como un precio).
 pub fn variation(s: &Sheet, target: &str) -> Value {
+    variation_as(s, target, None)
+}
+
+/// Lo mismo, comparando lo elegido (`None`: mes contra mes, o semanas). `null` también si lo elegido no
+/// se puede con esta planilla (no hay datos del año anterior).
+pub fn variation_as(s: &Sheet, target: &str, compare: Option<Compare>) -> Value {
     let (Some(date), true) = (s.profile.of_kind(DATE).into_iter().next(), s.profile.kind(target) == Some(NUMERIC) && adds_up(target)) else {
         return Value::Null;
     };
@@ -293,7 +414,10 @@ pub fn variation(s: &Sheet, target: &str) -> Value {
         return Value::Null;
     };
     let day = |i: usize| t[i].filter(|_| !v[i].is_nan()).map(|ns| ns.div_euclid(DAY_NS));
-    let Some(p) = periods(&(0..t.len()).filter_map(day).collect()) else { return Value::Null };
+    let days: BTreeSet<i64> = (0..t.len()).filter_map(day).collect();
+    let Some(p) = periods(&days, compare) else { return Value::Null };
+    // Lo que se puede elegir es lo que permite la planilla, no lo que se eligió.
+    let options = periods(&days, None).map(|auto| choices(&days, &auto)).unwrap_or_default();
 
     // Una sola pasada por la planilla: las filas de cada período, sus totales y el del año anterior.
     let (mut picked, mut totals, mut year) = (Vec::new(), [0.0; 2], 0.0);
@@ -331,6 +455,8 @@ pub fn variation(s: &Sheet, target: &str) -> Value {
     json!({
         "columna": target,
         "periodo": p.kind,
+        "comparacion": p.id,
+        "comparaciones": options,
         "parcial": p.partial,
         "antes": period(p.before, totals[0]),
         "despues": period(p.after, totals[1]),
@@ -357,6 +483,9 @@ mod tests {
     fn every_day(from: i64, to: i64) -> BTreeSet<i64> {
         (from..=to).collect()
     }
+    fn periods_auto(days: &BTreeSet<i64>) -> Option<Periods> {
+        periods(days, None)
+    }
     fn close(a: f64, b: f64) {
         assert!((a - b).abs() < 1e-6 * (1.0 + b.abs()), "{a} y {b}");
     }
@@ -364,37 +493,77 @@ mod tests {
     #[test]
     fn elige_que_comparar() {
         // Un año entero por día: diciembre contra noviembre, sin el año anterior.
-        let p = periods(&every_day(day(2025, 1, 1), day(2025, 12, 31))).unwrap();
+        let p = periods_auto(&every_day(day(2025, 1, 1), day(2025, 12, 31))).unwrap();
         assert_eq!((p.kind, p.partial), ("mes", false));
         assert_eq!((p.before, p.after), (span((2025, 11, 1), (2025, 11, 30)), span((2025, 12, 1), (2025, 12, 31))));
         assert_eq!(p.year_ago, None);
 
         // Termina el 15 de marzo: del 1 al 15 de marzo contra del 1 al 15 de febrero, y lo mismo de un año antes.
-        let p = periods(&every_day(day(2024, 1, 1), day(2025, 3, 15))).unwrap();
+        let p = periods_auto(&every_day(day(2024, 1, 1), day(2025, 3, 15))).unwrap();
         assert!(p.partial);
         assert_eq!((p.before, p.after), (span((2025, 2, 1), (2025, 2, 15)), span((2025, 3, 1), (2025, 3, 15))));
         assert_eq!(p.year_ago, Some(span((2024, 3, 1), (2024, 3, 15))));
 
         // Termina el 31 de marzo a medias: el 31 contra un febrero de 28 días, recortado a febrero.
-        let p = periods(&every_day(day(2025, 2, 1), day(2025, 3, 30))).unwrap();
+        let p = periods_auto(&every_day(day(2025, 2, 1), day(2025, 3, 30))).unwrap();
         assert!(!p.partial, "dos días antes de fin de mes cuenta como entero");
 
         // Un resumen por mes (una fila el 1 de cada mes): mes contra mes, sin "a medio cargar".
         let monthly: BTreeSet<i64> = (1..=6).map(|m| day(2025, m, 1)).collect();
-        let p = periods(&monthly).unwrap();
+        let p = periods_auto(&monthly).unwrap();
         assert_eq!((p.kind, p.partial, p.after), ("mes", false, span((2025, 6, 1), (2025, 6, 30))));
 
         // Si febrero está entero, del 1 al 5 de marzo contra del 1 al 5 de febrero.
-        let p = periods(&every_day(day(2025, 1, 20), day(2025, 3, 5))).unwrap();
+        let p = periods_auto(&every_day(day(2025, 1, 20), day(2025, 3, 5))).unwrap();
         assert_eq!((p.kind, p.partial, p.before), ("mes", true, span((2025, 2, 1), (2025, 2, 5))));
         // Desde el 10 de febrero (febrero no está entero): la última semana completa contra la anterior.
-        let p = periods(&every_day(day(2025, 2, 10), day(2025, 3, 5))).unwrap();
+        let p = periods_auto(&every_day(day(2025, 2, 10), day(2025, 3, 5))).unwrap();
         assert_eq!(p.kind, "semana");
         assert_eq!((p.before, p.after), (span((2025, 2, 17), (2025, 2, 23)), span((2025, 2, 24), (2025, 3, 2))));
 
         // Un solo mes por día, empezado a mitad de mes: nada que comparar.
-        assert!(periods(&every_day(day(2025, 1, 25), day(2025, 1, 31))).is_none());
-        assert!(periods(&BTreeSet::new()).is_none());
+        assert!(periods_auto(&every_day(day(2025, 1, 25), day(2025, 1, 31))).is_none());
+        assert!(periods_auto(&BTreeSet::new()).is_none());
+    }
+
+    #[test]
+    fn compara_lo_elegido() {
+        // Dos años por día, hasta fin de 2025.
+        let two = every_day(day(2024, 1, 1), day(2025, 12, 31));
+        let p = periods(&two, None).unwrap();
+        assert_eq!((p.id, p.year_ago), ("mes", Some(span((2024, 12, 1), (2024, 12, 31)))));
+        let p = periods(&two, Some(Compare::MonthYear)).unwrap();
+        assert_eq!((p.kind, p.before, p.after, p.year_ago), ("mes", span((2024, 12, 1), (2024, 12, 31)), span((2025, 12, 1), (2025, 12, 31)), None));
+        let p = periods(&two, Some(Compare::Quarter)).unwrap();
+        assert_eq!((p.kind, p.partial), ("trimestre", false));
+        assert_eq!((p.before, p.after), (span((2025, 7, 1), (2025, 9, 30)), span((2025, 10, 1), (2025, 12, 31))));
+        assert_eq!(p.year_ago, Some(span((2024, 10, 1), (2024, 12, 31))));
+        let p = periods(&two, Some(Compare::QuarterYear)).unwrap();
+        assert_eq!((p.before, p.year_ago), (span((2024, 10, 1), (2024, 12, 31)), None));
+        let auto = periods(&two, None).unwrap();
+        assert_eq!(choices(&two, &auto), vec!["mes", "mes_anio", "trimestre", "trimestre_anio"]);
+
+        // Un año, hasta el 15 de noviembre: del 1 de octubre al 15 de noviembre contra del 1 de julio al 15 de
+        // agosto. Sin el año anterior, no se puede contra el mismo mes ni el mismo trimestre.
+        let one = every_day(day(2025, 1, 1), day(2025, 11, 15));
+        let p = periods(&one, Some(Compare::Quarter)).unwrap();
+        assert!(p.partial);
+        assert_eq!((p.before, p.after), (span((2025, 7, 1), (2025, 8, 15)), span((2025, 10, 1), (2025, 11, 15))));
+        assert!(periods(&one, Some(Compare::MonthYear)).is_none() && periods(&one, Some(Compare::QuarterYear)).is_none());
+        assert_eq!(choices(&one, &periods(&one, None).unwrap()), vec!["mes", "trimestre"]);
+
+        // Un resumen por mes hasta mayo: abril y mayo contra enero y febrero (al trimestre le falta junio).
+        let monthly: BTreeSet<i64> = (1..=5).map(|m| day(2025, m, 1)).collect();
+        let p = periods(&monthly, Some(Compare::Quarter)).unwrap();
+        assert_eq!((p.partial, p.before, p.after), (true, span((2025, 1, 1), (2025, 2, 28)), span((2025, 4, 1), (2025, 5, 31))));
+        // Un trimestre de antes con un mes sin datos no se compara.
+        let gap: BTreeSet<i64> = [1, 3, 4, 5, 6].iter().map(|&m| day(2025, m, 1)).collect();
+        assert!(periods(&gap, Some(Compare::Quarter)).is_none());
+
+        // Solo semanas: la que va sin elegir es la semana, y no hay otra.
+        let weeks = every_day(day(2025, 2, 10), day(2025, 3, 5));
+        let auto = periods(&weeks, None).unwrap();
+        assert_eq!(choices(&weeks, &auto), vec!["semana"]);
     }
 
     /// Una planilla escrita a mano: dos meses, un cliente que se va, uno que llega, un producto que sube de
@@ -484,5 +653,22 @@ mod tests {
         let pq = &w["precio_cantidad"];
         let parts: f64 = ["cantidad", "precio", "nuevos", "perdidos", "resto"].iter().map(|k| pq[k].as_f64().unwrap()).sum();
         close(parts, delta);
+        assert_eq!(w["comparaciones"], json!(["mes", "trimestre"]));
+
+        // El último trimestre contra el anterior: los totales, sumados a mano de las planillas de ejemplo.
+        // Como hace la limpieza, cada fila sin monto cuenta con la mediana de la columna (22.664,975): 2 filas
+        // en julio a septiembre y 3 en octubre a diciembre.
+        const Q3: f64 = 37_696_211.39;
+        const Q4: f64 = 55_510_690.59;
+        let q = variation_as(&s, "monto", Some(Compare::Quarter));
+        assert_eq!((&q["periodo"], &q["comparacion"], &q["parcial"]), (&json!("trimestre"), &json!("trimestre"), &json!(false)));
+        assert_eq!((&q["antes"]["desde"], &q["antes"]["hasta"], &q["despues"]["desde"]), (&json!("2025-07-01"), &json!("2025-09-30"), &json!("2025-10-01")));
+        close(q["antes"]["total"].as_f64().unwrap(), Q3);
+        close(q["despues"]["total"].as_f64().unwrap(), Q4);
+        for c in q["categorias"].as_array().unwrap() {
+            let sum: f64 = c["valores"].as_array().unwrap().iter().map(|v| v["diferencia"].as_f64().unwrap()).sum();
+            close(sum, Q4 - Q3);
+        }
+        assert!(variation_as(&s, "monto", Some(Compare::MonthYear)).is_null(), "sin 2024 no hay mismo mes del año pasado");
     }
 }

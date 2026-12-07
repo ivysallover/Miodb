@@ -12,6 +12,7 @@ use mio_engine::database::{self, Pick};
 use mio_engine::explore::{self, Pivot};
 use mio_engine::export;
 use mio_engine::sheet::first_part;
+use mio_engine::variation::{variation_as, Compare};
 use serde_json::{json, Value};
 use std::path::Path;
 use tauri::{AppHandle, Manager, State};
@@ -123,6 +124,14 @@ pub async fn tabla_dinamica(app: AppHandle, pedido: Value, open: State<'_, Open>
 #[tauri::command]
 pub async fn comparar(app: AppHandle, columna: String, a: String, b: String, objetivo: Option<String>, open: State<'_, Open>) -> Result<Value, String> {
     logged("comparar", with_sheet(app, &open, move |sheet| explore::compare(sheet, &columna, &a, &b, objetivo.as_deref())).await)
+}
+
+/// «Por qué cambió» de `objetivo` con otra comparación (`variation::Compare`: `mes`, `mes_anio`, `trimestre`,
+/// `trimestre_anio`; otra cosa, la de siempre), de lo que se está mirando. `null` si no se puede.
+#[tauri::command]
+pub async fn por_que_cambio(app: AppHandle, objetivo: String, comparacion: String, open: State<'_, Open>) -> Result<Value, String> {
+    let compare = Compare::from_id(&comparacion);
+    logged("por_que_cambio", with_sheet(app, &open, move |sheet| Ok(variation_as(sheet, &objetivo, compare))).await)
 }
 
 /// Dónde puede escribir la app lo que le pide la ventana: un archivo con una de las extensiones de lo que

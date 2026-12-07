@@ -76,6 +76,7 @@ fn main() {
             commands::campos,
             commands::tabla_dinamica,
             commands::comparar,
+            commands::por_que_cambio,
             commands::exportar,
             commands::exportar_tabla,
             commands::guardar_archivo,

@@ -224,9 +224,15 @@ export interface VariationCategory {
   explica: number;
 }
 
+/** Qué se compara: el último mes contra el anterior o contra el mismo del año pasado, el último trimestre igual. */
+export type VariationCompare = 'mes' | 'mes_anio' | 'trimestre' | 'trimestre_anio';
+
 export interface VariationSchema {
   columna: string;
-  periodo: 'mes' | 'semana';
+  periodo: 'mes' | 'trimestre' | 'semana';
+  /** Qué comparación es y cuáles se pueden elegir con esta planilla (los análisis guardados antes no las traen). */
+  comparacion?: VariationCompare | 'semana';
+  comparaciones?: (VariationCompare | 'semana')[];
   parcial: boolean;
   antes: VariationPeriod;
   despues: VariationPeriod;

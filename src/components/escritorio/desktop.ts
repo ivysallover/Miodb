@@ -1,5 +1,6 @@
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { knowColumns } from '@dashboard-ia/components/charts/columnNames';
+import type { VariationCompare, VariationSchema } from '@dashboard-ia/types/analysis';
 
 /**
  * El puente con la app de escritorio (Tauri): los comandos de `desktop/src-tauri/src/main.rs`, lo que
@@ -214,6 +215,8 @@ export const desktop = {
   exportPivot: (pedido: PivotRequest, formato: 'csv' | 'xlsx', path: string): Promise<void> => api().core.invoke('exportar_tabla', { pedido, formato, destino: path }),
   /** Dos valores de una columna, lado a lado, de lo que se está mirando. */
   compare: (r: CompareRequest): Promise<Comparison> => api().core.invoke('comparar', { columna: r.columna, a: r.a, b: r.b, objetivo: r.objetivo || null }),
+  /** «Por qué cambió» de `objetivo` con otra comparación (`null` si con esta planilla no se puede). */
+  why: (objetivo: string, comparacion: VariationCompare): Promise<VariationSchema | null> => api().core.invoke('por_que_cambio', { objetivo, comparacion }),
   projects: (): Promise<Project[]> =>
     api().core.invoke('proyectos').then((list: Project[]) => list.map((p) => ({ ...p, archivo: p.name, name: p.titulo || p.name }))),
   /** Le pone un nombre propio a un proyecto (vacío: vuelve el del archivo). */
