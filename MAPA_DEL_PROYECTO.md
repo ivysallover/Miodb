@@ -13,12 +13,13 @@
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
 2. **Motor AutoML (`/dashboard-ia`)**: 
-   - `dashboard-ia/frontend/`: Suite de visualizaciones (ECharts, acabado suave v3), análisis exploratorio, series temporales, detección de anomalías (Isolation Forest con inspector $\pm\sigma$), segmentación (K-Means) y atribución (SHAP/Gini).
+   - `dashboard-ia/frontend/`: era una app Next.js aparte; hoy **no se arma ni se publica** (la CI tampoco la arma). La web toma módulos sueltos de acá por el alias `@dashboard-ia` (gráficos, nombres de columnas, admin). Suite de visualizaciones (ECharts, acabado suave v3), análisis exploratorio, series temporales, detección de anomalías (Isolation Forest con inspector $\pm\sigma$), segmentación (K-Means) y atribución (SHAP/Gini).
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` define el alias `@dashboard-ia` apuntando a `./dashboard-ia/frontend/src`.
    - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `dashboard-ia/frontend` corran en Vite sin cambios.
    - `src/components/` contiene re-exportaciones de puente (`DynamicChartRenderer`, `FileUploader`, `ColumnRoleSelector`, etc.) para que ambos lados compartan contratos sin duplicar código.
+4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
 
@@ -29,7 +30,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | Regla | Descripción | Consecuencia de violarla |
 | :--- | :--- | :--- |
 | **EL BACKEND NO SE TOCA** | El directorio `dashboard-ia/backend/` es **ESTRICTAMENTE DE SÓLO LECTURA**. | Rechazo inmediato del PR. Todo ajuste debe resolverse en el frontend. |
-| **RAMA DE TRABAJO** | Se desarrolla en `frontpro` (o ramas locales derivadas de ella, como `3Dreact`). Push solo si el usuario lo pide. | Prohibido hacer commit o push a `main` o `tyc`. |
+| **RAMA DE TRABAJO** | La que diga `CLAUDE.md` (sección Git). Push solo si el usuario lo pide. | Pushear a `main` publica en `miodb.pages.dev`: solo con permiso explícito del usuario. |
 | **REMOTO** | Verificá con `git remote -v`; hoy `origin` es `ivysallover/Miodb` y Cloudflare Pages publica desde ahí. | No pushear sin pedido explícito. |
 | **PREVENCIÓN DE MEMORY LEAKS** | Prohibido instanciar `new THREE.Geometry`, `new THREE.Material` o `new THREE.Raycaster` dentro de bucles `useFrame` o `requestAnimationFrame`. | Fugas de VRAM y congelamiento del navegador. |
 | **THROTTLING DE RENDERIZADO** | El pixel ratio de Three.js debe estar estrictamente limitado a `Math.min(window.devicePixelRatio, 1.5)`. | Degeneración de FPS en pantallas Retina/4K. |
@@ -271,10 +272,17 @@ MIo/
 │   │           └── formatters.ts                   # Formateadores numéricos y de moneda
 │   │
 │   └── backend/                   # ⚠️ FASTAPI BACKEND (ESTRICTAMENTE DE SÓLO LECTURA)
-│       └── app/
-│           ├── main.py            # Servidor FastAPI y configuración CORS
-│           ├── api/endpoints/     # Rutas (/upload, /analyze, /chat, /health, /logs)
-│           └── services/          # Modelos ML (Isolation Forest, K-Means, Prophet, SHAP)
+│       ├── main.py                # Servidor FastAPI y configuración CORS
+│       ├── api/routes/            # Rutas (análisis, chat, cola, salud)
+│       ├── core/                  # Configuración, auth (token de Firebase), cola, contexto para Gemini
+│       ├── models/                # Pronóstico y competencia de modelos
+│       ├── services/              # Pipeline de análisis y limpieza
+│       └── tests/                 # pytest (corre en la CI)
+│
+├── desktop/                       # APP DE ESCRITORIO (Tauri 2 + Rust)
+│   ├── engine/src/                # Motor: reader, clean, explore, forecast, prophet, lgbm, database…
+│   ├── engine/tests/              # Pruebas del motor (fotos de 51 planillas, igual que Python, trampas)
+│   └── src-tauri/src/             # La app: main.rs, commands.rs, session.rs, analysis.rs, bases.rs
 │
 ├── public/                        # RECURSOS ESTÁTICOS
 │   ├── models/                    # Modelos 3D (.glb comprimidos con Draco) y HDRs
@@ -322,7 +330,10 @@ npm install
 # 2. Iniciar servidor de desarrollo local (Puerto 3000 con proxy a :10000)
 npm run dev
 
-# 3. Comprobar tipos de TypeScript (debe pasar con 0 errores)
+# 3. Verificar todo (tsc + tests + armado, tres líneas). Es lo mismo que corre la CI
+npm run check
+
+# 3b. Solo tipos de TypeScript (debe pasar con 0 errores)
 npm run lint
 
 # 4. Ejecutar la batería de pruebas unitarias (Vitest)
@@ -355,7 +366,7 @@ npm run preview
 
 ## 🔒 7. Git & Remote Governance (Resumen Operativo)
 
-1. **Rama de Trabajo:** `frontpro` (o una rama local derivada, p. ej. `3Dreact`).
-2. **Prohibido:** No hagas commits a `main`, no hagas push a `main`, no hagas push a `tyc`.
-3. **Pull Requests:** No abras Pull Requests automáticos dirigidos a `main`.
+1. **Rama de Trabajo:** la que diga `CLAUDE.md` (sección Git), que es la fuente única de estas reglas.
+2. **Producción:** Cloudflare Pages publica desde `main`. Nada llega a `main` sin el permiso explícito del usuario.
+3. **Verificación:** cada push corre la CI (`.github/workflows/verify.yml`): web, backend, motor y dependencias.
 4. **Remoto:** revisá `git remote -v` antes de pushear; no pushear sin pedido del usuario.
