@@ -25,9 +25,16 @@ fn ar(x: f64) -> String {
     groups.insert(0, whole);
     format!("{}{},{:02}", if neg { "-" } else { "" }, groups.join("."), cents % 100)
 }
-fn sheet(name: &str, bytes: Vec<u8>) -> Sheet {
-    let dir = std::env::temp_dir().join("mio_planillas_trampa");
+/// Una carpeta por prueba: corren a la vez y dos usan el mismo nombre de archivo (`espacios.csv`), así
+/// que con una carpeta compartida una pisaba el archivo de la otra y la prueba fallaba a veces.
+fn carpeta() -> PathBuf {
+    let prueba = std::thread::current().name().unwrap_or("prueba").replace("::", "_");
+    let dir = std::env::temp_dir().join("mio_planillas_trampa").join(prueba);
     std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+fn sheet(name: &str, bytes: Vec<u8>) -> Sheet {
+    let dir = carpeta();
     let path: PathBuf = dir.join(name);
     std::fs::write(&path, bytes).unwrap();
     Sheet::open(&path, None, &Progress::NONE).unwrap_or_else(|e| panic!("{name}: {e}"))
@@ -153,8 +160,7 @@ fn lee_formas_raras_de_la_planilla() {
 
 #[test]
 fn lo_vacio_se_dice_sin_romperse() {
-    let dir = std::env::temp_dir().join("mio_planillas_trampa");
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = carpeta();
     for (name, text) in [("solo_encabezado.csv", "fecha;sucursal;monto\n"), ("vacia.csv", ""), ("espacios.csv", "   \n\n  \n")] {
         std::fs::write(dir.join(name), text).unwrap();
         assert!(Sheet::open(&dir.join(name), None, &Progress::NONE).is_err(), "{name}");
