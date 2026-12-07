@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { VariationCategory, VariationSchema, VariationValue } from '../../../dashboard-ia/frontend/src/types/analysis';
+import type { VariationCategory, VariationSchema, VariationValue } from '../../panel/types/analysis';
 import { Segmented } from '@/components/escritorio/Segmented';
 import { desktop, inDesktop } from '@/components/escritorio/desktop';
 import { Block, H2 } from './blocks';

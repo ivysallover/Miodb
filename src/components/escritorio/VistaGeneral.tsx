@@ -4,7 +4,7 @@ import { compact, desktop, num, type Overview, type OverviewColumn } from './des
 import { categoryColumns, dateColumn, day, edaFindings, firstCategories, firstNumbers, month, monthStats, numberColumns } from './panorama';
 import { Segmented } from './Segmented';
 import { Leyendo } from './Selector';
-import { columnsIn, pretty } from '@dashboard-ia/components/charts/plainText';
+import { columnsIn, pretty } from '@panel/components/charts/plainText';
 import { FOCUS, muted, soft, surface } from './ui';
 
 const KIND: Record<string, string> = { numérica: 'Números', fecha: 'Fechas', categórica: 'Categoría', texto: 'Texto', identificador: 'Código' };

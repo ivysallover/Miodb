@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { comings, explanation, headline, periodNames, priceText, stateTags, whyLines } from '@/components/dashboard/PorQue';
-import type { VariationSchema } from '../../dashboard-ia/frontend/src/types/analysis';
+import type { VariationSchema } from '../panel/types/analysis';
 
 const base: VariationSchema = {
   columna: 'monto',

@@ -1,4 +1,4 @@
-import { SOBRIAS, type Sobria } from '../../dashboard-ia/frontend/src/components/charts/palettes';
+import { SOBRIAS, type Sobria } from '../panel/components/charts/palettes';
 
 /**
  * De una paleta sobria (`SOBRIAS`, compartidas con los gráficos), los colores de toda la app: las variables

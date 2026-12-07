@@ -7,7 +7,7 @@ import type { Chart, Finding, Insight } from './insights';
  */
 
 const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
-const capture = () => import('../../../dashboard-ia/frontend/src/components/charts/capture');
+const capture = () => import('../../panel/components/charts/capture');
 
 /**
  * Los tipos de bloque, todos con colores que la paleta ya tiene (no se inventa ninguno):

@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { ArrowRight, Database, Link2 } from 'lucide-react';
-import { Block } from '../../../../src/components/dashboard/blocks';
-import { HEADING, tool } from '../../../../src/components/escritorio/ui';
+import { Block } from '../../components/dashboard/blocks';
+import { HEADING, tool } from '../../components/escritorio/ui';
 
 /** Cómo se unió, en palabras («LEFT JOIN» es jerga). */
 const JOIN_WORDS: Record<string, string> = { left: 'Todas las filas de la primera', inner: 'Solo lo que está en las dos', outer: 'Todo, esté o no en las dos', right: 'Todas las filas de la segunda' };

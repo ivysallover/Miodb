@@ -44,7 +44,7 @@ The codebase must remain strictly segregated to prevent context bloat:
 *   `/src/components/canvas` — WebGL meshes, lights, cameras, R3F stages.
 *   `/src/shaders` — Raw `.glsl` files. Never inline complex shaders inside JavaScript files.
 *   `/src/utils` — State management (Zustand stores), sound synthesizers, and math helpers.
-*   `tailwind.config.js` — Must include both `./src/**/*.{js,ts,jsx,tsx}` and `./dashboard-ia/frontend/src/**/*.{js,ts,jsx,tsx}` to prevent class purging on submodule components.
+*   `tailwind.config.js` — Must include `./src/**/*.{js,ts,jsx,tsx}` (the dashboard modules now live in `src/panel/`) to prevent class purging on submodule components.
 
 ---
 

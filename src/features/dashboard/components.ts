@@ -1,1 +1,1 @@
-export * from '../../../dashboard-ia/frontend/src/features/dashboard/components/index';
+export * from '../../panel/features/dashboard/components/index';

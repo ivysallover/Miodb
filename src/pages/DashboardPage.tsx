@@ -232,7 +232,7 @@ export const DashboardPage: React.FC = () => {
   /** The charts on screen, as images, so the PDF and the PPTX carry them. */
   const collectChartImages = async () => {
     try {
-      const c = await import('../../dashboard-ia/frontend/src/components/charts/capture');
+      const c = await import('../panel/components/charts/capture');
       return await c.captureAll(resultsRef.current || document, 12);
     } catch {
       return [];

@@ -1,6 +1,6 @@
 import { normalizeAnalysisResponse } from '@/lib/api';
-import { knowColumns } from '@dashboard-ia/components/charts/columnNames';
-import type { VariationCompare, VariationSchema } from '@dashboard-ia/types/analysis';
+import { knowColumns } from '@panel/components/charts/columnNames';
+import type { VariationCompare, VariationSchema } from '@panel/types/analysis';
 
 /**
  * El puente con la app de escritorio (Tauri): los comandos de `desktop/src-tauri/src/main.rs`, lo que

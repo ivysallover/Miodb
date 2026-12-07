@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legible } from '../../dashboard-ia/frontend/src/components/charts/columnNames';
+import { legible } from '../panel/components/charts/columnNames';
 
 describe('legible', () => {
   it('separa las palabras y devuelve los acentos', () => {

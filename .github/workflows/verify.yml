@@ -1,10 +1,24 @@
-name: Verify dashboard
+name: Verificar
+
+# Corre en cada push y PR: la web que se publica (tsc + tests + armado), el backend, el motor de escritorio
+# y los avisos de seguridad de las dependencias.
 
 on:
   push:
   pull_request:
 
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -15,23 +29,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: dashboard-ia/backend/requirements.txt
       - run: pip install -r requirements.txt
       - run: pytest -q
 
-  frontend:
+  # El motor de la app de escritorio. Mercado Litoral y las ventas de M5 no están en el repo: esas dos
+  # pruebas se saltean solas acá y se corren en la Mac antes de sacar versión (ver CLAUDE.md).
+  motor:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dashboard-ia/frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@master
         with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: dashboard-ia/frontend/package-lock.json
-      - run: npm ci
-      - run: npm run build
+          toolchain: 1.99.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop -> target.nosync
+      - run: cargo test -p mio-engine --profile ci
+        working-directory: desktop
 
   # Avisos de seguridad conocidos en lo que usa la app de escritorio (Rust) y la web (npm).
   dependencias:
@@ -47,5 +63,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      # Las "altas" que quedan vienen dentro de Firebase y no afectan en el navegador (ver CLAUDE.md).
+      # Las "altas" que quedan vienen dentro de Firebase y no afectan en el navegador.
       - run: npm audit --omit=dev --audit-level=critical

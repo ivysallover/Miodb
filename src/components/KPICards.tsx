@@ -1,1 +1,1 @@
-export { default } from '../../dashboard-ia/frontend/src/components/KPICards';
+export { default } from '../panel/components/KPICards';

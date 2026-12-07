@@ -4,8 +4,8 @@ import { LayoutGrid, Square, Maximize2, X } from 'lucide-react';
 import { ChartSchema } from '@/types/analysis';
 import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
 import { tidy } from '../../../components/charts/plainText';
-import { Block } from '../../../../../../src/components/dashboard/blocks';
-import { FOCUS, HEADING, rail, soft, tool } from '../../../../../../src/components/escritorio/ui';
+import { Block } from '../../../../components/dashboard/blocks';
+import { FOCUS, HEADING, rail, soft, tool } from '../../../../components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
 

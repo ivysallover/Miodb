@@ -1,1 +1,1 @@
-export * from '../../dashboard-ia/frontend/src/lib/analysisLine';
+export * from '../panel/lib/analysisLine';

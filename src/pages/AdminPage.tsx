@@ -4,8 +4,8 @@ import { useMioStore } from '@/utils/useMioStore';
 import { apiClient } from '@/lib/apiClient';
 import { playMioDevSound } from '@/lib/sound';
 import { useFounderAuth } from '@/utils/useFounderAuth';
-import { useAdminState } from '@dashboard-ia/features/admin/useAdminState';
-import { AdminHeader, AdminStats, AdminLogsTable } from '@dashboard-ia/features/admin/components';
+import { useAdminState } from '@panel/features/admin/useAdminState';
+import { AdminHeader, AdminStats, AdminLogsTable } from '@panel/features/admin/components';
 
 export const AdminPage: React.FC = () => {
   const theme = useMioStore((s) => s.theme);

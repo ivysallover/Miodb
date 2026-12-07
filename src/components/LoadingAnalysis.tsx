@@ -1,1 +1,1 @@
-export { default } from '../../dashboard-ia/frontend/src/components/LoadingAnalysis';
+export { default } from '../panel/components/LoadingAnalysis';

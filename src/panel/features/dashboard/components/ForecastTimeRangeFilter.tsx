@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { rail, tool } from '../../../../../../src/components/escritorio/ui';
+import { rail, tool } from '../../../../components/escritorio/ui';
 
 export type ForecastTimeRange = '3M' | '6M' | '1Y' | 'ALL';
 

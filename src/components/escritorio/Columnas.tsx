@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { compact, num, type Choosing, type Column, type Result } from './desktop';
-import { pretty } from '@dashboard-ia/components/charts/plainText';
+import { pretty } from '@panel/components/charts/plainText';
 import { FOCUS, PAD, PRIMARY, TITLE, field, lilac, muted, slab, slabText, soft, surface } from './ui';
 
 /** Desde cuántas columnas aparece el buscador. */

@@ -10,7 +10,7 @@ import path from 'node:path';
  * en Safari no. Por eso todo efecto va entre llaves y, si limpia algo, lo devuelve a propósito; la
  * única forma corta que vale es la que es la limpieza misma (`useEffect(() => () => …, [])`).
  */
-const ROOTS = ['src', 'dashboard-ia/frontend/src'];
+const ROOTS = ['src'];
 const EFFECT = /^(React\.)?use(Layout|Insertion)?Effect$/;
 
 function files(dir: string): string[] {

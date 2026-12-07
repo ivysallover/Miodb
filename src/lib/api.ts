@@ -1,1 +1,1 @@
-export * from '../../dashboard-ia/frontend/src/lib/api';
+export * from '../panel/lib/api';
