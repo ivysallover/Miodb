@@ -61,6 +61,39 @@ service cloud.firestore {
       }
     }
 
+    // Quien administra MIO (los mismos mails que ADMIN_EMAILS en src/utils/useFounderAuth.ts, o el claim admin).
+    function admin() {
+      return request.auth != null && (request.auth.token.admin == true
+        || (request.auth.token.email_verified == true
+          && request.auth.token.email in ['tadeomunozgarces@gmail.com', 'milenapabraham@gmail.com']));
+    }
+
+    // Botón de arrepentimiento y baja (src/lib/solicitudes.ts). Se mandan sin cuenta (la Res. 424/2020 no
+    // deja pedir registro), así que solo se pueden crear, con estos campos y topes, y el id es el código del
+    // trámite (crear sobre uno que ya existe es modificarlo, y eso no se puede). Solo quien administra las lee.
+    match /solicitudes_consumidor/{codigo} {
+      allow get, list: if admin();
+      allow update, delete: if false;
+      allow create: if codigo.matches('^(ARR|BAJA)-[0-9]{4}-[A-Z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['codigo', 'tipo', 'nombre', 'email', 'transaccionId', 'fechaContratacion', 'motivo', 'origen', 'uid', 'creado'])
+        && request.resource.data.keys().hasAll(['codigo', 'tipo', 'nombre', 'email', 'origen', 'creado'])
+        && request.resource.data.codigo == codigo
+        && request.resource.data.tipo in ['arrepentimiento', 'baja']
+        && ((request.resource.data.tipo == 'baja' && codigo.matches('^BAJA-.*'))
+          || (request.resource.data.tipo == 'arrepentimiento' && codigo.matches('^ARR-.*')))
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 200
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && (!('transaccionId' in request.resource.data) || (request.resource.data.transaccionId is string && request.resource.data.transaccionId.size() <= 120))
+        && (!('fechaContratacion' in request.resource.data) || request.resource.data.fechaContratacion == ''
+          || (request.resource.data.fechaContratacion is string && request.resource.data.fechaContratacion.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('motivo' in request.resource.data) || (request.resource.data.motivo is string && request.resource.data.motivo.size() <= 2000))
+        && request.resource.data.origen in ['pagina', 'cuenta']
+        && (!('uid' in request.resource.data) || request.resource.data.uid == null
+          || (request.auth != null && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.creado == request.time;
+    }
+
     match /system_logs/{logId} {
       // Avisos del sitio viejo (logger.ts): de una cuenta verificada, pocos campos y con la hora del servidor.
       allow create: if verified()

@@ -58,6 +58,8 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showCancelSub, setShowCancelSub] = useState(false);
   const [subCancelSuccessCode, setSubCancelSuccessCode] = useState<string | null>(null);
+  const [bajaSending, setBajaSending] = useState(false);
+  const [bajaError, setBajaError] = useState<string | null>(null);
 
   // Projects state
   const [savedProjects, setSavedProjects] = useState<any[]>([]);
@@ -237,20 +239,29 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
     }
   };
 
-  const handleConfirmBaja = () => {
+  // La baja se guarda en Firestore como en /arrepentimiento (src/lib/solicitudes.ts, cargado recién acá para
+  // no traer Firestore a la primera carga). El código se muestra solo si quedó guardada.
+  const handleConfirmBaja = async () => {
+    if (bajaSending || !currentUser) return;
     playMioDevSound('buttonA');
-    const code = `BAJA-2026-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    setBajaSending(true);
+    setBajaError(null);
     try {
-      const record = {
-        codigo: code,
-        email: currentUser?.email || 'usuario@mio.app',
-        fecha: new Date().toISOString(),
-        tipo: 'baja_directa_2_clics',
-      };
-      const prev = JSON.parse(localStorage.getItem('mio_baja_solicitudes') || '[]');
-      localStorage.setItem('mio_baja_solicitudes', JSON.stringify([record, ...prev]));
-    } catch {}
-    setSubCancelSuccessCode(code);
+      const { enviarSolicitud } = await import('@/lib/solicitudes');
+      const code = await enviarSolicitud({
+        tipo: 'baja',
+        nombre: currentUser.displayName || currentUser.email || 'Cuenta MIO',
+        email: currentUser.email || '',
+        origen: 'cuenta',
+        uid: currentUser.uid,
+      });
+      setSubCancelSuccessCode(code);
+    } catch (err) {
+      console.warn('[baja] no se pudo guardar la solicitud', err);
+      setBajaError('No pudimos registrar la baja. Probá de nuevo o usá la página de baja.');
+    } finally {
+      setBajaSending(false);
+    }
   };
 
   const navigateToPage = (path: string) => {
@@ -569,13 +580,20 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                         <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                           La baja se procesará de forma inmediata sin costo alguno ni penalidades.
                         </p>
+                        {bajaError && (
+                          <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+                            {bajaError}{' '}
+                            <a href="/arrepentimiento?tipo=baja" className="underline">Ir a la página de baja</a>
+                          </p>
+                        )}
                         <div className="flex items-center gap-2 pt-1">
                           <button
                             type="button"
+                            disabled={bajaSending}
                             onClick={handleConfirmBaja}
                             className="px-3 py-1.5 rounded-mio-sm bg-red-600 hover:bg-red-700 text-white font-mono text-[11px] font-bold cursor-pointer transition-colors"
                           >
-                            Confirmar Baja Definitiva
+                            {bajaSending ? 'Enviando…' : 'Confirmar Baja Definitiva'}
                           </button>
                           <button
                             type="button"
@@ -594,7 +612,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                       }`}>
                         <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Baja de suscripción procesada</span>
+                          <span>Recibimos tu pedido de baja</span>
                         </div>
                         <p className="text-[11px] text-zinc-600 dark:text-zinc-400 font-mono">
                           Código de rescisión legal: <strong className="text-zinc-950 dark:text-white">{subCancelSuccessCode}</strong>
