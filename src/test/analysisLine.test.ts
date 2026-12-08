@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { placeInLine, lineNote } from '../lib/analysisLine';
+import { placeInLine, lineNote } from '@panel/lib/analysisLine';
 
 // The waiting screen says "estamos teniendo breves demoras" only while the engine has the analysis in line.
 describe('analysis line', () => {

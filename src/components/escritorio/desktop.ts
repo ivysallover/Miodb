@@ -1,6 +1,6 @@
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { knowColumns } from '@panel/components/charts/columnNames';
-import type { VariationCompare, VariationSchema } from '@panel/types/analysis';
+import type { AnalysisResponseSchema, RawAnalysisResponse, VariationCompare, VariationSchema } from '@panel/types/analysis';
 
 /**
  * El puente con la app de escritorio (Tauri): los comandos de `desktop/src-tauri/src/main.rs`, lo que
@@ -43,7 +43,7 @@ export type Changes = {
 };
 /** Un análisis: lo que devuelve `analizar` (y abrir, si estaba guardado). */
 /** `titulo`: el nombre que le puso la persona al proyecto; `proyecto`: su id (para renombrarlo). */
-export type Opened = Facts & { analisis: unknown; segundos: number; titulo?: string | null; proyecto?: string; guardado?: boolean; desactualizado?: boolean; cambios?: Changes; filtro?: ActiveFilter };
+export type Opened = Facts & { analisis: RawAnalysisResponse; segundos: number; titulo?: string | null; proyecto?: string; guardado?: boolean; desactualizado?: boolean; cambios?: Changes; filtro?: ActiveFilter };
 /** Una condición de un filtro (`explore::Condition`): la columna vale alguno de estos valores, o la fecha cae en este tramo. */
 export type Condition = { columna: string; valores: string[] } | { columna: string; desde: string; hasta: string };
 /** Lo que se está mirando, si no es toda la planilla. */
@@ -134,7 +134,7 @@ export type Project = {
   union: UnionChoices | null; bytes: number; modified: number; saved_at: number;
   filas: number; columnas: number; calidad: number; analizado: string;
 };
-export type Result = ReturnType<typeof normalizeAnalysisResponse>;
+export type Result = AnalysisResponseSchema;
 /** Las filas de algunos valores de una columna (`filas`, `Sheet::rows_where`): de cada valor, cuántas son, la suma de lo analizado y las primeras. */
 export type Rows = { columna: string; objetivo: string; columnas: string[]; grupos: { valor: string; filas: number; suma: number | null; muestra: unknown[][] }[] };
 

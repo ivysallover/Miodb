@@ -1,4 +1,4 @@
-import { ChartSchema } from '@/types/analysis';
+import { ChartSchema } from '@panel/types/analysis';
 
 /**
  * Multi-format adapter for ChartSchema payloads (modern and legacy backends).

@@ -8,16 +8,20 @@ import { apiClient } from './apiClient';
 
 export interface GeminiChatResponse {
   response: string;
-  chart_override?: any | null;
+  /** Un gráfico que el chat propone cambiar: cuál (`index`) y con qué datos. */
+  chart_override?: { index?: number; chart_data?: unknown } | null;
 }
+
+/** Lo que contesta `/chat`: según la versión del servidor, el texto viene en uno u otro campo. */
+type ChatReply = { response?: string; reply?: string; message?: string; text?: string; chart_override?: GeminiChatResponse['chart_override'] } | null;
 
 export async function askGemini(
   message: string,
-  context: any,
-  charts?: any[]
+  context: object | null | undefined,
+  charts?: unknown[]
 ): Promise<GeminiChatResponse> {
   try {
-    const res = await apiClient.post<any>('/chat', { message, context: context || {}, charts: charts || [] });
+    const res = await apiClient.post<ChatReply>('/chat', { message, context: context || {}, charts: charts || [] });
     const text = res?.response || res?.reply || res?.message || res?.text;
     if (text) return { response: text, chart_override: res?.chart_override || null };
   } catch (err) {

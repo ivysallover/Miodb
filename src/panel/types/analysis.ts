@@ -163,27 +163,6 @@ export interface JoinSummarySchema {
   join_log: JoinStepSchema[];
 }
 
-export interface ColumnDetailSchema {
-  name: string;
-  inferred_type: string;
-  n_unique: number;
-  null_pct: number;
-  sample_values: string[];
-  suggested_role: string;
-}
-
-export interface ProfileDataSchema {
-  filename: string;
-  n_rows_estimated: number;
-  n_cols: number;
-  quality_score: number;
-  quality_label: string;
-  suggested_targets: string[];
-  columns: ColumnDetailSchema[];
-  preview_rows: Record<string, any>[];
-  upload_id: string;
-}
-
 export interface AnalysisResponseSchema {
   filename: string;
   uploadId?: string;
@@ -251,4 +230,80 @@ export interface VariationSchema {
     precios: number | null;
   } | null;
   anio_anterior: VariationPeriod | null;
+}
+
+// ---------------------------------------------------------------------------
+// La respuesta tal como llega, antes de normalizarla
+// ---------------------------------------------------------------------------
+
+/** Un gráfico como lo manda el motor: `normalizeChartPayload` lo pasa a `ChartSchema` (acepta varias formas). */
+export type RawChart = Record<string, unknown>;
+
+/** El perfil como llega: el servidor lo manda en snake_case; la app de escritorio y lo guardado, en camelCase. */
+export interface RawProfile extends Partial<ProfileSchema> {
+  n_rows?: number;
+  n_cols?: number;
+  quality_score?: number;
+  quality_label?: string;
+  numeric_columns?: string[];
+  date_columns?: string[];
+  categorical_columns?: string[];
+  suggested_targets?: string[];
+}
+
+export interface RawCleaningReport extends Partial<CleaningReportSchema> {
+  duplicates_removed?: number;
+  nulls_imputed?: Record<string, number>;
+}
+
+/**
+ * La respuesta de `/analyze` y `/analyze/multi` (y la de la app de escritorio) tal como llega, con sus dos
+ * formas de escribir los nombres. `normalizeAnalysisResponse` (`src/lib/api.ts`) la pasa a `AnalysisResponseSchema`.
+ */
+export interface RawAnalysisResponse {
+  filename?: string;
+  upload_id?: string;
+  uploadId?: string;
+  target_col?: string;
+  targetCol?: string;
+  profile?: RawProfile;
+  cleaning_report?: RawCleaningReport;
+  cleaningReport?: RawCleaningReport;
+  kpis?: Record<string, any>;
+  charts?: (RawChart | null)[];
+  forecast?: { chart_data?: RawChart | null; chartData?: RawChart | null; metrics?: ForecastMetricsSchema & Record<string, any> };
+  segmentation?: {
+    scatter_data?: RawChart | null;
+    scatterData?: RawChart | null;
+    radar_data?: RawChart | null;
+    radarData?: RawChart | null;
+    metrics?: SegmentationMetricsSchema;
+  };
+  anomalies?: { chart_data?: RawChart | null; chartData?: RawChart | null; metrics?: AnomalyMetricsSchema & Record<string, any> };
+  feature_importance?: { chart_importance?: RawChart | null; chart_shap?: RawChart | null; metrics?: FeatureImportanceMetricsSchema };
+  featureImportance?: { chartImportance?: RawChart | null; chartShap?: RawChart | null; metrics?: FeatureImportanceMetricsSchema };
+  narrative?: NarrativeSchema;
+  join_summary?: JoinSummarySchema;
+  joinSummary?: JoinSummarySchema;
+  variation?: VariationSchema | null;
+}
+
+/** Lo que devuelve `/logs` (panel de administración). */
+export interface EngineLogsSchema {
+  ram_mb?: number;
+  uptime_seconds?: number;
+  logs?: unknown[];
+}
+
+/** Lo que se manda a `/export/pptx` para armar la presentación. */
+export interface ReportExportPayload {
+  filename: string;
+  target_col: string;
+  kpis: object;
+  narrative_text: string;
+  profile: object;
+  anomaly_metrics: object;
+  forecast_metrics: object;
+  segmentation_metrics: object;
+  chart_images: unknown;
 }

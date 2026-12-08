@@ -1,13 +1,13 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { LayoutGrid, Square, Maximize2, X } from 'lucide-react';
-import { ChartSchema } from '@/types/analysis';
-import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { ChartSchema } from '@panel/types/analysis';
+import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { tidy } from '../../../components/charts/plainText';
 import { Block } from '../../../../components/dashboard/blocks';
 import { FOCUS, HEADING, rail, soft, tool } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
+const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface ExploratoryChartsProps {
   charts?: ChartSchema[];

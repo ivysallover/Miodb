@@ -1,13 +1,13 @@
 import React from 'react';
 import { tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
-import { ChartSchema } from '@/types/analysis';
-import ChartErrorBoundary from '@/components/ChartErrorBoundary';
-import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { ChartSchema } from '@panel/types/analysis';
+import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
+import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
+const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface SegmentationSectionProps {
   scatterData?: ChartSchema;

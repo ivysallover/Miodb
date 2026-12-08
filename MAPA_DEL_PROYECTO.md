@@ -13,7 +13,7 @@
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
 2. **Dashboard y motor AutoML**: 
-   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`). Se importan con el alias `@panel` o por ruta relativa.
+   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`, con `RawAnalysisResponse`: la respuesta tal como llega). Se importan con el alias `@panel` o por ruta relativa, sin archivos puente en `src/` (no hay que crear reexportaciones).
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
@@ -56,7 +56,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **Añadir o retocar una sección de la Landing** | [`src/components/dom/`](src/components/dom/) |
 | **Ajustar colores de marca, fuentes o sombras de Tailwind** | [`tailwind.config.js`](tailwind.config.js) & [`src/styles/globals.css`](src/styles/globals.css) |
 | **Ajustar el estado global (tema, volumen, pet, telemetría)** | [`src/utils/useMioStore.ts`](src/utils/useMioStore.ts) |
-| **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) |
+| **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) (el único cliente) y [`src/lib/api.ts`](src/lib/api.ts) (`normalizeAnalysisResponse`) |
 | **Hidratación y validación de respuestas JSON del análisis** | [`src/utils/projectAnalysisHydrator.ts`](src/utils/projectAnalysisHydrator.ts) |
 | **Perfilado de CSV en el cliente (nulos, tipos, z-scores)** | [`src/utils/clientDataProfiler.ts`](src/utils/clientDataProfiler.ts) |
 | **Modificar o agregar un gráfico ECharts al Dashboard** | [`src/panel/features/dashboard/components/`](src/panel/features/dashboard/components/) & [`src/panel/components/charts/`](src/panel/components/charts/) |
@@ -206,7 +206,8 @@ MIo/
 │   │   └── sound.ts               # Fachada de llamadas de sonido para componentes
 │   │
 │   ├── lib/                       # SERVICIOS, INTEGRACIONES Y CLIENTES
-│   │   ├── apiClient.ts           # Cliente HTTP con rotación automática (proxy y Render)
+│   │   ├── apiClient.ts           # El único cliente HTTP, con rotación automática (proxy y Render)
+│   │   ├── api.ts                 # normalizeAnalysisResponse: la respuesta del análisis a una sola forma
 │   │   ├── analysisLine.ts        # Lugar en la fila del motor y lo que dice la espera
 │   │   ├── api.ts                 # Re-exportaciones de contratos de API
 │   │   ├── firebase.ts            # Inicialización de la app Firebase

@@ -6,7 +6,7 @@ import type { Chart, Finding, Insight } from './insights';
  * a chart that fills its block, and the note that reads the chart out loud.
  */
 
-const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
+const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 const capture = () => import('../../panel/components/charts/capture');
 
 /**
