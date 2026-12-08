@@ -4,7 +4,7 @@ import React, { useContext, useState, useEffect, useMemo, useRef, useCallback } 
 import ReactECharts from 'echarts-for-react/lib/core';
 import { echarts } from '../lib/echartsCore';
 import { neoBrutalistTheme } from '../lib/echartsNeoBrutalistTheme';
-import { ChartSchema } from '@/types/analysis';
+import { ChartSchema } from '@panel/types/analysis';
 import { normalizeChartPayload } from './charts/normalizer';
 import { prepareSafeDataset } from './charts/helpers';
 import { buildChartOptions } from './charts/builders';

@@ -1,6 +1,6 @@
 import React from 'react';
-import DataQualityBadge from '@/components/DataQualityBadge';
-import { AnalysisResponseSchema } from '@/types/analysis';
+import DataQualityBadge from '@panel/components/DataQualityBadge';
+import { AnalysisResponseSchema } from '@panel/types/analysis';
 import { Download, Presentation, RotateCcw, RefreshCw, FileSpreadsheet } from 'lucide-react';
 
 interface DashboardHeaderProps {

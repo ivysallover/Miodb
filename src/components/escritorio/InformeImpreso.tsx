@@ -7,7 +7,7 @@ import type { Summary } from './resumen';
 import type { Brand } from './usePreferences';
 import type { Result } from './desktop';
 
-const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
+const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 /**
  * Cuánto entra en el informe. Es para leer, no para revisar la planilla: lo que sobra queda en MIO, y el

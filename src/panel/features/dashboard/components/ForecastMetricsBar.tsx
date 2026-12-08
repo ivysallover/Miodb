@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import { ForecastMetricsSchema } from '@/types/analysis';
+import { ForecastMetricsSchema } from '@panel/types/analysis';
 import { pct } from '../../../components/charts/plainText';
 
 interface ForecastMetricsBarProps {

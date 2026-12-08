@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, Database } from 'lucide-react';
-import LogDetailsRenderer from '@/components/LogDetailsRenderer';
+import LogDetailsRenderer from '@panel/components/LogDetailsRenderer';
 
 interface AdminLogsTableProps {
   logs: any[];
