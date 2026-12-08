@@ -579,7 +579,11 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   html.print-resumen .mio-resumen { display: block !important; }
   html.print-resumen #escritorio, html.print-informe #escritorio { display: none !important; }
   html.print-resumen, html.print-resumen body, html.print-informe, html.print-informe body { background: #fff !important; }
-  html.print-informe .mio-informe { position: static; width: auto; }
+  /* El mismo ancho que afuera de la pantalla (el de la hoja sin márgenes): así los gráficos no se vuelven a medir con el ancho de la ventana y no se cortan. */
+  html.print-informe .mio-informe { position: static; width: 186mm; }
+  /* En la web el informe va directo en <body> (`DashboardPage`): se imprime él solo. */
+  html.print-web body > *:not(.mio-informe) { display: none !important; }
+  html.print-informe .mio-informe { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
 }
 
