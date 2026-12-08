@@ -52,6 +52,12 @@ impl<'a> Progress<'a> {
         Progress { listener: Some(listener), stopped: Some(stopped) }
     }
 
+    /// El mismo, sin avisar el avance pero cortando igual si la persona cancela: para cada parte de un
+    /// trabajo que avisa su avance de conjunto (varias planillas leídas a la vez).
+    pub fn silent(&self) -> Progress<'a> {
+        Progress { listener: None, stopped: self.stopped }
+    }
+
     /// Avisa por dónde va; si la persona canceló, devuelve el error para cortar con `?`.
     pub fn report(&self, stage: Stage, done: Option<f64>) -> Result<(), String> {
         if self.stopped.is_some_and(|stopped| stopped()) {
