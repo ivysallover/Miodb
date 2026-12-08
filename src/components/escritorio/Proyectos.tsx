@@ -20,7 +20,7 @@ export const Proyectos: React.FC<{
   onChoose: () => void;
   onExample: () => void;
   onOpen: (p: Project) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string) => void | Promise<void>;
   onRename: (id: string, titulo: string) => void;
 }> = ({ isDark, projects, onChoose, onExample, onOpen, onRemove, onRename }) => {
   const [query, setQuery] = useState('');

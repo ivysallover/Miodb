@@ -15,7 +15,7 @@ export const Inicio: React.FC<{
   projects: Project[];
   onChoose: () => void;
   onOpen: (p: Project) => void;
-  onRemove: (id: string) => void;
+  onRemove: (id: string) => void | Promise<void>;
   onRename: (id: string, titulo: string) => void;
   onAll: () => void;
   onGuide: () => void;
