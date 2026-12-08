@@ -41,12 +41,13 @@ export type Summary = {
 export function summaryOf(result: Result, changes?: Changes): Summary {
   const m = buildModel(result);
   const target = String(result.targetCol ?? 'lo que se analiza');
-  const p = result.profile;
   const exam = changes && forecastSaid(changes);
+  // Del modelo y no de `profile`, que en la web a veces llega con los nombres del servidor (`n_rows`).
+  const facts = [m.nRows != null && `${num(m.nRows)} filas`, m.nCols != null && `${m.nCols} columnas`, m.quality != null && `calidad ${m.quality}/100`].filter(Boolean).join(' · ');
   return {
     target,
     filename: String(result.filename ?? ''),
-    facts: `${num(p.nRows)} filas · ${p.nCols} columnas · calidad ${p.qualityScore}/100`,
+    facts,
     findings: m.findings,
     why: result.variation ? whyLines(result.variation) : [],
     changes: changes ? `Desde el análisis anterior, ${changesSaid(changes, target)}${exam ? `; la predicción de entonces ${exam}` : ''}.` : null,

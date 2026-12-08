@@ -1,4 +1,9 @@
 import { ResultadoMejorado } from '@/components/dashboard/ResultadoMejorado';
+import { createPortal } from 'react-dom';
+import { InformeImpreso } from '@/components/escritorio/InformeImpreso';
+import { summaryOf } from '@/components/escritorio/resumen';
+// La respuesta de la web es la misma que normaliza `normalizeAnalysisResponse`, con tipos más sueltos acá.
+import type { Result } from '@/components/escritorio/desktop';
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { buildModel, suggestedQuestions, summaryText } from '@/components/dashboard/insights';
 import {
@@ -141,6 +146,10 @@ function buildSampleCsv(): string {
   }
   return rows.join('\n');
 }
+
+/** Lo que se da para que se dibujen los gráficos del informe antes de abrir la impresión. */
+const PRINT_DRAW_MS = 1200;
+const NO_BRAND = { empresa: '', logo: '' };
 
 export const DashboardPage: React.FC = () => {
   const theme = useMioStore((s) => s.theme);
@@ -775,34 +784,29 @@ export const DashboardPage: React.FC = () => {
       setErrorMessage(result.demo ? 'El ejemplo no se exporta. Entrá con tu cuenta y subí tu planilla para llevarte el informe.' : ACCOUNT_NOTE);
       return;
     }
+    // El informe se arma acá mismo (el mismo de la app de escritorio) y se imprime: desde el diálogo,
+    // "Guardar como PDF". Ya no pasa por el servidor, que devolvía un volcado sin acentos.
+    setExportOpen(false);
     setDownloadingPdf(true);
     playMioDevSound('select');
+    const root = document.documentElement;
+    const before = theme;
+    const restore = () => {
+      window.removeEventListener('afterprint', restore);
+      root.classList.remove('print-informe', 'print-web');
+      setTheme(before);
+      setDownloadingPdf(false);
+    };
+    setTheme('light');
+    root.classList.add('print-informe', 'print-web');
     try {
-      const payload = {
-        filename: result.filename || file?.name || 'analisis',
-        target_col: targetCol || result.profile?.suggested_targets?.[0] || 'Auto',
-        kpis: result.kpis || { n_rows: nRows, n_cols: nCols, quality_score: quality },
-        narrative_text: reportNarrative('Informe del analisis generado por MIO.'),
-        profile: result.profile || { n_rows: nRows, n_cols: nCols, quality_score: quality },
-        anomaly_metrics: result.anomalies?.metrics || {},
-        forecast_metrics: result.forecast?.metrics || {},
-        segmentation_metrics: {},
-        chart_images: await collectChartImages(),
-      };
-      const blob = await apiClient.exportPDF(payload);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `informe_${result.filename || 'reporte'}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
+      await new Promise((done) => setTimeout(done, PRINT_DRAW_MS));
+      window.addEventListener('afterprint', restore);
+      window.print();
     } catch (err: any) {
       console.error('PDF export error:', err);
-      setErrorMessage(err.message || 'No se pudo generar el PDF. Probá de nuevo en un momento.');
-    } finally {
-      setDownloadingPdf(false);
+      setErrorMessage('No se pudo abrir la impresión. Probá de nuevo en un momento.');
+      restore();
     }
   };
 
@@ -1497,6 +1501,8 @@ export const DashboardPage: React.FC = () => {
           <Presentar result={result} isDark={isDark} onClose={() => setPresenting(false)} />
         </Suspense>
       )}
+
+      {downloadingPdf && result && createPortal(<InformeImpreso result={result as unknown as Result} summary={summaryOf(result as unknown as Result)} brand={NO_BRAND} where="web" />, document.body)}
 
       {/* Modal de consentimiento de datos previo a la ingesta (Opt-In obligatorio) */}
       <DataConsentModal
