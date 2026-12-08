@@ -2,14 +2,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, Link2, Loader2, Trash2, X } from 'lucide-react';
 import { myShares, share, sharePath, unshare, type Expiry, type Look, type Share } from '@/lib/compartir';
+import { auth } from '@/lib/firebase';
 import { Segmented } from './Segmented';
 import { WEB, desktop } from './desktop';
 import { FOCUS, PRIMARY, lilac, muted, slab, soft } from './ui';
 
 const day = (d: Date | null) => (d ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '');
+const denied = (e: unknown) => (e as { code?: string })?.code === 'permission-denied';
 const message = (e: unknown) => {
   const code = (e as { code?: string })?.code;
-  if (code === 'permission-denied') return 'Tu cuenta no puede compartir todavía. Si recién la creaste, verificá el mail y probá de nuevo.';
+  if (code === 'unverified') return 'Para compartir, verificá tu mail: te mandamos un enlace al crear la cuenta. Después probá de nuevo.';
+  if (code === 'permission-denied') return 'El servidor no dejó guardar el enlace aunque tu cuenta está verificada. Avisanos y lo revisamos.';
   if (code === 'unavailable') return 'No hay conexión. Compartir necesita internet.';
   return String((e as Error)?.message || e);
 };
@@ -56,7 +59,19 @@ export const Compartir: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      const id = await share(uid, { analisis, nombre, columna, filas: rows, dias: days, look });
+      const what = { analisis, nombre, columna, filas: rows, dias: days, look };
+      let id: string;
+      try {
+        id = await share(uid, what);
+      } catch (e) {
+        if (!denied(e) || !auth.currentUser) throw e;
+        // El permiso mira el mail verificado de la credencial, y la credencial guarda cómo estaba al ingresar:
+        // si se verificó después, recién se entera al renovarla. Se renueva y se prueba una vez más.
+        await auth.currentUser.reload();
+        if (!auth.currentUser.emailVerified) throw Object.assign(new Error('unverified'), { code: 'unverified' });
+        await auth.currentUser.getIdToken(true);
+        id = await share(uid, what);
+      }
       setMade(id);
       await copy(id);
       refresh();
