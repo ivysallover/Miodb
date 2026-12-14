@@ -269,6 +269,11 @@ impl Keys {
                 let mut texts = Vec::new();
                 let map: Vec<u32> = d.values().iter().map(|s| {
                     let k: String = s.as_deref().unwrap_or("").chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect();
+                    // "007" es el cliente 7 de la otra planilla.
+                    let k = match k.trim_start_matches('0') {
+                        t if !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()) => if t.is_empty() { "0".into() } else { t.to_string() },
+                        _ => k,
+                    };
                     if k.is_empty() {
                         return NO_KEY;
                     }

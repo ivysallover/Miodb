@@ -156,3 +156,18 @@ fn mil_quinientos_es_mil_quinientos() {
     let cantidad = s.frame.col("Cantidad").unwrap().numbers().unwrap();
     assert_eq!(cantidad.iter().filter(|x| **x == 1500.0).count(), 50, "{:?}", s.report.actions);
 }
+
+/// M12: el cliente 7 de las ventas es el 007 de la planilla de clientes.
+#[test]
+fn el_cruce_ve_claves_con_ceros_adelante() {
+    let dir = carpeta();
+    let ventas: String = (0..60).map(|i| format!("{:02}/03/2025,{},{}\n", 1 + i % 28, 1 + i % 6, 100 + i)).collect();
+    let clientes: String = (1..=6).map(|i| format!("{i:03},Cliente {i}\n")).collect();
+    std::fs::write(dir.join("ventas.csv"), format!("fecha,cliente_id,monto\n{ventas}")).unwrap();
+    std::fs::write(dir.join("clientes.csv"), format!("id,nombre\n{clientes}")).unwrap();
+    let (v, c) = (dir.join("ventas.csv"), dir.join("clientes.csv"));
+    let s = Sheet::open_many(&[v.as_path(), c.as_path()], &Progress::NONE).unwrap();
+    let columnas = s.overview()["columnas"].as_array().unwrap().clone();
+    let nombre = columnas.iter().find(|c| c["nombre"] == "nombre").unwrap_or_else(|| panic!("no se cruzó: {columnas:?}"));
+    assert_eq!(nombre["vacios"], 0, "cada venta encontró a su cliente");
+}
