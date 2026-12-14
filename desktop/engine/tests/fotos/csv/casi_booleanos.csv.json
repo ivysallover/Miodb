@@ -54,7 +54,7 @@
     "target_col": "b",
     "profile": {
       "n_rows": 4,
-      "n_cols": 4,
+      "n_cols": 3,
       "quality_score": 71,
       "quality_label": "Media",
       "numeric_columns": [
@@ -82,7 +82,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 4,
+      "Columnas": 3,
       "Total": "10.00",
       "Promedio": "2.50",
       "Maximo": "4.00",

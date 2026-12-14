@@ -132,3 +132,17 @@ fn no_se_inventan_montos_ni_comentarios() {
     // El pronóstico sigue tomando cada fila como una venta que pasó (ver `desktop/MEDICIONES.md`).
     assert!(!a["forecast"]["metrics"].as_object().unwrap().is_empty());
 }
+
+/// M10 y M13: un código de producto se repite y no se suma; «circuito» no es un CUIT; las columnas que se
+/// cuentan son las del archivo, sin las que agrega MIO.
+#[test]
+fn los_codigos_no_se_suman_y_las_columnas_son_las_del_archivo() {
+    use mio_engine::clean::{ID, NUMERIC};
+    let filas: String = (0..400).map(|i| format!("{},{},{}\n", 1000 + i % 40, 100 + i % 60, 100 + i * 37 % 90)).collect();
+    let s = abrir("codigos.csv", &format!("sku,circuito,importe\n{filas}"));
+    assert_eq!(s.profile.kind("sku"), Some(ID));
+    assert_eq!(s.profile.kind("circuito"), Some(NUMERIC));
+    let a = analizar(&s);
+    assert_eq!(a["kpis"]["Columnas"], 3);
+    assert_eq!(a["profile"]["n_cols"], 3);
+}

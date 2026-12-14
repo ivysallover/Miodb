@@ -64,7 +64,7 @@
     "target_col": "a",
     "profile": {
       "n_rows": 4,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 52,
       "quality_label": "Baja",
       "numeric_columns": [],
@@ -87,7 +87,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 5
+      "Columnas": 4
     },
     "charts": [
       {

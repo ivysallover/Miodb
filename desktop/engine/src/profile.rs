@@ -27,15 +27,23 @@ fn column_kind(f: &Frame, i: usize, n_unique: usize) -> &'static str {
     let tokens: Vec<&str> = name.split(|ch: char| ch.is_whitespace() || ch == '_').filter(|t| !t.is_empty()).collect();
     const POSTAL: [&str; 16] = ["postal", "zip", "zipcode", "postcode", "cp", "cod_postal", "codigo_postal", "phone", "telefono",
         "teléfono", "celular", "fax", "dni", "ssn", "cuit", "cuil"];
-    if POSTAL.iter().any(|k| name.contains(k)) {
+    // Las cortas, como palabra entera: "cuit" está dentro de "circuito".
+    if POSTAL.iter().any(|k| if k.len() < 5 { tokens.contains(k) } else { name.contains(k) }) {
         return CATEGORICAL;
     }
     if crate::clean::NOT_AMOUNTS.iter().any(|k| tokens.contains(k)) {
         return CATEGORICAL;
     }
-    const IDS: [&str; 9] = ["id", "cod", "codigo", "código", "code", "key", "uuid", "numero", "número"];
+    const IDS: [&str; 11] = ["id", "cod", "codigo", "código", "code", "key", "uuid", "numero", "número", "sku", "nro"];
+    // Un código hecho de números se repite (el mismo producto en muchas ventas) y no se suma; "numero" y "key"
+    // pueden ser también una cantidad, así que esos solo si casi no se repiten. Un código con letras se puede
+    // usar para agrupar (la sucursal S01), salvo que identifique cada fila.
+    // ("ticket" no: muchas veces es el ticket promedio, un monto.)
+    const NUMBER_CODES: [&str; 8] = ["id", "cod", "codigo", "código", "code", "uuid", "sku", "nro"];
     let n_rows = c.len();
-    if IDS.iter().any(|k| tokens.contains(k)) && n_unique as f64 / n_rows.max(1) as f64 > 0.95 {
+    let numeric = matches!(c.data, Data::Int(_) | Data::Float(_));
+    let unique = n_unique as f64 / n_rows.max(1) as f64 > 0.95;
+    if (numeric && NUMBER_CODES.iter().any(|k| tokens.contains(k))) || (unique && IDS.iter().any(|k| tokens.contains(k))) {
         return ID;
     }
     match &c.data {
@@ -138,7 +146,7 @@ impl Profile {
     pub fn to_json(&self) -> Value {
         json!({
             "n_rows": self.n_rows,
-            "n_cols": self.columns.len(),
+            "n_cols": self.columns.iter().filter(|c| !c.name.starts_with('_')).count(),
             "quality_score": self.quality_score,
             "quality_label": self.quality_label,
             "numeric_columns": self.of_kind(NUMERIC),

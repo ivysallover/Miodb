@@ -59,7 +59,7 @@
     "target_col": "cantidad",
     "profile": {
       "n_rows": 5,
-      "n_cols": 4,
+      "n_cols": 3,
       "quality_score": 65,
       "quality_label": "Media",
       "numeric_columns": [
@@ -85,7 +85,7 @@
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 4,
+      "Columnas": 3,
       "Total": "130.00",
       "Promedio": "32.50",
       "Maximo": "50.00",

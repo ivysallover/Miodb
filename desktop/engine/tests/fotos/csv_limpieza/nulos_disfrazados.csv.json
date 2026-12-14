@@ -64,7 +64,7 @@
     "target_col": "cliente",
     "profile": {
       "n_rows": 6,
-      "n_cols": 4,
+      "n_cols": 3,
       "quality_score": 30,
       "quality_label": "Baja",
       "numeric_columns": [],
@@ -88,7 +88,7 @@
     },
     "kpis": {
       "Registros": "6",
-      "Columnas": 4
+      "Columnas": 3
     },
     "charts": [
       {

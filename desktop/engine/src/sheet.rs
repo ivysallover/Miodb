@@ -407,7 +407,7 @@ impl Sheet {
     /// máximo y mínimo, sumados como pandas (enteros exactos; decimales con la suma de numpy).
     fn kpis(&self, target: &str) -> Value {
         let p = &self.profile;
-        let mut kpis = json!({ "Registros": count_label(p.n_rows), "Columnas": p.columns.len() });
+        let mut kpis = json!({ "Registros": count_label(p.n_rows), "Columnas": self.columns().count() });
         let Some(v) = self.numbers(target).map(|v| v.into_iter().filter(|x| !x.is_nan()).collect::<Vec<f64>>()).filter(|v| !v.is_empty()) else {
             return kpis;
         };

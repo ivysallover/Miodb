@@ -1264,7 +1264,7 @@
     "target_col": "total_venta",
     "profile": {
       "n_rows": 120,
-      "n_cols": 9,
+      "n_cols": 8,
       "quality_score": 100,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -1299,7 +1299,7 @@
     },
     "kpis": {
       "Registros": "120",
-      "Columnas": 9,
+      "Columnas": 8,
       "Total": "2.7M",
       "Promedio": "22.8K",
       "Maximo": "110.1K",
@@ -5254,19 +5254,19 @@
         "perfil": [
           {
             "Segmento": "Grupo activo",
-            "Cantidad": 50,
             "cantidad": 3.6,
             "precio_unitario": 2253.97,
             "total_venta": 6881.89,
-            "costo": 4436.67
+            "costo": 4436.67,
+            "Cantidad": 50
           },
           {
             "Segmento": "Grupo estrella",
-            "Cantidad": 70,
             "cantidad": 7.69,
             "precio_unitario": 4669.44,
             "total_venta": 34216.73,
-            "costo": 21721.66
+            "costo": 21721.66,
+            "Cantidad": 70
           }
         ]
       }

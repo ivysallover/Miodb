@@ -114,7 +114,7 @@
     "target_col": "Unnamed: 7",
     "profile": {
       "n_rows": 4,
-      "n_cols": 10,
+      "n_cols": 9,
       "quality_score": 65,
       "quality_label": "Media",
       "numeric_columns": [
@@ -152,7 +152,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 10,
+      "Columnas": 9,
       "Total": "100.00",
       "Promedio": "25.00",
       "Maximo": "40.00",

@@ -81,7 +81,7 @@
     "target_col": "f_rota",
     "profile": {
       "n_rows": 5,
-      "n_cols": 6,
+      "n_cols": 5,
       "quality_score": 60,
       "quality_label": "Media",
       "numeric_columns": [],
@@ -109,7 +109,7 @@
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 6
+      "Columnas": 5
     },
     "charts": [
       {

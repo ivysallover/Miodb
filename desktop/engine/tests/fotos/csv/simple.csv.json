@@ -64,7 +64,7 @@
     "target_col": "ventas",
     "profile": {
       "n_rows": 4,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 58,
       "quality_label": "Media",
       "numeric_columns": [
@@ -96,7 +96,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "3.3K",
       "Promedio": "1.1K",
       "Maximo": "1.2K",

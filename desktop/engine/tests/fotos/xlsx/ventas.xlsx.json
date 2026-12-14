@@ -280,7 +280,7 @@
     "target_col": "ventas",
     "profile": {
       "n_rows": 40,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 79,
       "quality_label": "Media",
       "numeric_columns": [
@@ -309,7 +309,7 @@
     },
     "kpis": {
       "Registros": "40",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "70.7K",
       "Promedio": "1.8K",
       "Maximo": "2.5K",
@@ -2106,21 +2106,21 @@
         "perfil": [
           {
             "Segmento": "Grupo estrella",
-            "Cantidad": 14,
             "ventas": 2091.29,
-            "unidades": 2.86
+            "unidades": 2.86,
+            "Cantidad": 14
           },
           {
             "Segmento": "Grupo activo",
-            "Cantidad": 13,
             "ventas": 1884.88,
-            "unidades": 7.77
+            "unidades": 7.77,
+            "Cantidad": 13
           },
           {
             "Segmento": "Grupo ocasional",
-            "Cantidad": 13,
             "ventas": 1298.25,
-            "unidades": 3.58
+            "unidades": 3.58,
+            "Cantidad": 13
           }
         ]
       }

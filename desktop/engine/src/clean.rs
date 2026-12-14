@@ -563,12 +563,13 @@ pub(crate) fn first_rows(f: &Frame) -> Vec<usize> {
 const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "numero", "número", "pedido", "orden", "order", "invoice",
     "transaccion", "transacción", "operacion", "operación", "folio", "remito", "boleta", "uuid"];
 
-/// Si alguna columna identifica cada fila: se llama como un ticket, una factura o un id y no se repite entre
-/// las filas distintas (`rows`).
+/// Si alguna columna identifica cada fila: se llama como un ticket, una factura o un id, no es un monto con
+/// centavos (el ticket promedio) y no se repite entre las filas distintas (`rows`).
 fn has_row_key(f: &Frame, rows: &[usize]) -> bool {
+    let cents = |c: &Col| matches!(&c.data, Data::Float(v) if v.iter().any(|x| x.is_finite() && x.fract() != 0.0));
     f.cols
         .iter()
-        .filter(|c| c.name.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| ROW_KEYS.contains(&t)))
+        .filter(|c| c.name.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| ROW_KEYS.contains(&t)) && !cents(c))
         .any(|c| {
             let col = Comparable::new(c);
             let mut seen = FxHashSet::default();

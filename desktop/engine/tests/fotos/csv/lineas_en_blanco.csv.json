@@ -40,7 +40,7 @@
     "target_col": "a",
     "profile": {
       "n_rows": 3,
-      "n_cols": 3,
+      "n_cols": 2,
       "quality_score": 80,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -64,7 +64,7 @@
     },
     "kpis": {
       "Registros": "3",
-      "Columnas": 3,
+      "Columnas": 2,
       "Total": "9.00",
       "Promedio": "3.00",
       "Maximo": "5.00",
