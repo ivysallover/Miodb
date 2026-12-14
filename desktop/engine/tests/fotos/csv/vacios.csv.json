@@ -25,7 +25,7 @@
         "valores": [
           "x",
           "y",
-          null,
+          "Sin dato",
           "z",
           "w"
         ]
@@ -67,11 +67,13 @@
         "Se convirtieron 1 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Se eliminaron 2 columna(s) completamente vacías: ['a', 'c'].",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'd': 1 celdas vacías quedaron vacías.",
+        "Columna 'd': 1 celdas vacías quedaron como «Sin dato».",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {}
+      "nulls_imputed": {
+        "d": 1
+      }
     },
     "kpis": {
       "Registros": "5",
@@ -95,7 +97,7 @@
           "y_axis_type": "category",
           "is_log_scale": false,
           "has_time_gaps": false,
-          "high_cardinality": false,
+          "high_cardinality": true,
           "show_confidence_bands": false
         },
         "dataset": {
@@ -111,6 +113,10 @@
             {
               "d": "z",
               "b": 4.0
+            },
+            {
+              "d": "Sin dato",
+              "b": 3.0
             },
             {
               "d": "y",
@@ -131,12 +137,12 @@
           "source_metric": "Cantidad"
         },
         "layout_directives": {
-          "chart_type": "Donut",
-          "x_axis_type": "category",
-          "y_axis_type": "value",
+          "chart_type": "HorizontalBar",
+          "x_axis_type": "value",
+          "y_axis_type": "category",
           "is_log_scale": false,
           "has_time_gaps": false,
-          "high_cardinality": false,
+          "high_cardinality": true,
           "show_confidence_bands": false
         },
         "dataset": {
@@ -151,6 +157,10 @@
             },
             {
               "d": "y",
+              "Cantidad": 1
+            },
+            {
+              "d": "Sin dato",
               "Cantidad": 1
             },
             {

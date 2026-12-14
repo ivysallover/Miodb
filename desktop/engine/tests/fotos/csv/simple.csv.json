@@ -34,7 +34,7 @@
           "Ana",
           "Beto",
           "Carla",
-          null
+          "Sin dato"
         ]
       },
       {
@@ -87,12 +87,14 @@
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'fecha': parseada como fecha con dayfirst=True.",
         "Columna 'ventas': 1 celdas vacías quedaron vacías.",
-        "Columna 'cliente': 1 celdas vacías quedaron vacías.",
+        "Columna 'cliente': 1 celdas vacías quedaron como «Sin dato».",
         "Columna 'unidades': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {}
+      "nulls_imputed": {
+        "cliente": 1
+      }
     },
     "kpis": {
       "Registros": "4",
@@ -128,6 +130,10 @@
             {
               "cliente": "Ana",
               "ventas": 1200.5
+            },
+            {
+              "cliente": "Sin dato",
+              "ventas": 1100.25
             },
             {
               "cliente": "Carla",
@@ -173,6 +179,10 @@
             {
               "cliente": "Carla",
               "Cantidad": 1
+            },
+            {
+              "cliente": "Sin dato",
+              "Cantidad": 1
             }
           ]
         }
@@ -199,6 +209,10 @@
             "unidades"
           ],
           "source": [
+            {
+              "cliente": "Sin dato",
+              "unidades": 4.0
+            },
             {
               "cliente": "Ana",
               "unidades": 3.0

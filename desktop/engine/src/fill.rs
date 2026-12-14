@@ -116,7 +116,7 @@ impl Relation {
     }
 }
 
-fn is_discount(name: &str) -> bool {
+pub(crate) fn is_discount(name: &str) -> bool {
     let n = name.to_lowercase();
     ["desc", "dto", "bonif"].iter().any(|k| n.contains(k))
 }
@@ -589,8 +589,9 @@ mod tests {
         }
         let (f, r) = cleaned(&csv, "casi.csv");
         assert!(r.inferred.is_empty(), "{:?}", r.inferred);
-        assert!(!r.imputed.contains_key("puesto"), "el puesto vacío no pasa a ser Cajero");
-        assert_eq!(f.col("puesto").unwrap().null_count(), 30);
+        let Data::Obj(puestos) = &f.col("puesto").unwrap().data else { panic!("puesto es texto") };
+        let sin_dato = puestos.iter().filter(|o| **o == Obj::Str(crate::clean::NO_DATA.into())).count();
+        assert_eq!(sin_dato, 30, "el puesto vacío no pasa a ser Cajero");
     }
 
     /// Con pocas filas no se busca nada, como siempre.

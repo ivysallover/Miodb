@@ -2,7 +2,7 @@
 //! usan los gráficos y la elección de qué analizar, distinto del de la limpieza), la calidad de la
 //! planilla y qué columnas conviene analizar.
 
-use crate::clean::{first_rows, is_amount, parses_as_date, Data, Frame, Obj, CATEGORICAL, DATE, ID, NUMERIC, TEXT};
+use crate::clean::{first_rows, is_amount, parses_as_date, Col, Data, Frame, Obj, CATEGORICAL, DATE, ID, NO_DATA, NUMERIC, TEXT};
 use serde_json::{json, Value};
 
 pub struct ColumnProfile {
@@ -112,13 +112,23 @@ fn quality(f: &Frame, cols: &[ColumnProfile]) -> (i64, &'static str) {
     (score, if score >= 80 { "Alta" } else if score >= 55 { "Media" } else { "Baja" })
 }
 
+/// Las celdas de las que no se sabe el valor: las vacías y las que la limpieza dejó como "Sin dato". Lo deducido
+/// de la planilla (una cuenta, un descuento sin escribir) cuenta como sabido.
+fn unknown(c: &Col) -> usize {
+    let no_data = match &c.data {
+        Data::Obj(d) => d.values().iter().zip(d.counts()).filter(|(o, _)| matches!(o, Obj::Str(s) if s == NO_DATA)).map(|(_, n)| n).sum(),
+        _ => 0,
+    };
+    c.null_count() + no_data
+}
+
 /// El perfil completo, como `profile_dataframe`.
 pub fn profile(f: &Frame) -> Profile {
     let columns: Vec<ColumnProfile> = (0..f.cols.len())
         .map(|i| {
             let c = &f.cols[i];
             let n_unique = c.nunique();
-            ColumnProfile { name: c.name.clone(), kind: column_kind(f, i, n_unique), n_unique, null_count: c.null_count() }
+            ColumnProfile { name: c.name.clone(), kind: column_kind(f, i, n_unique), n_unique, null_count: unknown(c) }
         })
         .collect();
     let (quality_score, quality_label) = quality(f, &columns);

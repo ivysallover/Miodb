@@ -228,13 +228,20 @@ fn main_number(s: &Sheet, name: &str, values: &[f64]) -> Value {
 }
 
 /// Lo que conviene mirar antes de analizar, dicho en palabras.
-fn warnings(s: &Sheet, columns: &[Value]) -> Vec<String> {
+fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     let n = s.report.original_rows.max(1) as f64;
     // De los meses vacíos solo importa la fecha principal (a nadie le faltan nacimientos en un mes).
     let main_date = s.profile.of_kind(DATE).into_iter().next();
     let mut out = Vec::new();
     if s.report.duplicates_removed > 0 {
         out.push(format!("Había {} filas repetidas: quedaron afuera.", s.report.duplicates_removed));
+    }
+    // Lo que se analiza sin valor no se completa: se dice que el total es de las filas que lo tienen.
+    if let Some(v) = s.frame.col(target).filter(|_| s.profile.kind(target) == Some(NUMERIC)).and_then(|c| c.numbers()) {
+        let missing = v.iter().filter(|x| x.is_nan()).count();
+        if missing > 0 {
+            out.push(format!("«{target}» está vacía en {missing} de {} filas: los totales y promedios son de las {} que tienen valor.", v.len(), v.len() - missing));
+        }
     }
     if s.report.duplicates_kept > 0 {
         out.push(format!(
@@ -273,7 +280,7 @@ pub fn overview(s: &Sheet) -> Value {
     let target = s.target(None);
     let main = if s.profile.kind(&target) == Some(NUMERIC) { s.frame.col(&target).and_then(|c| c.numbers()).map(|v| v.into_owned()) } else { None };
     let columns: Vec<Value> = s.columns().map(|c| column(s, c, main.as_deref())).collect();
-    let warnings = warnings(s, &columns);
+    let warnings = warnings(s, &columns, &target);
     let count = |kind: &str| columns.iter().filter(|c| c["tipo"] == kind).count();
     json!({
         "filas": s.frame.rows(),

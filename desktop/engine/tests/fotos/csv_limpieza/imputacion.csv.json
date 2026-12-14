@@ -19,7 +19,7 @@
           "2024-01-03T00:00:00",
           "2024-01-04T00:00:00",
           "2024-01-05T00:00:00",
-          "2024-01-05T00:00:00",
+          null,
           "2024-01-07T00:00:00"
         ]
       },
@@ -42,7 +42,7 @@
         "valores": [
           "A",
           "B",
-          null,
+          "Sin dato",
           "A",
           "A",
           "B",
@@ -54,12 +54,12 @@
         "tipo": "object",
         "valores": [
           "hola",
-          null,
+          "Sin dato",
           "chau",
-          null,
+          "Sin dato",
           "algo",
           "más",
-          null
+          "Sin dato"
         ]
       },
       {
@@ -83,7 +83,7 @@
     "profile": {
       "n_rows": 7,
       "n_cols": 4,
-      "quality_score": 44,
+      "quality_score": 40,
       "quality_label": "Baja",
       "numeric_columns": [
         "ventas"
@@ -103,15 +103,16 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'fecha': parseada como fecha con dayfirst=True.",
-        "Columna 'fecha': 1 fechas nulas imputadas mediante forward-fill (serie temporal cronológica confirmada).",
+        "Columna 'fecha': 1 fechas vacías quedaron vacías.",
         "Columna 'ventas': 2 celdas vacías quedaron vacías.",
-        "Columna 'categoria': 1 celdas vacías quedaron vacías.",
-        "Columna 'comentario': 3 celdas vacías quedaron vacías.",
+        "Columna 'categoria': 1 celdas vacías quedaron como «Sin dato».",
+        "Columna 'comentario': 3 celdas vacías quedaron como «Sin dato».",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {
-        "fecha": 1
+        "categoria": 1,
+        "comentario": 3
       }
     },
     "kpis": {
@@ -123,51 +124,6 @@
       "Minimo": "10.00"
     },
     "charts": [
-      {
-        "chart_id": "time_evo",
-        "metadata": {
-          "title": "Suma diaria de ventas",
-          "insight_subtitle": "Lo sumado de ventas en cada día, igual que en la predicción.",
-          "source_metric": "ventas"
-        },
-        "layout_directives": {
-          "chart_type": "LineChart",
-          "x_axis_type": "time",
-          "y_axis_type": "value",
-          "is_log_scale": false,
-          "has_time_gaps": true,
-          "high_cardinality": false,
-          "show_confidence_bands": false
-        },
-        "dataset": {
-          "dimensions": [
-            "fecha",
-            "ventas"
-          ],
-          "source": [
-            {
-              "fecha": "2024-01-01",
-              "ventas": 10.0
-            },
-            {
-              "fecha": "2024-01-03",
-              "ventas": 30.0
-            },
-            {
-              "fecha": "2024-01-04",
-              "ventas": 40.0
-            },
-            {
-              "fecha": "2024-01-05",
-              "ventas": 60.0
-            },
-            {
-              "fecha": "2024-01-07",
-              "ventas": 70.0
-            }
-          ]
-        }
-      },
       {
         "chart_id": "num_cat",
         "metadata": {
@@ -197,6 +153,10 @@
             {
               "categoria": "A",
               "ventas": 40.0
+            },
+            {
+              "categoria": "Sin dato",
+              "ventas": 30.0
             }
           ]
         }
@@ -267,6 +227,10 @@
             {
               "categoria": "B",
               "Cantidad": 2
+            },
+            {
+              "categoria": "Sin dato",
+              "Cantidad": 1
             }
           ]
         }
@@ -284,7 +248,7 @@
           "y_axis_type": "category",
           "is_log_scale": false,
           "has_time_gaps": false,
-          "high_cardinality": false,
+          "high_cardinality": true,
           "show_confidence_bands": false
         },
         "dataset": {
@@ -296,6 +260,10 @@
             {
               "comentario": "más",
               "ventas": 60.0
+            },
+            {
+              "comentario": "Sin dato",
+              "ventas": 55.0
             },
             {
               "comentario": "chau",
@@ -318,7 +286,7 @@
         "chart_id": "forecast",
         "metadata": {
           "title": "Proyección del total por día (5 días)",
-          "insight_subtitle": "Tendencia estimada del 87.3% (crecimiento/contracción)",
+          "insight_subtitle": "Tendencia estimada del 37.6% (crecimiento/contracción)",
           "source_metric": "ventas"
         },
         "layout_directives": {
@@ -374,7 +342,7 @@
             },
             {
               "date": "2024-01-05",
-              "historical": 100.0,
+              "historical": 40.0,
               "forecast": null,
               "lower": null,
               "upper": null,
@@ -391,57 +359,57 @@
             {
               "date": "2024-01-08",
               "historical": null,
-              "forecast": 96.85,
-              "lower": 73.5,
-              "upper": 120.2,
-              "band_width": 46.7
+              "forecast": 72.34,
+              "lower": 62.05,
+              "upper": 82.62,
+              "band_width": 20.57
             },
             {
               "date": "2024-01-09",
               "historical": null,
-              "forecast": 106.51,
-              "lower": 83.16,
-              "upper": 129.86,
-              "band_width": 46.7
+              "forecast": 79.1,
+              "lower": 68.81,
+              "upper": 89.39,
+              "band_width": 20.58
             },
             {
               "date": "2024-01-10",
               "historical": null,
-              "forecast": 115.39,
-              "lower": 92.04,
-              "upper": 138.74,
-              "band_width": 46.7
+              "forecast": 85.33,
+              "lower": 75.04,
+              "upper": 95.61,
+              "band_width": 20.57
             },
             {
               "date": "2024-01-11",
               "historical": null,
-              "forecast": 123.56,
-              "lower": 100.21,
-              "upper": 146.91,
-              "band_width": 46.7
+              "forecast": 91.05,
+              "lower": 80.77,
+              "upper": 101.34,
+              "band_width": 20.57
             },
             {
               "date": "2024-01-12",
               "historical": null,
-              "forecast": 131.08,
-              "lower": 107.73,
-              "upper": 154.43,
-              "band_width": 46.7
+              "forecast": 96.32,
+              "lower": 86.04,
+              "upper": 106.61,
+              "band_width": 20.57
             }
           ]
         }
       },
       "metrics": {
         "ultimo_valor_real": 70.0,
-        "valor_final_forecast": 131.08,
-        "tendencia_pct": 87.3,
+        "valor_final_forecast": 96.32,
+        "tendencia_pct": 37.6,
         "periodos": 5,
         "motor": "Prophet (Tendencia)",
-        "mae": 15.71,
-        "rmse": 18.42,
-        "mape": 32.5,
-        "precision_pct": 67.5,
-        "r2": 0.67,
+        "mae": 6.67,
+        "rmse": 8.06,
+        "mape": 17.4,
+        "precision_pct": 82.6,
+        "r2": 0.73,
         "confianza": "Precaución",
         "validacion": "In-Sample",
         "frecuencia": "Diaria",

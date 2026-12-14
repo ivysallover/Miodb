@@ -42,7 +42,7 @@
         "tipo": "object",
         "valores": [
           "True",
-          null,
+          "Sin dato",
           "False",
           "True"
         ]
@@ -80,10 +80,12 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'd': 1 celdas vacías quedaron vacías."
+        "Columna 'd': 1 celdas vacías quedaron como «Sin dato»."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {}
+      "nulls_imputed": {
+        "d": 1
+      }
     },
     "kpis": {
       "Registros": "4",

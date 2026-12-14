@@ -99,8 +99,8 @@ fn un_total_con_pocos_valores_se_sigue_analizando() {
 }
 
 /// M3 y M7: un monto vacío se completaba con la mediana y sumaba al total (con 1 de cada 5 vacíos, un
-/// 14,6 % de más), y un comentario vacío con el más común («Señora pagó con débito» en 301 filas). Lo vacío
-/// queda vacío; el total es el de lo que está escrito.
+/// 14,6 % de más), y un comentario vacío con el más común («Señora pagó con débito» en 301 filas). Un monto
+/// vacío queda vacío y se avisa que el total es el de lo que está escrito; una categoría vacía pasa a «Sin dato».
 #[test]
 fn no_se_inventan_montos_ni_comentarios() {
     const NOTAS: [&str; 3] = ["Señora pagó con débito", "Pidió factura A", "Cliente de siempre"];
@@ -125,7 +125,10 @@ fn no_se_inventan_montos_ni_comentarios() {
         r["grupos"].as_array().unwrap().iter().map(|g| g["filas"].as_u64().unwrap()).sum()
     };
     assert_eq!(filas("observacion", &NOTAS[..1]), 334, "nadie escribió más comentarios");
-    assert_eq!(filas("sucursal", &["Norte", "Sur"]), 909, "las sucursales vacías siguen vacías");
+    assert_eq!(filas("sucursal", &["Norte", "Sur"]), 909, "las sucursales vacías no pasan a Norte");
+    assert_eq!(filas("sucursal", &["Sin dato"]), 91, "y se ven aparte");
+    let avisos = s.overview()["avisos"].to_string();
+    assert!(avisos.contains("«total» está vacía en 200 de 1000 filas: los totales y promedios son de las 800 que tienen valor."), "{avisos}");
     let a = analizar(&s);
     assert_eq!(a["kpis"]["Total"], mio_engine::pynum::format_number(total));
     assert!(a["cleaning_report"]["actions"].to_string().contains("200 celdas vacías quedaron vacías"), "{}", a["cleaning_report"]);
@@ -170,4 +173,24 @@ fn el_cruce_ve_claves_con_ceros_adelante() {
     let columnas = s.overview()["columnas"].as_array().unwrap().clone();
     let nombre = columnas.iter().find(|c| c["nombre"] == "nombre").unwrap_or_else(|| panic!("no se cruzó: {columnas:?}"));
     assert_eq!(nombre["vacios"], 0, "cada venta encontró a su cliente");
+}
+
+/// Lo que se puede saber sin inventar se completa: un descuento vacío en una columna sin ningún 0 escrito es
+/// sin descuento, y una fecha vacía entre dos filas del mismo día es ese día. Una fecha entre dos días
+/// distintos podría ser cualquiera de los del medio, y queda vacía.
+#[test]
+fn se_completa_lo_que_se_puede_saber() {
+    let mut text = String::from("fecha;producto;descuento;monto\n");
+    for i in 0..60 {
+        // Tres filas por día: la 19 queda entre dos del 07/03; la 21, entre el 07/03 y el 08/03.
+        let fecha = if i == 19 || i == 21 { String::new() } else { format!("{:02}/03/2025", 1 + i / 3) };
+        let descuento = if i % 4 == 0 { "10" } else { "" };
+        text.push_str(&format!("{fecha};P{};{descuento};{}\n", i % 3, 100 + i));
+    }
+    let s = abrir("descuentos.csv", &text);
+    let descuentos = s.frame.col("descuento").unwrap().numbers().unwrap().into_owned();
+    assert_eq!(descuentos.iter().filter(|d| **d == 0.0).count(), 45);
+    let Some(mio_engine::clean::Data::Time(fechas)) = s.frame.col("fecha").map(|c| &c.data) else { panic!("fecha") };
+    assert_eq!(fechas[19], fechas[18]);
+    assert_eq!(fechas[21], None);
 }

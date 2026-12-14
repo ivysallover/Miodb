@@ -33,7 +33,7 @@
         "valores": [
           "Ana",
           "Beto",
-          null,
+          "Sin dato",
           "Dani"
         ]
       },
@@ -143,12 +143,14 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'decimal': 1 celdas vacías quedaron vacías.",
-        "Columna 'texto': 1 celdas vacías quedaron vacías.",
+        "Columna 'texto': 1 celdas vacías quedaron como «Sin dato».",
         "Columna 'vacios': 2 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 5 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {}
+      "nulls_imputed": {
+        "texto": 1
+      }
     },
     "kpis": {
       "Registros": "4",
@@ -327,6 +329,10 @@
               "Unnamed: 7": 40.0
             },
             {
+              "texto": "Sin dato",
+              "Unnamed: 7": 30.0
+            },
+            {
               "texto": "Beto",
               "Unnamed: 7": 20.0
             },
@@ -365,6 +371,10 @@
             },
             {
               "texto": "Beto",
+              "Cantidad": 1
+            },
+            {
+              "texto": "Sin dato",
               "Cantidad": 1
             },
             {
@@ -434,6 +444,10 @@
               "entero": 4.0
             },
             {
+              "texto": "Sin dato",
+              "entero": 3.0
+            },
+            {
               "texto": "Beto",
               "entero": 2.0
             },
@@ -469,6 +483,10 @@
             {
               "texto": "Dani",
               "decimal": 3.0
+            },
+            {
+              "texto": "Sin dato",
+              "decimal": 2.25
             },
             {
               "texto": "Ana",
@@ -513,6 +531,10 @@
             },
             {
               "texto": "Ana",
+              "vacios": null
+            },
+            {
+              "texto": "Sin dato",
               "vacios": null
             }
           ]

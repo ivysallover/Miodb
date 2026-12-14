@@ -41,4 +41,18 @@ describe('la limpieza en palabras de negocio', () => {
       '311 filas son iguales a otra en todo: las dejé, porque sin número de ticket o factura pueden ser ventas iguales.',
     ]);
   });
+
+  it('dice qué vacíos completó y por qué', () => {
+    expect(plainCleaning([
+      "Columna 'zona': 12 celdas vacías quedaron como «Sin dato».",
+      "Columna 'descuento': 300 celdas vacías pasaron a 0: la columna no tiene ningún 0 escrito, así que vacío quiere decir sin descuento.",
+      "Columna 'fecha': 1 fechas vacías tomaron el día de las filas de al lado, que es el mismo.",
+      "Columna 'fecha': 2 fechas vacías quedaron vacías.",
+    ])).toEqual([
+      '«zona» tiene 12 celdas vacías: aparecen como «Sin dato», así en los grupos se ve cuánto no tiene dato.',
+      '«descuento» tenía 300 celdas vacías: las puse en 0, porque la columna nunca tiene un 0 escrito y vacío quiere decir sin descuento.',
+      '«fecha» tenía 1 fecha vacía entre filas del mismo día: le puse ese día.',
+      '«fecha» tiene 2 fechas vacías: las dejé así, porque no hay cómo saber qué día eran.',
+    ]);
+  });
 });

@@ -1396,15 +1396,16 @@ pub(crate) fn filled_numbers(f: &Frame, name: &str, rows: &[usize]) -> Option<Ve
     Some(v.into_iter().map(|x| if x.is_nan() { med } else { x }).collect())
 }
 
+/// Cómo queda una categoría vacía: un grupo más, a la vista, así las sumas por grupo dan el total. Es uno de los
+/// vacíos disfrazados (`NULL_TOKENS`): si la planilla exportada se vuelve a abrir, vuelve a ser un vacío.
+pub const NO_DATA: &str = "Sin dato";
+
+/// Qué hacer con lo que sigue vacío después de deducir lo que se podía (`fill.rs`). Solo se completa lo que no
+/// es un invento: un descuento vacío en una columna sin ningún 0 escrito es "sin descuento", una categoría vacía
+/// pasa a "Sin dato" y una fecha vacía entre dos filas del mismo día es ese día. Un número vacío queda vacío: la
+/// mediana inflaba el total (1 de cada 5 montos vacíos: +14,6 %). La política, con sus fuentes, en `VACIOS.md`.
 fn step11_impute(f: &mut Frame, r: &mut Report) {
     let primary_date = f.cols.iter().find(|c| r.type_of(&c.name) == Some(DATE)).map(|c| c.name.clone());
-    let monotonic = primary_date.as_ref().and_then(|n| f.col(n)).is_some_and(|c| match &c.data {
-        Data::Time(v) => {
-            let s: Vec<i64> = v.iter().flatten().copied().collect();
-            s.len() >= 5 && s.windows(2).all(|w| w[0] <= w[1])
-        }
-        _ => false,
-    });
     let types = r.types.clone();
     for c in &mut f.cols {
         if c.name.starts_with('_') {
@@ -1415,29 +1416,44 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
             continue;
         }
         let kind = types.iter().find(|(n, _)| *n == c.name).map_or(TEXT, |(_, t)| t.as_str());
-        match kind {
-            // Un número o una categoría vacíos quedan vacíos: con la mediana, 1 de cada 5 montos vacíos inflaba el
-            // total un 14,6 %; con el valor más común, un comentario que nadie escribió aparecía en 301 filas. Lo
-            // que se deduce de la misma planilla (cantidad × precio, `fill.rs`) ya se completó antes.
-            NUMERIC | CATEGORICAL => r.actions.push(format!("Columna '{}': {nulls} celdas vacías quedaron vacías.", c.name)),
-            DATE => {
-                if monotonic {
-                    if let Data::Time(v) = &mut c.data {
-                        let mut last = None;
-                        for x in v.iter_mut() {
-                            if x.is_some() { last = *x } else { *x = last }
-                        }
-                        let mut next = None;
-                        for x in v.iter_mut().rev() {
-                            if x.is_some() { next = *x } else { *x = next }
-                        }
+        let empty: Vec<usize> = (0..c.len()).filter(|&i| c.is_null(i)).collect();
+        let name = c.name.clone();
+        match (kind, &mut c.data) {
+            (NUMERIC | CATEGORICAL, Data::Float(v)) if crate::fill::is_discount(&name) && !v.contains(&0.0) => {
+                empty.iter().for_each(|&i| v[i] = 0.0);
+                filled(r, &name, &empty, v.len());
+                r.actions.push(format!("Columna '{name}': {nulls} celdas vacías pasaron a 0: la columna no tiene ningún 0 escrito, así que vacío quiere decir sin descuento."));
+            }
+            (CATEGORICAL, Data::Obj(d)) => {
+                d.update(|o| (*o == Obj::Null).then(|| Obj::Str(NO_DATA.into())), ident);
+                filled(r, &name, &empty, d.len());
+                r.actions.push(format!("Columna '{name}': {nulls} celdas vacías quedaron como «{NO_DATA}»."));
+            }
+            (NUMERIC | CATEGORICAL, _) => r.actions.push(format!("Columna '{name}': {nulls} celdas vacías quedaron vacías.")),
+            (DATE, Data::Time(v)) => {
+                // Con las filas en orden de fecha, un vacío entre dos filas del mismo día es de ese día; entre dos días
+                // distintos podría ser cualquiera de los del medio, y queda vacío.
+                let sorted = primary_date.as_deref() == Some(name.as_str()) && {
+                    let s: Vec<i64> = v.iter().flatten().copied().collect();
+                    s.len() >= 5 && s.windows(2).all(|w| w[0] <= w[1])
+                };
+                let mut same_day = Vec::new();
+                for run in empty.chunk_by(|a, b| b - a == 1) {
+                    let (first, last) = (run[0], run[run.len() - 1]);
+                    if sorted && first > 0 && last + 1 < v.len() && v[first - 1] == v[last + 1] {
+                        run.iter().for_each(|&i| v[i] = v[first - 1]);
+                        same_day.extend_from_slice(run);
                     }
-                    r.imputed.insert(c.name.clone(), nulls);
-                    r.actions.push(format!("Columna '{}': {nulls} fechas nulas imputadas mediante forward-fill (serie temporal cronológica confirmada).", c.name));
-                } else {
-                    r.actions.push(format!("Columna '{}': {nulls} fechas nulas preservadas (dataset no cronológico / sin orden temporal comprobado).", c.name));
+                }
+                if !same_day.is_empty() {
+                    filled(r, &name, &same_day, v.len());
+                    r.actions.push(format!("Columna '{name}': {} fechas vacías tomaron el día de las filas de al lado, que es el mismo.", same_day.len()));
+                }
+                if nulls > same_day.len() {
+                    r.actions.push(format!("Columna '{name}': {} fechas vacías quedaron vacías.", nulls - same_day.len()));
                 }
             }
+            (DATE, _) => {}
             _ => {
                 // texto o identificador: el vacío pasa a "" (si era numérica, la columna queda mezclada)
                 match &mut c.data {
@@ -1450,6 +1466,13 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
             }
         }
     }
+}
+
+/// Anota qué celdas se completaron, para contarlas y para no compararlas como datos.
+fn filled(r: &mut Report, name: &str, rows: &[usize], n: usize) {
+    let bits = r.filled_rows.entry(name.to_string()).or_insert_with(|| vec![0u64; n / 64 + 1]);
+    rows.iter().for_each(|&i| bits[i / 64] |= 1 << (i % 64));
+    *r.imputed.entry(name.to_string()).or_default() += rows.len();
 }
 
 // 12. Achicar memoria ----------------------------------------------------------------------------

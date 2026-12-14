@@ -26,10 +26,10 @@
         "tipo": "object",
         "valores": [
           "activo",
-          null,
-          null,
-          null,
-          null,
+          "Sin dato",
+          "Sin dato",
+          "Sin dato",
+          "Sin dato",
           "activo"
         ]
       },
@@ -39,10 +39,10 @@
         "valores": [
           "ok",
           "bien",
-          null,
-          null,
+          "Sin dato",
+          "Sin dato",
           "listo",
-          null
+          "Sin dato"
         ]
       },
       {
@@ -80,11 +80,14 @@
       "actions": [
         "Se convirtieron 7 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'estado': 4 celdas vacías quedaron vacías.",
-        "Columna 'nota': 3 celdas vacías quedaron vacías."
+        "Columna 'estado': 4 celdas vacías quedaron como «Sin dato».",
+        "Columna 'nota': 3 celdas vacías quedaron como «Sin dato»."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {}
+      "nulls_imputed": {
+        "estado": 4,
+        "nota": 3
+      }
     },
     "kpis": {
       "Registros": "6",
@@ -143,8 +146,8 @@
       {
         "chart_id": "cat2_dist",
         "metadata": {
-          "title": "Distribucion de nota",
-          "insight_subtitle": "Concentracion de registros por nota.",
+          "title": "Distribucion de estado",
+          "insight_subtitle": "Concentracion de registros por estado.",
           "source_metric": "Cantidad"
         },
         "layout_directives": {
@@ -158,21 +161,17 @@
         },
         "dataset": {
           "dimensions": [
-            "nota",
+            "estado",
             "Cantidad"
           ],
           "source": [
             {
-              "nota": "ok",
-              "Cantidad": 1
+              "estado": "Sin dato",
+              "Cantidad": 4
             },
             {
-              "nota": "bien",
-              "Cantidad": 1
-            },
-            {
-              "nota": "listo",
-              "Cantidad": 1
+              "estado": "activo",
+              "Cantidad": 2
             }
           ]
         }

@@ -21,6 +21,14 @@ const RULES: [RegExp, (...m: string[]) => string | null][] = [
     `«${col}» tenía ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la completé' : 'las completé'} con el valor más común («${mode}»).`],
   [/^Columna '(.+)': (\d+) celdas vacías quedaron vacías\.$/, (col, k) =>
     `«${col}» tiene ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la dejé' : 'las dejé'} así, sin inventar un valor.`],
+  [/^Columna '(.+)': (\d+) celdas vacías quedaron como «(.+)»\.$/, (col, k, label) =>
+    `«${col}» tiene ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'aparece' : 'aparecen'} como «${label}», así en los grupos se ve cuánto no tiene dato.`],
+  [/^Columna '(.+)': (\d+) celdas vacías pasaron a 0: /, (col, k) =>
+    `«${col}» tenía ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la puse' : 'las puse'} en 0, porque la columna nunca tiene un 0 escrito y vacío quiere decir sin descuento.`],
+  [/^Columna '(.+)': (\d+) fechas vacías tomaron el día de las filas de al lado/, (col, k) =>
+    `«${col}» tenía ${n(k)} ${k === '1' ? 'fecha vacía' : 'fechas vacías'} entre filas del mismo día: ${k === '1' ? 'le puse' : 'les puse'} ese día.`],
+  [/^Columna '(.+)': (\d+) fechas vacías quedaron vacías\.$/, (col, k) =>
+    `«${col}» tiene ${n(k)} ${k === '1' ? 'fecha vacía' : 'fechas vacías'}: ${k === '1' ? 'la dejé' : 'las dejé'} así, porque no hay cómo saber qué día ${k === '1' ? 'era' : 'eran'}.`],
   [/^Columna '(.+)': (\d+) fechas nulas imputadas mediante forward-fill/, (col, k) => `«${col}» tenía ${n(k)} fechas vacías: les puse la de la fila anterior.`],
   [/^Columna '(.+)': (\d+) fechas nulas preservadas/, (col, k) => `«${col}» tiene ${n(k)} fechas vacías: las dejé así, porque las filas no están en orden de fecha.`],
   [/^Columna '(.+)': (\d+) fechas muy lejos del resto \((.+)\) quedaron vacías\.$/, (col, k, years) =>
