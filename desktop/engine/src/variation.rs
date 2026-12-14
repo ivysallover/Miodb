@@ -656,10 +656,9 @@ mod tests {
         assert_eq!(w["comparaciones"], json!(["mes", "trimestre"]));
 
         // El último trimestre contra el anterior: los totales, sumados a mano de las planillas de ejemplo.
-        // Como hace la limpieza, cada fila sin monto cuenta con la mediana de la columna (22.664,975): 2 filas
-        // en julio a septiembre y 3 en octubre a diciembre.
-        const Q3: f64 = 37_696_211.39;
-        const Q4: f64 = 55_510_690.59;
+        // Las filas sin monto no suman: 2 en julio a septiembre y 3 en octubre a diciembre.
+        const Q3: f64 = 37_650_881.44;
+        const Q4: f64 = 55_442_695.665;
         let q = variation_as(&s, "monto", Some(Compare::Quarter));
         assert_eq!((&q["periodo"], &q["comparacion"], &q["parcial"]), (&json!("trimestre"), &json!("trimestre"), &json!(false)));
         assert_eq!((&q["antes"]["desde"], &q["antes"]["hasta"], &q["despues"]["desde"]), (&json!("2025-07-01"), &json!("2025-09-30"), &json!("2025-10-01")));

@@ -26,10 +26,10 @@
         "tipo": "object",
         "valores": [
           "activo",
-          "activo",
-          "activo",
-          "activo",
-          "activo",
+          null,
+          null,
+          null,
+          null,
           "activo"
         ]
       },
@@ -39,10 +39,10 @@
         "valores": [
           "ok",
           "bien",
-          "bien",
-          "bien",
+          null,
+          null,
           "listo",
-          "bien"
+          null
         ]
       },
       {
@@ -65,8 +65,8 @@
     "profile": {
       "n_rows": 6,
       "n_cols": 4,
-      "quality_score": 60,
-      "quality_label": "Media",
+      "quality_score": 30,
+      "quality_label": "Baja",
       "numeric_columns": [],
       "date_columns": [],
       "categorical_columns": [
@@ -80,14 +80,11 @@
       "actions": [
         "Se convirtieron 7 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'estado': 4 nulos imputados con la moda ('activo').",
-        "Columna 'nota': 3 nulos imputados con la moda ('bien')."
+        "Columna 'estado': 4 celdas vacías quedaron vacías.",
+        "Columna 'nota': 3 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "estado": 4,
-        "nota": 3
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "6",
@@ -166,11 +163,11 @@
           ],
           "source": [
             {
-              "nota": "bien",
-              "Cantidad": 4
+              "nota": "ok",
+              "Cantidad": 1
             },
             {
-              "nota": "ok",
+              "nota": "bien",
               "Cantidad": 1
             },
             {

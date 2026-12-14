@@ -25,7 +25,7 @@
         "valores": [
           "x",
           "y",
-          "w",
+          null,
           "z",
           "w"
         ]
@@ -49,7 +49,7 @@
     "profile": {
       "n_rows": 5,
       "n_cols": 3,
-      "quality_score": 70,
+      "quality_score": 60,
       "quality_label": "Media",
       "numeric_columns": [
         "b"
@@ -67,13 +67,11 @@
         "Se convirtieron 1 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Se eliminaron 2 columna(s) completamente vacías: ['a', 'c'].",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'd': 1 nulos imputados con la moda ('w').",
+        "Columna 'd': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "d": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "5",
@@ -88,7 +86,7 @@
         "chart_id": "num_cat",
         "metadata": {
           "title": "Promedio de b por d",
-          "insight_subtitle": "'w' lidera con un promedio de 4.0.",
+          "insight_subtitle": "'w' lidera con un promedio de 5.0.",
           "source_metric": "b"
         },
         "layout_directives": {
@@ -108,7 +106,7 @@
           "source": [
             {
               "d": "w",
-              "b": 4.0
+              "b": 5.0
             },
             {
               "d": "z",
@@ -148,10 +146,6 @@
           ],
           "source": [
             {
-              "d": "w",
-              "Cantidad": 2
-            },
-            {
               "d": "x",
               "Cantidad": 1
             },
@@ -161,6 +155,10 @@
             },
             {
               "d": "z",
+              "Cantidad": 1
+            },
+            {
+              "d": "w",
               "Cantidad": 1
             }
           ]

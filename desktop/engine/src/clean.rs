@@ -252,8 +252,6 @@ pub struct Report {
     pub types: Vec<(String, String)>,
     pub outliers: BTreeMap<String, usize>,
     pub imputed: BTreeMap<String, usize>,
-    /// Con qué se completó cada columna (el valor más común o la mediana), para avisarlo.
-    pub filled: BTreeMap<String, String>,
     /// Qué filas de cada columna se completaron (un bit por fila): no son datos para comparar contra ellos.
     pub filled_rows: BTreeMap<String, Vec<u64>>,
     /// Lo que se dedujo de la misma planilla (`fill.rs`): cuántas celdas, cómo y cuánto acierta.
@@ -1416,27 +1414,11 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
             continue;
         }
         let kind = types.iter().find(|(n, _)| *n == c.name).map_or(TEXT, |(_, t)| t.as_str());
-        if kind == NUMERIC || kind == CATEGORICAL {
-            let rows = c.len();
-            let bits = r.filled_rows.entry(c.name.clone()).or_insert_with(|| vec![0u64; rows / 64 + 1]);
-            (0..rows).filter(|&i| c.is_null(i)).for_each(|i| bits[i / 64] |= 1 << (i % 64));
-        }
         match kind {
-            NUMERIC => {
-                let med = median(floats_of(c));
-                if let Data::Float(v) = &mut c.data {
-                    v.iter_mut().filter(|x| x.is_nan()).for_each(|x| *x = med);
-                }
-                r.imputed.insert(c.name.clone(), nulls);
-                r.filled.insert(c.name.clone(), py_float_str(med));
-                r.actions.push(format!("Columna '{}': {nulls} nulos imputados con la mediana ({}).", c.name, py_float_str(med)));
-            }
-            CATEGORICAL => {
-                let fill = fill_mode(c);
-                r.imputed.insert(c.name.clone(), nulls);
-                r.filled.insert(c.name.clone(), fill.clone());
-                r.actions.push(format!("Columna '{}': {nulls} nulos imputados con la moda ('{fill}').", c.name));
-            }
+            // Un número o una categoría vacíos quedan vacíos: con la mediana, 1 de cada 5 montos vacíos inflaba el
+            // total un 14,6 %; con el valor más común, un comentario que nadie escribió aparecía en 301 filas. Lo
+            // que se deduce de la misma planilla (cantidad × precio, `fill.rs`) ya se completó antes.
+            NUMERIC | CATEGORICAL => r.actions.push(format!("Columna '{}': {nulls} celdas vacías quedaron vacías.", c.name)),
             DATE => {
                 if monotonic {
                     if let Data::Time(v) = &mut c.data {
@@ -1466,54 +1448,6 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
                 r.imputed.insert(c.name.clone(), nulls);
             }
         }
-    }
-}
-
-/// Llena los vacíos con la moda (la menor si hay empate, como `Series.mode()[0]`) y la devuelve
-/// como la escribe Python.
-fn fill_mode(c: &mut Col) -> String {
-    match &mut c.data {
-        Data::Float(v) => {
-            let mut counts: FxHashMap<u64, usize> = FxHashMap::default();
-            for x in v.iter().filter(|x| !x.is_nan()) {
-                *counts.entry(x.to_bits()).or_default() += 1;
-            }
-            let top = counts.values().copied().max().unwrap_or(0);
-            let mode = counts.iter().filter(|(_, n)| **n == top).map(|(b, _)| f64::from_bits(*b)).fold(f64::INFINITY, f64::min);
-            v.iter_mut().filter(|x| x.is_nan()).for_each(|x| *x = mode);
-            py_float_str(mode)
-        }
-        Data::Obj(d) => {
-            // Conteo por valor como lo compara Python (True == 1); cada grupo, con su primer valor.
-            let mut counts = vec![0; d.values().len()];
-            for ((u, n), e) in d.counts().into_iter().enumerate().zip(equal_to(d)) {
-                if d.values()[u] != Obj::Null {
-                    counts[e] += n;
-                }
-            }
-            let top = counts.iter().copied().max().unwrap_or(0);
-            let mut modes: Vec<Obj> = (0..counts.len()).filter(|&u| top > 0 && counts[u] == top).map(|u| d.values()[u].clone()).collect();
-            modes.sort_by(obj_cmp);
-            let fill = modes.into_iter().next().unwrap_or(Obj::Str("Desconocido".into()));
-            d.update(|o| (*o == Obj::Null).then(|| fill.clone()), ident);
-            obj_str(&fill)
-        }
-        _ => String::new(),
-    }
-}
-
-/// Orden de Python entre objetos del mismo tipo (números entre sí, textos por código).
-fn obj_cmp(a: &Obj, b: &Obj) -> std::cmp::Ordering {
-    let num = |o: &Obj| match o {
-        Obj::Num(x) => Some(*x),
-        Obj::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-        _ => None,
-    };
-    match (a, b, num(a), num(b)) {
-        // Un valor que no es un número (NaN) no tiene orden: queda donde está, en lugar de cortar todo.
-        (_, _, Some(x), Some(y)) => x.partial_cmp(&y).unwrap_or(std::cmp::Ordering::Equal),
-        (Obj::Str(x), Obj::Str(y), _, _) => x.cmp(y),
-        _ => std::cmp::Ordering::Equal,
     }
 }
 

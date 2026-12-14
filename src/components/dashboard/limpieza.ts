@@ -19,6 +19,8 @@ const RULES: [RegExp, (...m: string[]) => string | null][] = [
     `«${col}» tenía ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la completé' : 'las completé'} con el valor del medio (${n(med)}).`],
   [/^Columna '(.+)': (\d+) nulos imputados con la moda \('(.*)'\)\.$/, (col, k, mode) =>
     `«${col}» tenía ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la completé' : 'las completé'} con el valor más común («${mode}»).`],
+  [/^Columna '(.+)': (\d+) celdas vacías quedaron vacías\.$/, (col, k) =>
+    `«${col}» tiene ${n(k)} ${k === '1' ? 'celda vacía' : 'celdas vacías'}: ${k === '1' ? 'la dejé' : 'las dejé'} así, sin inventar un valor.`],
   [/^Columna '(.+)': (\d+) fechas nulas imputadas mediante forward-fill/, (col, k) => `«${col}» tenía ${n(k)} fechas vacías: les puse la de la fila anterior.`],
   [/^Columna '(.+)': (\d+) fechas nulas preservadas/, (col, k) => `«${col}» tiene ${n(k)} fechas vacías: las dejé así, porque las filas no están en orden de fecha.`],
   [/^Columna '(.+)': (\d+) fechas muy lejos del resto \((.+)\) quedaron vacías\.$/, (col, k, years) =>

@@ -559,7 +559,7 @@ mod tests {
         assert!(r.actions.iter().any(|a| a.contains("'flete'") && a.contains("mediana de su") && a.contains("mismo mes")), "{:?}", r.actions);
     }
 
-    /// Sin relación, sigue la imputación de siempre: no se inventan reglas.
+    /// Sin relación no se inventan reglas, y los vacíos quedan vacíos.
     #[test]
     fn sin_relacion_no_inventa_reglas() {
         let mut csv = String::from("fila,zona,azar,otro\n");
@@ -572,9 +572,10 @@ mod tests {
             let (a, b) = (next(), next());
             csv.push_str(&format!("F{i},Z{},{},{}\n", i % 4, if i % 20 == 0 { String::new() } else { a.to_string() }, b));
         }
-        let (_, r) = cleaned(&csv, "azar.csv");
+        let (f, r) = cleaned(&csv, "azar.csv");
         assert!(r.inferred.is_empty(), "{:?}", r.inferred);
-        assert_eq!(r.imputed.get("azar"), Some(&100));
+        assert!(!r.imputed.contains_key("azar"));
+        assert_eq!(numbers(&f, "azar").iter().filter(|x| x.is_nan()).count(), 100);
     }
 
     /// Una columna casi siempre igual no se "deduce", y un vacío que dice algo tampoco.
@@ -586,9 +587,10 @@ mod tests {
             let promo = if i % 4 == 0 { format!("Promo Z{}", i % 3) } else { String::new() };
             csv.push_str(&format!("F{i},Z{},{puesto},{promo}\n", i % 3));
         }
-        let (_, r) = cleaned(&csv, "casi.csv");
+        let (f, r) = cleaned(&csv, "casi.csv");
         assert!(r.inferred.is_empty(), "{:?}", r.inferred);
-        assert!(r.imputed.contains_key("puesto") && r.imputed.contains_key("promo"), "siguen con lo de siempre");
+        assert!(!r.imputed.contains_key("puesto"), "el puesto vacío no pasa a ser Cajero");
+        assert_eq!(f.col("puesto").unwrap().null_count(), 30);
     }
 
     /// Con pocas filas no se busca nada, como siempre.

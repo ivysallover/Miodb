@@ -42,7 +42,7 @@
         "tipo": "object",
         "valores": [
           "True",
-          "True",
+          null,
           "False",
           "True"
         ]
@@ -65,8 +65,8 @@
     "profile": {
       "n_rows": 4,
       "n_cols": 5,
-      "quality_score": 60,
-      "quality_label": "Media",
+      "quality_score": 52,
+      "quality_label": "Baja",
       "numeric_columns": [],
       "date_columns": [],
       "categorical_columns": [
@@ -80,12 +80,10 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'd': 1 nulos imputados con la moda ('True')."
+        "Columna 'd': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "d": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",

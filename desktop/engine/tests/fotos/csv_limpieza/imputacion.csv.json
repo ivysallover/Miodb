@@ -28,10 +28,10 @@
         "tipo": "float32",
         "valores": [
           10.0,
-          40.0,
+          null,
           30.0,
           40.0,
-          40.0,
+          null,
           60.0,
           70.0
         ]
@@ -42,7 +42,7 @@
         "valores": [
           "A",
           "B",
-          "A",
+          null,
           "A",
           "A",
           "B",
@@ -54,12 +54,12 @@
         "tipo": "object",
         "valores": [
           "hola",
-          "algo",
+          null,
           "chau",
-          "algo",
+          null,
           "algo",
           "más",
-          "algo"
+          null
         ]
       },
       {
@@ -83,8 +83,8 @@
     "profile": {
       "n_rows": 7,
       "n_cols": 5,
-      "quality_score": 70,
-      "quality_label": "Media",
+      "quality_score": 44,
+      "quality_label": "Baja",
       "numeric_columns": [
         "ventas"
       ],
@@ -104,24 +104,21 @@
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'fecha': parseada como fecha con dayfirst=True.",
         "Columna 'fecha': 1 fechas nulas imputadas mediante forward-fill (serie temporal cronológica confirmada).",
-        "Columna 'ventas': 2 nulos imputados con la mediana (40.0).",
-        "Columna 'categoria': 1 nulos imputados con la moda ('A').",
-        "Columna 'comentario': 3 nulos imputados con la moda ('algo').",
+        "Columna 'ventas': 2 celdas vacías quedaron vacías.",
+        "Columna 'categoria': 1 celdas vacías quedaron vacías.",
+        "Columna 'comentario': 3 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {
-        "categoria": 1,
-        "comentario": 3,
-        "fecha": 1,
-        "ventas": 2
+        "fecha": 1
       }
     },
     "kpis": {
       "Registros": "7",
       "Columnas": 5,
-      "Total": "290.00",
-      "Promedio": "41.43",
+      "Total": "210.00",
+      "Promedio": "42.00",
       "Maximo": "70.00",
       "Minimo": "10.00"
     },
@@ -153,10 +150,6 @@
               "ventas": 10.0
             },
             {
-              "fecha": "2024-01-02",
-              "ventas": 40.0
-            },
-            {
               "fecha": "2024-01-03",
               "ventas": 30.0
             },
@@ -166,7 +159,7 @@
             },
             {
               "fecha": "2024-01-05",
-              "ventas": 100.0
+              "ventas": 60.0
             },
             {
               "fecha": "2024-01-07",
@@ -179,7 +172,7 @@
         "chart_id": "num_cat",
         "metadata": {
           "title": "Promedio de ventas por categoria",
-          "insight_subtitle": "'B' lidera con un promedio de 50.0.",
+          "insight_subtitle": "'B' lidera con un promedio de 60.0.",
           "source_metric": "ventas"
         },
         "layout_directives": {
@@ -199,11 +192,11 @@
           "source": [
             {
               "categoria": "B",
-              "ventas": 50.0
+              "ventas": 60.0
             },
             {
               "categoria": "A",
-              "ventas": 38.0
+              "ventas": 40.0
             }
           ]
         }
@@ -234,16 +227,13 @@
             {
               "categoria": "A",
               "box": [
-                15.0,
-                30.0,
-                40.0,
-                40.0,
-                55.0
-              ],
-              "outliers": [
                 10.0,
+                25.0,
+                40.0,
+                55.0,
                 70.0
-              ]
+              ],
+              "outliers": []
             }
           ]
         }
@@ -272,7 +262,7 @@
           "source": [
             {
               "categoria": "A",
-              "Cantidad": 5
+              "Cantidad": 4
             },
             {
               "categoria": "B",
@@ -308,16 +298,16 @@
               "ventas": 60.0
             },
             {
-              "comentario": "algo",
-              "ventas": 47.5
-            },
-            {
               "comentario": "chau",
               "ventas": 30.0
             },
             {
               "comentario": "hola",
               "ventas": 10.0
+            },
+            {
+              "comentario": "algo",
+              "ventas": null
             }
           ]
         }

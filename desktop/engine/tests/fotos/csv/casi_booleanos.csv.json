@@ -32,7 +32,7 @@
         "tipo": "float64",
         "valores": [
           1.5,
-          2.5,
+          null,
           2.5,
           3.5
         ]
@@ -55,8 +55,8 @@
     "profile": {
       "n_rows": 4,
       "n_cols": 4,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "quality_score": 71,
+      "quality_label": "Media",
       "numeric_columns": [
         "b",
         "c"
@@ -74,13 +74,11 @@
       "actions": [
         "Locale detectado: en-US (decimal: '.', miles: ',', dayfirst: False).",
         "Columna 'c': convertida de moneda/porcentaje a float64 usando separador decimal '.'.",
-        "Columna 'c': 1 nulos imputados con la mediana (2.5).",
+        "Columna 'c': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "c": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
@@ -197,7 +195,7 @@
             },
             {
               "a": "hola",
-              "c": 2.5
+              "c": null
             }
           ]
         }

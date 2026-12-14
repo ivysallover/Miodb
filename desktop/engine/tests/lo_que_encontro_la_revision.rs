@@ -97,3 +97,38 @@ fn un_total_con_pocos_valores_se_sigue_analizando() {
     let a = analizar(&abrir("sin_numeros.csv", &format!("fecha;producto\n{text}")));
     assert_eq!(a["target_col"], "producto");
 }
+
+/// M3 y M7: un monto vacío se completaba con la mediana y sumaba al total (con 1 de cada 5 vacíos, un
+/// 14,6 % de más), y un comentario vacío con el más común («Señora pagó con débito» en 301 filas). Lo vacío
+/// queda vacío; el total es el de lo que está escrito.
+#[test]
+fn no_se_inventan_montos_ni_comentarios() {
+    const NOTAS: [&str; 3] = ["Señora pagó con débito", "Pidió factura A", "Cliente de siempre"];
+    let mut text = String::from("fecha;sucursal;observacion;total\n");
+    let mut total = 0.0;
+    for i in 0..1000 {
+        let monto = 200.0 + (i * 37 % 900) as f64;
+        let escrito = i % 5 != 0;
+        if escrito {
+            total += monto;
+        }
+        let nota = if i % 3 == 0 { NOTAS[i % 3] } else if i % 7 == 0 { NOTAS[1] } else { "" };
+        let sucursal = if i % 11 == 0 { "" } else { ["Norte", "Sur"][i % 2] };
+        text.push_str(&format!("{:02}/{:02}/2025;{sucursal};{nota};{}\n", 1 + i % 28, 1 + i / 84, if escrito { monto.to_string() } else { String::new() }));
+    }
+    let s = abrir("ventas.csv", &text);
+    assert_eq!(s.total("total"), Some(total));
+    assert_eq!(s.frame.col("total").unwrap().numbers().unwrap().iter().filter(|x| x.is_nan()).count(), 200);
+    let filas = |col: &str, valores: &[&str]| -> u64 {
+        let valores: Vec<String> = valores.iter().map(|v| v.to_string()).collect();
+        let r = s.rows_where(col, &valores, "total", 0).unwrap();
+        r["grupos"].as_array().unwrap().iter().map(|g| g["filas"].as_u64().unwrap()).sum()
+    };
+    assert_eq!(filas("observacion", &NOTAS[..1]), 334, "nadie escribió más comentarios");
+    assert_eq!(filas("sucursal", &["Norte", "Sur"]), 909, "las sucursales vacías siguen vacías");
+    let a = analizar(&s);
+    assert_eq!(a["kpis"]["Total"], mio_engine::pynum::format_number(total));
+    assert!(a["cleaning_report"]["actions"].to_string().contains("200 celdas vacías quedaron vacías"), "{}", a["cleaning_report"]);
+    // El pronóstico sigue tomando cada fila como una venta que pasó (ver `desktop/MEDICIONES.md`).
+    assert!(!a["forecast"]["metrics"].as_object().unwrap().is_empty());
+}

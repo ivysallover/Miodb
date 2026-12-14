@@ -246,8 +246,7 @@ fn warnings(s: &Sheet, columns: &[Value]) -> Vec<String> {
         let name = c["nombre"].as_str().unwrap_or_default();
         let empty = c["vacios"].as_u64().unwrap_or(0) as f64;
         if empty / n >= MANY_EMPTY {
-            let filled = s.report.filled.get(name).map_or(String::new(), |v| format!(": se completó con {v}"));
-            out.push(format!("«{name}» venía vacía en el {:.0} % de las filas{filled}.", empty / n * 100.0));
+            out.push(format!("«{name}» venía vacía en el {:.0} % de las filas.", empty / n * 100.0));
         }
         if c["distintos"].as_u64() == Some(1) {
             out.push(format!("«{name}» tiene el mismo valor en todas las filas: no aporta nada al análisis."));
@@ -308,7 +307,8 @@ mod tests {
 
         let monto = col("monto");
         let tramos: u64 = monto["numeros"]["tramos"]["cuentas"].as_array().unwrap().iter().map(|k| k.as_u64().unwrap()).sum();
-        assert_eq!(tramos + monto["numeros"]["alejados"].as_u64().unwrap(), 3534, "cada fila cae en un tramo o está lejos del resto");
+        let con_monto = 3534 - monto["vacios"].as_u64().unwrap();
+        assert_eq!(tramos + monto["numeros"]["alejados"].as_u64().unwrap(), con_monto, "cada monto cae en un tramo o está lejos del resto");
         assert!((monto["numeros"]["suma"].as_f64().unwrap() - s.total("monto").unwrap()).abs() < 1e-6);
         assert!(monto["numeros"]["min"].as_f64() <= monto["numeros"]["mediana"].as_f64());
 
@@ -323,7 +323,7 @@ mod tests {
 
         let r = &o["relaciones"];
         assert!(r["fuertes"].as_array().unwrap().iter().any(|p| (p["a"] == "unidades" && p["b"] == "monto") || (p["a"] == "monto" && p["b"] == "unidades")), "{r}");
-        assert_eq!(col("unidades")["vacios"], 8, "las que venían vacías y completó la limpieza");
+        assert_eq!(col("unidades")["vacios"], 8, "las que venían vacías");
         assert!(o["avisos"].as_array().is_some());
 
         // El número principal cierra con la planilla, se lo mire por mes, por día o por categoría.

@@ -22,7 +22,7 @@
         "tipo": "float32",
         "valores": [
           1.5,
-          2.25,
+          null,
           2.25,
           3.0
         ]
@@ -33,7 +33,7 @@
         "valores": [
           "Ana",
           "Beto",
-          "Ana",
+          null,
           "Dani"
         ]
       },
@@ -71,9 +71,9 @@
         "nombre": "vacios",
         "tipo": "float32",
         "valores": [
-          3.5,
+          null,
           3.0,
-          3.5,
+          null,
           4.0
         ]
       },
@@ -115,8 +115,8 @@
     "profile": {
       "n_rows": 4,
       "n_cols": 10,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "quality_score": 65,
+      "quality_label": "Media",
       "numeric_columns": [
         "entero",
         "decimal",
@@ -133,26 +133,22 @@
       ],
       "suggested_targets": [
         "Unnamed: 7",
-        "decimal",
         "entero",
         "entero.1",
+        "decimal",
         "vacios"
       ]
     },
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'decimal': 1 nulos imputados con la mediana (2.25).",
-        "Columna 'texto': 1 nulos imputados con la moda ('Ana').",
-        "Columna 'vacios': 2 nulos imputados con la mediana (3.5).",
+        "Columna 'decimal': 1 celdas vacías quedaron vacías.",
+        "Columna 'texto': 1 celdas vacías quedaron vacías.",
+        "Columna 'vacios': 2 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 5 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "decimal": 1,
-        "texto": 1,
-        "vacios": 2
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
@@ -167,7 +163,7 @@
         "chart_id": "correlation_heatmap",
         "metadata": {
           "title": "Mapa de Correlaciones",
-          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre entero y entero.1.",
+          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre entero y vacios.",
           "source_metric": "correlacion"
         },
         "layout_directives": {
@@ -194,12 +190,12 @@
             {
               "x": "entero",
               "y": "decimal",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "entero",
               "y": "vacios",
-              "value": 0.632
+              "value": 1.0
             },
             {
               "x": "entero",
@@ -214,7 +210,7 @@
             {
               "x": "decimal",
               "y": "entero",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "decimal",
@@ -223,28 +219,18 @@
             },
             {
               "x": "decimal",
-              "y": "vacios",
-              "value": 0.5
-            },
-            {
-              "x": "decimal",
               "y": "Unnamed: 7",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "decimal",
               "y": "entero.1",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "vacios",
               "y": "entero",
-              "value": 0.632
-            },
-            {
-              "x": "vacios",
-              "y": "decimal",
-              "value": 0.5
+              "value": 1.0
             },
             {
               "x": "vacios",
@@ -254,12 +240,12 @@
             {
               "x": "vacios",
               "y": "Unnamed: 7",
-              "value": 0.632
+              "value": 1.0
             },
             {
               "x": "vacios",
               "y": "entero.1",
-              "value": 0.632
+              "value": 1.0
             },
             {
               "x": "Unnamed: 7",
@@ -269,12 +255,12 @@
             {
               "x": "Unnamed: 7",
               "y": "decimal",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "Unnamed: 7",
               "y": "vacios",
-              "value": 0.632
+              "value": 1.0
             },
             {
               "x": "Unnamed: 7",
@@ -294,12 +280,12 @@
             {
               "x": "entero.1",
               "y": "decimal",
-              "value": 0.949
+              "value": 0.982
             },
             {
               "x": "entero.1",
               "y": "vacios",
-              "value": 0.632
+              "value": 1.0
             },
             {
               "x": "entero.1",
@@ -341,12 +327,12 @@
               "Unnamed: 7": 40.0
             },
             {
-              "texto": "Ana",
+              "texto": "Beto",
               "Unnamed: 7": 20.0
             },
             {
-              "texto": "Beto",
-              "Unnamed: 7": 20.0
+              "texto": "Ana",
+              "Unnamed: 7": 10.0
             }
           ]
         }
@@ -375,7 +361,7 @@
           "source": [
             {
               "texto": "Ana",
-              "Cantidad": 2
+              "Cantidad": 1
             },
             {
               "texto": "Beto",
@@ -448,12 +434,12 @@
               "entero": 4.0
             },
             {
-              "texto": "Ana",
+              "texto": "Beto",
               "entero": 2.0
             },
             {
-              "texto": "Beto",
-              "entero": 2.0
+              "texto": "Ana",
+              "entero": 1.0
             }
           ]
         }
@@ -485,12 +471,12 @@
               "decimal": 3.0
             },
             {
-              "texto": "Beto",
-              "decimal": 2.25
+              "texto": "Ana",
+              "decimal": 1.5
             },
             {
-              "texto": "Ana",
-              "decimal": 1.875
+              "texto": "Beto",
+              "decimal": null
             }
           ]
         }
@@ -522,12 +508,12 @@
               "vacios": 4.0
             },
             {
-              "texto": "Ana",
-              "vacios": 3.5
-            },
-            {
               "texto": "Beto",
               "vacios": 3.0
+            },
+            {
+              "texto": "Ana",
+              "vacios": null
             }
           ]
         }

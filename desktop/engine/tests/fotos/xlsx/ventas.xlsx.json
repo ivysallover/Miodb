@@ -190,7 +190,7 @@
           3.0,
           4.0,
           5.0,
-          4.0,
+          null,
           7.0,
           8.0,
           9.0,
@@ -281,8 +281,8 @@
     "profile": {
       "n_rows": 40,
       "n_cols": 5,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "quality_score": 79,
+      "quality_label": "Media",
       "numeric_columns": [
         "ventas",
         "unidades"
@@ -301,13 +301,11 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'unidades': 1 nulos imputados con la mediana (4.0).",
+        "Columna 'unidades': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "unidades": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "40",
@@ -698,7 +696,7 @@
           "source": [
             {
               "sucursal": "Norte",
-              "unidades": 4.699999809265137
+              "unidades": 4.736800193786621
             },
             {
               "sucursal": "Sur",
@@ -745,7 +743,7 @@
               "categoria": "Norte",
               "box": [
                 1.0,
-                2.75,
+                2.5,
                 4.0,
                 7.0,
                 9.0
@@ -1626,7 +1624,7 @@
             "fecha": "2024-01-06 00:00:00",
             "ventas": 1248.75,
             "sucursal": "Norte",
-            "unidades": 4.0,
+            "unidades": null,
             "_is_anomaly": false,
             "_anomaly_features": [],
             "_top_anomaly_feature": null,
@@ -2122,7 +2120,7 @@
             "Segmento": "Grupo ocasional",
             "Cantidad": 13,
             "ventas": 1298.25,
-            "unidades": 3.62
+            "unidades": 3.58
           }
         ]
       }
