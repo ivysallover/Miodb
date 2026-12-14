@@ -31,4 +31,14 @@ describe('la limpieza en palabras de negocio', () => {
       'Un paso nuevo que todavía no tiene traducción.',
     ]);
   });
+
+  it('dice que los vacíos y las filas repetidas sin número de ticket quedaron como estaban', () => {
+    expect(plainCleaning([
+      "Columna 'total': 200 celdas vacías quedaron vacías.",
+      'Se conservaron 311 filas duplicadas exactas: ninguna columna identifica cada fila.',
+    ])).toEqual([
+      '«total» tiene 200 celdas vacías: las dejé así, sin inventar un valor.',
+      '311 filas son iguales a otra en todo: las dejé, porque sin número de ticket o factura pueden ser ventas iguales.',
+    ]);
+  });
 });
