@@ -273,7 +273,7 @@ impl Sheet {
             return Err("Ninguna fila cumple ese filtro.".into());
         }
         let frame = self.frame.select(&rows);
-        let report = Report { original_rows: rows.len(), duplicates_removed: 0, rows_dropped: 0, nulls_detected: Default::default(), imputed: Default::default(), filled_rows: self.report.keep_filled(&rows), ..self.report.clone() };
+        let report = Report { original_rows: rows.len(), duplicates_removed: 0, duplicates_kept: 0, rows_dropped: 0, nulls_detected: Default::default(), imputed: Default::default(), filled_rows: self.report.keep_filled(&rows), ..self.report.clone() };
         let profile = profile(&frame);
         Ok(Sheet { file: format!("{} · solo {}", self.file, label(conditions)), bytes: self.bytes, source: self.source.clone(), frame, report, profile, overview: OnceLock::new(), fields: OnceLock::new(), problems: OnceLock::new() })
     }
@@ -316,7 +316,7 @@ impl Sheet {
     }
 
     /// Qué se analiza, como `_resolve_target`: la columna pedida (sin importar mayúsculas), si no la
-    /// primera sugerida, si no la primera numérica, si no la primera.
+    /// primera sugerida, si no la primera numérica, si no la primera que no es una fecha.
     pub fn target(&self, requested: Option<&str>) -> String {
         let numeric = self.profile.of_kind(NUMERIC);
         if let Some(want) = requested.map(|t| t.trim().to_lowercase()) {
@@ -326,7 +326,8 @@ impl Sheet {
                 return c.clone();
             }
         }
-        self.profile.suggested_targets.first().or(numeric.first()).cloned().unwrap_or_else(|| self.frame.cols[0].name.clone())
+        let not_date = || self.columns().map(|c| &c.name).find(|c| self.profile.kind(c) != Some(DATE));
+        self.profile.suggested_targets.first().or(numeric.first()).or_else(not_date).unwrap_or(&self.frame.cols[0].name).clone()
     }
 
     /// Lo que se puede analizar, para elegirlo antes del primer análisis: las columnas con números (las

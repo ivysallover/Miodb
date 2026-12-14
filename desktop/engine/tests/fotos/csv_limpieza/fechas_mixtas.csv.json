@@ -78,7 +78,7 @@
   },
   "analisis": {
     "filename": "fechas_mixtas.csv",
-    "target_col": "f_dia",
+    "target_col": "f_rota",
     "profile": {
       "n_rows": 5,
       "n_cols": 6,
@@ -115,8 +115,8 @@
       {
         "chart_id": "cat_dist",
         "metadata": {
-          "title": "Distribucion de f_dia",
-          "insight_subtitle": "'2024-01-13 00:00:00' es la opcion mas comun con 1 registros.",
+          "title": "Distribucion de f_rota",
+          "insight_subtitle": "'hoy' es la opcion mas comun con 1 registros.",
           "source_metric": "Cantidad"
         },
         "layout_directives": {
@@ -130,28 +130,28 @@
         },
         "dataset": {
           "dimensions": [
-            "f_dia",
+            "f_rota",
             "Cantidad"
           ],
           "source": [
             {
-              "f_dia": "2024-01-13",
+              "f_rota": "hoy",
               "Cantidad": 1
             },
             {
-              "f_dia": "2024-02-05",
+              "f_rota": "ayer",
               "Cantidad": 1
             },
             {
-              "f_dia": "2024-04-03",
+              "f_rota": "mañana",
               "Cantidad": 1
             },
             {
-              "f_dia": "2024-02-28",
+              "f_rota": "nunca",
               "Cantidad": 1
             },
             {
-              "f_dia": "2024-12-01",
+              "f_rota": "siempre",
               "Cantidad": 1
             }
           ]

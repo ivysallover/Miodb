@@ -236,6 +236,12 @@ fn warnings(s: &Sheet, columns: &[Value]) -> Vec<String> {
     if s.report.duplicates_removed > 0 {
         out.push(format!("Había {} filas repetidas: quedaron afuera.", s.report.duplicates_removed));
     }
+    if s.report.duplicates_kept > 0 {
+        out.push(format!(
+            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: sin número de ticket o factura no hay cómo saberlo. Si están cargadas dos veces, el total da de más.",
+            s.report.duplicates_kept
+        ));
+    }
     for c in columns {
         let name = c["nombre"].as_str().unwrap_or_default();
         let empty = c["vacios"].as_u64().unwrap_or(0) as f64;

@@ -243,6 +243,8 @@ pub struct Report {
     pub dec_sep: char,
     pub dayfirst: bool,
     pub duplicates_removed: usize,
+    /// Filas iguales a otra en todo que quedaron, porque ninguna columna identifica cada fila: pueden ser ventas iguales.
+    pub duplicates_kept: usize,
     pub monetary: Vec<String>,
     pub coerced: Vec<String>,
     pub dates_parsed: Vec<String>,
@@ -559,12 +561,38 @@ pub(crate) fn first_rows(f: &Frame) -> Vec<usize> {
     (0..f.rows()).filter(|&i| seen.insert(Row { cols: &cols, i })).collect()
 }
 
+/// Nombres de columnas que identifican cada fila (un ticket, una factura, un id).
+const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "numero", "número", "pedido", "orden", "order", "invoice",
+    "transaccion", "transacción", "operacion", "operación", "folio", "remito", "boleta", "uuid"];
+
+/// Si alguna columna identifica cada fila: se llama como un ticket, una factura o un id y no se repite entre
+/// las filas distintas (`rows`).
+fn has_row_key(f: &Frame, rows: &[usize]) -> bool {
+    f.cols
+        .iter()
+        .filter(|c| c.name.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| ROW_KEYS.contains(&t)))
+        .any(|c| {
+            let col = Comparable::new(c);
+            let mut seen = FxHashSet::default();
+            rows.iter().all(|&i| seen.insert(col.key(i)))
+        })
+}
+
+/// Dos filas iguales en todo son la misma cargada dos veces solo si la planilla identifica cada fila: sin
+/// número de ticket, dos cafés iguales el mismo día son dos ventas, y borrarlos baja el total.
 fn step05_dedupe(f: &mut Frame, r: &mut Report) {
     let keep = first_rows(f);
-    r.duplicates_removed = f.rows() - keep.len();
-    if r.duplicates_removed > 0 {
+    let repeated = f.rows() - keep.len();
+    if repeated == 0 {
+        return;
+    }
+    if has_row_key(f, &keep) {
         f.keep_rows(&keep);
-        r.actions.push(format!("Se eliminaron {} filas duplicadas exactas.", r.duplicates_removed));
+        r.duplicates_removed = repeated;
+        r.actions.push(format!("Se eliminaron {repeated} filas duplicadas exactas."));
+    } else {
+        r.duplicates_kept = repeated;
+        r.actions.push(format!("Se conservaron {repeated} filas duplicadas exactas: ninguna columna identifica cada fila."));
     }
 }
 
@@ -1244,6 +1272,14 @@ fn step08_dates(f: &mut Frame, r: &mut Report) {
 /// Números que no son cantidades: coordenadas y códigos de barras. Sumarlos o correlacionarlos no dice nada.
 pub(crate) const NOT_AMOUNTS: [&str; 10] = ["lat", "lon", "lng", "latitud", "longitud", "latitude", "longitude", "ean", "ean13", "gtin"];
 
+/// Si el nombre dice que la columna es plata (un total, un monto, un precio): queda como número aunque tenga
+/// pocos valores distintos (en un café, el total solo vale 900 o 1.500).
+pub(crate) fn is_amount(name: &str) -> bool {
+    const AMOUNTS: [&str; 11] = ["total", "monto", "importe", "venta", "precio", "factur", "ingreso", "amount", "price", "sales", "revenue"];
+    let name = name.to_lowercase();
+    AMOUNTS.iter().any(|k| name.contains(k))
+}
+
 fn semantic_type(c: &Col, n_rows: usize, monetary: bool) -> &'static str {
     if monetary {
         return NUMERIC;
@@ -1270,7 +1306,7 @@ fn semantic_type(c: &Col, n_rows: usize, monetary: bool) -> &'static str {
         return CATEGORICAL; // sí/no es una categoría (arreglo también hecho en Python)
     }
     if c.is_numeric() {
-        return if n_unique <= 5 && n_rows > 30 { CATEGORICAL } else { NUMERIC };
+        return if n_unique <= 5 && n_rows > 30 && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC };
     }
     let present = c.len() - c.null_count();
     if present == 0 {

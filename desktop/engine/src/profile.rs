@@ -2,7 +2,7 @@
 //! usan los gráficos y la elección de qué analizar, distinto del de la limpieza), la calidad de la
 //! planilla y qué columnas conviene analizar.
 
-use crate::clean::{first_rows, parses_as_date, Data, Frame, Obj, CATEGORICAL, DATE, ID, NUMERIC, TEXT};
+use crate::clean::{first_rows, is_amount, parses_as_date, Data, Frame, Obj, CATEGORICAL, DATE, ID, NUMERIC, TEXT};
 use serde_json::{json, Value};
 
 pub struct ColumnProfile {
@@ -42,7 +42,7 @@ fn column_kind(f: &Frame, i: usize, n_unique: usize) -> &'static str {
         Data::Time(_) => DATE,
         Data::Bool(_) => CATEGORICAL,
         Data::Int(_) | Data::Float(_) => {
-            if n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05 { CATEGORICAL } else { NUMERIC }
+            if n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05 && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC }
         }
         Data::Obj(d) => {
             // Un texto que en su mayoría se lee como fecha (de las primeras 20 con datos).
