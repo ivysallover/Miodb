@@ -49,11 +49,7 @@ impl Origin {
     /// que mirar, así que lo guardado nunca está al día.
     pub fn stamp(&self) -> Option<(u64, u64)> {
         let Origin::Files { paths, .. } = self else { return None };
-        paths.iter().try_fold((0, 0), |(bytes, newest), path| {
-            let m = std::fs::metadata(path).ok()?;
-            let modified = m.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
-            Some((bytes + m.len(), newest.max(modified)))
-        })
+        stamp_of(paths)
     }
 
     /// Cuánto pesan los archivos (de una base, nada: no hay archivo).
@@ -72,6 +68,15 @@ impl Origin {
             Origin::Base { id, pick } => (bases::source(id), Vec::new(), None, Some(pick.clone())),
         }
     }
+}
+
+/// Tamaño y fecha de modificación de estos archivos (`Origin::stamp`); si falta alguno, `None`.
+pub fn stamp_of(paths: &[String]) -> Option<(u64, u64)> {
+    paths.iter().try_fold((0, 0), |(bytes, newest), path| {
+        let m = std::fs::metadata(path).ok()?;
+        let modified = m.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
+        Some((bytes + m.len(), newest.max(modified)))
+    })
 }
 
 #[cfg(test)]
