@@ -146,3 +146,13 @@ fn los_codigos_no_se_suman_y_las_columnas_son_las_del_archivo() {
     assert_eq!(a["kpis"]["Columnas"], 3);
     assert_eq!(a["profile"]["n_cols"], 3);
 }
+
+/// M6: con formato argentino, 1.500 en una columna de enteros es mil quinientos, no uno y medio.
+#[test]
+fn mil_quinientos_es_mil_quinientos() {
+    let cantidades = ["7", "12", "3", "1.500"];
+    let filas: String = (0..200).map(|i| format!("{:02}/03/2025;Café;{};$ {}.{:03},{:02}\n", 1 + i % 28, cantidades[i % 4], 1 + i % 90, i * 7 % 1000, i % 100)).collect();
+    let s = abrir("cantidades.csv", &format!("Fecha;Producto;Cantidad;Importe\n{filas}"));
+    let cantidad = s.frame.col("Cantidad").unwrap().numbers().unwrap();
+    assert_eq!(cantidad.iter().filter(|x| **x == 1500.0).count(), 50, "{:?}", s.report.actions);
+}

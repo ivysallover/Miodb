@@ -221,6 +221,15 @@ fn looks_int(s: &str) -> bool {
     !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
 }
 
+/// "1.500" o "12.345.678": enteros con punto de miles, que según la planilla pueden ser 1,5 o mil quinientos.
+fn dotted_int(s: &str) -> bool {
+    let t = s.trim();
+    let mut groups = t.strip_prefix(['+', '-']).unwrap_or(t).split('.');
+    let head = groups.next().unwrap_or_default();
+    let mut rest = groups.peekable();
+    (1..=3).contains(&head.len()) && head.bytes().all(|b| b.is_ascii_digit()) && rest.peek().is_some() && rest.all(|g| g.len() == 3 && g.bytes().all(|b| b.is_ascii_digit()))
+}
+
 fn parse_float(s: &str) -> Option<f64> {
     let t = s.trim();
     if t.is_empty() {
@@ -256,11 +265,15 @@ struct Scan {
     bools: bool,
     /// Algún código con ceros adelante ("00123"): es un código, no un número (pandas lo pasaría a 123).
     padded: bool,
+    /// Enteros con algún "1.500" entre ellos: queda texto y la limpieza lo lee con el formato de la planilla
+    /// (pandas lo pasaría a 1,5 aunque la planilla sea argentina).
+    dotted: bool,
+    only_ints_or_dotted: bool,
 }
 
 impl Default for Scan {
     fn default() -> Self {
-        Scan { present: false, has_na: false, looks_int: true, ints: true, floats: true, bools: true, padded: false }
+        Scan { present: false, has_na: false, looks_int: true, ints: true, floats: true, bools: true, padded: false, dotted: false, only_ints_or_dotted: true }
     }
 }
 
@@ -277,6 +290,9 @@ impl Scan {
         self.bools = self.bools && parse_bool(s).is_some();
         let t = s.trim();
         self.padded |= t.len() > 1 && t.starts_with('0') && t.bytes().all(|b| b.is_ascii_digit());
+        let dotted = dotted_int(s);
+        self.dotted |= dotted;
+        self.only_ints_or_dotted &= dotted || looks_int(s);
     }
 
     /// La columna vacía, lista para llenarse con su tipo: enteros (si no hay vacíos), decimales,
@@ -289,6 +305,7 @@ impl Scan {
             // enteros que no entran en int64: pandas los deja como texto
             Scan { looks_int: true, ints: false, .. } => Fill::Text(TextBuilder::default()),
             Scan { looks_int: true, has_na: false, .. } => Fill::Int(Vec::new()),
+            Scan { dotted: true, only_ints_or_dotted: true, .. } => Fill::Text(TextBuilder::default()),
             Scan { looks_int: true, .. } | Scan { floats: true, .. } => Fill::Float(Vec::new()),
             Scan { bools: true, .. } => Fill::Bool(Vec::new()),
             _ => Fill::Text(TextBuilder::default()),
