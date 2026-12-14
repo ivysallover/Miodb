@@ -209,7 +209,7 @@ pub fn read_sqlite(path: &Path, name: &str) -> Result<Table, String> {
     use rusqlite::types::ValueRef;
     let db = open_sqlite(path)?;
     let mut q = db.prepare(&format!("SELECT * FROM \"{}\"", name.replace('"', "\"\""))).map_err(sql_error)?;
-    let names: Vec<String> = q.column_names().into_iter().map(str::to_string).collect();
+    let names: Vec<String> = q.column_names().map(str::to_string).collect();
     let width = names.len();
     let rows = q
         .query_map([], |r| {

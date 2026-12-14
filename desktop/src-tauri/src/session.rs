@@ -29,8 +29,11 @@ pub struct Current {
 #[derive(Clone)]
 pub struct Loaded {
     pub sheet: Arc<Sheet>,
-    stamp: Option<(u64, u64)>,
+    stamp: Stamp,
 }
+
+/// Tamaño y fecha de los archivos al leerlos (`Origin::stamp`).
+type Stamp = Option<(u64, u64)>;
 
 impl Loaded {
     fn fresh(&self, origin: &Origin) -> bool {
@@ -85,7 +88,7 @@ pub type Read = Arc<(Vec<Part>, usize)>;
 /// Las planillas leídas para unir, con sus rutas y cómo estaban los archivos: revisar la unión y
 /// analizarla no las vuelve a leer.
 #[derive(Default)]
-pub struct Pending(Mutex<Option<(Vec<String>, Option<(u64, u64)>, Read)>>);
+pub struct Pending(Mutex<Option<(Vec<String>, Stamp, Read)>>);
 
 /// Las planillas leídas, de lo ya leído si son las mismas y ninguna cambió; si no, las lee (avisando el avance).
 pub fn parts_of(paths: &[String], pending: &Pending, progress: &Progress) -> Result<Read, String> {
