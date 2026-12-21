@@ -155,7 +155,7 @@ export const CtaBannerDOM: React.FC = () => {
               </h2>
 
               <p className="text-base sm:text-lg text-zinc-200 max-w-xl font-normal leading-relaxed">
-                Bajá MIO, abrí una planilla tuya y mirá qué encuentra MIO: qué se salió de lo normal, qué viene y con cuánto margen de error.
+                Bajá MIO, abrí una planilla tuya y mirá qué encuentra: qué se salió de lo normal, qué viene y con cuánto margen de error.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-5">

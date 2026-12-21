@@ -18,7 +18,7 @@ const ROWS: PainRow[] = [
   {
     tag: 'PLANILLA',
     hoy: 'Horas arreglando fechas, montos y filas repetidas. Y una venta rara te cambia todo el promedio sin que te des cuenta.',
-    mio: 'Acomoda fechas y montos, completa los vacíos y te marca las ventas que se salen de lo normal, con el motivo.',
+    mio: 'Acomoda fechas y montos y te marca las ventas que se salen de lo normal, con el motivo.',
   },
   {
     tag: 'PREDICCIÓN',

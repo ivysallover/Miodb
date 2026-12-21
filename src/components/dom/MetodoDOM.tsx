@@ -21,7 +21,7 @@ const SCENES: Scene[] = [
     num: '01',
     tag: 'LIMPIEZA',
     title: 'Abrís la planilla tal como está.',
-    text: 'MIO entiende las columnas, acomoda fechas y montos, completa los vacíos y marca las ventas que se salen de lo normal.',
+    text: 'MIO entiende las columnas, acomoda fechas y montos y marca las ventas que se salen de lo normal.',
     bullets: ['Acomoda formatos, monedas y fechas', 'Completa los datos que faltan', 'Marca lo raro y te dice por qué'],
     art: 'anomalies',
     cue: { mood: 'anomalia', line: 'Fase 1: entra la planilla cruda. Limpio, completo los vacíos y marco lo raro.' },

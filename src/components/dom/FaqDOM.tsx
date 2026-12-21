@@ -9,7 +9,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: '¿Qué pasa con mi planilla?', a: 'Se queda en tu compu: MIO la analiza ahí y no la sube a ningún lado. Para usarlo necesitás una cuenta, que es gratis. Sin cuenta podés recorrer un ejemplo completo, ya analizado.' },
   { q: '¿Cuánto cuesta?', a: 'Por ahora es gratis.' },
   { q: '¿Necesito saber de datos?', a: 'No. Abrís el Excel o el CSV como lo tenés y los resultados vienen en castellano, con el porqué de cada número.' },
-  { q: '¿Y si está desordenada?', a: 'Es lo normal. MIO acomoda fechas y montos, completa vacíos y, antes de analizar, te muestra qué encontró en cada columna.' },
+  { q: '¿Y si está desordenada?', a: 'Es lo normal. MIO acomoda fechas y montos y, antes de analizar, te muestra qué encontró en cada columna.' },
   { q: '¿Sirve para mi rubro?', a: 'Sirve para cualquier planilla con fechas y un número a seguir: ventas, turnos, gastos. Cuanta más historia tenga, mejor predice.' },
   { q: '¿Qué tan preciso es?', a: 'Depende de tus datos. En nuestra prueba con 138.116 ventas de un comercio, le escondimos 14 días y le pedimos que los prediga. Se acercó un 21 % más a lo que realmente se vendió que suponer que se repite la semana pasada. En cada análisis te mostramos el margen de error.' },
   { q: '¿Qué archivos acepta?', a: 'Excel, CSV, JSON, Parquet y bases SQLite (las de muchos sistemas de caja y de stock). También se conecta a PostgreSQL y MySQL, solo para leer. Si elegís varios archivos juntos, los une.' },

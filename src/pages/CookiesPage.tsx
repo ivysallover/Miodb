@@ -71,9 +71,9 @@ export const CookiesPage: React.FC = () => {
                 <td className="p-3.5">Gestión de sesión, token JWT y autenticación segura. Persistente. <strong>Obligatoria.</strong></td>
               </tr>
               <tr>
-                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Rendimiento & Caché</td>
+                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Análisis de la web anterior</td>
                 <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_active_analysis, mio_result_*</td>
-                <td className="p-3.5">Caché local en memoria del cliente para agilizar visualización de gráficos. Esencial.</td>
+                <td className="p-3.5">Resultados que guardó en tu navegador la versión anterior del sitio, si la usaste. Ya no se escriben ni se leen; se borran con los datos del sitio.</td>
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Preferencias UI</td>
