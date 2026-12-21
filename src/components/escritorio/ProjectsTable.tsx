@@ -16,17 +16,17 @@ export type Sort = keyof typeof SORTS;
 
 /**
  * Cuántas columnas hay a la derecha de la planilla con este ancho de ventana: "Lo analizado" aparece desde
- * `xl` y "Guardado" desde `md` (los mismos cortes que la tabla). La confirmación de quitar las ocupa todas;
+ * `xl` y "Guardado" desde `lg` (los mismos cortes que la tabla). La confirmación de quitar las ocupa todas;
  * con una de más, la tabla inventa una columna y la planilla se achica.
  */
-const MD = '(min-width: 768px)';
+const LG = '(min-width: 1024px)';
 const XL = '(min-width: 1280px)';
 const watch = (fn: () => void) => {
-  const lists = [MD, XL].map((q) => window.matchMedia(q));
+  const lists = [LG, XL].map((q) => window.matchMedia(q));
   lists.forEach((l) => l.addEventListener('change', fn));
   return () => lists.forEach((l) => l.removeEventListener('change', fn));
 };
-const rightColumns = () => 3 + Number(window.matchMedia(MD).matches) + Number(window.matchMedia(XL).matches);
+const rightColumns = () => 3 + Number(window.matchMedia(LG).matches) + Number(window.matchMedia(XL).matches);
 const useRightColumns = () => useSyncExternalStore(watch, rightColumns, () => 5);
 
 /** Lo que tarda una fila quitada en irse antes de que la lista se acomode (igual que `duration-200`). */
@@ -118,13 +118,13 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
         <td className={`${cell}`}>
           <span className="flex items-center gap-2.5">
             <span className="w-7 text-right font-mono text-[14px] tabular-nums">{p.calidad}</span>
-            <span className={`hidden h-1.5 w-16 overflow-hidden rounded-full md:block ${track(isDark)}`} aria-hidden>
+            <span className={`hidden h-1.5 w-16 overflow-hidden rounded-full xl:block ${track(isDark)}`} aria-hidden>
               <span className="block h-full rounded-full bg-pal-violet" style={{ width: `${p.calidad}%`, opacity: p.calidad >= 80 ? 1 : p.calidad >= 55 ? 0.7 : 0.45 }} />
             </span>
           </span>
         </td>
         <td className={`${cell} hidden max-w-0 truncate text-[14px] font-semibold xl:table-cell`}>{p.analizado.replace(/_/g, ' ')}</td>
-        <td className={`${cell} hidden whitespace-nowrap text-[13px] md:table-cell ${muted(isDark)}`}>{ago(p.saved_at)}</td>
+        <td className={`${cell} hidden whitespace-nowrap text-[13px] lg:table-cell ${muted(isDark)}`}>{ago(p.saved_at)}</td>
         <td className={`${cell} px-2 text-right`} onClick={(e) => e.stopPropagation()}>
           <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
             {onRename && (
@@ -197,14 +197,14 @@ export const ProjectsTable: React.FC<{
   return (
     <table className="w-full table-fixed border-separate border-spacing-0">
       {/* Los números con su ancho fijo (1.000.000 entra); la planilla usa lo que sobra. "Lo analizado"
-          aparece solo cuando hay lugar (pisaba a "Guardado"); en una ventana muy angosta tampoco van
-          "Guardado" ni la barra de calidad. */}
+          y la barra de calidad aparecen solo cuando hay lugar; en la ventana más chica tampoco va
+          "Guardado", así el nombre se lee. */}
       <colgroup>
         <col />
         <col className="w-[112px]" />
-        <col className="w-[64px] md:w-[128px]" />
+        <col className="w-[76px] xl:w-[128px]" />
         <col className="hidden w-[22%] xl:table-column" />
-        <col className="hidden w-[104px] md:table-column" />
+        <col className="hidden w-[104px] lg:table-column" />
         <col className="w-[120px]" />
       </colgroup>
       <thead>
@@ -213,7 +213,7 @@ export const ProjectsTable: React.FC<{
           {head('Filas', 'filas', 'text-right')}
           {head('Calidad', 'calidad')}
           {head('Lo analizado', undefined, 'hidden text-left xl:table-cell')}
-          {head('Guardado', 'recientes', 'hidden text-left md:table-cell')}
+          {head('Guardado', 'recientes', 'hidden text-left lg:table-cell')}
           <th scope="col"><span className="sr-only">Acciones</span></th>
         </tr>
       </thead>

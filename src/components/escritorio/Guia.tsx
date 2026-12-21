@@ -21,7 +21,7 @@ const Pasos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
               type="button"
               onClick={() => setI(n)}
               aria-current={n === i ? 'step' : undefined}
-              className={`relative isolate flex w-full min-h-[56px] items-center gap-4 rounded-mio-sm px-4 text-left text-[16px] font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${n === i ? 'text-white' : isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-[#f3f3f5]'}`}
+              className={`relative isolate flex w-full min-h-[56px] items-center gap-4 rounded-mio-sm px-4 text-left text-[16px] font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${n === i ? 'text-white' : isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-[rgb(var(--pal-well))]'}`}
             >
               {n === i && <ActivePill group="paso" className="rounded-mio-sm" />}
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-mio-sm text-[13px] tabular-nums ${n === i ? 'bg-white text-pal-violet-text' : isDark ? 'bg-white/10' : 'bg-pal-soft-2 text-pal-violet-text'}`}>{n + 1}</span>

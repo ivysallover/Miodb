@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Loader2, X } from 'lucide-react';
 import { desktop } from './desktop';
-import { FOCUS, PRIMARY, muted, soft, surface } from './ui';
+import { FOCUS, PRIMARY, glass, muted, soft } from './ui';
 
 /** Lo nuevo, de las líneas que escribe `desktop/novedades.md`: las que empiezan con "- " son puntos. */
 const lines = (text: string) =>
@@ -13,7 +13,7 @@ const lines = (text: string) =>
     .map((l) => ({ item: l.startsWith('- '), text: l.replace(/^- /, '') }));
 
 /**
- * Si hay una versión nueva de la app publicada, una tarjeta abajo a la izquierda con qué trae y el botón
+ * Si hay una versión nueva de la app publicada, una tarjeta abajo, al lado del menú (sin taparlo), con qué trae y el botón
  * para instalarla (se baja, se comprueba su firma y la app se vuelve a abrir). Se mira una vez al
  * entrar; sin conexión no dice nada. "Después" la guarda hasta la próxima vez que se abra la app.
  */
@@ -38,14 +38,14 @@ export const Actualizacion: React.FC<{ isDark: boolean }> = ({ isDark }) => {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
-      className={`fixed bottom-4 left-4 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-mio p-5 shadow-[0_16px_40px_-16px_rgba(11,9,20,0.4)] ${surface(isDark)}`}
+      className={`fixed bottom-4 left-[16.25rem] z-50 w-[min(21rem,calc(100vw-17.25rem))] rounded-mio p-5 ${glass(isDark)}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className={`text-xs font-bold ${muted(isDark)}`}>Versión nueva</p>
           <h2 className="mt-0.5 text-xl font-extrabold tracking-[-0.02em]">MIO {update.version}</h2>
         </div>
-        <button type="button" onClick={() => setUpdate(null)} aria-label="Después" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+        <button type="button" onClick={() => setUpdate(null)} aria-label="Después" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}>
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>

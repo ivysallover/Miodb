@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, X } from 'lucide-react';
 import { compact, desktop, num, type Rows } from './desktop';
+import { Velo } from './Velo';
 import { FOCUS, muted, slab, soft } from './ui';
 
 /** Una celda como texto para la tabla. */
@@ -28,7 +29,7 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
 
   const group = rows?.grupos[tab];
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-pal-ink/40 p-3 sm:items-center" data-no-print onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <Velo className="items-end sm:items-center p-3" onClose={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -43,7 +44,7 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
             <h2 className="text-2xl font-extrabold tracking-[-0.03em]">De dónde sale</h2>
             <p className={`mt-1 text-sm ${muted(isDark)}`}>Las filas de tu planilla, ya limpia, según «{column}».</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -64,7 +65,7 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
                   role="tab"
                   aria-selected={i === tab}
                   onClick={() => setTab(i)}
-                  className={`rounded-mio-sm p-4 text-left transition-colors duration-200 cursor-pointer ${FOCUS} ${i === tab ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.06] hover:bg-white/[0.1]' : 'bg-[#f3f3f5] hover:bg-pal-soft-2'}`}
+                  className={`rounded-mio-sm p-4 text-left transition-colors duration-200 cursor-pointer ${FOCUS} ${i === tab ? 'mio-alza bg-pal-violet text-white' : isDark ? 'bg-white/[0.06] hover:bg-white/[0.1]' : 'bg-[rgb(var(--pal-well))] hover:bg-pal-soft-2'}`}
                 >
                   <span className="block truncate text-lg font-extrabold">{g.valor}</span>
                   <span className={`block text-sm ${i === tab ? 'text-white/80' : muted(isDark)}`}>
@@ -73,9 +74,9 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
                 </button>
               ))}
             </div>
-            <div className={`mt-3 min-h-0 flex-1 overflow-auto rounded-mio-sm ${isDark ? 'bg-white/[0.04]' : 'bg-[#f3f3f5]'}`}>
+            <div className={`mt-3 min-h-0 flex-1 overflow-auto rounded-mio-sm ${isDark ? 'bg-white/[0.04]' : 'bg-[rgb(var(--pal-well))]'}`}>
               <table className="w-full border-separate border-spacing-0 text-left text-[13px]">
-                <thead className={`sticky top-0 ${isDark ? 'bg-[#1c1735]' : 'bg-pal-soft-2'}`}>
+                <thead className={`mio-cabezal sticky top-0 z-10 ${isDark ? '[--cabezal:var(--pal-night-5)]' : '[--cabezal:var(--pal-soft-2)]'}`}>
                   <tr>
                     {rows.columnas.map((c) => (
                       <th key={c} scope="col" className={`whitespace-nowrap px-3 py-2 font-bold ${c === rows.columna || c === rows.objetivo ? 'text-pal-violet' : ''}`}>{c}</th>
@@ -102,6 +103,6 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
           </>
         )}
       </motion.div>
-    </div>
+    </Velo>
   );
 };

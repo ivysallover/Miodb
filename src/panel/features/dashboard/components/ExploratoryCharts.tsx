@@ -5,6 +5,7 @@ import { ChartSchema } from '@panel/types/analysis';
 import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { tidy } from '../../../components/charts/plainText';
 import { Block } from '../../../../components/dashboard/blocks';
+import { Velo } from '../../../../components/escritorio/Velo';
 import { FOCUS, HEADING, rail, soft, tool } from '../../../../components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
@@ -442,12 +443,12 @@ const ChartSummaryTable: React.FC<ChartSummaryTableProps> = ({ chart }) => {
       </div>
       <div className="flex-1 overflow-auto rounded-mio-sm bg-[rgb(var(--pal-well))] dark:bg-white/[0.04]">
         <table className="w-full text-xs border-collapse">
-          <thead className="sticky top-0 z-10">
+          <thead className="mio-cabezal sticky top-0 z-10 [--cabezal:var(--pal-ink)] dark:[--cabezal:0_0_0]">
             <tr>
               {table.headers.map((h, i) => (
                 <th
                   key={i}
-                  className="px-3 py-2.5 text-left text-xs font-bold bg-pal-ink text-white whitespace-nowrap dark:bg-black"
+                  className="px-3 py-2.5 text-left text-xs font-bold text-white whitespace-nowrap"
                 >
                   {tidy(h)}
                 </th>
@@ -510,10 +511,7 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
   const subtitle = tidy(chart.metadata?.insightSubtitle || (chart as any).description || '');
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-pal-ink/80 p-3 md:p-6"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
+    <Velo className="items-center p-3 md:p-6" onClose={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -554,7 +552,7 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
           </div>
         </div>
       </div>
-    </div>
+    </Velo>
   );
 };
 

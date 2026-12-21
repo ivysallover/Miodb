@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronDown, ChevronsUpDown, Download, Pencil, FileSpreadshe
 import type { ExportFormat } from './useSaving';
 import { CambiarColumna, moveFocus } from './Columnas';
 import { Renombrar } from './Renombrar';
-import { FOCUS, PAD, TITLE, action, lilac, muted, slab, slabHover, soft, surface } from './ui';
+import { FOCUS, PAD, TITLE, action, glass, lilac, muted, slabHover, soft, surface } from './ui';
 import { STAGES, num, size, type Choosing, type Opened, type Progress, type Result } from './desktop';
 
 type Format = ExportFormat | 'pdf';
@@ -84,7 +84,7 @@ const Exportar: React.FC<{ isDark: boolean; busy: boolean; exporting: ExportForm
         <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 shadow-[0_28px_60px_-24px_rgba(11,9,20,0.45)] ${slab(isDark)}`}>
+        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
           {order.map(({ id, label, hint, icon: Icon }) => (
             <button key={id} type="button" role="menuitem" data-opcion onClick={() => pick(id)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-mio-sm px-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -158,7 +158,7 @@ export const ResultHeader: React.FC<{
                   onClick={() => setRenaming(true)}
                   aria-label="Renombrar el proyecto"
                   title="Ponerle otro nombre (el archivo no cambia)"
-                  className={`mt-1 shrink-0 rounded-mio-sm p-2 opacity-40 transition-opacity duration-150 group-hover/nombre:opacity-100 focus-visible:opacity-100 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}
+                  className={`mt-1 shrink-0 rounded-mio-sm p-2 opacity-40 transition-opacity duration-150 group-hover/nombre:opacity-100 focus-visible:opacity-100 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}
                   data-no-print
                 >
                   <Pencil className="h-5 w-5" aria-hidden />

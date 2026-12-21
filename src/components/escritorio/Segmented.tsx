@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivePill } from './ActivePill';
-import { FOCUS } from './ui';
+import { FOCUS, rail } from './ui';
 
 /**
  * Elegir una opción entre pocas (tema, tamaño, movimiento…): un riel con la marca violeta que se
@@ -20,7 +20,7 @@ export function Segmented<T extends string | number>({ label, group, value, opti
   nowrap?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex ${nowrap ? 'flex-nowrap' : 'flex-wrap'} gap-1 ${bare ? 'rounded-mio-sm' : `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex ${nowrap ? 'flex-nowrap' : 'flex-wrap'} gap-1 ${bare ? 'rounded-mio-sm' : rail(isDark)}`}>
       {options.map(({ id, label: text, icon: Icon }) => (
         <button
           key={String(id)}
