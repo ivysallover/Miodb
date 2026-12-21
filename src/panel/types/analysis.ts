@@ -239,7 +239,7 @@ export interface VariationSchema {
 /** Un gráfico como lo manda el motor: `normalizeChartPayload` lo pasa a `ChartSchema` (acepta varias formas). */
 export type RawChart = Record<string, unknown>;
 
-/** El perfil como llega: el servidor lo manda en snake_case; la app de escritorio y lo guardado, en camelCase. */
+/** El perfil como llega: el servidor y la app de escritorio lo mandan en camelCase; snake_case también se acepta. */
 export interface RawProfile extends Partial<ProfileSchema> {
   n_rows?: number;
   n_cols?: number;
