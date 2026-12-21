@@ -287,9 +287,9 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                 </p>
                 <div className="space-y-3 pt-2">
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">1. Tratamiento Efímero en Memoria</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">1. Análisis en tu Computadora</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                      Los datasets importados (.xlsx, .csv) son procesados por el backend analítico únicamente en memoria volátil para ejecutar el aislamiento Isolation Forest y el torneo AutoML.
+                      La app lee y analiza tus planillas en tu computadora. No las sube a ningún servidor.
                     </p>
                   </div>
                   <div className="space-y-1">
@@ -301,7 +301,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                   <div className="space-y-1">
                     <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">3. Derechos de Acceso y Supresión (ARCO)</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
-                      El usuario tiene el derecho inalienable de solicitar la purga instantánea de cualquier archivo o registro de análisis de la plataforma en cualquier momento desde su panel de proyectos.
+                      Podés pedir el acceso, la corrección o el borrado de tus datos cuando quieras. Los análisis que compartís los das de baja desde la app.
                     </p>
                   </div>
                 </div>
@@ -349,7 +349,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                     Centro de innovación y analítica de datos aplicada a la industria productiva, agroexportadora y tecnológica nacional.
                   </p>
                   <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-                    Coordenadas: 32°57′00″S 60°39′00″O • Servidores federados con encriptación TLS 1.3
+                    Coordenadas: 32°57′00″S 60°39′00″O
                   </div>
                 </div>
               </div>

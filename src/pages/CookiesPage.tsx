@@ -80,11 +80,6 @@ export const CookiesPage: React.FC = () => {
                 <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_consent_settings, mio_sound_enabled</td>
                 <td className="p-3.5">Recuerda tus ajustes de tema (claro/oscuro), sonido analógico y consentimientos. Duración: 1 año.</td>
               </tr>
-              <tr>
-                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Telemetría de Sistema</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">system_logs</td>
-                <td className="p-3.5">Registro diagnóstico de errores de ejecución en FastAPI/Firestore. Efímero.</td>
-              </tr>
             </tbody>
           </table>
         </div>

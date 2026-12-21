@@ -21,9 +21,9 @@ export const DpaPage: React.FC = () => {
   return (
     <LegalPageShell
       title="Acuerdo de Procesamiento de Datos (DPA)"
-      subtitle="Data Processing Addendum estándar para clientes corporativos (B2B) que procesan activos de información mediante el pipeline de MIO Technologies."
+      subtitle="Data Processing Addendum estándar para clientes corporativos (B2B) que usan MIO."
       category="CONTRATO B2B // RGPD ART. 28 · LEY 25.326"
-      lastUpdated="Septiembre 2026"
+      lastUpdated="Diciembre 2026"
       sections={SECTIONS}
     >
       {/* Intro B2B Card */}
@@ -34,7 +34,7 @@ export const DpaPage: React.FC = () => {
             <span>Ámbito de Aplicación Corporativo:</span>
           </div>
           <p className="text-zinc-700 dark:text-zinc-300">
-            Este Acuerdo de Procesamiento de Datos rige para clientes B2B (empresas e instituciones) que procesan datos comerciales o de terceros mediante nuestra infraestructura de cómputo en la nube.
+            Este Acuerdo de Procesamiento de Datos rige para clientes B2B (empresas e instituciones) que usan MIO. El análisis de las planillas ocurre en las computadoras del Cliente: MIO Technologies no las recibe. El acuerdo cubre los datos que sí llegan a nuestros servicios, detallados en la sección 3.
           </p>
         </div>
       </div>
@@ -61,7 +61,7 @@ export const DpaPage: React.FC = () => {
           2. Objeto
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          El presente acuerdo regula las condiciones bajo las cuales el Procesador tratará datos en nombre del Controlador, específicamente mediante el procesamiento de datasets subidos a la plataforma MIO para la realización de análisis estadísticos y tareas de AutoML.
+          El presente acuerdo regula las condiciones bajo las cuales el Procesador tratará datos en nombre del Controlador, específicamente para dar acceso a la app de escritorio y alojar los análisis que el Cliente decide compartir.
         </p>
       </section>
 
@@ -74,7 +74,7 @@ export const DpaPage: React.FC = () => {
           3. Datos tratados
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          Los datos objeto del tratamiento corresponden a archivos en formato CSV, XLSX, JSON y/u otros formatos estructurados que contienen datos operativos, comerciales o analíticos de los negocios del Cliente.
+          Los datos tratados son los de las cuentas de los usuarios (correo electrónico y aceptación de términos) y los resultados de los análisis que el Cliente comparte: totales, gráficos y nombres de categorías, y las filas de ejemplo solo si el Cliente lo elige. También los análisis que haya guardado en la versión web anterior. Las planillas del Cliente no se transfieren.
         </p>
       </section>
 
@@ -101,12 +101,12 @@ export const DpaPage: React.FC = () => {
         </h2>
         <ol className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 list-decimal list-inside">
           <li><strong>Procesar los datos únicamente siguiendo las instrucciones documentadas</strong> del Controlador.</li>
-          <li><strong>Garantizar la confidencialidad</strong> de todo el personal involucrado en la operación del pipeline.</li>
-          <li><strong>Implementar medidas de seguridad técnicas</strong> de vanguardia (TLS 1.3, aislamiento en memoria RAM).</li>
-          <li><strong>Garantía de No Entrenamiento (Zero-Training AI Guarantee):</strong> MIO garantiza formalmente que ningún dato, dataset o consulta será empleado para entrenar modelos fundacionales de IA públicos o de terceros.</li>
-          <li><strong>Arquitectura de Cero Almacenamiento en Disco (Zero-Disk Architecture):</strong> Todo procesamiento se efectúa en memoria volátil efímera sin persistencia en discos físicos del servidor.</li>
+          <li><strong>Garantizar la confidencialidad</strong> de todo el personal con acceso a esos datos.</li>
+          <li><strong>Implementar medidas de seguridad técnicas</strong> (cifrado en tránsito y en reposo, y reglas de acceso por cuenta).</li>
+          <li><strong>No Entrenamiento:</strong> ningún dato del Cliente se usa para entrenar modelos de inteligencia artificial, propios o de terceros.</li>
+          <li><strong>Análisis local:</strong> las planillas se procesan en la computadora del Cliente, sin subirlas a servidores de MIO.</li>
           <li><strong>Asistir al Controlador</strong> técnica y operativamente para dar respuesta a solicitudes de Derechos ARCO.</li>
-          <li><strong>Eliminar de manera irrevocable</strong> todos los datos tras finalizar el análisis o contrato.</li>
+          <li><strong>Eliminar de manera irrevocable</strong> todos los datos al finalizar el contrato o cuando el Controlador lo pida.</li>
         </ol>
       </section>
 
@@ -130,19 +130,11 @@ export const DpaPage: React.FC = () => {
             <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06] text-zinc-600 dark:text-zinc-300">
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Google Cloud / Firebase</td>
-                <td className="p-3.5">Autenticación, bases de datos y seguridad de almacenamiento (global).</td>
+                <td className="p-3.5">Ingreso de usuarios y alojamiento de los análisis compartidos (global).</td>
               </tr>
               <tr>
-                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Google LLC (Gemini API)</td>
-                <td className="p-3.5">Generación narrativa (sólo metadatos estadísticos agregados, jamás filas crudas).</td>
-              </tr>
-              <tr>
-                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Render Services Inc.</td>
-                <td className="p-3.5">Servidores y despliegue del pipeline analítico backend (EE.UU.).</td>
-              </tr>
-              <tr>
-                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Vercel Inc.</td>
-                <td className="p-3.5">Distribución y red de entrega de contenidos (CDN) del frontend (EE.UU.).</td>
+                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Cloudflare Inc.</td>
+                <td className="p-3.5">Alojamiento del sitio y descarga de la app (global).</td>
               </tr>
             </tbody>
           </table>

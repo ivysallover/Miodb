@@ -45,7 +45,7 @@ export const AvisoLegalPage: React.FC = () => {
           1. Titularidad del sitio web
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          El presente sitio web y los motores de AutoML en la nube son operados por <strong>MIO Technologies</strong>, con domicilio legal en la República Argentina.
+          El presente sitio web y la app de escritorio MIO son operados por <strong>MIO Technologies</strong>, con domicilio legal en la República Argentina.
         </p>
       </section>
 
