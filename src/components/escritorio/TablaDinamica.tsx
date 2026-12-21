@@ -169,16 +169,16 @@ export const TablaDinamica: React.FC<{
               </span>
             </div>
             <div className="mt-4 max-h-[70vh] overflow-auto">
-              <table className="w-full border-separate border-spacing-0 text-sm">
-                <thead>
+              <table className={`w-full border-separate border-spacing-0 text-sm ${isDark ? '[--cabezal:var(--pal-surface-dark)]' : '[--cabezal:255_255_255]'}`}>
+                <thead className="mio-cabezal">
                   <tr>
-                    <th scope="col" className={`sticky left-0 top-0 z-20 px-3 py-2 text-left font-bold ${head}`}>{req.filas}</th>
+                    <th scope="col" className="sticky left-0 top-0 z-20 px-3 py-2 text-left font-bold">{req.filas}</th>
                     {table.etiquetas_columnas.map((c, k) => (
-                      <th key={c} scope="col" aria-sort={ariaSort(k)} className={`sticky top-0 z-10 p-0 font-bold ${head}`}>
+                      <th key={c} scope="col" aria-sort={ariaSort(k)} className="sticky top-0 z-10 p-0 font-bold">
                         <button type="button" onClick={() => toggle(k)} className="ml-auto flex items-center gap-1 whitespace-nowrap px-3 py-2 cursor-pointer">{arrow(k)}{c}</button>
                       </th>
                     ))}
-                    <th scope="col" aria-sort={ariaSort(-1)} className={`sticky top-0 z-10 p-0 font-extrabold ${head}`}>
+                    <th scope="col" aria-sort={ariaSort(-1)} className="sticky top-0 z-10 p-0 font-extrabold">
                       <button type="button" onClick={() => toggle(-1)} className="ml-auto flex items-center gap-1 px-3 py-2 cursor-pointer">{arrow(-1)}Total</button>
                     </th>
                   </tr>
@@ -194,11 +194,11 @@ export const TablaDinamica: React.FC<{
                     </tr>
                   ))}
                 </tbody>
-                <tfoot>
+                <tfoot className="mio-cabezal">
                   <tr>
-                    <th scope="row" className={`sticky bottom-0 left-0 z-20 px-3 py-2 text-left font-extrabold ${head}`}>Total</th>
-                    {table.total_columnas.map((v, k) => <td key={k} className={`${line} sticky bottom-0 font-extrabold ${head}`}>{cell(v, decimals)}</td>)}
-                    <td className={`${line} sticky bottom-0 font-extrabold ${head}`}>{cell(table.total, decimals)}</td>
+                    <th scope="row" className="sticky bottom-0 left-0 z-20 px-3 py-2 text-left font-extrabold">Total</th>
+                    {table.total_columnas.map((v, k) => <td key={k} className={`${line} sticky bottom-0 font-extrabold`}>{cell(v, decimals)}</td>)}
+                    <td className={`${line} sticky bottom-0 font-extrabold`}>{cell(table.total, decimals)}</td>
                   </tr>
                 </tfoot>
               </table>

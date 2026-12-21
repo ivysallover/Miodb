@@ -50,7 +50,7 @@ export const Bases: React.FC<{ isDark: boolean; onOpen: (id: string, pick: Pick,
                 type="button"
                 onClick={() => setView({ kind: 'conexion', id: c.id })}
                 aria-current={current?.id === c.id}
-                className={`flex w-full items-center gap-3 rounded-mio-sm px-3.5 py-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${current?.id === c.id ? 'bg-pal-violet text-white' : isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[#f3f3f5]'}`}
+                className={`flex w-full items-center gap-3 rounded-mio-sm px-3.5 py-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${current?.id === c.id ? 'mio-alza bg-pal-violet text-white' : isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[rgb(var(--pal-well))]'}`}
               >
                 <Database className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="min-w-0">

@@ -7,7 +7,7 @@ import { authMessage, passwordProblem } from '@/lib/authErrors';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { GoogleMark } from '@/components/ui/GoogleMark';
 import { desktop } from './desktop';
-import { FOCUS, field, muted, slab, soft } from './ui';
+import { FOCUS, field, muted, rail, slab, soft } from './ui';
 
 type Mode = 'entrar' | 'crear';
 const MODES: Record<Mode, string> = { entrar: 'Entrar', crear: 'Crear cuenta' };
@@ -94,11 +94,11 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         </section>
 
         <section className={`flex flex-col justify-center rounded-mio p-8 sm:p-10 ${slab(isDark)}`}>
-          <div role="tablist" aria-label="Cuenta" className={`relative isolate flex gap-1 rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}>
+          <div role="tablist" aria-label="Cuenta" className={`relative isolate flex gap-1 ${rail(isDark)}`}>
             {/* Una sola marca que se desliza de lado a lado (no salta aunque cambie lo de abajo). */}
             <span
               aria-hidden
-              className="absolute inset-y-1.5 left-1.5 -z-10 w-[calc(50%-0.5rem)] rounded-mio-sm bg-pal-violet transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="absolute inset-y-1.5 left-1.5 -z-10 w-[calc(50%-0.5rem)] mio-alza rounded-mio-sm bg-pal-violet transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               style={{ transform: toCreate ? 'translateX(calc(100% + 0.25rem))' : 'none' }}
             />
             {(Object.keys(MODES) as Mode[]).map((m) => (

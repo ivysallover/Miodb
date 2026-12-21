@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { compact, num, type Choosing, type Column, type Result } from './desktop';
 import { pretty } from '@panel/components/charts/plainText';
-import { FOCUS, PAD, PRIMARY, TITLE, field, lilac, muted, slab, slabText, soft, surface } from './ui';
+import { FOCUS, PAD, PRIMARY, TITLE, field, glass, lilac, muted, slab, slabText, soft, surface } from './ui';
 
 /** Desde cuántas columnas aparece el buscador. */
 const SEARCH_FROM = 10;
@@ -128,7 +128,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
                 key={c.nombre}
                 {...option(c)}
                 className={`inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-200 cursor-pointer ${FOCUS} ${
-                  picked === c.nombre ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'
+                  picked === c.nombre ? 'mio-alza bg-pal-violet text-white' : isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[rgb(var(--pal-well))] hover:bg-pal-soft'
                 }`}
               >
                 <span className="truncate">{pretty(c.nombre)}</span>
@@ -214,7 +214,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
       </button>
 
       {open && (
-        <div className={`absolute right-0 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-mio p-2 shadow-[0_28px_60px_-24px_rgba(11,9,20,0.45)] ${slab(isDark)}`}>
+        <div className={`absolute right-0 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
           {total >= SEARCH_FROM && (
             <label className="mb-1 flex items-center gap-2 px-2">
               <Search className={`h-4 w-4 ${muted(isDark)}`} aria-hidden />
@@ -239,7 +239,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
                       onClick={() => pick(name)}
                       className={`flex min-h-[40px] w-full items-center justify-between gap-3 rounded-mio-sm px-3 text-left text-[15px] transition-colors duration-150 cursor-pointer ${FOCUS} ${
                         on ? `font-bold ${isDark ? 'text-[#bdb0ff]' : 'text-pal-violet-text'}` : ''
-                      } ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[#f3f3f5]'}`}
+                      } ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[rgb(var(--pal-well))]'}`}
                     >
                       <span className="truncate">{pretty(name)}</span>
                       {on && <Check className="h-4 w-4 shrink-0" aria-hidden />}

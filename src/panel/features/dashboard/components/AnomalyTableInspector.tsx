@@ -148,7 +148,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   // Los controles se apoyan sobre el fondo hundido de la tabla: blancos en claro, apenas más claros en oscuro.
   const off = isDark ? 'bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12] hover:text-white' : 'bg-white text-zinc-700 hover:bg-pal-soft hover:text-zinc-950';
   const stateBtn = `min-h-[40px] px-4 text-sm font-bold rounded-mio-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${FOCUS}`;
-  const chosen = 'bg-pal-violet text-white hover:bg-pal-violet-strong';
+  const chosen = 'mio-alza bg-pal-violet text-white hover:bg-pal-violet-strong';
   const line = isDark ? 'border-white/10' : 'border-zinc-950/10';
   const th = `p-3 font-bold whitespace-nowrap border-r ${line} ${isDark ? 'text-white' : 'text-zinc-950'}`;
   const sub = isDark ? 'text-pal-on-dark-2' : 'text-zinc-600';
@@ -577,7 +577,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
       {/* Contenedor de la tabla scrollable */}
       <div className="overflow-x-auto max-h-[500px]">
         <table className="w-full text-left border-collapse text-xs">
-          <thead className={`sticky top-0 z-10 select-none ${isDark ? 'bg-pal-night-3' : 'bg-pal-mute'}`}>
+          <thead className={`mio-cabezal sticky top-0 z-10 select-none ${isDark ? '[--cabezal:var(--pal-night-3)]' : '[--cabezal:var(--pal-mute)]'}`}>
             <tr>
               <th className={th}>
                 Estado

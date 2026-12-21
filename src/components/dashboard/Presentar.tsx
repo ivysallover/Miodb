@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { keepPref, readPref } from '@/utils/prefs';
 import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
+import { glass } from '@/components/escritorio/ui';
 import { PorQue } from './PorQue';
 import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pct, pickFeatured, tidy, type Competition, type Insight } from './insights';
 
@@ -302,7 +303,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <div role="radiogroup" aria-label="Largo de la presentación" className={`mr-2 hidden gap-1 rounded-mio p-1 md:flex ${isDark ? 'bg-white/[0.06]' : 'bg-zinc-950/[0.06]'}`}>
+          <div role="radiogroup" aria-label="Largo de la presentación" className={`mio-hundido mr-2 hidden gap-1 rounded-mio p-1 md:flex ${isDark ? 'bg-white/[0.06]' : 'bg-zinc-950/[0.06]'}`}>
             {LENGTHS.map((l) => (
               <button
                 key={l.id}
@@ -310,7 +311,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
                 role="radio"
                 aria-checked={length === l.id}
                 onClick={() => choose(l.id)}
-                className={`min-h-[32px] rounded-mio-sm px-3 text-[13px] font-bold transition-colors duration-150 cursor-pointer ${length === l.id ? 'bg-pal-violet text-white' : isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-white'}`}
+                className={`min-h-[32px] rounded-mio-sm px-3 text-[13px] font-bold transition-colors duration-150 cursor-pointer ${length === l.id ? 'mio-alza bg-pal-violet text-white' : isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-white'}`}
               >
                 {l.label}
               </button>
@@ -325,14 +326,14 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
           <button type="button" className={ctl} onClick={onClose}>Cerrar</button>
         </div>
         {listing && (
-          <ol className={`absolute left-4 top-full z-10 mt-1 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-mio p-1.5 sm:left-6 ${isDark ? 'bg-pal-surface-dark' : 'bg-white'}`}>
+          <ol className={`absolute left-4 top-full z-10 mt-1 max-h-[70vh] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-mio p-1.5 sm:left-6 ${glass(isDark)}`}>
             {slides.map((x, i) => (
               <li key={x.key}>
                 <button
                   type="button"
                   onClick={() => { setAt(i); setListing(false); }}
                   aria-current={i === at ? 'true' : undefined}
-                  className={`flex min-h-[40px] w-full items-center gap-3 rounded-mio-sm px-3 text-left text-sm font-bold transition-colors duration-150 cursor-pointer ${i === at ? 'bg-pal-violet text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[#f3f3f5]'}`}
+                  className={`flex min-h-[40px] w-full items-center gap-3 rounded-mio-sm px-3 text-left text-sm font-bold transition-colors duration-150 cursor-pointer ${i === at ? 'bg-pal-violet text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[rgb(var(--pal-well))]'}`}
                 >
                   <span className="w-5 shrink-0 font-mono text-xs tabular-nums opacity-70">{i + 1}</span>
                   <span className="truncate">{x.label}</span>

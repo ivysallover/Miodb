@@ -5,6 +5,7 @@ import { myShares, share, sharePath, unshare, type Expiry, type Look, type Share
 import { auth } from '@/lib/firebase';
 import { Segmented } from './Segmented';
 import { WEB, desktop } from './desktop';
+import { Velo } from './Velo';
 import { FOCUS, PRIMARY, lilac, muted, slab, soft } from './ui';
 
 const day = (d: Date | null) => (d ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '');
@@ -96,7 +97,7 @@ export const Compartir: React.FC<{
   const row = 'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
   const icon = `rounded-mio-sm p-2.5 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-white'}`;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pal-ink/40 p-3" data-no-print onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <Velo className="items-center p-3" onClose={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -108,7 +109,7 @@ export const Compartir: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-3xl font-extrabold tracking-[-0.035em]">Compartir el análisis</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -162,7 +163,7 @@ export const Compartir: React.FC<{
               {links.map((l) => {
                 const expired = !!l.vence && l.vence.getTime() < Date.now();
                 return (
-                  <li key={l.id} className={`flex items-center gap-2 rounded-mio-sm py-2 pl-4 pr-2 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}>
+                  <li key={l.id} className={`flex items-center gap-2 rounded-mio-sm py-2 pl-4 pr-2 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold">{l.nombre} · {l.columna}</p>
                       <p className={`text-[12px] ${muted(isDark)}`}>
@@ -185,6 +186,6 @@ export const Compartir: React.FC<{
           </div>
         )}
       </motion.div>
-    </div>
+    </Velo>
   );
 };

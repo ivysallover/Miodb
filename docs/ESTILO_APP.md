@@ -97,6 +97,20 @@ Los papeles de cada color (los mismos en todas las paletas):
 3. **Los controles**, hundidos en el bloque con `bg-[rgb(var(--pal-well))]` (claro) o `bg-white/[0.06–0.08]` (oscuro).
    No con el gris de la página: sobre un bloque blanco parecen un agujero.
 
+**Relieve de los controles** (clases en `globals.css`, ya puestas en las piezas de `ui.ts`):
+
+- Lo elegido **sube** un escalón de su riel: `mio-alza` (`ActivePill`, `tool` prendido).
+- Los campos y los rieles quedan apenas **hundidos**: `mio-hundido` (`field`, `rail`).
+
+**Vidrio solo en lo que flota**, nunca en un bloque apoyado en la página:
+
+- menús y avisos: `glass` de `ui.ts` (`mio-vidrio`);
+- el fondo de una ventana: `<Velo>`; la ventana en sí es sólida. Mientras está, el fondo animado se pausa;
+- el encabezado fijo de una tabla larga: `mio-cabezal` en el `thead` (o `tfoot`), con su color en `--cabezal`.
+
+Con transparencia reducida en la compu, todo eso queda sólido en Windows. En Mac todavía no: WebKit no reconoce
+`prefers-reduced-transparency`. Por eso el vidrio es casi opaco: lo de adelante se tiene que leer igual.
+
 Un bloque que se toca (`button`/`a` con `rounded-mio`) sube 2 px al pasar el mouse. Un bloque adentro de
 otro no lleva sombra (las tarjetas anidadas son siempre un error).
 
@@ -105,6 +119,8 @@ otro no lleva sombra (las tarjetas anidadas son siempre un error).
 - Corto y una vez: entradas de 200–350 ms con `--ease-out`; al apretar, `active:scale-[0.97]`.
 - Todo se apaga con movimiento reducido (el de la compu y el de Ajustes, `.mio-quieto`) y se pausa con la
   ventana sin foco (`data-quieta`).
+- Parallax solo en la landing y en la espera (`Profundidad.tsx`, en Analizando): el bot entre dos planos de celdas
+  que se corren con el mouse, 22 px como mucho.
 - Sin botones magnéticos, sin cursor propio.
 
 ## 6. Palabras

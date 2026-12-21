@@ -5,6 +5,7 @@ import { CampoLogo } from './CampoLogo';
 import { Segmented } from './Segmented';
 import type { PrintKind } from './useImpresion';
 import type { Brand, Palette } from './usePreferences';
+import { Velo } from './Velo';
 import { FOCUS, PRIMARY, field, muted, slab } from './ui';
 
 /**
@@ -32,7 +33,7 @@ export const ExportarPdf: React.FC<{
 
   const row = 'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6';
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-pal-ink/40 p-3" data-no-print onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <Velo className="items-center p-3" onClose={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -44,7 +45,7 @@ export const ExportarPdf: React.FC<{
       >
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-3xl font-extrabold tracking-[-0.035em]">Exportar en PDF</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[#f3f3f5]'}`}>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}>
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
@@ -76,6 +77,6 @@ export const ExportarPdf: React.FC<{
         </button>
         <p className={`mt-3 text-center text-[13px] ${muted(isDark)}`}>Se abre el diálogo de impresión: elegí "Guardar como PDF".</p>
       </motion.div>
-    </div>
+    </Velo>
   );
 };

@@ -7,6 +7,8 @@
  *   los rieles, la grande (`rounded-mio`). Un riel lleva `p-1.5`: su esquina es la de adentro más el margen.
  * - Tres planos: la página, el bloque (con su sombra larga y difusa, en `globals.css`) y los controles
  *   hundidos en él con su propio tono (`bg-[rgb(var(--pal-well))]`, no el gris de la página: si no, parecen un agujero).
+ * - Lo elegido sube del riel (`mio-alza`); campos y rieles van hundidos (`mio-hundido`). Vidrio solo en lo que
+ *   flota: menús y avisos (`glass`), el fondo de una ventana (`Velo`) y el encabezado fijo de una tabla (`mio-cabezal`).
  * - Tres alturas: 40 px dentro de un riel o una barra (`tool`, `Segmented`), 44 px un botón suelto
  *   (`soft`, `DANGER`, `field`) y 52 px el principal (`PRIMARY`, `action`): un riel mide lo mismo que él.
  * - Tres rellenos de bloque: `PAD.compact`, `PAD.normal` y `PAD.big`; dos tamaños de título: `TITLE` y `HEADING`.
@@ -23,7 +25,7 @@ export const action = (isDark: boolean, on = false) =>
   }`;
 
 /** El fondo de un riel (un grupo de opciones o botones de 40 px): con `rounded-mio p-1.5`. */
-export const rail = (isDark: boolean) => `rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`;
+export const rail = (isDark: boolean) => `mio-hundido rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`;
 
 /** Los rellenos de un bloque: compacto (listas, barras), normal (casi todo) y destacado (la portada de una pantalla). */
 export const PAD = { compact: 'p-5 sm:p-7', normal: 'p-6 sm:p-8', big: 'p-8 sm:p-12' } as const;
@@ -45,12 +47,12 @@ export const soft = (isDark: boolean) =>
 /** Un botón de una barra de herramientas: la misma altura que las opciones de `Segmented` (40 px), para que todo quede en línea. */
 export const tool = (isDark: boolean, on = false) =>
   `inline-flex min-h-[40px] items-center gap-2 rounded-mio-sm px-4 text-sm font-bold transition-colors duration-150 active:scale-[0.97] cursor-pointer disabled:opacity-50 disabled:cursor-default ${FOCUS} ${
-    on ? 'bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[rgb(var(--pal-well))]'
+    on ? 'mio-alza bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[rgb(var(--pal-well))]'
   }`;
 
 /** Un campo de selección o de texto. */
 export const field = (isDark: boolean) =>
-  `min-h-[44px] rounded-mio-sm px-3 text-base font-medium disabled:opacity-60 ${FOCUS} ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[rgb(var(--pal-well))] text-zinc-950 placeholder:text-zinc-500'}`;
+  `mio-hundido min-h-[44px] rounded-mio-sm px-3 text-base font-medium disabled:opacity-60 ${FOCUS} ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[rgb(var(--pal-well))] text-zinc-950 placeholder:text-zinc-500'}`;
 
 /**
  * El bloque principal de cada pantalla (menú, inicio, guía, análisis): en modo oscuro, obsidiana apenas
@@ -61,6 +63,9 @@ export const slab = (isDark: boolean) => (isDark ? 'bg-pal-night-4 text-white' :
 export const slabText = (isDark: boolean) => (isDark ? 'text-pal-on-dark-2' : 'text-zinc-600');
 export const slabHover = (isDark: boolean) => (isDark ? 'hover:bg-white/[0.07] hover:text-white' : 'hover:bg-[rgb(var(--pal-well))] hover:text-zinc-950');
 export const track = (isDark: boolean) => (isDark ? 'bg-white/10' : 'bg-zinc-950/10');
+
+/** Lo que flota encima de la pantalla (menús, avisos): vidrio, con su sombra (`globals.css`). Nunca un bloque apoyado. */
+export const glass = (isDark: boolean) => `mio-vidrio ${isDark ? 'text-white' : 'text-zinc-950'}`;
 
 /** El bloque de superficie (blanco o casi negro) y el texto secundario sobre él. */
 export const surface = (isDark: boolean) => (isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950');
