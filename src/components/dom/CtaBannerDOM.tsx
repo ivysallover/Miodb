@@ -15,7 +15,6 @@ const PaisajeCanvas = lazy(() =>
 );
 
 const go = (path: string) => () => {
-  try { localStorage.removeItem('mio_active_analysis'); } catch {}
   window.history.pushState({}, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
 };
@@ -156,16 +155,16 @@ export const CtaBannerDOM: React.FC = () => {
               </h2>
 
               <p className="text-base sm:text-lg text-zinc-200 max-w-xl font-normal leading-relaxed">
-                Entrá con una cuenta gratis, subí una planilla tuya y mirá qué encuentra MIO: qué se salió de lo normal, qué viene y con cuánto margen de error.
+                Bajá MIO, abrí una planilla tuya y mirá qué encuentra MIO: qué se salió de lo normal, qué viene y con cuánto margen de error.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-5">
-                <BubbleArrowButton size="lg" variant="primary" onClick={go('/dashboard?new=1')}>
-                  Probar con mi planilla
+                <BubbleArrowButton size="lg" variant="primary" onClick={go('/descargar')}>
+                  Descargar MIO
                 </BubbleArrowButton>
                 <button
                   type="button"
-                  onClick={go('/dashboard?new=1&sample=1')}
+                  onClick={go('/ejemplo')}
                   className="min-h-[44px] text-sm font-medium text-zinc-200 hover:text-white underline underline-offset-4 decoration-1 cursor-pointer"
                 >
                   o mirá un ejemplo ya analizado
@@ -182,9 +181,9 @@ export const CtaBannerDOM: React.FC = () => {
               </span>
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#bdf559]" aria-hidden="true" />
-                Se procesa en memoria, sin guardar tu archivo
+                Se analiza en tu compu, sin subir tu archivo
               </span>
-              <span>Sin instalar nada</span>
+              <span>Para Windows y Mac</span>
             </div>
           </div>
         </Reveal>

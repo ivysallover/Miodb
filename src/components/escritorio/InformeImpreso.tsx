@@ -66,7 +66,7 @@ const Grafico: React.FC<{ kicker: string; title: string; chart: Chart; insight: 
  * hacer; después, la predicción y los gráficos que más tienen para decir; al final, una muestra de los
  * valores raros y lo que hizo la limpieza. No vuelca tablas largas: el resto queda en MIO.
  *
- * Se arma recién al imprimir (`useImpresion` en la app de escritorio, `DashboardPage` en la web), en claro y
+ * Se arma recién al imprimir (`useImpresion`), en claro y
  * afuera de la pantalla, con el ancho de la hoja, así los gráficos se dibujan para el papel; con
  * `print-informe` en <html> (`globals.css`) se imprime él solo.
  */

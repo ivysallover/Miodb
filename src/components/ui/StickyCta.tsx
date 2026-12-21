@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 /**
- * A quiet "Probar con mi planilla" pill that appears once the visitor has seen the example
+ * A quiet "Descargar MIO" pill that appears once the visitor has seen the example
  * (the moment of highest intent) and leaves before the closing CTA, so it never doubles up.
  */
 export const StickyCta: React.FC = () => {
@@ -33,8 +33,7 @@ export const StickyCta: React.FC = () => {
   }, []);
 
   const go = () => {
-    try { localStorage.removeItem('mio_active_analysis'); } catch {}
-    window.history.pushState({}, '', '/dashboard?new=1');
+    window.history.pushState({}, '', '/descargar');
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
@@ -48,7 +47,7 @@ export const StickyCta: React.FC = () => {
         show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
       }`}
     >
-      Probar con mi planilla
+      Descargar MIO
       <span aria-hidden>→</span>
     </button>
   );

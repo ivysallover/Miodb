@@ -13,7 +13,7 @@ export type Motion = 'sistema' | 'reducido';
 /** Qué muestra la app al abrirse. */
 export type OnOpen = 'inicio' | 'ultimo';
 
-const KEYS = { zoom: 'mio_escritorio_zoom', motion: 'mio_escritorio_movimiento', onOpen: 'mio_escritorio_al_abrir', fondo: 'mio_escritorio_fondo', empresa: 'mio_escritorio_empresa', logo: 'mio_escritorio_logo', paleta: 'mio_escritorio_paleta', sobria: 'mio_escritorio_sobria' };
+export const KEYS = { zoom: 'mio_escritorio_zoom', motion: 'mio_escritorio_movimiento', onOpen: 'mio_escritorio_al_abrir', fondo: 'mio_escritorio_fondo', empresa: 'mio_escritorio_empresa', logo: 'mio_escritorio_logo', paleta: 'mio_escritorio_paleta', sobria: 'mio_escritorio_sobria' };
 
 /** Los colores de toda la app: los de MIO o los sobrios, para mostrar en una reunión (cuál sobria: `Sobria`). */
 export type Palette = 'marca' | 'sobria';

@@ -3,6 +3,7 @@ import { ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
 import { useMioStore } from '@/utils/useMioStore';
 import { useSmoothScroll } from '@/app/providers/SmoothScrollProvider';
 import { DitherArt, type DitherVariant } from '@/components/ui/DitherArt';
+import { resumenPorQue, usePorQue } from '@/hooks/usePorQue';
 import { emitGuide, type GuideCue } from '@/lib/guide';
 
 interface Scene {
@@ -19,7 +20,7 @@ const SCENES: Scene[] = [
   {
     num: '01',
     tag: 'LIMPIEZA',
-    title: 'Subís la planilla tal como está.',
+    title: 'Abrís la planilla tal como está.',
     text: 'MIO entiende las columnas, acomoda fechas y montos, completa los vacíos y marca las ventas que se salen de lo normal.',
     bullets: ['Acomoda formatos, monedas y fechas', 'Completa los datos que faltan', 'Marca lo raro y te dice por qué'],
     art: 'anomalies',
@@ -37,15 +38,14 @@ const SCENES: Scene[] = [
   {
     num: '03',
     tag: 'DECISIÓN',
-    title: 'Te explica el porqué y te deja probar.',
-    text: 'Ves qué factores pesaron en cada número y simulás cambios antes de decidir. También le preguntás a tu planilla en castellano.',
-    bullets: ['Qué factor pesó más en cada resultado', 'Simulador de "¿y si cambio el precio?"', 'Preguntas en castellano'],
+    title: 'Te explica el porqué.',
+    text: 'Ves qué factores pesaron en cada número, comparás dos sucursales o dos productos y llegás a las filas de donde sale.',
+    bullets: ['Qué factor pesó más en cada resultado', 'Dos sucursales, frente a frente', 'Informe en PDF listo para compartir'],
     art: 'shap',
-    cue: { mood: 'celebrando', line: 'Fase 3: te explico por qué dio ese número y probás escenarios.' },
+    cue: { mood: 'celebrando', line: 'Fase 3: te explico por qué dio ese número y de qué filas sale.' },
   },
 ];
 
-const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-AR');
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
@@ -63,7 +63,8 @@ export const MetodoDOM: React.FC = () => {
   const stRef = useRef<ScrollTrigger | null>(null);
   const artRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [active, setActive] = useState(0);
-  const [price, setPrice] = useState(10); // % change in price
+  const v = usePorQue();
+  const why = v && resumenPorQue(v, 2);
   const [wide, setWide] = useState(() =>
     typeof window !== 'undefined' &&
     window.matchMedia('(min-width: 1024px)').matches &&
@@ -130,11 +131,6 @@ export const MetodoDOM: React.FC = () => {
     if (lenis) lenis.scrollTo(y, { duration: 1 });
     else window.scrollTo({ top: y, behavior: 'smooth' });
   }, [lenis]);
-
-  // Demo simulator (price elasticity -0.65, same assumption the old card used).
-  const m = 1 + price / 100;
-  const revenue = 104800 * m * (1 + (m - 1) * -0.65);
-  const margin = 24.2 + (m - 1) * 18;
 
   const panel = [
     { block: 'bg-[#7647eb] text-white', sub: 'text-white/80', chip: 'bg-white/15 text-white', num: 'text-[#bdf559]', tag: 'text-white/70', art: 'bg-[#0b0914]', tone: 'dark' as const },
@@ -209,32 +205,21 @@ export const MetodoDOM: React.FC = () => {
                       <DitherArt variant={sc.art} seed={i + 11} pixelSize={4} bleed={i === 1 ? 'none' : 'right'} tone={panel[i].tone} />
                     </div>
 
-                    {i === 2 && (
+                    {i === 2 && why && (
                       <div className="absolute inset-x-3 bottom-3 rounded-mio bg-[#0b0914] p-4 text-white sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22rem]">
-                        <label htmlFor="price" className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider">
-                          <span>¿Y si subo el precio?</span>
-                          <span className="text-[#bdf559]">+{price} %</span>
-                        </label>
-                        <input
-                          id="price"
-                          type="range"
-                          min={0}
-                          max={30}
-                          value={price}
-                          onChange={(e) => setPrice(Number(e.target.value))}
-                          className="mt-3 w-full"
-                        />
+                        <p className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider">
+                          <span>¿Por qué {why.subio ? 'subió' : 'bajó'} {why.despues}?</span>
+                          <span className="text-[#bdf559]">{why.cambio} %</span>
+                        </p>
                         <div className="mt-3 grid grid-cols-2 gap-3 font-mono">
-                          <div>
-                            <div className="text-[11px] uppercase text-white/55">Ventas del mes</div>
-                            <div className="text-xl font-bold tabular-nums">{fmt(revenue)}</div>
-                          </div>
-                          <div>
-                            <div className="text-[11px] uppercase text-white/55">Margen</div>
-                            <div className="text-xl font-bold tabular-nums">{margin.toFixed(1).replace('.', ',')} %</div>
-                          </div>
+                          {why.grupos[0]?.filas.map((f) => (
+                            <div key={f.valor}>
+                              <div className="text-[11px] uppercase text-white/55">{f.valor}</div>
+                              <div className="text-base font-bold tabular-nums sm:text-lg">{f.diferencia}</div>
+                            </div>
+                          ))}
                         </div>
-                        <p className="mt-2 font-mono text-[11px] text-white/55">Ejemplo con datos de demostración. Es una estimación, no una garantía.</p>
+                        <p className="mt-2 font-mono text-[11px] text-white/55">Ventas de muestra, analizadas con MIO. Contra {why.antes}.</p>
                       </div>
                     )}
                   </div>

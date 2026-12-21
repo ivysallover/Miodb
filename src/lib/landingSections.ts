@@ -2,7 +2,7 @@
  * Single source of truth for the landing's narrative structure.
  *
  * Story in five acts after the hero:
- *   02 El problema  ->  03 El método  ->  04 La prueba  ->  05 El equipo  ->  06 Probar
+ *   02 El problema  ->  03 El método  ->  04 La prueba  ->  05 El equipo  ->  06 Descargar
  * Every consumer (progress rail, floating guide, section plates) reads from here,
  * so the order, numbering and copy of the story live in one place.
  */
@@ -81,10 +81,10 @@ export const LANDING_SECTIONS: readonly LandingSection[] = [
   {
     id: 'cta',
     index: '09',
-    label: 'Probar',
+    label: 'Descargar',
     guide: {
       mood: 'celebrando',
-      line: 'Subí una planilla de prueba y mirá el diagnóstico completo.',
+      line: 'Bajame y abrí una planilla tuya, o mirá el ejemplo completo.',
     },
   },
 ] as const;

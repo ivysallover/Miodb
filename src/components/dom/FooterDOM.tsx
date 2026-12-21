@@ -72,7 +72,7 @@ export const FooterDOM: React.FC = () => {
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-mio-sm bg-white/[0.05] border border-white/10 text-zinc-200 font-mono text-xs">
               <ShieldCheck className="w-4 h-4 text-[#bdf559]" />
-              <span>Tus datos no se guardan</span>
+              <span>Tu planilla no sale de tu compu</span>
             </div>
 
             <p className="text-xs text-zinc-400 font-normal leading-relaxed max-w-xs pt-1">
@@ -97,6 +97,7 @@ export const FooterDOM: React.FC = () => {
               <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-300">Nosotros</h3>
               <ul className="space-y-2.5 text-sm text-zinc-300 font-normal">
                 <li><button onClick={() => handleNavClick('#quienes-somos')} className="hover:text-white transition-colors cursor-pointer text-left min-h-[32px]">El equipo</button></li>
+                <li><button onClick={() => { playMioDevSound('select'); window.history.pushState({}, '', '/contacto'); window.dispatchEvent(new PopStateEvent('popstate')); }} className="hover:text-white transition-colors cursor-pointer text-left min-h-[32px]">Contacto</button></li>
               </ul>
             </div>
 
@@ -235,13 +236,12 @@ export const FooterDOM: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              try { localStorage.removeItem('mio_active_analysis'); } catch {}
-              window.history.pushState({}, '', '/dashboard?new=1');
+              window.history.pushState({}, '', '/descargar');
               window.dispatchEvent(new PopStateEvent('popstate'));
             }}
             className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#0b0914] px-7 text-base font-semibold text-white transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer"
           >
-            Probar con mi planilla
+            Descargar MIO
             <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
           </button>
         </div>

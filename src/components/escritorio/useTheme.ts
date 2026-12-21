@@ -7,7 +7,7 @@ import { inDesktop } from './desktop';
 /** El tema elegido en la app de escritorio: como el sistema, claro u oscuro (se guarda). */
 export type ThemeMode = 'sistema' | 'claro' | 'oscuro';
 
-const THEME_KEY = 'mio_escritorio_tema';
+export const THEME_KEY = 'mio_escritorio_tema';
 const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)');
 /** El tema que corresponde a lo elegido. */
 const resolve = (mode: ThemeMode) => (mode === 'sistema' ? (systemDark().matches ? 'dark' : 'light') : mode === 'oscuro' ? 'dark' : 'light');

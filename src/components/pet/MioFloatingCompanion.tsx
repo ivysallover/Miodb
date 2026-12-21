@@ -216,7 +216,7 @@ export const MioFloatingCompanion: React.FC = () => {
   const navigateToDashboard = (e: React.MouseEvent) => {
     e.stopPropagation();
     playMioDevSound('shockwave');
-    try { localStorage.removeItem('mio_active_analysis'); } catch {} window.location.href = '/dashboard?new=1';
+    window.location.href = '/descargar';
   };
 
   const currentDialogue = MOOD_DIALOGUES[mood];
