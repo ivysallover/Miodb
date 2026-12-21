@@ -63,6 +63,10 @@ fn entiende_mercado_litoral() {
     let at: HashMap<(String, String), usize> = (0..n).map(|i| ((text("ticket_id", i), text("linea", i)), i)).collect();
     let row = |ticket: &str, line: &str| at[&(ticket.to_string(), line.to_string())];
 
+    // Las líneas cargadas dos veces se sacan: el ticket con su línea dice cuál es cada una.
+    assert_eq!(s.report.duplicates_kept, 0);
+    assert!(s.report.duplicates_removed > 0);
+
     // Coma decimal y moneda: cada valor con su formato, en la misma columna.
     let close = |a: f64, b: f64, what: &str| assert!((a - b).abs() < 0.01, "{what}: {a} y {b}");
     let mut raw = csv::Reader::from_path(dir.join("ventas_detalle_2023.csv")).unwrap();
@@ -88,7 +92,8 @@ fn entiende_mercado_litoral() {
     }
     assert_eq!(seen_money, 200);
     // El IVA con coma y el costo no se multiplican por 100.
-    let iva: HashSet<String> = (0..n).step_by(97).map(|i| text("iva_pct", i)).collect();
+    // El de un producto sin código o fuera del catálogo no se puede saber, y queda vacío.
+    let iva: HashSet<String> = (0..n).step_by(97).map(|i| text("iva_pct", i)).filter(|v| v != "null").collect();
     assert!(iva.iter().all(|v| v == "21" || v == "10.5"), "{iva:?}");
 
     // Las fechas: se leen todas las que existen, y las de 2027 dejan de arruinar la serie.
@@ -104,9 +109,12 @@ fn entiende_mercado_litoral() {
     assert!(distinct("medio_pago") <= 8);
     assert!(distinct("tienda_id") <= 42);
     // Códigos: `sku-000123` y `SKU000123` pasan a `SKU-000123`; quedan aparte solo los que no están en el catálogo.
-    let clean_sku = (0..n).step_by(7).filter(|&i| text("sku", i).starts_with("SKU-")).count() as f64 / (n / 7) as f64;
+    // (los vacíos dicen "Sin dato").
+    let skus: Vec<String> = (0..n).step_by(7).map(|i| text("sku", i)).filter(|v| v != mio_engine::clean::NO_DATA).collect();
+    let clean_sku = skus.iter().filter(|v| v.starts_with("SKU-")).count() as f64 / skus.len() as f64;
     assert!(clean_sku > 0.998, "{clean_sku}");
-    assert_eq!(distinct("acepta_marketing"), 2);
+    let marketing: HashSet<String> = (0..n).step_by(11).map(|i| text("acepta_marketing", i)).filter(|v| v != mio_engine::clean::NO_DATA).collect();
+    assert_eq!(marketing.len(), 2, "{marketing:?}");
     assert!((0..n).step_by(11).all(|i| !text("apellido", i).contains('Ã')), "sin acentos rotos");
     assert!(!s.profile.of_kind("numérica").iter().any(|c| ["lat", "lon", "ean13"].contains(&c.as_str())), "ni coordenadas ni códigos como cantidades");
 

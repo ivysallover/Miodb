@@ -563,18 +563,38 @@ pub(crate) fn first_rows(f: &Frame) -> Vec<usize> {
 const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "numero", "número", "pedido", "orden", "order", "invoice",
     "transaccion", "transacción", "operacion", "operación", "folio", "remito", "boleta", "uuid"];
 
-/// Si alguna columna identifica cada fila: se llama como un ticket, una factura o un id, no es un monto con
-/// centavos (el ticket promedio) y no se repite entre las filas distintas (`rows`).
+/// Los que nombran una venta: con el número de línea, identifican cada fila de un detalle.
+const SALE_KEYS: [&str; 13] = ["ticket", "factura", "comprobante", "pedido", "orden", "order", "invoice", "transaccion", "transacción", "operacion",
+    "operación", "remito", "boleta"];
+const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
+/// Una clave identifica cada fila si es distinta en al menos esta parte de las filas distintas: un ticket mal
+/// tipeado no quita que los demás digan cuál es cada venta.
+const KEY_UNIQUE: f64 = 0.99;
+
+/// Si algo identifica cada fila: una columna que se llama como un ticket, una factura o un id (y no es un monto con
+/// centavos, como el ticket promedio) o, en un detalle, el ticket con su número de línea. Se mira en las filas
+/// distintas (`rows`).
 fn has_row_key(f: &Frame, rows: &[usize]) -> bool {
     let cents = |c: &Col| matches!(&c.data, Data::Float(v) if v.iter().any(|x| x.is_finite() && x.fract() != 0.0));
-    f.cols
-        .iter()
-        .filter(|c| c.name.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| ROW_KEYS.contains(&t)) && !cents(c))
-        .any(|c| {
-            let col = Comparable::new(c);
-            let mut seen = FxHashSet::default();
-            rows.iter().all(|&i| seen.insert(col.key(i)))
-        })
+    let named = |keys: &'static [&'static str]| f.cols.iter().filter(move |c| name_words(&c.name).iter().any(|w| keys.contains(&w.as_str())) && !cents(c));
+    // «línea» puede ser también una línea de productos: vale si son números.
+    let numbered = |c: &&Col| match &c.data {
+        Data::Int(_) | Data::Float(_) => true,
+        Data::Obj(d) => d.values().iter().all(|o| match o {
+            Obj::Str(s) => s.trim().bytes().all(|b| b.is_ascii_digit()),
+            _ => true,
+        }),
+        _ => false,
+    };
+    let lines: Vec<Comparable> = named(&LINE_KEYS).filter(numbered).map(Comparable::new).collect();
+    let enough = |distinct: usize| distinct as f64 >= KEY_UNIQUE * rows.len() as f64;
+    named(&ROW_KEYS).any(|c| {
+        let col = Comparable::new(c);
+        enough(rows.iter().map(|&i| col.key(i)).collect::<FxHashSet<_>>().len())
+    }) || named(&SALE_KEYS).any(|c| {
+        let col = Comparable::new(c);
+        lines.iter().any(|l| enough(rows.iter().map(|&i| (col.key(i), l.key(i))).collect::<FxHashSet<_>>().len()))
+    })
 }
 
 /// Dos filas iguales en todo son la misma cargada dos veces solo si la planilla identifica cada fila: sin

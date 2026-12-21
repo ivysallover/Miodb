@@ -285,3 +285,17 @@ fn una_sucursal_agrupa_y_las_personas_se_cuentan() {
     let avisos = s.overview()["avisos"].to_string();
     assert!(avisos.contains("«nro_cliente» parece un código: no se suma"), "{avisos}");
 }
+
+/// En un detalle con varias líneas por ticket, el ticket con su línea identifica cada fila: lo cargado dos veces
+/// no se suma. Sin el número de línea no se sabe (dos cafés en el mismo ticket), y queda con aviso.
+#[test]
+fn las_lineas_de_un_ticket_cargadas_dos_veces_no_se_suman() {
+    let monto = |i: usize| 100 + i * 37 % 900;
+    let total: usize = (0..300).map(monto).sum();
+    let otra_vez: usize = (0..60).map(monto).sum();
+    let n = |i: usize| if i < 300 { i } else { i - 300 };
+    let s = abrir("detalle.csv", &tabla("fecha;ticket_id;linea;producto;total", 360, |i| { let i = n(i); format!("{};T{};{};P{};{}", dia(i / 3), i / 3, 1 + i % 3, i % 3, monto(i)) }));
+    assert_eq!((s.report.duplicates_removed, s.total("total")), (60, Some(total as f64)));
+    let s = abrir("sin_linea.csv", &tabla("fecha;ticket_id;producto;total", 360, |i| { let i = n(i); format!("{};T{};P{};{}", dia(i / 3), i / 3, i % 3, monto(i)) }));
+    assert_eq!((s.report.duplicates_kept, s.total("total")), (60, Some((total + otra_vez) as f64)));
+}
