@@ -63,9 +63,11 @@ fn entiende_mercado_litoral() {
     let at: HashMap<(String, String), usize> = (0..n).map(|i| ((text("ticket_id", i), text("linea", i)), i)).collect();
     let row = |ticket: &str, line: &str| at[&(ticket.to_string(), line.to_string())];
 
-    // Las líneas cargadas dos veces se sacan: el ticket con su línea dice cuál es cada una.
-    assert_eq!(s.report.duplicates_kept, 0);
+    // Las líneas cargadas dos veces se sacan: el ticket con su línea dice cuál es cada una. Quedan solo las que
+    // tienen el ticket o la línea vacíos.
+    eprintln!("repetidas: {} afuera, {} quedan", s.report.duplicates_removed, s.report.duplicates_kept);
     assert!(s.report.duplicates_removed > 0);
+    assert!(s.report.duplicates_kept * 100 <= s.report.duplicates_removed, "quedan demasiadas repetidas");
 
     // Coma decimal y moneda: cada valor con su formato, en la misma columna.
     let close = |a: f64, b: f64, what: &str| assert!((a - b).abs() < 0.01, "{what}: {a} y {b}");
@@ -93,6 +95,13 @@ fn entiende_mercado_litoral() {
     assert_eq!(seen_money, 200);
     // El IVA con coma y el costo no se multiplican por 100.
     // El de un producto sin código o fuera del catálogo no se puede saber, y queda vacío.
+    // Que sean pocos: si la mayoría quedara vacía, lo que sigue no probaría nada.
+    let few_empty = |name: &str| {
+        let empty = (0..n).filter(|&i| ["null", mio_engine::clean::NO_DATA].contains(&text(name, i).as_str())).count() as f64 / n as f64;
+        eprintln!("{name}: {:.2} % sin dato", empty * 100.0);
+        assert!(empty <= 0.05, "{name}: {:.1} % sin dato", empty * 100.0);
+    };
+    ["iva_pct", "sku", "acepta_marketing"].into_iter().for_each(few_empty);
     let iva: HashSet<String> = (0..n).step_by(97).map(|i| text("iva_pct", i)).filter(|v| v != "null").collect();
     assert!(iva.iter().all(|v| v == "21" || v == "10.5"), "{iva:?}");
 

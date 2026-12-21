@@ -36,9 +36,11 @@ describe('la limpieza en palabras de negocio', () => {
     expect(plainCleaning([
       "Columna 'total': 200 celdas vacías quedaron vacías.",
       'Se conservaron 311 filas duplicadas exactas: ninguna columna identifica cada fila.',
+      'Se conservaron 24 filas duplicadas exactas: su número está vacío o se repite en ventas distintas.',
     ])).toEqual([
       '«total» tiene 200 celdas vacías: las dejé así, sin inventar un valor.',
       '311 filas son iguales a otra en todo: las dejé, porque ninguna columna identifica cada fila y pueden ser ventas iguales.',
+      '24 filas son iguales a otra en todo: las dejé, porque su número está vacío o se repite en ventas distintas y pueden ser ventas iguales.',
     ]);
   });
 

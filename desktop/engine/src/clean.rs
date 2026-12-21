@@ -571,10 +571,11 @@ const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
 /// tipeado no quita que los demás digan cuál es cada venta.
 const KEY_UNIQUE: f64 = 0.99;
 
-/// Si algo identifica cada fila: una columna que se llama como un ticket, una factura o un id (y no es un monto con
-/// centavos, como el ticket promedio) o, en un detalle, el ticket con su número de línea. Se mira en las filas
-/// distintas (`rows`).
-fn has_row_key(f: &Frame, rows: &[usize]) -> bool {
+/// Las filas que dicen cuál venta son, o `None` si la planilla no trae una clave: una columna que se llama como un
+/// ticket, una factura o un id (y no es un monto con centavos, como el ticket promedio) o, en un detalle, el ticket
+/// con su número de línea. La clave se elige mirando las filas distintas (`rows`), pero vale fila por fila: vacía, o
+/// compartida por filas distintas (el cliente 0 del mostrador), no dice cuál es.
+fn identified_rows(f: &Frame, rows: &[usize]) -> Option<Vec<bool>> {
     let cents = |c: &Col| matches!(&c.data, Data::Float(v) if v.iter().any(|x| x.is_finite() && x.fract() != 0.0));
     let named = |keys: &'static [&'static str]| f.cols.iter().filter(move |c| name_words(&c.name).iter().any(|w| keys.contains(&w.as_str())) && !cents(c));
     // «línea» puede ser también una línea de productos: vale si son números.
@@ -586,32 +587,50 @@ fn has_row_key(f: &Frame, rows: &[usize]) -> bool {
         }),
         _ => false,
     };
-    let lines: Vec<Comparable> = named(&LINE_KEYS).filter(numbered).map(Comparable::new).collect();
-    let enough = |distinct: usize| distinct as f64 >= KEY_UNIQUE * rows.len() as f64;
-    named(&ROW_KEYS).any(|c| {
-        let col = Comparable::new(c);
-        enough(rows.iter().map(|&i| col.key(i)).collect::<FxHashSet<_>>().len())
-    }) || named(&SALE_KEYS).any(|c| {
-        let col = Comparable::new(c);
-        lines.iter().any(|l| enough(rows.iter().map(|&i| (col.key(i), l.key(i))).collect::<FxHashSet<_>>().len()))
-    })
+    let singles = named(&ROW_KEYS).map(|c| vec![c]);
+    let lines: Vec<&Col> = named(&LINE_KEYS).filter(numbered).collect();
+    let pairs = named(&SALE_KEYS).flat_map(|c| lines.iter().map(move |&l| vec![c, l]));
+    let mut identified: Option<Vec<bool>> = None;
+    for key in singles.chain(pairs) {
+        let cols: Vec<Comparable> = key.iter().map(|&c| Comparable::new(c)).collect();
+        let mut times: FxHashMap<Row, usize> = FxHashMap::default();
+        for &i in rows {
+            *times.entry(Row { cols: &cols, i }).or_default() += 1;
+        }
+        if (times.len() as f64) < KEY_UNIQUE * rows.len() as f64 {
+            continue;
+        }
+        let known = identified.get_or_insert_with(|| vec![false; f.rows()]);
+        for (i, known) in known.iter_mut().enumerate() {
+            *known |= !key.iter().any(|c| c.is_null(i)) && times[&Row { cols: &cols, i }] == 1;
+        }
+    }
+    identified
 }
 
-/// Dos filas iguales en todo son la misma cargada dos veces solo si la planilla identifica cada fila: sin
-/// número de ticket, dos cafés iguales el mismo día son dos ventas, y borrarlos baja el total.
+/// Dos filas iguales en todo son la misma cargada dos veces solo si la fila dice cuál venta es: sin número de
+/// ticket, dos cafés iguales el mismo día son dos ventas, y borrarlos baja el total.
 fn step05_dedupe(f: &mut Frame, r: &mut Report) {
-    let keep = first_rows(f);
-    let repeated = f.rows() - keep.len();
+    let first = first_rows(f);
+    let repeated = f.rows() - first.len();
     if repeated == 0 {
         return;
     }
-    if has_row_key(f, &keep) {
+    let identified = identified_rows(f, &first);
+    let why = if identified.is_some() { "su número está vacío o se repite en ventas distintas" } else { "ninguna columna identifica cada fila" };
+    if let Some(identified) = identified {
+        let mut is_first = vec![false; f.rows()];
+        first.iter().for_each(|&i| is_first[i] = true);
+        let keep: Vec<usize> = (0..f.rows()).filter(|&i| is_first[i] || !identified[i]).collect();
+        r.duplicates_removed = f.rows() - keep.len();
         f.keep_rows(&keep);
-        r.duplicates_removed = repeated;
-        r.actions.push(format!("Se eliminaron {repeated} filas duplicadas exactas."));
-    } else {
-        r.duplicates_kept = repeated;
-        r.actions.push(format!("Se conservaron {repeated} filas duplicadas exactas: ninguna columna identifica cada fila."));
+    }
+    r.duplicates_kept = repeated - r.duplicates_removed;
+    if r.duplicates_removed > 0 {
+        r.actions.push(format!("Se eliminaron {} filas duplicadas exactas.", r.duplicates_removed));
+    }
+    if r.duplicates_kept > 0 {
+        r.actions.push(format!("Se conservaron {} filas duplicadas exactas: {why}.", r.duplicates_kept));
     }
 }
 

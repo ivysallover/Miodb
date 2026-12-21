@@ -299,3 +299,37 @@ fn las_lineas_de_un_ticket_cargadas_dos_veces_no_se_suman() {
     let s = abrir("sin_linea.csv", &tabla("fecha;ticket_id;producto;total", 360, |i| { let i = n(i); format!("{};T{};P{};{}", dia(i / 3), i / 3, i % 3, monto(i)) }));
     assert_eq!((s.report.duplicates_kept, s.total("total")), (60, Some((total + otra_vez) as f64)));
 }
+
+/// Una planilla con clave puede traer ventas sin ella (las del mostrador): dos iguales siguen siendo dos ventas.
+/// Se quita solo la repetida que dice cuál es.
+#[test]
+fn las_ventas_sin_numero_no_se_borran_aunque_las_demas_lo_tengan() {
+    // 1.000 ventas con su número y después 8 ventas distintas del mostrador, cada una cargada 3 veces.
+    let mostrador = |head: &str, clave: &dyn Fn(usize) -> String, sin: &str| {
+        let ventas = tabla(head, 1000, |i| format!("{};{};P{};{}", dia(i / 4), clave(i), i % 7, 100 + i * 37 % 900));
+        ventas + &(0..24).map(|i| format!("{};{sin};P{};{}\n", dia(i / 3), i / 3, 500 + i / 3)).collect::<String>()
+    };
+    let ticket = |i: usize| format!("T{i}");
+    let casos = [
+        ("ticket_vacio.csv", mostrador("fecha;ticket;producto;total", &ticket, "")),
+        ("cliente_0.csv", mostrador("fecha;cliente_id;producto;total", &|i| (i + 1).to_string(), "0")),
+        ("ticket_y_linea.csv", mostrador("fecha;ticket;linea;producto;total", &|i| format!("T{};{}", i / 2, 1 + i % 2), ";1")),
+    ];
+    for (name, text) in casos {
+        let s = abrir(name, &text);
+        assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1024, 0, 16), "{name}");
+    }
+
+    // Un solo café sin ticket, repetido 5 veces: que esté en una sola fila distinta no lo identifica.
+    let con_ticket = tabla("fecha;ticket;producto;total", 1000, |i| format!("{};T{i};P{};{}", dia(i / 4), i % 7, 100 + i * 37 % 900));
+    let cafe = format!("{};;Café;900\n", dia(3)).repeat(5);
+    // Y en la misma planilla, 10 tickets cargados dos veces y uno mal tipeado (el 500 en dos ventas distintas).
+    let otra_vez: String = con_ticket.lines().skip(1).take(10).map(|l| format!("{l}\n")).collect();
+    let mal = format!("{};T500;P1;777\n", dia(9));
+    let s = abrir("cafe.csv", &format!("{con_ticket}{cafe}"));
+    assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1005, 0, 4));
+    let s = abrir("mal_tipeado.csv", &format!("{con_ticket}{otra_vez}{mal}"));
+    assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1001, 10, 0));
+    let s = abrir("todo_junto.csv", &format!("{con_ticket}{otra_vez}{mal}{cafe}"));
+    assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1006, 10, 4));
+}

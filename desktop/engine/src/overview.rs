@@ -245,7 +245,7 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     }
     if s.report.duplicates_kept > 0 {
         out.push(format!(
-            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: ninguna columna identifica cada fila. Si están cargadas dos veces, el total da de más.",
+            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: nada en esas filas dice cuál es cada una. Si están cargadas dos veces, el total da de más.",
             s.report.duplicates_kept
         ));
     }
