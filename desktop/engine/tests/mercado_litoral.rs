@@ -96,12 +96,19 @@ fn entiende_mercado_litoral() {
     // El IVA con coma y el costo no se multiplican por 100.
     // El de un producto sin código o fuera del catálogo no se puede saber, y queda vacío.
     // Que sean pocos: si la mayoría quedara vacía, lo que sigue no probaría nada.
-    let few_empty = |name: &str| {
-        let empty = (0..n).filter(|&i| ["null", mio_engine::clean::NO_DATA].contains(&text(name, i).as_str())).count() as f64 / n as f64;
-        eprintln!("{name}: {:.2} % sin dato", empty * 100.0);
+    let no_data = |name: &str, i: usize| ["null", mio_engine::clean::NO_DATA].contains(&text(name, i).as_str());
+    let few_empty = |name: &str, rows: &[usize]| {
+        let empty = rows.iter().filter(|&&i| no_data(name, i)).count() as f64 / rows.len() as f64;
+        eprintln!("{name}: {:.2} % sin dato en {} filas", empty * 100.0, rows.len());
         assert!(empty <= 0.05, "{name}: {:.1} % sin dato", empty * 100.0);
     };
-    ["iva_pct", "sku", "acepta_marketing"].into_iter().for_each(few_empty);
+    let all: Vec<usize> = (0..n).collect();
+    few_empty("iva_pct", &all);
+    few_empty("sku", &all);
+    // Si acepta marketing lo dice la ficha del cliente, y casi la mitad de las ventas no tiene cliente cargado.
+    let with_client: Vec<usize> = all.iter().copied().filter(|&i| !no_data("cliente_id", i)).collect();
+    assert!(with_client.len() * 2 > n, "{} de {n} ventas con cliente", with_client.len());
+    few_empty("acepta_marketing", &with_client);
     let iva: HashSet<String> = (0..n).step_by(97).map(|i| text("iva_pct", i)).filter(|v| v != "null").collect();
     assert!(iva.iter().all(|v| v == "21" || v == "10.5"), "{iva:?}");
 
