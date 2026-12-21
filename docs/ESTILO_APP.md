@@ -108,7 +108,8 @@ Los papeles de cada color (los mismos en todas las paletas):
 - el fondo de una ventana: `<Velo>`; la ventana en sí es sólida. Mientras está, el fondo animado se pausa;
 - el encabezado fijo de una tabla larga: `mio-cabezal` en el `thead` (o `tfoot`), con su color en `--cabezal`.
 
-Con transparencia reducida en la compu, todo eso queda sólido.
+Con transparencia reducida en la compu, todo eso queda sólido en Windows. En Mac todavía no: WebKit no reconoce
+`prefers-reduced-transparency`. Por eso el vidrio es casi opaco: lo de adelante se tiene que leer igual.
 
 Un bloque que se toca (`button`/`a` con `rounded-mio`) sube 2 px al pasar el mouse. Un bloque adentro de
 otro no lleva sombra (las tarjetas anidadas son siempre un error).

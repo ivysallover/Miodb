@@ -658,7 +658,8 @@ html.dark .mio-hundido {
 /*
  * Vidrio, solo en lo que flota: menús y avisos (`mio-vidrio`), el fondo de una ventana (`mio-velo`, con
  * `Velo.tsx`) y el encabezado fijo de una tabla larga (`mio-cabezal`; su color, en `--cabezal`). Un bloque
- * apoyado en la página es siempre sólido. Sin transparencias (lo pide la compu), todo sólido.
+ * apoyado en la página es siempre sólido. Sin transparencias (lo pide la compu), todo sólido; en Mac
+ * todavía no, porque WebKit no reconoce esa preferencia.
  */
 .mio-vidrio {
   background-color: rgb(255 255 255 / 0.84);
