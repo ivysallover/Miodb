@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { LegalConsentModal } from '@/components/ui/LegalConsentModal';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
 import { Cookie, Settings, ShieldCheck } from 'lucide-react';
 
@@ -12,12 +13,14 @@ const SECTIONS: LegalSectionItem[] = [
 ];
 
 export const CookiesPage: React.FC = () => {
+  const [ajustes, setAjustes] = useState(false);
   return (
+    <>
     <LegalPageShell
       title="Política de Cookies y Almacenamiento Local"
       subtitle="Explicación detallada del uso de cookies esenciales, almacenamiento en navegador (IndexedDB / localStorage) y nuestra estricta política anti-rastreo."
       category="TRANSPARENCIA TECNOLÓGICA // MIO ENGINE"
-      lastUpdated="Septiembre 2026"
+      lastUpdated="Diciembre 2026"
       sections={SECTIONS}
     >
       {/* Anti-Tracking Commitment Banner */}
@@ -42,7 +45,7 @@ export const CookiesPage: React.FC = () => {
           1. Qué son las cookies y tecnologías similares
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          En MIO Technologies utilizamos cookies técnicas mínimas, pero priorizamos mecanismos de almacenamiento local en el navegador más modernos, seguros y eficientes como <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">localStorage</code>, <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">sessionStorage</code> e <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">IndexedDB</code>. Estas tecnologías permiten mantener tu sesión activa, recordar tus configuraciones visuales (como el tema claro/oscuro) y cachear temporalmente los resultados de AutoML para evitar cómputo redundante.
+          En MIO Technologies utilizamos cookies técnicas mínimas, pero priorizamos mecanismos de almacenamiento local en el navegador más modernos, seguros y eficientes como <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">localStorage</code> y <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">sessionStorage</code>. Estas tecnologías permiten mantener tu sesión activa, recordar tus configuraciones visuales (como el tema claro/oscuro) y las preferencias que cambiás en el ejemplo. <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-white/10">IndexedDB</code> lo usa Firebase para la sesión.
         </p>
       </section>
 
@@ -77,8 +80,8 @@ export const CookiesPage: React.FC = () => {
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Preferencias UI</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_consent_settings, mio_sound_enabled</td>
-                <td className="p-3.5">Recuerda tus ajustes de tema (claro/oscuro), sonido analógico y consentimientos. Duración: 1 año.</td>
+                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_theme, mio_consent_settings, mio_escritorio_*, mio_presentar_largo</td>
+                <td className="p-3.5">Recuerda el tema (claro/oscuro), tu elección de cookies y los ajustes que cambiás en el ejemplo. Quedan hasta que borrás los datos del sitio.</td>
               </tr>
             </tbody>
           </table>
@@ -131,7 +134,7 @@ export const CookiesPage: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent('mio:open-cookie-preferences'))}
+          onClick={() => setAjustes(true)}
           className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] shadow-md cursor-pointer"
         >
           <Settings className="w-4 h-4 text-[#bdf559]" />
@@ -155,6 +158,8 @@ export const CookiesPage: React.FC = () => {
         </p>
       </section>
     </LegalPageShell>
+    <LegalConsentModal isOpen={ajustes} initialTab="cookies" onClose={() => setAjustes(false)} />
+    </>
   );
 };
 

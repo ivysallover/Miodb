@@ -25,7 +25,6 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
 
   // Cookie settings state (exact MIO schema)
   const [preferencesCookies, setPreferencesCookies] = useState(true);
-  const [analyticsCookies, setAnalyticsCookies] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
@@ -39,7 +38,6 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
         if (raw) {
           const parsed = JSON.parse(raw);
           setPreferencesCookies(parsed.preferences ?? true);
-          setAnalyticsCookies(parsed.analytics ?? false);
         }
       } catch (e) {
         console.warn('Error reading cookie preferences', e);
@@ -49,12 +47,11 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
 
   if (!isOpen) return null;
 
-  const saveCookieSettings = (prefs: boolean, analytics: boolean) => {
+  const saveCookieSettings = (prefs: boolean) => {
     playMioDevSound('select');
     const consent = {
       essential: true,
       preferences: prefs,
-      analytics: analytics,
       timestamp: new Date().toISOString(),
     };
     try {
@@ -229,31 +226,13 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                       className="w-5 h-5 rounded text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
                     />
                   </div>
-
-                  {/* Analítica */}
-                  <div className={`p-4 rounded-mio border flex items-center justify-between ${
-                    isDark ? 'bg-white/[0.02] border-white/[0.08]' : 'bg-zinc-50 border-zinc-200'
-                  }`}>
-                    <div>
-                      <span className="font-bold text-sm">Telemetría de Rendimiento del Motor</span>
-                      <p className={`text-xs mt-1 max-w-lg ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
-                        Métricas anónimas de tiempo de cómputo y consumo de memoria RAM del navegador para optimizar los shaders y el pipeline predictivo.
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={analyticsCookies}
-                      onChange={(e) => setAnalyticsCookies(e.target.checked)}
-                      className="w-5 h-5 rounded text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
-                    />
-                  </div>
                 </div>
 
                 {/* Cookie Actions */}
                 <div className="pt-4 flex flex-wrap items-center justify-end gap-3 border-t border-black/[0.06] dark:border-white/[0.08]">
                   <button
                     type="button"
-                    onClick={() => saveCookieSettings(false, false)}
+                    onClick={() => saveCookieSettings(false)}
                     className={`px-4 py-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                       isDark ? 'border-white/10 hover:bg-white/[0.06]' : 'border-zinc-300 hover:bg-zinc-100'
                     }`}
@@ -262,14 +241,14 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => saveCookieSettings(true, true)}
+                    onClick={() => saveCookieSettings(true)}
                     className="px-4 py-2 rounded-full bg-[#bdf559] hover:bg-[#a6e63a] text-zinc-950 font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-sm"
                   >
                     Aceptar Todas
                   </button>
                   <button
                     type="button"
-                    onClick={() => saveCookieSettings(preferencesCookies, analyticsCookies)}
+                    onClick={() => saveCookieSettings(preferencesCookies)}
                     className="px-5 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-md"
                   >
                     {saveSuccess ? '✓ Guardado' : 'Guardar Preferencias'}
@@ -313,7 +292,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
               <div className="space-y-4">
                 <h4 className="font-bold text-base">Términos y Condiciones del Motor MIO</h4>
                 <p className={isDark ? 'text-zinc-400' : 'text-zinc-600'}>
-                  Al interactuar con la plataforma y utilizar el motor AutoML MIO-OS, aceptas los siguientes términos operativos:
+                  Al interactuar con la plataforma y utilizar MIO, aceptas los siguientes términos operativos:
                 </p>
                 <div className="space-y-3 pt-2">
                   <div className="space-y-1">

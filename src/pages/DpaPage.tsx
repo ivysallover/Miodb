@@ -74,7 +74,7 @@ export const DpaPage: React.FC = () => {
           3. Datos tratados
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          Los datos tratados son los de las cuentas de los usuarios (correo electrónico y aceptación de términos) y los resultados de los análisis que el Cliente comparte: totales, gráficos y nombres de categorías, y las filas de ejemplo solo si el Cliente lo elige. También los análisis que haya guardado en la versión web anterior. Las planillas del Cliente no se transfieren.
+          Los datos tratados son los de las cuentas de los usuarios (correo electrónico y aceptación de términos) y los resultados de los análisis que el Cliente comparte: el nombre del archivo o del proyecto, totales, gráficos, nombres de categorías (que pueden ser clientes o productos) y la fecha y el monto de operaciones sueltas que aparecen en los gráficos. Si el Cliente elige «Con filas», también hasta 300 filas. También los análisis que haya guardado en la versión web anterior. Las planillas enteras del Cliente no se transfieren.
         </p>
       </section>
 
@@ -135,6 +135,10 @@ export const DpaPage: React.FC = () => {
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Cloudflare Inc.</td>
                 <td className="p-3.5">Alojamiento del sitio y descarga de la app (global).</td>
+              </tr>
+              <tr>
+                <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">GitHub Inc.</td>
+                <td className="p-3.5">Actualizaciones de la app, si Cloudflare no responde (EE.UU.).</td>
               </tr>
             </tbody>
           </table>

@@ -73,7 +73,7 @@ export const PrivacidadPage: React.FC = () => {
         <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
           <li className="flex items-start gap-2">
             <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
-            <span>Tu cuenta: correo electrónico, credenciales de ingreso (con Firebase Auth) y la versión de los términos que aceptaste, con su fecha.</span>
+            <span>Tu cuenta: correo electrónico, credenciales de ingreso (con Firebase Auth), tu nombre y foto si entrás con Google, y la versión de los términos que aceptaste, con su fecha.</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
@@ -85,7 +85,7 @@ export const PrivacidadPage: React.FC = () => {
           </li>
           <li className="flex items-start gap-2">
             <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
-            <span>Los análisis que decidís compartir desde la app: el resultado (totales, gráficos y nombres de categorías; las filas de ejemplo, solo si lo elegís). Nunca la planilla.</span>
+            <span>Los análisis que decidís compartir desde la app: el nombre del archivo o del proyecto y el resultado, con totales, gráficos, nombres de categorías (que pueden ser clientes o productos) y la fecha y el monto de operaciones sueltas que aparecen en los gráficos. Si elegís «Con filas», también hasta 300 filas. Nunca la planilla entera.</span>
           </li>
         </ul>
       </section>
@@ -188,6 +188,11 @@ export const PrivacidadPage: React.FC = () => {
                 <td className="p-3.5 font-medium text-zinc-950 dark:text-white">Cloudflare Inc.</td>
                 <td className="p-3.5">Alojamiento del sitio y descarga de la app</td>
                 <td className="p-3.5">Red global de distribución, con cifrado TLS.</td>
+              </tr>
+              <tr>
+                <td className="p-3.5 font-medium text-zinc-950 dark:text-white">GitHub Inc.</td>
+                <td className="p-3.5">Actualizaciones de la app, si Cloudflare no responde</td>
+                <td className="p-3.5">Solo recibe el pedido de la versión nueva, con cifrado TLS.</td>
               </tr>
             </tbody>
           </table>
@@ -313,7 +318,6 @@ export const PrivacidadPage: React.FC = () => {
           <li><strong>Planillas:</strong> No las recibimos ni las guardamos.</li>
           <li><strong>Análisis compartidos:</strong> Hasta que los das de baja. Si les pusiste vencimiento, dejan de abrirse en esa fecha.</li>
           <li><strong>Análisis guardados en la versión web anterior:</strong> Siguen en tu cuenta hasta que nos pidas borrarlos.</li>
-          <li><strong>Logs de telemetría:</strong> Sometidos a rotación periódica cada 30 días.</li>
         </ul>
       </section>
 

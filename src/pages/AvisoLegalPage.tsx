@@ -20,7 +20,7 @@ export const AvisoLegalPage: React.FC = () => {
       title="Aviso Legal e Identidad Corporativa"
       subtitle="Datos identificatorios de MIO Technologies, domicilio societario, representación legal y directivas de transparencia algorítmica."
       category="TRANSPARENCIA CORPORATIVA // MIO 2026"
-      lastUpdated="Septiembre 2026"
+      lastUpdated="Diciembre 2026"
       sections={SECTIONS}
     >
       {/* Founders & Location Double-Bezel Card */}
@@ -108,7 +108,7 @@ export const AvisoLegalPage: React.FC = () => {
           5. Objeto del sitio
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          El sitio tiene por objeto ofrecer una plataforma SaaS de análisis de datos y Automated Machine Learning (AutoML), brindando herramientas para que los usuarios puedan cargar sus datasets, tipificarlos y obtener diagnósticos probabilísticos cuantitativos.
+          El sitio presenta MIO, una app de escritorio que analiza planillas en la computadora de quien la usa. Permite ver un ejemplo, descargar la app, escribirnos y abrir los análisis que otras personas comparten.
         </p>
       </section>
 
