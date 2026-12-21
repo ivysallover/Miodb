@@ -16,12 +16,6 @@ export default defineConfig({
       'next/dynamic': path.resolve(__dirname, './src/shims/next-dynamic.tsx'),
       '@': path.resolve(__dirname, './src'),
       '@panel': path.resolve(__dirname, './src/panel'),
-      '~components': path.resolve(__dirname, './src/components'),
-      '~features': path.resolve(__dirname, './src/features'),
-      '~types': path.resolve(__dirname, './src/types'),
-      '~hooks': path.resolve(__dirname, './src/hooks'),
-      '~lib': path.resolve(__dirname, './src/lib'),
-      '~styles': path.resolve(__dirname, './src/styles'),
     },
   },
   build: {

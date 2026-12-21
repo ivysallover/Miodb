@@ -1,4 +1,4 @@
-import { ChartSchema } from '@/types/analysis';
+import { ChartSchema } from '@panel/types/analysis';
 
 export interface PaletteTheme {
   violet: string;

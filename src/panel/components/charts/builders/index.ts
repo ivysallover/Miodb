@@ -1,4 +1,4 @@
-import { ChartSchema } from '@/types/analysis';
+import { ChartSchema } from '@panel/types/analysis';
 import { ChartBuildContext } from '../types';
 import { getPalette, getSeriesColors, isSober } from '../palettes';
 import { resolveAxisType, allValuesPositive } from '../helpers';

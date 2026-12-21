@@ -5,8 +5,8 @@ import {
   SegmentationSection,
   AnomaliesSection,
   FeatureImportanceSection,
-} from '@/features/dashboard/components';
-import DatasetJoinPanel from '@/components/DatasetJoinPanel';
+} from '@panel/features/dashboard/components';
+import DatasetJoinPanel from '@panel/components/DatasetJoinPanel';
 import { CompetitionBlock } from './Competition';
 import { SectionIndex, type IndexItem } from './SectionIndex';
 import { Block } from './blocks';

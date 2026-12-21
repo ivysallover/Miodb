@@ -1,6 +1,7 @@
 import { Bytes, Timestamp, collection, doc, getDoc, getDocs, query, serverTimestamp, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { SOBRIAS, type Sobria } from '../panel/components/charts/palettes';
+import type { RawAnalysisResponse } from '../panel/types/analysis';
 
 /**
  * Compartir un análisis: la app de escritorio sube el resultado ya calculado y devuelve un enlace que se
@@ -96,13 +97,13 @@ export async function unshare(id: string): Promise<void> {
 }
 
 /** Lo compartido en un enlace, o `null` si no existe, venció o se dejó de compartir. */
-export async function openShare(id: string): Promise<{ share: Share; analisis: unknown } | null> {
+export async function openShare(id: string): Promise<{ share: Share; analisis: RawAnalysisResponse } | null> {
   const card = doc(db, 'compartidos', id);
   try {
     const [meta, data] = await Promise.all([getDoc(card), getDoc(doc(card, 'datos', 'analisis'))]);
     const gz = data.get('gz');
     if (!meta.exists() || !(gz instanceof Bytes)) return null;
-    return { share: toShare(id, meta.data()), analisis: await unpack(gz.toUint8Array()) };
+    return { share: toShare(id, meta.data()), analisis: (await unpack(gz.toUint8Array())) as RawAnalysisResponse };
   } catch (e) {
     // Vencido o borrado: las reglas no lo dejan leer.
     if ((e as { code?: string })?.code === 'permission-denied') return null;

@@ -1,8 +1,11 @@
 /**
  * src/lib/apiClient.ts
- * Cliente HTTP para comunicación con el backend FastAPI de MIO.
+ * El único cliente HTTP con el backend FastAPI de MIO (la web y el panel usan este). La respuesta del
+ * análisis llega como `RawAnalysisResponse` y se pasa a una sola forma con `normalizeAnalysisResponse` (api.ts).
  * El backend NO SE TOCA: se consumen estrictamente los endpoints existentes.
  */
+import type { EngineLogsSchema, RawAnalysisResponse, ReportExportPayload } from '@panel/types/analysis';
+import type { ProfileData } from '@panel/components/ColumnRoleSelector';
 
 export class ApiError extends Error {
   public status: number;
@@ -179,7 +182,8 @@ async function handleResponse<T>(response: Response, isBlob: boolean = false): P
         } else if (errorData.detail) {
           errorMessage = errorData.detail;
         }
-      } catch (e) {
+      } catch {
+        // Sin cuerpo legible: queda el mensaje por código.
       }
     } else {
       errorMessage = await response.text();
@@ -245,10 +249,10 @@ export const apiClient = {
   },
 
   // Helper para perfilar planilla rápidamente (ColumnRoleSelector)
-  profileFile: async (file: File): Promise<any> => {
+  profileFile: async (file: File): Promise<ProfileData> => {
     const formData = new FormData();
     formData.append('file', file);
-    return apiClient.post<any>('/profile', formData);
+    return apiClient.post<ProfileData>('/profile', formData);
   },
 
   // Helper específico para análisis de planilla
@@ -257,7 +261,7 @@ export const apiClient = {
     targetCol?: string,
     columnRoles?: Record<string, string>,
     requestId?: string
-  ): Promise<any> => {
+  ): Promise<RawAnalysisResponse> => {
     const formData = new FormData();
     formData.append('file', file);
     if (targetCol) {
@@ -266,7 +270,7 @@ export const apiClient = {
     if (columnRoles && Object.keys(columnRoles).length > 0) {
       formData.append('column_roles', JSON.stringify(columnRoles));
     }
-    return apiClient.post<any>('/analyze', formData, requestId ? { headers: { 'X-Request-Id': requestId } } : undefined);
+    return apiClient.post<RawAnalysisResponse>('/analyze', formData, requestId ? { headers: { 'X-Request-Id': requestId } } : undefined);
   },
 
   // Helper para análisis relacional multi-dataset (auto-join hasta 5 archivos)
@@ -275,7 +279,7 @@ export const apiClient = {
     targetCol?: string,
     columnRoles?: Record<string, string>,
     requestId?: string
-  ): Promise<any> => {
+  ): Promise<RawAnalysisResponse> => {
     const formData = new FormData();
     files.forEach((f) => formData.append('files', f));
     if (targetCol) {
@@ -284,7 +288,7 @@ export const apiClient = {
     if (columnRoles && Object.keys(columnRoles).length > 0) {
       formData.append('column_roles', JSON.stringify(columnRoles));
     }
-    return apiClient.post<any>('/analyze/multi', formData, requestId ? { headers: { 'X-Request-Id': requestId } } : undefined);
+    return apiClient.post<RawAnalysisResponse>('/analyze/multi', formData, requestId ? { headers: { 'X-Request-Id': requestId } } : undefined);
   },
 
   /** Where an analysis is in the engine's line: `waiting` (with its place), `running` or `none`. */
@@ -298,17 +302,12 @@ export const apiClient = {
   },
 
   // Helper para telemetría y logs de admin
-  getLogs: async (limit: number = 50): Promise<any> => {
-    return apiClient.get<any>(`/logs?limit=${limit}`);
-  },
-
-  // Exportar reporte ejecutivo a PDF
-  exportPDF: async (data: any): Promise<Blob> => {
-    return apiClient.postBlob('/export/pdf', data);
+  getLogs: async (limit: number = 50): Promise<EngineLogsSchema> => {
+    return apiClient.get<EngineLogsSchema>(`/logs?limit=${limit}`);
   },
 
   // Exportar reporte a presentación PowerPoint (PPTX)
-  exportPPTX: async (data: any): Promise<Blob> => {
+  exportPPTX: async (data: ReportExportPayload): Promise<Blob> => {
     return apiClient.postBlob('/export/pptx', data);
   },
 

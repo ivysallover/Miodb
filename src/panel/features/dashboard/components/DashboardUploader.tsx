@@ -1,5 +1,5 @@
 import React from 'react';
-import FileUploader from '@/components/FileUploader';
+import FileUploader from '@panel/components/FileUploader';
 import { Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 

@@ -7,7 +7,7 @@ import { Leyendo, Selector, numeric, useCampos } from './Selector';
 import { pretty } from '@panel/components/charts/plainText';
 import { muted, surface } from './ui';
 
-const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
+const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 const pct = (x: number) => `${num(x * 100, x !== 0 && Math.abs(x) < 0.1 ? 1 : 0)} %`;
 const amount = (x: number | null) => (x == null ? '–' : num(x, Number.isInteger(x) ? 0 : 2));

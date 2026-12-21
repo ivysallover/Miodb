@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { targetScore } from '../lib/targetScore';
-import { getHighestWeightColumn } from '@/components/ColumnRoleSelector';
+import { targetScore } from '@panel/lib/targetScore';
+import { getHighestWeightColumn } from '@panel/components/ColumnRoleSelector';
 
 // La columna a analizar: la de ventas, no la de costos, la edad o el precio unitario.
 describe('targetScore', () => {

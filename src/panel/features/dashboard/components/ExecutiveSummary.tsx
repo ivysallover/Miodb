@@ -1,6 +1,6 @@
 import React from 'react';
 import { FileText } from 'lucide-react';
-import { NarrativeSchema } from '@/types/analysis';
+import { NarrativeSchema } from '@panel/types/analysis';
 
 interface ExecutiveSummaryProps {
   narrative: NarrativeSchema | null | undefined;

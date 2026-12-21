@@ -1,4 +1,4 @@
-import { ChartSchema } from '@/types/analysis';
+import { ChartSchema } from '@panel/types/analysis';
 import { groupName } from './plainText';
 
 const loc = (n: number, max: number) => n.toLocaleString('es-AR', { maximumFractionDigits: max });

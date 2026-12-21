@@ -3,15 +3,15 @@
 import React, { useState, useMemo } from 'react';
 import { tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
-import { ChartSchema, ForecastMetricsSchema } from '@/types/analysis';
-import ChartErrorBoundary from '@/components/ChartErrorBoundary';
+import { ChartSchema, ForecastMetricsSchema } from '@panel/types/analysis';
+import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
 import { ForecastTimeRangeFilter, ForecastTimeRange } from './ForecastTimeRangeFilter';
 import { ForecastMetricsBar } from './ForecastMetricsBar';
-import { ChartLegendExplainer } from '@/components/ChartLegendExplainer';
+import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@/components/DynamicChartRenderer'), { ssr: false });
+const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface ForecastSectionProps {
   chartData?: ChartSchema;

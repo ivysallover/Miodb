@@ -13,12 +13,11 @@
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
 2. **Dashboard y motor AutoML**: 
-   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`). Se importan con el alias `@panel` o por ruta relativa.
+   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`, con `RawAnalysisResponse`: la respuesta tal como llega). Se importan con el alias `@panel` o por ruta relativa, sin archivos puente en `src/` (no hay que crear reexportaciones).
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
    - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
-   - `src/components/` contiene re-exportaciones de puente (`DynamicChartRenderer`, `FileUploader`, `ColumnRoleSelector`, etc.) para que ambos lados compartan contratos sin duplicar código.
 4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
@@ -56,7 +55,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **Añadir o retocar una sección de la Landing** | [`src/components/dom/`](src/components/dom/) |
 | **Ajustar colores de marca, fuentes o sombras de Tailwind** | [`tailwind.config.js`](tailwind.config.js) & [`src/styles/globals.css`](src/styles/globals.css) |
 | **Ajustar el estado global (tema, volumen, pet, telemetría)** | [`src/utils/useMioStore.ts`](src/utils/useMioStore.ts) |
-| **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) |
+| **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) (el único cliente) y [`src/lib/api.ts`](src/lib/api.ts) (`normalizeAnalysisResponse`) |
 | **Hidratación y validación de respuestas JSON del análisis** | [`src/utils/projectAnalysisHydrator.ts`](src/utils/projectAnalysisHydrator.ts) |
 | **Perfilado de CSV en el cliente (nulos, tipos, z-scores)** | [`src/utils/clientDataProfiler.ts`](src/utils/clientDataProfiler.ts) |
 | **Modificar o agregar un gráfico ECharts al Dashboard** | [`src/panel/features/dashboard/components/`](src/panel/features/dashboard/components/) & [`src/panel/components/charts/`](src/panel/components/charts/) |
@@ -149,39 +148,47 @@ MIo/
 │   │   │   ├── Mio.tsx            # Orquestador unificado de MIO
 │   │   │   └── petKit.ts          # Estados de ánimo, catálogo de frases, timers y audio
 │   │   │
-│   │   ├── ui/                    # Componentes UI Táctiles & Neo-Brutalistas
-│   │   │   ├── TactileCard.tsx    # Tarjeta táctil con elevación suave y hairlines
-│   │   │   ├── SectionPlate.tsx   # Placa de sección estilo hardware
-│   │   │   ├── SectionRail.tsx    # Riel lateral con indicador de scroll de secciones
-│   │   │   ├── Badge.tsx          # Micro-etiquetas con indicadores LED de color
-│   │   │   ├── Button.tsx         # Botón estándar táctil con escala activa
-│   │   │   ├── BubbleArrowButton.tsx # Botón con indicador de flecha en burbuja
-│   │   │   ├── GlassCard.tsx      # Tarjeta translúcida con filtro backdrop-blur
-│   │   │   ├── BootSequence.tsx   # Pantalla de booteo cyber-industrial (MIO OS)
-│   │   │   ├── AnalogGrainOverlay.tsx # Capa de grano de película analógico
-│   │   │   ├── AsciiOverlay.tsx   # Capa con matriz de caracteres ASCII
-│   │   │   ├── FlipText.tsx       # Efecto de texto desencriptador / cypher scramble
-│   │   │   ├── ScrambleText.tsx   # Variante de scrambler para micro-interacciones
-│   │   │   ├── AnimatedCounter.tsx# Contador numérico con animación de entrada
-│   │   │   ├── KineticCounter.tsx # Contador kinético en eje YEAR
-│   │   │   ├── Reveal.tsx         # Efecto de revelado direccional con cortina
-│   │   │   ├── CookieBannerFloating.tsx # Banner flotante de consentimiento de cookies
-│   │   │   ├── LegalConsentModal.tsx # Modal con pestañas legales (Términos, Privacidad, Cookies)
-│   │   │   ├── DataConsentModal.tsx # Modal de consentimiento previo a la carga de datos
-│   │   │   └── AuthAndWorkspaceModal.tsx # Modal unificado de login y selección de workspace
-│   │   │
-│   │   └── [Bridges al Dashboard] # Re-exportaciones para compartir componentes con src/panel
-│   │       ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
-│   │       ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
-│   │       ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
-│   │       ├── FileUploader.tsx         # Uploader drag-and-drop con validación de datasets
-│   │       ├── KPICards.tsx             # Tarjetas con métricas clave de la corrida
-│   │       ├── LoadingAnalysis.tsx      # Espera del análisis: pasos, demora y lugar en la fila
-│   │       ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
-│   │       ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
-│   │       ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
-│   │       ├── DataChatbot.tsx          # Interfaz de chat analítico sobre datos
-│   │       └── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
+│   │   └── ui/                    # Componentes UI Táctiles & Neo-Brutalistas
+│   │       ├── TactileCard.tsx    # Tarjeta táctil con elevación suave y hairlines
+│   │       ├── SectionPlate.tsx   # Placa de sección estilo hardware
+│   │       ├── SectionRail.tsx    # Riel lateral con indicador de scroll de secciones
+│   │       ├── Badge.tsx          # Micro-etiquetas con indicadores LED de color
+│   │       ├── Button.tsx         # Botón estándar táctil con escala activa
+│   │       ├── BubbleArrowButton.tsx # Botón con indicador de flecha en burbuja
+│   │       ├── GlassCard.tsx      # Tarjeta translúcida con filtro backdrop-blur
+│   │       ├── BootSequence.tsx   # Pantalla de booteo cyber-industrial (MIO OS)
+│   │       ├── AnalogGrainOverlay.tsx # Capa de grano de película analógico
+│   │       ├── AsciiOverlay.tsx   # Capa con matriz de caracteres ASCII
+│   │       ├── FlipText.tsx       # Efecto de texto desencriptador / cypher scramble
+│   │       ├── ScrambleText.tsx   # Variante de scrambler para micro-interacciones
+│   │       ├── AnimatedCounter.tsx# Contador numérico con animación de entrada
+│   │       ├── KineticCounter.tsx # Contador kinético en eje YEAR
+│   │       ├── Reveal.tsx         # Efecto de revelado direccional con cortina
+│   │       ├── CookieBannerFloating.tsx # Banner flotante de consentimiento de cookies
+│   │       ├── LegalConsentModal.tsx # Modal con pestañas legales (Términos, Privacidad, Cookies)
+│   │       ├── DataConsentModal.tsx # Modal de consentimiento previo a la carga de datos
+│   │       └── AuthAndWorkspaceModal.tsx # Modal unificado de login y selección de workspace
+│   │
+│   ├── panel/                     # MÓDULOS DEL DASHBOARD (alias `@panel`, se importan directo)
+│   │   ├── components/
+│   │   │   ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
+│   │   │   ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
+│   │   │   ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
+│   │   │   ├── FileUploader.tsx         # Uploader drag-and-drop con validación de datasets
+│   │   │   ├── KPICards.tsx             # Tarjetas con métricas clave de la corrida
+│   │   │   ├── LoadingAnalysis.tsx      # Espera del análisis: pasos, demora y lugar en la fila
+│   │   │   ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
+│   │   │   ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
+│   │   │   ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
+│   │   │   ├── DataChatbot.tsx          # Interfaz de chat analítico sobre datos
+│   │   │   ├── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
+│   │   │   └── charts/                  # Gráficos y nombres de columnas legibles
+│   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`) y admin (`admin/`)
+│   │   ├── lib/
+│   │   │   ├── analysisLine.ts          # Lugar en la fila del motor y lo que dice la espera
+│   │   │   └── echartsCore.ts           # ECharts por partes: registrar acá cada gráfico nuevo
+│   │   └── types/
+│   │       └── analysis.ts              # Tipos del análisis, con `RawAnalysisResponse`
 │   │
 │   ├── shaders/                   # SHADERS GLSL PUROS (Regla F: estrictamente aislados)
 │   │   ├── particles.vert.glsl    # Vértices de partículas Lusion con dispersión
@@ -202,13 +209,11 @@ MIo/
 │   │   ├── projectAnalysisHydrator.ts # Hidratador y sanitizador de payloads del backend
 │   │   ├── clientDataProfiler.ts  # Perfilador en cliente de CSVs (tipos, nulos, z-scores)
 │   │   ├── useFounderAuth.ts      # Verificador de privilegios de fundador
-│   │   ├── mathHelpers.ts         # Funciones matemáticas de interpolación y curvas
-│   │   └── sound.ts               # Fachada de llamadas de sonido para componentes
+│   │   └── mathHelpers.ts         # Funciones matemáticas de interpolación y curvas
 │   │
 │   ├── lib/                       # SERVICIOS, INTEGRACIONES Y CLIENTES
-│   │   ├── apiClient.ts           # Cliente HTTP con rotación automática (proxy y Render)
-│   │   ├── analysisLine.ts        # Lugar en la fila del motor y lo que dice la espera
-│   │   ├── api.ts                 # Re-exportaciones de contratos de API
+│   │   ├── apiClient.ts           # El único cliente HTTP, con rotación automática (proxy y Render)
+│   │   ├── api.ts                 # normalizeAnalysisResponse: la respuesta del análisis a una sola forma
 │   │   ├── firebase.ts            # Inicialización de la app Firebase
 │   │   ├── firebaseAuth.ts        # Manejo de sesión con Google SSO
 │   │   ├── geminiChat.ts          # Integración directa con streaming de la API de Gemini
@@ -227,9 +232,6 @@ MIo/
 │   │
 │   ├── hooks/
 │   │   └── useActiveSection.ts    # Detección por IntersectionObserver de la sección activa
-│   │
-│   ├── types/
-│   │   └── analysis.ts            # Tipos TypeScript para esquemas de análisis y gráficos
 │   │
 │   ├── styles/
 │   │   └── globals.css            # Fuentes (@font-face), tokens CSS, focus WCAG y resets

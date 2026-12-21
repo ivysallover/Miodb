@@ -32,13 +32,13 @@ import {
 } from 'lucide-react';
 import { useMioStore } from '@/utils/useMioStore';
 import { apiClient } from '@/lib/apiClient';
-import { placeInLine } from '@/lib/analysisLine';
+import { placeInLine } from '@panel/lib/analysisLine';
 import { playMioDevSound } from '@/lib/sound';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, addDoc, doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import LoadingAnalysis from '@/components/LoadingAnalysis';
-import ColumnRoleSelector, { ColumnRole, ProfileData, getHighestWeightColumn, inferIntelligentRoles } from '@/components/ColumnRoleSelector';
+import LoadingAnalysis from '@panel/components/LoadingAnalysis';
+import ColumnRoleSelector, { ColumnRole, ProfileData, getHighestWeightColumn, inferIntelligentRoles } from '@panel/components/ColumnRoleSelector';
 import { DataConsentModal } from '@/components/ui/DataConsentModal';
 import { ResultadoTrabajo } from '@/components/dashboard/ResultadoTrabajo';
 import { hydrateProjectAnalysis } from '@/utils/projectAnalysisHydrator';
@@ -47,60 +47,21 @@ import { MioPet2D } from '@/components/pet/MioPet2D';
 import { profileFileClientSide } from '@/utils/clientDataProfiler';
 import { askGemini } from '@/lib/geminiChat';
 import { prepareForUpload } from '@/utils/prepareUpload';
+import type { RawAnalysisResponse } from '@panel/types/analysis';
 
 
 
-interface AnalysisResult {
+/** La respuesta del servidor tal como llega (ver `RawAnalysisResponse`). */
+type AnalysisResult = RawAnalysisResponse & {
   /** The example: a saved analysis shown as it is, never sent to the engine again. */
   demo?: boolean;
-  upload_id?: string;
-  filename?: string;
-  profile?: {
-    n_rows?: number;
-    n_cols?: number;
-    nRows?: number;
-    nCols?: number;
-    quality_score?: number;
-    qualityScore?: number;
-    quality_label?: string;
-    numeric_columns?: string[];
-    categorical_columns?: string[];
-    suggested_targets?: string[];
-  };
-  kpis?: Record<string, any>;
-  charts?: any[];
-  forecast?: {
-    metrics?: Record<string, any>;
-    chart_data?: any;
-    chartData?: any;
-  };
-  anomalies?: {
-    metrics?: {
-      n_anomalias?: number;
-      nAnomalias?: number;
-      pct_anomalias?: number;
-      pctAnomalias?: number;
-      anomalias_detalle?: any[];
-      table_columns?: string[];
-      [key: string]: any;
-    };
-    chart_data?: any;
-    chartData?: any;
-  };
-  feature_importance?: {
-    metrics?: Record<string, any>;
-  };
-  narrative?: {
-    text?: string;
-    source?: string;
-  };
-}
+};
 
 const Presentar = lazy(() => import('@/components/dashboard/Presentar'));
 
 /** What went wrong with an analysis, in words that help decide what to do next. */
-function friendlyError(err: any): string {
-  const raw = String(err?.message || err || '');
+function friendlyError(err: unknown): string {
+  const raw = String((err as Error | null)?.message || err || '');
   if (/failed to fetch|networkerror|load failed|no se pudo conectar|timeout|timed out|502|503|504/i.test(raw)) {
     return 'No pudimos comunicarnos con el servidor de MIO. Suele pasar cuando recién se está despertando: esperá un minuto y probá de nuevo.';
   }
@@ -399,7 +360,7 @@ export const DashboardPage: React.FC = () => {
           console.warn('Backend profile fallback error:', e);
         }
       }
-    } catch (err: any) {
+    } catch (err) {
       console.warn('Fast profiling error, continuing with direct analysis:', err);
       setShowProfileSelector(false);
       setErrorMessage(null);
@@ -625,10 +586,10 @@ export const DashboardPage: React.FC = () => {
         if (!asking) return;
         setLinePlace(placeInLine(s));
         if (s.state === 'running') asking = false;
-      } catch (err: any) {
+      } catch (err) {
         // The line is a courtesy: it must never get in the way of the analysis itself. An engine
         // that does not know the question (404, an older deploy) is not asked again.
-        if (err?.status === 404) asking = false;
+        if ((err as { status?: number } | null)?.status === 404) asking = false;
       } finally {
         busy = false;
       }
@@ -674,7 +635,7 @@ export const DashboardPage: React.FC = () => {
       }
       if (rewrittenDates.length) {
         // Said out loud with the rest of what MIO did to the sheet.
-        const report: any = (res as any).cleaningReport || ((res as any).cleaningReport = {});
+        const report = res.cleaningReport || (res.cleaningReport = {});
         report.actions = [
           `Las fechas de ${rewrittenDates.map((c) => `"${c}"`).join(', ')} estaban escritas año-mes-día: MIO las pasó a día/mes/año para leerlas bien.`,
           ...(Array.isArray(report.actions) ? report.actions : []),
@@ -696,7 +657,7 @@ export const DashboardPage: React.FC = () => {
       window.history.replaceState({}, '', '/dashboard');
 
       await saveProjectLocallyAndRemote(res, primaryFile, finalTarget || undefined);
-    } catch (err: any) {
+    } catch (err) {
       clearInterval(progressTimer);
       clearInterval(linePoll);
       console.error('Analysis error:', err);
@@ -763,7 +724,7 @@ export const DashboardPage: React.FC = () => {
       const res = await askGemini(userText, result, result?.charts || []);
       const assistantText = res.response || 'No tengo una respuesta para eso con los datos de esta planilla.';
       setChatMessages((prev) => [...prev, { role: 'assistant', text: assistantText }]);
-    } catch (e: any) {
+    } catch (e) {
       console.warn('Error en chat Gemini:', e);
       setChatMessages((prev) => [
         ...prev,
@@ -803,7 +764,7 @@ export const DashboardPage: React.FC = () => {
       await new Promise((done) => setTimeout(done, PRINT_DRAW_MS));
       window.addEventListener('afterprint', restore);
       window.print();
-    } catch (err: any) {
+    } catch (err) {
       console.error('PDF export error:', err);
       setErrorMessage('No se pudo abrir la impresión. Probá de nuevo en un momento.');
       restore();
@@ -840,9 +801,9 @@ export const DashboardPage: React.FC = () => {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (err: any) {
+    } catch (err) {
       console.error('PPTX export error:', err);
-      setErrorMessage(err.message || 'No se pudo generar la presentación. Probá de nuevo en un momento.');
+      setErrorMessage((err as Error).message || 'No se pudo generar la presentación. Probá de nuevo en un momento.');
     } finally {
       setDownloadingPptx(false);
     }
@@ -871,9 +832,9 @@ export const DashboardPage: React.FC = () => {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Clean data export error:', err);
-      setErrorMessage(err.message || 'No se pudieron exportar los datos limpios. Probá de nuevo en un momento.');
+      setErrorMessage((err as Error).message || 'No se pudieron exportar los datos limpios. Probá de nuevo en un momento.');
     } finally {
       setDownloadingCleanData(false);
     }

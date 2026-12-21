@@ -6,7 +6,7 @@ import { Leyendo, Selector, groupable, numeric, useCampos } from './Selector';
 import { pretty } from '@panel/components/charts/plainText';
 import { muted, soft, surface } from './ui';
 
-const DynamicChartRenderer = lazy(() => import('@/components/DynamicChartRenderer'));
+const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 const CALCS: { id: Calc; label: string; word: string }[] = [
   { id: 'suma', label: 'Suma', word: 'Suma' },

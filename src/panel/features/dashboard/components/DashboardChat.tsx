@@ -1,7 +1,7 @@
 import React from 'react';
 import { Bot } from 'lucide-react';
-import DataChatbot, { Message as ChatMessage } from '@/components/DataChatbot';
-import { AnalysisResponseSchema, ChartSchema } from '@/types/analysis';
+import DataChatbot, { Message as ChatMessage } from '@panel/components/DataChatbot';
+import { AnalysisResponseSchema, ChartSchema } from '@panel/types/analysis';
 
 interface DashboardChatProps {
   isAdmin: boolean;

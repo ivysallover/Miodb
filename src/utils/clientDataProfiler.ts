@@ -1,4 +1,4 @@
-import { ProfileData, ColumnDetail, ColumnRole } from '@/components/ColumnRoleSelector';
+import { ProfileData, ColumnDetail, ColumnRole } from '@panel/components/ColumnRoleSelector';
 
 /**
  * clientDataProfiler.ts
