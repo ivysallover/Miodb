@@ -245,7 +245,7 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     }
     if s.report.duplicates_kept > 0 {
         out.push(format!(
-            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: sin número de ticket o factura no hay cómo saberlo. Si están cargadas dos veces, el total da de más.",
+            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: ninguna columna identifica cada fila. Si están cargadas dos veces, el total da de más.",
             s.report.duplicates_kept
         ));
     }
@@ -259,7 +259,8 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
             out.push(format!("«{name}» tiene el mismo valor en todas las filas: no aporta nada al análisis."));
         }
         if c["tipo"] == ID {
-            out.push(format!("«{name}» parece un código (casi todos distintos): no se usa para buscar relaciones."));
+            let distinct = if c["distintos"].as_u64().unwrap_or(0) as f64 > 0.95 * n { " (casi todos distintos)" } else { "" };
+            out.push(format!("«{name}» parece un código{distinct}: no se suma ni se usa para buscar relaciones."));
         }
         if let Some((gone, years)) = s.report.far_dates.get(name) {
             out.push(format!("«{name}» tenía {gone} fechas muy lejos del resto ({years}): quedaron vacías, para que no arruinen lo que pasa en el tiempo."));

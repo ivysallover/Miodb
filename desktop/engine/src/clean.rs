@@ -1272,11 +1272,36 @@ fn step08_dates(f: &mut Frame, r: &mut Report) {
 pub(crate) const NOT_AMOUNTS: [&str; 10] = ["lat", "lon", "lng", "latitud", "longitud", "latitude", "longitude", "ean", "ean13", "gtin"];
 
 /// Si el nombre dice que la columna es plata (un total, un monto, un precio): queda como número aunque tenga
-/// pocos valores distintos (en un café, el total solo vale 900 o 1.500).
+/// pocos valores distintos (en un café, el total solo vale 900 o 1.500). Se miran palabras enteras, y ninguna que
+/// diga que es otra cosa: `punto_de_venta` y `tipo_venta` son códigos, no plata.
 pub(crate) fn is_amount(name: &str) -> bool {
-    const AMOUNTS: [&str; 11] = ["total", "monto", "importe", "venta", "precio", "factur", "ingreso", "amount", "price", "sales", "revenue"];
-    let name = name.to_lowercase();
-    AMOUNTS.iter().any(|k| name.contains(k))
+    const STARTS: [&str; 8] = ["total", "subtotal", "monto", "importe", "precio", "facturad", "facturac", "ingreso"];
+    const WORDS: [&str; 7] = ["venta", "ventas", "amount", "price", "prices", "sales", "revenue"];
+    const OTHER: [&str; 36] = ["punto", "pto", "tipo", "canal", "forma", "medio", "modo", "estado", "clase", "categoria", "categoría", "condicion", "condición",
+        "zona", "sucursal", "local", "vendedor", "id", "cod", "codigo", "código", "nro", "numero", "número", "cantidad", "cant", "fecha", "mes", "dia", "día",
+        "anio", "año", "hora", "type", "channel", "status"];
+    let words = name_words(name);
+    // "lista_precio" es cuál lista (1, 2 o 3); "precio_lista", un precio.
+    !words.iter().any(|w| OTHER.contains(&w.as_str()))
+        && words.first().is_none_or(|w| w != "lista")
+        && words.iter().any(|w| WORDS.contains(&w.as_str()) || STARTS.iter().any(|k| w.starts_with(k)))
+}
+
+/// Las palabras del nombre de una columna, en minúscula: `punto_de_venta`, `Punto de venta` y `PuntoDeVenta` dan lo mismo.
+pub(crate) fn name_words(name: &str) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut before_lower = false;
+    for ch in name.chars() {
+        if !ch.is_alphanumeric() || (ch.is_uppercase() && before_lower) {
+            out.push(String::new());
+        }
+        if ch.is_alphanumeric() {
+            out.last_mut().expect("siempre hay una").extend(ch.to_lowercase());
+        }
+        before_lower = ch.is_lowercase();
+    }
+    out.retain(|w| !w.is_empty());
+    out
 }
 
 fn semantic_type(c: &Col, n_rows: usize, monetary: bool) -> &'static str {

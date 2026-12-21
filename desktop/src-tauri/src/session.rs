@@ -6,6 +6,7 @@ use crate::origin::{stamp_of, Origin};
 use crate::projects::{Projects, View};
 use mio_engine::combine::{Choices, Part};
 use mio_engine::database::{self, Pick};
+use mio_engine::explore::Condition;
 use mio_engine::progress::{Progress, Stage, CANCELLED};
 use mio_engine::sheet::Sheet;
 use serde_json::{json, Value};
@@ -37,8 +38,29 @@ type Stamp = Option<(u64, u64)>;
 
 impl Loaded {
     fn fresh(&self, origin: &Origin) -> bool {
-        self.stamp == origin.stamp()
+        same(self.stamp, origin.stamp())
     }
+
+    /// Lo que se está mirando: toda la planilla o, con un filtro, sus filas. Si la planilla se volvió a leer porque
+    /// cambió, el filtro se arma de nuevo sobre lo nuevo.
+    pub fn active(&self, app: &AppHandle, current: &Current) -> Result<Arc<Sheet>, String> {
+        let Some(old) = &current.filter else { return Ok(self.sheet.clone()) };
+        let filter = old.over(self)?;
+        if filter.stamp != old.stamp {
+            if let Some(c) = app.state::<Open>().get().as_mut().filter(|c| c.origin == current.origin) {
+                if let Some(f) = c.filter.as_mut().filter(|f| f.conditions == old.conditions) {
+                    *f = filter.clone();
+                }
+            }
+        }
+        Ok(filter.sheet)
+    }
+}
+
+/// Si los archivos siguen como al leerlos. Si ahora no se pueden mirar (se movieron, se desconectó el disco),
+/// sirve lo que ya se leyó.
+fn same(read: Stamp, now: Stamp) -> bool {
+    now.is_none() || read == now
 }
 
 /// Las filas que quedaron con un filtro, y las condiciones como las mandó la pantalla.
@@ -46,6 +68,20 @@ impl Loaded {
 pub struct Filtered {
     pub conditions: Vec<Value>,
     pub sheet: Arc<Sheet>,
+    /// Cómo estaban los archivos de la planilla que se filtró.
+    stamp: Stamp,
+}
+
+impl Filtered {
+    pub fn new(conditions: Vec<Value>, loaded: &Loaded) -> Result<Filtered, String> {
+        let parsed = conditions.iter().map(Condition::from_json).collect::<Result<Vec<_>, _>>()?;
+        Ok(Filtered { sheet: Arc::new(loaded.sheet.filtered(&parsed)?), conditions, stamp: loaded.stamp })
+    }
+
+    /// El mismo filtro sobre esta lectura de la planilla.
+    fn over(&self, loaded: &Loaded) -> Result<Filtered, String> {
+        if self.stamp == loaded.stamp { Ok(self.clone()) } else { Filtered::new(self.conditions.clone(), loaded) }
+    }
 }
 
 impl Current {
@@ -94,7 +130,7 @@ pub struct Pending(Mutex<Option<(Vec<String>, Stamp, Read)>>);
 pub fn parts_of(paths: &[String], pending: &Pending, progress: &Progress) -> Result<Read, String> {
     let stamp = stamp_of(paths);
     if let Some((p, s, parts)) = held(&pending.0).as_ref() {
-        if p == paths && *s == stamp {
+        if p == paths && same(*s, stamp) {
             return Ok(parts.clone());
         }
     }
@@ -206,7 +242,8 @@ pub async fn with_sheet<T: Send + 'static>(app: AppHandle, open: &Open, work: im
     let reading = current.clone();
     let (sheet, out) = in_background(app, move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let out = work(reading.filter.as_ref().map_or(&sheet.sheet, |f| &f.sheet))?;
+        let active = sheet.active(app, &reading)?;
+        let out = work(&active)?;
         Ok((sheet, out))
     })
     .await?;
@@ -268,7 +305,7 @@ pub async fn whole_sheet_view(app: AppHandle, open: &Open, which: View, whole: b
     let reading = if whole { Current { filter: None, ..current.clone() } } else { current.clone() };
     let (sheet, out) = in_background(app.clone(), move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let active = reading.filter.as_ref().map_or(&sheet.sheet, |f| &f.sheet);
+        let active = sheet.active(app, &reading)?;
         let out = match which {
             View::Overview => active.overview().clone(),
             View::Fields => active.fields().clone(),
@@ -304,6 +341,24 @@ mod tests {
         assert!(loaded.fresh(&origin));
         csv(&dir, "ventas.csv", "fecha,ventas\n2024-01-01,10\n2024-02-01,20\n");
         assert!(!loaded.fresh(&origin));
+        std::fs::remove_file(&path).unwrap();
+        assert!(loaded.fresh(&origin), "si el archivo ya no está, se sigue con lo leído");
+    }
+
+    /// Con un filtro puesto, el mes nuevo también entra: el filtro se arma sobre lo que se volvió a leer.
+    #[test]
+    fn el_filtro_se_arma_de_nuevo_si_la_planilla_cambio() {
+        let dir = std::env::temp_dir().join("mio_session_filtro_test");
+        let read = |body: &str| {
+            let path = csv(&dir, "ventas.csv", body);
+            Loaded { sheet: Arc::new(Sheet::open(Path::new(&path), None, &Progress::NONE).unwrap()), stamp: Origin::file(path, None).stamp() }
+        };
+        let before = read("fecha,zona,ventas\n2024-01-01,Sur,10\n2024-01-02,Norte,5\n");
+        let filter = Filtered::new(vec![json!({ "columna": "zona", "valores": ["Sur"] })], &before).unwrap();
+        assert_eq!(filter.sheet.frame.rows(), 1);
+        assert!(Arc::ptr_eq(&filter.sheet, &filter.over(&before).unwrap().sheet), "sin cambios sirve el mismo");
+        let after = read("fecha,zona,ventas\n2024-01-01,Sur,10\n2024-01-02,Norte,5\n2024-02-01,Sur,20\n");
+        assert_eq!(filter.over(&after).unwrap().sheet.frame.rows(), 2);
     }
 
     /// Lo mismo con las planillas de una unión.

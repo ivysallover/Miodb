@@ -257,7 +257,57 @@ struct Keys {
     values: Vec<String>,
     rows: Vec<usize>,
     present: usize,
+    zeros: Zeros,
 }
+
+/// Los ceros de adelante de los códigos de una columna ("007", que en otra planilla puede ser el 7).
+enum Zeros {
+    /// Ningún código los tiene.
+    No,
+    /// Los códigos sin ellos, que siguen siendo distintos entre sí.
+    Plain(Vec<String>),
+    /// Hay un "007" y un "7" en la misma columna: son dos códigos, y no se pueden sacar.
+    Clash,
+}
+
+impl Zeros {
+    fn of(values: &[String]) -> Zeros {
+        let number = |v: &str| v.bytes().all(|b| b.is_ascii_digit());
+        if !values.iter().any(|v| v.len() > 1 && v.starts_with('0') && number(v)) {
+            return Zeros::No;
+        }
+        let plain: Vec<String> = values.iter().map(|v| match v.trim_start_matches('0') {
+            _ if !number(v) => v.clone(),
+            "" => "0".into(),
+            t => t.to_string(),
+        }).collect();
+        let distinct = |v: &[String]| v.iter().collect::<FxHashSet<_>>().len();
+        if distinct(&plain) < distinct(values) { Zeros::Clash } else { Zeros::Plain(plain) }
+    }
+}
+
+/// Los valores de dos claves sin los ceros de adelante, si alguna los tiene y sacarlos no junta dos códigos.
+fn without_zeros<'a>(a: &'a Keys, b: &'a Keys) -> Option<(&'a [String], &'a [String])> {
+    fn plain(k: &Keys) -> Option<&[String]> {
+        match &k.zeros {
+            Zeros::No => Some(&k.values),
+            Zeros::Plain(v) => Some(v),
+            Zeros::Clash => None,
+        }
+    }
+    let any = matches!(a.zeros, Zeros::Plain(_)) || matches!(b.zeros, Zeros::Plain(_));
+    any.then(|| Some((plain(a)?, plain(b)?))).flatten()
+}
+
+/// Cuántas filas de una clave (con `rows` filas por valor) encuentran su pareja.
+fn hits(values: &[String], rows: &[usize], known: &FxHashSet<&str>) -> usize {
+    values.iter().zip(rows).filter(|(v, _)| known.contains(v.as_str())).map(|(_, n)| n).sum()
+}
+
+fn set(values: &[String]) -> FxHashSet<&str> {
+    values.iter().map(String::as_str).collect()
+}
+
 const NO_KEY: u32 = u32::MAX;
 
 impl Keys {
@@ -269,11 +319,6 @@ impl Keys {
                 let mut texts = Vec::new();
                 let map: Vec<u32> = d.values().iter().map(|s| {
                     let k: String = s.as_deref().unwrap_or("").chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect();
-                    // "007" es el cliente 7 de la otra planilla.
-                    let k = match k.trim_start_matches('0') {
-                        t if !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()) => if t.is_empty() { "0".into() } else { t.to_string() },
-                        _ => k,
-                    };
                     if k.is_empty() {
                         return NO_KEY;
                     }
@@ -290,7 +335,8 @@ impl Keys {
             rows[k as usize] += 1;
             present += 1;
         }
-        Some(Keys { of_row, values, rows, present })
+        let zeros = Zeros::of(&values);
+        Some(Keys { of_row, values, rows, present, zeros })
     }
 }
 
@@ -339,20 +385,21 @@ fn candidates(main: &Table, main_keys: &[Option<Keys>], other: &Table, other_tab
     for (j, oc) in other.columns.iter().enumerate() {
         let Some(ok) = Keys::of(oc) else { continue };
         // Sin repetir en la otra tabla (casi): si no, cruzar repetiría filas.
-        let known: FxHashSet<&str> = ok.values.iter().map(String::as_str).collect();
+        let known = set(&ok.values);
         if ok.present == 0 || (known.len() as f64) < UNIQUE_KEY * ok.present as f64 {
             continue;
         }
         for (i, mk) in main_keys.iter().enumerate() {
             let Some(mk) = mk.as_ref().filter(|m| m.present > 0 && main.names[i] != skip) else { continue };
-            let hits: usize = mk.values.iter().zip(&mk.rows).filter(|(v, _)| known.contains(v.as_str())).map(|(_, n)| n).sum();
-            let matched = hits as f64 / mk.present as f64;
+            let exact = hits(&mk.values, &mk.rows, &known) as f64 / mk.present as f64;
+            let matched = without_zeros(mk, &ok).map_or(exact, |(m, o)| exact.max(hits(m, &mk.rows, &set(o)) as f64 / mk.present as f64));
             if matched < MIN_MATCH_OFFERED {
                 continue;
             }
             let named = name_score(&main.names[i], &other.names[j], other_table);
-            // Sin nombres parecidos, solo códigos de texto: dos columnas de números chicos coinciden por casualidad.
-            let unnamed_ok = matched >= MIN_MATCH_UNNAMED && matches!(main.columns[i], Column::Text(_));
+            // Sin nombres parecidos, solo códigos de texto iguales con sus ceros: dos columnas de números chicos
+            // coinciden por casualidad (la sucursal 05 y el renglón 5).
+            let unnamed_ok = exact >= MIN_MATCH_UNNAMED && matches!(main.columns[i], Column::Text(_));
             let auto = matched >= MIN_MATCH && (named > 0.0 || unnamed_ok);
             found.push(Match { main: i, other: j, matched, score: named + 3.0 * matched, auto });
         }
@@ -365,13 +412,17 @@ fn candidates(main: &Table, main_keys: &[Option<Keys>], other: &Table, other_tab
 /// Para cada fila de la principal, su fila en la otra tabla (la primera con esa clave).
 fn rows_of(mk: &Keys, other: &Column) -> Vec<Option<usize>> {
     let ok = Keys::of(other).expect("una columna que ya sirvió de clave");
+    // Sin los ceros de adelante solo si así encuentra más parejas, como al elegir la clave.
+    let (mine, theirs) = without_zeros(mk, &ok)
+        .filter(|(m, o)| hits(m, &mk.rows, &set(o)) > hits(&mk.values, &mk.rows, &set(&ok.values)))
+        .unwrap_or((&mk.values, &ok.values));
     let mut at: FxHashMap<&str, usize> = FxHashMap::default();
     for (r, &k) in ok.of_row.iter().enumerate() {
         if k != NO_KEY {
-            at.entry(ok.values[k as usize].as_str()).or_insert(r);
+            at.entry(theirs[k as usize].as_str()).or_insert(r);
         }
     }
-    let by_value: Vec<Option<usize>> = mk.values.iter().map(|v| at.get(v.as_str()).copied()).collect();
+    let by_value: Vec<Option<usize>> = mine.iter().map(|v| at.get(v.as_str()).copied()).collect();
     mk.of_row.iter().map(|&k| if k == NO_KEY { None } else { by_value[k as usize] }).collect()
 }
 

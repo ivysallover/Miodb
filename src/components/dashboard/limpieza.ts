@@ -45,7 +45,7 @@ const RULES: [RegExp, (...m: string[]) => string | null][] = [
   [/^Columna '(.+)': (\d+) valores infinitos o demasiado grandes quedaron vacíos\.$/, (col, k) => `«${col}» tenía ${n(k)} ${k === '1' ? 'valor infinito o demasiado grande' : 'valores infinitos o demasiado grandes'}: los dejé vacíos.`],
   [/^Se eliminaron (\d+) filas duplicadas exactas\.$/, (k) => `Saqué ${n(k)} ${k === '1' ? 'fila repetida' : 'filas repetidas'} (iguales en todo).`],
   [/^Se conservaron (\d+) filas duplicadas exactas/, (k) =>
-    `${k === '1' ? 'Una fila es igual' : `${n(k)} filas son iguales`} a otra en todo: ${k === '1' ? 'la dejé' : 'las dejé'}, porque sin número de ticket o factura pueden ser ventas iguales.`],
+    `${k === '1' ? 'Una fila es igual' : `${n(k)} filas son iguales`} a otra en todo: ${k === '1' ? 'la dejé' : 'las dejé'}, porque ninguna columna identifica cada fila y pueden ser ventas iguales.`],
   [/^Se eliminaron (\d+) filas completamente vacías\.$/, (k) => `Saqué ${n(k)} ${k === '1' ? 'fila vacía' : 'filas vacías'}.`],
   [/^Se eliminaron (\d+) columna\(s\) completamente vacías: \[(.*)\]\.$/, (k, list) => `Saqué ${k === '1' ? 'una columna vacía' : `${n(k)} columnas vacías`}: ${list}.`],
   [/^Se convirtieron (\d+) celdas con valores/, (k) => `${n(k)} celdas decían «N/A», «-» o «s/d»: las tomé como vacías.`],

@@ -38,19 +38,27 @@ fn column_kind(f: &Frame, i: usize, n_unique: usize) -> &'static str {
     // Un código hecho de números se repite (el mismo producto en muchas ventas) y no se suma; "numero" y "key"
     // pueden ser también una cantidad, así que esos solo si casi no se repiten. Un código con letras se puede
     // usar para agrupar (la sucursal S01), salvo que identifique cada fila.
-    // ("ticket" no: muchas veces es el ticket promedio, un monto.)
+    // ("ticket" no: muchas veces es el ticket promedio, un monto.) "nro" seguido de un plural es una cantidad
+    // (nro_personas), no un código (nro_cliente).
     const NUMBER_CODES: [&str; 8] = ["id", "cod", "codigo", "código", "code", "uuid", "sku", "nro"];
     let n_rows = c.len();
     let numeric = matches!(c.data, Data::Int(_) | Data::Float(_));
     let unique = n_unique as f64 / n_rows.max(1) as f64 > 0.95;
-    if (numeric && NUMBER_CODES.iter().any(|k| tokens.contains(k))) || (unique && IDS.iter().any(|k| tokens.contains(k))) {
+    let counted = tokens.contains(&"nro") && tokens.iter().any(|t| *t != "nro" && t.len() > 3 && t.ends_with('s'));
+    let few = n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05;
+    let code = numeric && !counted && NUMBER_CODES.iter().any(|k| tokens.contains(k));
+    // Un código de pocos valores (la sucursal 1 a 4) sirve para agrupar; tampoco se suma.
+    if code && few {
+        return CATEGORICAL;
+    }
+    if code || (unique && IDS.iter().any(|k| tokens.contains(k))) {
         return ID;
     }
     match &c.data {
         Data::Time(_) => DATE,
         Data::Bool(_) => CATEGORICAL,
         Data::Int(_) | Data::Float(_) => {
-            if n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05 && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC }
+            if few && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC }
         }
         Data::Obj(d) => {
             // Un texto que en su mayoría se lee como fecha (de las primeras 20 con datos).

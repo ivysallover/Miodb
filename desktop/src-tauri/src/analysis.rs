@@ -4,10 +4,8 @@
 use crate::projects::Projects;
 use crate::session::{in_background, load, prepare, Current, Filtered, Loaded, Open};
 use mio_engine::changes::{self, compare};
-use mio_engine::explore::Condition;
 use mio_engine::sheet::{Sheet, Source};
 use serde_json::{json, Value};
-use std::sync::Arc;
 use std::time::Instant;
 use tauri::{AppHandle, Emitter};
 
@@ -69,8 +67,8 @@ async fn analyze(app: AppHandle, current: Current, column: String) -> Result<(Lo
     in_background(app, move |app, progress| {
         let t = Instant::now();
         let sheet = load(app, &current, progress)?;
-        let active = current.filter.as_ref().map_or(&sheet.sheet, |f| &f.sheet);
-        let mut out = opened(active, active.analysis(Some(&column), progress)?, t.elapsed().as_secs_f64());
+        let active = sheet.active(app, &current)?;
+        let mut out = opened(&active, active.analysis(Some(&column), progress)?, t.elapsed().as_secs_f64());
         if let Some(f) = &current.filter {
             out["filtro"] = json!({ "condiciones": f.conditions, "filas": active.frame.rows(), "filas_total": sheet.sheet.frame.rows() });
         }
@@ -152,16 +150,14 @@ pub async fn apply_filter(app: AppHandle, conditions: Vec<Value>, column: String
     if conditions.is_empty() {
         return show(app, Current { filter: None, ..current }, column, open, store).await;
     }
-    let parsed = conditions.iter().map(Condition::from_json).collect::<Result<Vec<_>, _>>()?;
     let reading = current.clone();
     let (sheet, filtered) = in_background(app.clone(), move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let filtered = sheet.sheet.filtered(&parsed)?;
+        let filtered = Filtered::new(conditions, &sheet)?;
         Ok((sheet, filtered))
     })
     .await?;
-    let filter = Some(Filtered { conditions, sheet: Arc::new(filtered) });
-    show(app, Current { loaded: Some(sheet), filter, ..current }, column, open, store).await
+    show(app, Current { loaded: Some(sheet), filter: Some(filtered), ..current }, column, open, store).await
 }
 
 #[cfg(test)]

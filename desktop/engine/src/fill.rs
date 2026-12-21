@@ -117,8 +117,9 @@ impl Relation {
 }
 
 pub(crate) fn is_discount(name: &str) -> bool {
+    // "desc" y "dto", como palabra entera: "descarga" y "descanso" no son descuentos.
     let n = name.to_lowercase();
-    ["desc", "dto", "bonif"].iter().any(|k| n.contains(k))
+    ["descuent", "bonif", "discount"].iter().any(|k| n.contains(k)) || crate::clean::name_words(name).iter().any(|w| ["desc", "dto", "dtos", "dcto"].contains(&w.as_str()))
 }
 
 /// Las cuentas que se cumplen en la planilla: para cada columna que se podría calcular, la mejor.

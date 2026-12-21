@@ -222,12 +222,13 @@ fn looks_int(s: &str) -> bool {
 }
 
 /// "1.500" o "12.345.678": enteros con punto de miles, que según la planilla pueden ser 1,5 o mil quinientos.
+/// "0.750" no: ningún entero empieza con 0, así que prueba que en esa columna el punto es decimal.
 fn dotted_int(s: &str) -> bool {
     let t = s.trim();
     let mut groups = t.strip_prefix(['+', '-']).unwrap_or(t).split('.');
     let head = groups.next().unwrap_or_default();
     let mut rest = groups.peekable();
-    (1..=3).contains(&head.len()) && head.bytes().all(|b| b.is_ascii_digit()) && rest.peek().is_some() && rest.all(|g| g.len() == 3 && g.bytes().all(|b| b.is_ascii_digit()))
+    (1..=3).contains(&head.len()) && !head.starts_with('0') && head.bytes().all(|b| b.is_ascii_digit()) && rest.peek().is_some() && rest.all(|g| g.len() == 3 && g.bytes().all(|b| b.is_ascii_digit()))
 }
 
 fn parse_float(s: &str) -> Option<f64> {

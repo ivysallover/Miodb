@@ -194,3 +194,94 @@ fn se_completa_lo_que_se_puede_saber() {
     assert_eq!(fechas[19], fechas[18]);
     assert_eq!(fechas[21], None);
 }
+
+// Lo que encontró la revisión del PR 8 (21/12/2026): arreglos que daban mal algo que antes salía bien.
+
+fn dia(i: usize) -> String {
+    format!("2025-{:02}-{:02}", 1 + i / 28 % 12, 1 + i % 28)
+}
+
+fn tabla(encabezado: &str, n: usize, fila: impl Fn(usize) -> String) -> String {
+    (0..n).fold(format!("{encabezado}\n"), |t, i| t + &fila(i) + "\n")
+}
+
+/// `punto_de_venta` y `tipo_venta` son códigos aunque digan "venta": se analiza el total.
+#[test]
+fn un_punto_de_venta_no_es_plata() {
+    let monto = |i: usize| 100 + i * 37 % 900;
+    let suma: usize = (0..300).map(monto).sum();
+    for (codigo, total) in [("punto_de_venta", "total"), ("Punto de venta", "Total"), ("tipo_venta", "monto"), ("PuntoDeVenta", "MontoTotal")] {
+        for al_reves in [false, true] {
+            let (a, b) = if al_reves { (total, codigo) } else { (codigo, total) };
+            let text = tabla(&format!("fecha;{a};{b}"), 300, |i| {
+                let (c, m) = (1 + i % 4, monto(i));
+                if al_reves { format!("{};{m};{c}", dia(i)) } else { format!("{};{c};{m}", dia(i)) }
+            });
+            let s = abrir("puntos.csv", &text);
+            assert_eq!(s.target(None), total, "{codigo}");
+            assert_eq!(s.total(total), Some(suma as f64));
+            assert_eq!(s.profile.kind(codigo), Some(mio_engine::clean::CATEGORICAL));
+        }
+    }
+}
+
+/// Un "0.750" prueba que en esa columna el punto es decimal, aunque el importe use el formato argentino.
+#[test]
+fn los_kilos_con_tres_decimales_no_se_multiplican() {
+    let kilos = ["1.250", "0.750", "2.500", "12.125"];
+    let text = tabla("fecha;producto;kilos;importe", 300, |i| format!("{};Harina;{};$ {}.{:03},50", dia(i), kilos[i % 4], 1 + i % 9, i * 37 % 1000));
+    let s = abrir("kilos.csv", &text);
+    assert_eq!(s.frame.col("kilos").unwrap().numbers().unwrap()[..4], [1.25, 0.75, 2.5, 12.125]);
+    assert_eq!(s.frame.col("importe").unwrap().numbers().unwrap()[0], 1000.5);
+}
+
+fn unir(nombre: &str, ventas: &str, otra: &str) -> Sheet {
+    let dir = carpeta().join(nombre);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (v, o) = (dir.join("ventas.csv"), dir.join("clientes.csv"));
+    std::fs::write(&v, ventas).unwrap();
+    std::fs::write(&o, otra).unwrap();
+    Sheet::open_many(&[v.as_path(), o.as_path()], &Progress::NONE).unwrap()
+}
+
+/// Si en la misma planilla hay un 007 y un 7, son dos clientes: cada venta va con el suyo.
+#[test]
+fn el_cliente_007_y_el_7_son_dos() {
+    let texto = |s: &Sheet, col: &str, i: usize| mio_engine::anomalies::cell_text(s.frame.col(col).unwrap(), i);
+    let claves = ["007", "7", "008", "9"];
+    let s = unir("cuatro", &tabla("fecha,cliente_id,monto", 60, |i| format!("{},{},{}", dia(i), claves[i % 4], 100 + i)), "id,nombre\n007,Ana\n7,Beto\n008,Carla\n9,Dani\n");
+    let nombres: Vec<String> = (0..4).map(|i| texto(&s, "nombre", i)).collect();
+    assert_eq!(nombres, ["Ana", "Beto", "Carla", "Dani"]);
+
+    let clientes: String = (1..=100).map(|i| format!("{i},Cliente {i}\n")).collect();
+    let s = unir("cien", &tabla("fecha,cliente_id,monto", 200, |i| format!("{},{},{}", dia(i), if i % 2 == 0 { 7 } else { 1 + i % 100 }, 100 + i)), &format!("id,nombre\n007,Ana\n{clientes}"));
+    assert_eq!(texto(&s, "nombre", 0), "Cliente 7");
+}
+
+/// La sucursal 05 y el renglón 5 de otra planilla coinciden por casualidad: sin nombres parecidos no se cruzan solas.
+#[test]
+fn una_sucursal_no_cruza_con_un_renglon() {
+    let renglones: String = (1..=50).map(|i| format!("{i},Producto {i}\n")).collect();
+    let s = unir("renglon", &tabla("fecha,sucursal,monto", 60, |i| format!("{},{:02},{}", dia(i), 1 + i % 5, 100 + i)), &format!("renglon,nombre\n{renglones}"));
+    assert!(s.frame.col("nombre").is_none());
+}
+
+/// `descarga_kg` no es un descuento: sus vacíos quedan vacíos.
+#[test]
+fn una_descarga_no_es_un_descuento() {
+    let text = tabla("fecha;descarga_kg;total", 300, |i| format!("{};{};{}", dia(i), if i % 3 == 0 { String::new() } else { (50 + i * 13 % 70).to_string() }, 100 + i * 37 % 900));
+    let s = abrir("descarga.csv", &text);
+    assert_eq!(s.frame.col("descarga_kg").unwrap().numbers().unwrap().iter().filter(|x| x.is_nan()).count(), 100);
+}
+
+/// Un código de pocos valores sirve para agrupar, y `nro_personas` es una cantidad.
+#[test]
+fn una_sucursal_agrupa_y_las_personas_se_cuentan() {
+    use mio_engine::clean::{CATEGORICAL, ID, NUMERIC};
+    let s = abrir("sucursal.csv", &tabla("fecha;cod_sucursal;nro_cliente;nro_personas;total", 300, |i| format!("{};{};{};{};{}", dia(i), 1 + i % 4, 1 + i % 40, 1 + i * 7 % 23, 100 + i * 37 % 900)));
+    let tipo = |c: &str| s.profile.kind(c).unwrap();
+    assert_eq!((tipo("cod_sucursal"), tipo("nro_cliente"), tipo("nro_personas")), (CATEGORICAL, ID, NUMERIC));
+    assert_eq!(s.target(None), "total");
+    let avisos = s.overview()["avisos"].to_string();
+    assert!(avisos.contains("«nro_cliente» parece un código: no se suma"), "{avisos}");
+}
