@@ -80,7 +80,7 @@ export const CookiesPage: React.FC = () => {
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Preferencias UI</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_theme, mio_consent_settings, mio_escritorio_*, mio_presentar_largo</td>
+                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_theme, mio_consent_settings, mio_escritorio_*, mio_presentar_largo, mio_ultimo_formato, mio_leyo_como_leer</td>
                 <td className="p-3.5">Recuerda el tema (claro/oscuro), tu elección de cookies y los ajustes que cambiás en el ejemplo. Quedan hasta que borrás los datos del sitio.</td>
               </tr>
             </tbody>
