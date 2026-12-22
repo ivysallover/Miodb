@@ -64,6 +64,8 @@ export const periodOf = (t: number, freq: string) =>
   /mensual/i.test(freq) ? new Date(t).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) : /semanal/i.test(freq) ? `la semana al ${fmtDate(t)}` : `el ${fmtDate(t)}`;
 
 export { pct, pretty, tidy };
+/** Un nombre de columna dentro de una frase: en minúscula, salvo una sigla ("IVA"). */
+export const inSentence = (name: string): string => (/^[A-ZÁÉÍÓÚÑ]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 // ── Chart kinds ──────────────────────────────────────────────────────────────────────────────
@@ -496,9 +498,13 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
     .sort((a, b) => a.t - b.t);
   const distinctDates = new Set(pts.map((q) => q.t)).size;
   const hasSeries = distinctDates >= 5 && pts[pts.length - 1].t > pts[0].t;
+  // Qué es cada punto de la serie, que el motor pone en el título ("Suma semanal de monto"): sin eso, "de 2,6 M a
+  // 5,6 M" no dice si es por semana o por mes.
+  const every = /\b(diari[oa]|semanal|mensual)\b/i.exec(String(line?.metadata?.title ?? ''))?.[1]?.toLowerCase();
+  const per = every ? ({ diario: 'por día', diaria: 'por día', semanal: 'por semana', mensual: 'por mes' } as Record<string, string>)[every] ?? null : null;
   const trend = hasSeries && pts[0].v
     ? {
-        first: pts[0], last: pts[pts.length - 1], change: ((pts[pts.length - 1].v - pts[0].v) / Math.abs(pts[0].v)) * 100, name: pretty(ld[1]),
+        first: pts[0], last: pts[pts.length - 1], change: ((pts[pts.length - 1].v - pts[0].v) / Math.abs(pts[0].v)) * 100, name: pretty(ld[1]), per,
         hi: pts.reduce((a, q) => (q.v > a.v ? q : a)), lo: pts.reduce((a, q) => (q.v < a.v ? q : a)),
       }
     : null;
@@ -562,7 +568,9 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
     .map((r) => ({ label: pretty(r[cd[0]]), raw: String(r[cd[0]]), value: num(r[cd[1]]) }))
     .filter((g): g is { label: string; raw: string; value: number } => !!g.label && g.value != null)
     .sort((a, b) => b.value - a.value);
-  const gap = groups.length >= 2 ? { top: groups[0], bottom: groups[groups.length - 1], metric: pretty(cd[1]), by: pretty(cd[0]) } : null;
+  // Si la comparación es de promedios ("Promedio de monto por producto"), la frase lo dice: si no, parece el total.
+  const averaged = /^promedio\b/i.test(String(cmp?.metadata?.title ?? ''));
+  const gap = groups.length >= 2 ? { top: groups[0], bottom: groups[groups.length - 1], metric: averaged ? `el promedio de ${inSentence(pretty(cd[1]))}` : inSentence(pretty(cd[1])), by: pretty(cd[0]) } : null;
   // Only worth saying when the groups really differ (5 % or more); a 7,75 vs 7,74 gap is noise.
   const gapRel = gap && gap.bottom.value !== 0 ? Math.abs((gap.top.value - gap.bottom.value) / gap.bottom.value) : 0;
   const realGap = gap && gapRel >= 0.05 ? gap : null;
@@ -586,8 +594,8 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
       tag: 'Qué pasó',
       big: steady ? fmt(trend.last.v) : `${trend.change < 0 ? '−' : '+'}${pct(trend.change)} %`,
       text: steady
-        ? `${cap(trend.name)} casi no cambió entre ${fmtDate(trend.first.t)} y ${fmtDate(trend.last.t)}.`
-        : `${cap(trend.name)} ${trend.change < 0 ? 'bajó' : 'subió'} entre ${fmtDate(trend.first.t)} y ${fmtDate(trend.last.t)}: de ${fmt(trend.first.v)} a ${fmt(trend.last.v)}.`,
+        ? `${cap(trend.name)}${trend.per ? ` ${trend.per}` : ''} casi no cambió entre ${fmtDate(trend.first.t)} y ${fmtDate(trend.last.t)}.`
+        : `${cap(trend.name)}${trend.per ? ` ${trend.per}` : ''} ${trend.change < 0 ? 'bajó' : 'subió'} entre ${fmtDate(trend.first.t)} y ${fmtDate(trend.last.t)}: de ${fmt(trend.first.v)} a ${fmt(trend.last.v)}.`,
       detail: `Máximo ${fmt(trend.hi.v)} el ${fmtDate(trend.hi.t)} · mínimo ${fmt(trend.lo.v)} el ${fmtDate(trend.lo.t)}`,
       spark: pts.map((q) => q.v),
     });
@@ -644,11 +652,16 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
   }
 
   // ── What to do next: each step exists only if the data behind it does ──────────────────────
+  // Lo que ya dice un hallazgo de los que se muestran no se repite en los pasos (cada cifra, una vez).
+  const shown = findings.slice(0, 3);
   const steps: Step[] = [];
   if (oddCount > 0) steps.push({ title: 'Revisá los valores raros', text: `Abrí los ${oddCount.toLocaleString('es-AR')} registros marcados y separá los errores de carga de los casos reales.` });
   if (feats.length > 1) steps.push({ title: `Empezá por ${feats[0].label}`, text: `Es lo que más mueve ${target || 'el resultado'}. Cualquier cambio ahí se nota antes que en el resto.` });
   if (realGap) steps.push({ title: `Compará ${realGap.top.label} con ${realGap.bottom.label}`, text: `Son los dos extremos en ${realGap.metric}. Lo que hace distinto al primero puede servirle al último.` });
-  if (forecast && forecast.lo != null && forecast.hi != null) steps.push({ title: 'Planificá con el rango', text: `Usá el piso (${fmt(forecast.lo)}) y el techo (${fmt(forecast.hi)}) de la estimación, no el número exacto.` });
+  if (forecast && forecast.lo != null && forecast.hi != null) {
+    const said = shown.some((f) => f.tag === 'Qué viene');
+    steps.push({ title: 'Planificá con el rango', text: said ? 'Usá el piso y el techo de la estimación, no el número exacto.' : `Usá el piso (${fmt(forecast.lo)}) y el techo (${fmt(forecast.hi)}) de la estimación, no el número exacto.` });
+  }
   if (quality != null && quality < 80) steps.push({ title: 'Completá los datos que faltan', text: `La calidad de la planilla es ${quality}/100. Con menos huecos, el análisis gana precisión.` });
   if (segs.length >= 2) steps.push({ title: 'Mirá cada grupo por separado', text: `Hay ${segs.length} grupos con comportamientos distintos: un promedio general los esconde.` });
 
@@ -657,7 +670,7 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
     forecast, fChart, fLocal, fMetrics, fErr, mape, fTotal, fShaky, fFreq, competition,
     aChart, aPlottable, oddCount, oddShare, anomalyRecords, sampleRecords, tableColumns, columnRoles,
     fiChart, shapChart, feats, segChart, radarChart, segs,
-    findings: findings.slice(0, 3), steps: steps.slice(0, 3),
+    findings: shown, steps: steps.slice(0, 3),
   };
 };
 export type Model = ReturnType<typeof buildModel>;
