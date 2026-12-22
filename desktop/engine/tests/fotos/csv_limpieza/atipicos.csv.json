@@ -718,54 +718,10 @@
     "anomalies": {
       "chart_data": null,
       "metrics": {
-        "n_anomalias": 2,
-        "pct_anomalias": 3.23,
-        "anomalias_detalle": [
-          "Atípico en monto: 480.0 (4.92 veces lo normal)",
-          "Atípico en monto: -200.0 (85.8σ bajo)"
-        ],
-        "anomaly_records": [
-          {
-            "id_cliente": "C060",
-            "estado": 0,
-            "monto": 480.0,
-            "cp": 5060,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "monto"
-            ],
-            "_top_anomaly_feature": "monto",
-            "_anomaly_reason": "monto: 4.92 veces lo normal",
-            "_anomaly_details": {
-              "monto": {
-                "z_score": 13.76,
-                "direction": "alto",
-                "sigma": 13.8,
-                "mediana": 97.48
-              }
-            }
-          },
-          {
-            "id_cliente": "C061",
-            "estado": 1,
-            "monto": -200.0,
-            "cp": 5061,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "monto"
-            ],
-            "_top_anomaly_feature": "monto",
-            "_anomaly_reason": "monto: 85.8σ bajo",
-            "_anomaly_details": {
-              "monto": {
-                "z_score": -85.83,
-                "direction": "bajo",
-                "sigma": 85.8,
-                "mediana": 97.48
-              }
-            }
-          }
-        ],
+        "n_anomalias": 0,
+        "pct_anomalias": 0.0,
+        "anomalias_detalle": [],
+        "anomaly_records": [],
         "sample_records": [
           {
             "id_cliente": "C000",
@@ -1426,6 +1382,17 @@
             "_top_anomaly_feature": null,
             "_anomaly_reason": null,
             "_anomaly_details": {}
+          },
+          {
+            "id_cliente": "C060",
+            "estado": 0,
+            "monto": 480.0,
+            "cp": 5060,
+            "_is_anomaly": false,
+            "_anomaly_features": [],
+            "_top_anomaly_feature": null,
+            "_anomaly_reason": null,
+            "_anomaly_details": {}
           }
         ],
         "table_columns": [
@@ -1439,6 +1406,13 @@
           "estado": "categórica",
           "monto": "numérica",
           "cp": "categórica"
+        },
+        "problemas": [],
+        "devoluciones": {
+          "columna": "monto",
+          "filas": 1,
+          "suma": 200.0,
+          "texto": "«monto» tiene 1 fila en negativo por 200: la tomé como devolución, ya restada de «monto»."
         }
       }
     },

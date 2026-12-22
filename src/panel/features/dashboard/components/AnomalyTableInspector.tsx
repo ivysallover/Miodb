@@ -23,6 +23,8 @@ export interface AnomalyTableInspectorProps {
   tableColumns?: string[];
   columnRoles?: Record<string, string>;
   filename?: string;
+  /** Cuántas filas raras hay en toda la planilla (a la tabla llegan las que más pesan). */
+  total?: number;
   /** Modo oscuro de la app; la web vieja de Next no lo pasa. */
   isDark?: boolean;
 }
@@ -36,7 +38,7 @@ interface AnomalyAttribution {
   features: string[];
   topFeature: string | null;
   reason: string | null;
-  details: Record<string, { z_score: number; direction: string; sigma: number; mean?: number }>;
+  details: Record<string, { direction: string; veces?: number | null }>;
 }
 
 /**
@@ -142,9 +144,10 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   tableColumns = [],
   columnRoles = {},
   filename = 'dataset',
+  total,
   isDark = false,
 }) => {
-  // Colores de la paleta, controles de 40 px, sin mono mayúscula y sin "±σ" como etiqueta (va al pasar el mouse).
+  // Colores de la paleta, controles de 40 px y sin mono mayúscula.
   // Los controles se apoyan sobre el fondo hundido de la tabla: blancos en claro, apenas más claros en oscuro.
   const off = isDark ? 'bg-white/[0.06] text-zinc-200 hover:bg-white/[0.12] hover:text-white' : 'bg-white text-zinc-700 hover:bg-pal-soft hover:text-zinc-950';
   const stateBtn = `min-h-[40px] px-4 text-sm font-bold rounded-mio-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-[0.97] ${FOCUS}`;
@@ -249,7 +252,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
       let topCol: string | null = null;
       let topDir: string = 'alto';
       const features: string[] = [];
-      const details: Record<string, { z_score: number; direction: string; sigma: number; mean?: number }> = {};
+      const details: AnomalyAttribution['details'] = {};
 
       for (const col of numericColumns) {
         const stat = columnStats[col];
@@ -267,32 +270,18 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
         }
         if (absZ >= 1.8) {
           features.push(col);
-          details[col] = {
-            z_score: Number(z.toFixed(2)),
-            direction: z > 0 ? 'alto' : 'bajo',
-            sigma: Number(absZ.toFixed(1)),
-            mean: Number(stat.mean.toFixed(2)),
-          };
+          details[col] = { direction: z > 0 ? 'alto' : 'bajo' };
         }
       }
 
       if (topCol && !features.includes(topCol)) {
         features.unshift(topCol);
-        const stat = columnStats[topCol];
-        const v = row[topCol];
-        const num = Number(v);
-        const z = stat ? (num - stat.mean) / stat.std : maxZ;
-        details[topCol] = {
-          z_score: Number(z.toFixed(2)),
-          direction: topDir,
-          sigma: Number(maxZ.toFixed(1)),
-          mean: stat ? Number(stat.mean.toFixed(2)) : undefined,
-        };
+        details[topCol] = { direction: topDir };
       }
 
       const reason = topCol
-        ? `${topCol}: ${maxZ.toFixed(1)}σ (${topDir})`
-        : 'Patrón multidimensional atípico';
+        ? `${topCol}: muy ${topDir} para lo normal`
+        : 'Varias columnas a la vez';
 
       return {
         isAnomaly: true,
@@ -411,20 +400,20 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   // Exportar vista actual a CSV con causas atípicas
   const handleExportCsv = () => {
     if (sortedRecords.length === 0) return;
-    const headers = ['Estado_Registro', 'Factor_Atipico', 'Desvio_Sigma', ...displayColumns];
+    const headers = ['Estado_Registro', 'Factor_Atipico', 'Motivo', ...displayColumns];
     const rows = sortedRecords.map((row) => {
       const isAnom = Boolean(row._is_anomaly);
       const attr = getAnomalyAttribution(row);
       const status = isAnom ? 'ANOMALIA' : 'NORMAL';
       const factor = isAnom && attr.topFeature ? `"${attr.topFeature}"` : '""';
-      const sigma = isAnom && attr.reason ? `"${attr.reason}"` : '""';
+      const reason = isAnom && attr.reason ? `"${attr.reason}"` : '""';
       const cells = displayColumns.map((col) => {
         const v = row[col];
         if (v === null || v === undefined) return '""';
         const str = plain(String(v)).replace(/"/g, '""');
         return `"${str}"`;
       });
-      return [status, factor, sigma, ...cells].join(';');
+      return [status, factor, reason, ...cells].join(';');
     });
 
     const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
@@ -571,6 +560,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
       <div className={`flex items-center gap-2 px-4 py-2.5 ${isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-900'}`}>
         <span className="text-[13px] font-medium">
           En <strong className={`font-bold ${isDark ? 'text-[#ff8a9b]' : 'text-[#7a1022]'}`}>rojo</strong>, el valor que hizo rara a cada fila; al lado, si es muy alto o muy bajo y cuántas veces se aleja de lo normal.
+          {total != null && total > anomalyRecords.length && ` Son ${total.toLocaleString('es-AR')} en total: acá están las ${anomalyRecords.length} que más cambian el resultado.`}
         </span>
       </div>
 
@@ -671,7 +661,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                           </span>
                           {attr.reason && (
                             <span className={`pl-0.5 text-xs leading-snug ${sub}`}>
-                              {attr.reason.replace(`${attr.topFeature}: `, '')}
+                              {attr.reason.replace(`${attr.topFeature}: `, '').replace(/(\d)\.(\d)/g, '$1,$2')}
                             </span>
                           )}
                         </div>
@@ -688,14 +678,11 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                       const detail = attr.details[col];
 
                       if (isAnomalousCol) {
-                        const dirSign = detail?.direction === 'bajo' ? '-' : '+';
-                        const sigmaStr = detail?.sigma ? `${dirSign}${detail.sigma}σ` : 'Atípico';
-                        // La etiqueta dice "alto ×3,2" (cuántas veces se aleja de lo normal); la σ, al pasar el mouse.
-                        const plainTag = detail?.sigma ? `${detail.direction === 'bajo' ? 'bajo' : 'alto'} ×${String(detail.sigma).replace('.', ',')}` : 'raro';
-                        const tooltip =
-                          detail?.mean !== undefined
-                            ? `Valor atípico: ${sigmaStr} sobre la media histórica (${detail.mean})`
-                            : `Característica atípica (${sigmaStr})`;
+                        // "alto ×12": cuántas veces lo normal. Sin ese dato, solo para qué lado se sale.
+                        const side = detail?.direction === 'bajo' ? 'bajo' : 'alto';
+                        const times = detail?.veces ? detail.veces.toLocaleString('es-AR', { maximumFractionDigits: 1 }) : null;
+                        const plainTag = !detail ? 'raro' : times ? `${side} ×${times}` : `muy ${side}`;
+                        const tooltip = !times ? 'Se sale de lo normal' : side === 'bajo' ? `${times} veces más chico que lo normal` : `${times} veces lo normal`;
 
                         return (
                           <td

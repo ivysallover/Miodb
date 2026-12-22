@@ -1,5 +1,5 @@
 import { describe as suite, expect, it } from 'vitest';
-import { buildModel, chartEntries, describe, fmtApart, fmtDate, forecastInsight, localForecast, noForecastReason, pct, pickFeatured, readCompetition, richness, summaryText, tidy, toTime, type Chart, type ChartEntry } from '@/components/dashboard/insights';
+import { anomalyInsight, buildModel, chartEntries, describe, fmtApart, fmtDate, forecastInsight, localForecast, noForecastReason, pct, pickFeatured, readCompetition, richness, summaryText, tidy, toTime, type Chart, type ChartEntry } from '@/components/dashboard/insights';
 
 const bar = (rows: [string, number][], metric = 'ventas'): Chart => ({
   chartId: 'cmp',
@@ -239,4 +239,18 @@ it('pct no redondea a 100 ni a 0 lo que no lo es', () => {
   expect(pct(0)).toBe('0');
   expect(pct(45.6)).toBe('46');
   expect(pct(-12.4)).toBe('12');
+});
+
+suite('devoluciones', () => {
+  it('se dicen aparte de los valores raros, con cuántas son y cuánto suman', () => {
+    const chart = bar([['Centro', 200], ['Norte', 100]]);
+    const m = buildModel({
+      profile: { n_rows: 300, n_cols: 4 },
+      anomalies: { chartData: chart, metrics: { n_anomalias: 0, devoluciones: { columna: 'total', filas: 12, suma: 45000, texto: '' } } },
+    });
+    expect(m.oddCount).toBe(0);
+    expect(m.returns).toEqual({ count: 12, sum: 45000, column: 'total' });
+    expect(anomalyInsight(m)?.facts.find((f) => f.label.startsWith('12 devoluciones en «'))).toBeTruthy();
+    expect(buildModel({ anomalies: { chartData: chart, metrics: { n_anomalias: 0 } } }).returns).toBeNull();
+  });
 });

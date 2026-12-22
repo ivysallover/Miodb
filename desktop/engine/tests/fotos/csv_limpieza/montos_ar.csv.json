@@ -425,7 +425,24 @@
     "anomalies": {
       "chart_data": null,
       "metrics": {
-        "error": "Se requieren al menos 10 registros para detectar anomalías con precisión."
+        "error": "Se requieren al menos 10 registros para detectar anomalías con precisión.",
+        "n_anomalias": 0,
+        "pct_anomalias": 0.0,
+        "anomaly_records": [],
+        "anomalias_detalle": [],
+        "table_columns": [
+          "fecha",
+          "importe",
+          "margen",
+          "notas"
+        ],
+        "problemas": [],
+        "devoluciones": {
+          "columna": "importe",
+          "filas": 1,
+          "suma": 45.0,
+          "texto": "«importe» tiene 1 fila en negativo por 45: la tomé como devolución, ya restada de «importe»."
+        }
       }
     },
     "segmentation": {

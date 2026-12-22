@@ -4411,7 +4411,7 @@
           "source": [
             {
               "feature": "cantidad",
-              "shap_importance": 784.4886120751539
+              "shap_importance": 784.4886120751538
             },
             {
               "feature": "precio_unitario",
@@ -4419,7 +4419,7 @@
             },
             {
               "feature": "costo",
-              "shap_importance": 10786.003680760909
+              "shap_importance": 10786.003680760907
             }
           ]
         }
@@ -5316,7 +5316,7 @@
             {
               "fecha": "2024-11-26 00:00:00",
               "total_venta": 937.2,
-              "_anomaly": -1
+              "_anomaly": 1
             },
             {
               "fecha": "2024-12-02 00:00:00",
@@ -5541,7 +5541,7 @@
             {
               "fecha": "2025-09-05 00:00:00",
               "total_venta": 1017.66,
-              "_anomaly": -1
+              "_anomaly": 1
             },
             {
               "fecha": "2025-09-12 00:00:00",
@@ -5677,90 +5677,10 @@
         }
       },
       "metrics": {
-        "n_anomalias": 2,
-        "pct_anomalias": 0.83,
-        "anomalias_detalle": [
-          "2024-11-26 | Atípico en costo: 481.72 (1/21.41 de lo normal)",
-          "2025-09-05 | Atípico en costo: 528.74 (1/19.5 de lo normal)"
-        ],
-        "anomaly_records": [
-          {
-            "fecha": "2024-11-26 00:00:00",
-            "sucursal": "Norte",
-            "rubro": "Panadería",
-            "canal": "Local",
-            "cantidad": 1,
-            "precio_unitario": 937.2000122070312,
-            "total_venta": 937.2,
-            "costo": 481.72,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "costo",
-              "total_venta",
-              "cantidad"
-            ],
-            "_top_anomaly_feature": "costo",
-            "_anomaly_reason": "costo: 1/21.41 de lo normal",
-            "_anomaly_details": {
-              "costo": {
-                "z_score": -3.8,
-                "direction": "bajo",
-                "sigma": 3.8,
-                "mediana": 10311.49
-              },
-              "total_venta": {
-                "z_score": -3.59,
-                "direction": "bajo",
-                "sigma": 3.6,
-                "mediana": 16140.1
-              },
-              "cantidad": {
-                "z_score": -2.37,
-                "direction": "bajo",
-                "sigma": 2.4,
-                "mediana": 6.0
-              }
-            }
-          },
-          {
-            "fecha": "2025-09-05 00:00:00",
-            "sucursal": "Centro",
-            "rubro": "Lácteos",
-            "canal": "Local",
-            "cantidad": 1,
-            "precio_unitario": 1017.6599731445312,
-            "total_venta": 1017.66,
-            "costo": 528.74,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "costo",
-              "total_venta",
-              "cantidad"
-            ],
-            "_top_anomaly_feature": "costo",
-            "_anomaly_reason": "costo: 1/19.5 de lo normal",
-            "_anomaly_details": {
-              "costo": {
-                "z_score": -3.68,
-                "direction": "bajo",
-                "sigma": 3.7,
-                "mediana": 10311.49
-              },
-              "total_venta": {
-                "z_score": -3.49,
-                "direction": "bajo",
-                "sigma": 3.5,
-                "mediana": 16140.1
-              },
-              "cantidad": {
-                "z_score": -2.37,
-                "direction": "bajo",
-                "sigma": 2.4,
-                "mediana": 6.0
-              }
-            }
-          }
-        ],
+        "n_anomalias": 0,
+        "pct_anomalias": 0.0,
+        "anomalias_detalle": [],
+        "anomaly_records": [],
         "sample_records": [
           {
             "fecha": "2022-01-03 00:00:00",
