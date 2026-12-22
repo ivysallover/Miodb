@@ -114,12 +114,22 @@ pub(crate) fn z_cut(columns: usize) -> f64 {
 }
 
 /// Un monto de la venta (total, importe, `precio_total`), no lo que vale una unidad: un precio negativo es un error.
-/// Tampoco un descuento (`descuento_total` en −0,01 es un redondeo), aunque sí `total_con_descuento`.
 fn is_sale_amount(name: &str) -> bool {
     let words = name_words(name);
     let has = |k: &str| words.iter().any(|w| w.starts_with(k));
-    let discount = is_discount(name) && !words.iter().any(|w| ["con", "sin", "menos", "neto", "with", "net", "after"].contains(&w.as_str()));
-    is_amount(name) && !discount && !has("unit") && (has("total") || !(has("precio") || has("price")))
+    is_amount(name) && !has("unit") && (has("total") || !(has("precio") || has("price")))
+}
+
+/// Un monto que en negativo es una devolución: el de la venta, y no su descuento (`total_con_descuento` sí).
+fn can_be_returned(name: &str) -> bool {
+    const AFTER: [&str; 7] = ["con", "sin", "menos", "neto", "with", "net", "after"];
+    is_sale_amount(name) && (!is_discount(name) || name_words(name).iter().any(|w| AFTER.contains(&w.as_str())))
+}
+
+/// Un centavo en negativo en una columna de plata (`descuento_total` en −0,01) es un redondeo: ni devolución ni error.
+pub(crate) fn is_rounding(name: &str, v: f64) -> bool {
+    // Con lugar para lo que se corre un número de 32 bits.
+    v < 0.0 && v > -0.015 && (is_amount(name) || is_discount(name) || name_words(name).iter().any(|w| ["iva", "impuesto", "impuestos", "tax", "redondeo"].contains(&w.as_str())))
 }
 
 /// La columna con cuántas unidades tiene cada venta, si hay una.
@@ -132,13 +142,13 @@ fn quantity_column(s: &Sheet) -> Option<String> {
 /// Las devoluciones de cada monto. Si el monto sale de una cuenta que en esa fila no cierra, es un error de carga y
 /// no una devolución (una nota de crédito, que da la cuenta con el signo cambiado, sí lo es: `broken_sums`).
 fn returns(s: &Sheet, broken: &[Problem]) -> Vec<Returns> {
-    s.profile.of_kind(NUMERIC).into_iter().filter(|n| is_sale_amount(n)).filter_map(|column| {
+    s.profile.of_kind(NUMERIC).into_iter().filter(|n| can_be_returned(n)).filter_map(|column| {
         let v = s.frame.col(&column)?.numbers()?;
         let wrong: BTreeSet<usize> = broken.iter().filter(|p| p.column == column).flat_map(|p| p.rows.iter().copied()).collect();
         let present = v.iter().filter(|x| x.is_finite()).count();
         // Un monto que completó MIO no prueba nada: con la cantidad mal cargada en negativo, la cuenta también da
         // negativo. Si la planilla no trae más escritas que completadas, queda en duda (lo decide `settle`).
-        let (filled, written): (Vec<usize>, Vec<usize>) = (0..v.len()).filter(|&i| v[i] < 0.0 && !wrong.contains(&i)).partition(|&i| s.report.was_filled(&column, i));
+        let (filled, written): (Vec<usize>, Vec<usize>) = (0..v.len()).filter(|&i| v[i] < 0.0 && !is_rounding(&column, v[i]) && !wrong.contains(&i)).partition(|&i| s.report.was_filled(&column, i));
         let (mut rows, mut doubtful) = (written, filled);
         if rows.len() > doubtful.len() {
             rows.append(&mut doubtful);
@@ -324,7 +334,7 @@ fn broken_sums(s: &Sheet) -> Vec<Problem> {
                 && !names.iter().any(|name| s.report.was_filled(name, i))
                 && !c.holds(t[i], a[i], b[i], di)
                 // Una nota de crédito: cantidad y precio en positivo y el monto justo, en negativo.
-                && !(t[i] < 0.0 && is_sale_amount(&c.t) && c.holds(-t[i], a[i], b[i], di))
+                && !(t[i] < 0.0 && can_be_returned(&c.t) && c.holds(-t[i], a[i], b[i], di))
         }).collect();
         // Lo que cambia es la diferencia con lo que da la cuenta: 90.000 cargado como 90 pesa mucho más que un redondeo.
         let change = rows.iter().map(|&i| (c.apply(a[i], b[i], d.as_ref().map_or(0.0, |d| d[i])) - t[i]).abs() / t[i].abs()).collect();
@@ -372,7 +382,7 @@ pub fn find(s: &Sheet) -> Found {
     let few_units = quantity.iter().filter(|q| s.profile.kind(q) == Some(CATEGORICAL)).cloned();
     for name in looked.iter().cloned().chain(few_units) {
         let Some(values) = s.frame.col(&name).and_then(|c| c.numbers()) else { continue };
-        let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0 && !found.is_return(i)).collect();
+        let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0 && !is_rounding(&name, values[i]) && !found.is_return(i)).collect();
         if enough && !negative.is_empty() && (negative.len() as f64) < RARE * n as f64 {
             out.push(Problem { text: format!("«{name}» tiene {} valores negativos, y casi nunca los tiene.", count(negative.len())), column: name, kind: "negativo", change: vec![2.0; negative.len()], rows: negative });
         }
@@ -508,11 +518,13 @@ mod tests {
     #[test]
     fn que_columnas_son_un_monto_de_la_venta() {
         for name in ["total", "subtotal", "Precio total", "total_neto", "total_con_descuento", "importe"] {
-            assert!(is_sale_amount(name), "{name}");
+            assert!(can_be_returned(name), "{name}");
         }
         for name in ["descuento_total", "Total descuento", "total_bonificacion", "precio_unitario", "cantidad"] {
-            assert!(!is_sale_amount(name), "{name}");
+            assert!(!can_be_returned(name), "{name}");
         }
+        assert!(is_rounding("descuento_total", -0.01f32 as f64) && is_rounding("iva_total", -0.01));
+        assert!(!is_rounding("descuento_total", -10.0) && !is_rounding("lat", -0.01));
     }
 
     /// Precios parecidos por producto (un producto caro y uno barato), con un precio ×100, un cero y una

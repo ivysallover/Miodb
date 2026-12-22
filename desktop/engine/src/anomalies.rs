@@ -21,7 +21,7 @@
 use crate::charts::{chart, Layout};
 use crate::clean::{filled_numbers, Col, Data, Frame, Obj};
 use crate::dates::timestamp;
-use crate::problems::{z_cut, FAR, RARE};
+use crate::problems::{is_rounding, z_cut, FAR, RARE};
 use crate::pynum::{py_round, std};
 use crate::sheet::spread;
 use rand::seq::index::sample;
@@ -128,7 +128,7 @@ impl Column {
     /// Si el valor de la fila se sale de verdad, y no solo de lo que varía la columna.
     fn odd(&self, r: usize, cut: f64) -> bool {
         let (v, normal) = (self.values[r], self.normal[r]);
-        if self.z[r].abs() < cut {
+        if self.z[r].abs() < cut || is_rounding(&self.name, v) {
             return false;
         }
         if v * normal > 0.0 {

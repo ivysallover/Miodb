@@ -235,17 +235,29 @@ fn un_subtotal_completado_no_hace_una_devolucion() {
     }
 }
 
-/// Un descuento en −0,01 es un centavo de redondeo: la fila no es una devolución ni tapa una cantidad mal cargada.
+/// Un centavo de menos (en el descuento o en el IVA) es un redondeo: la fila no es una devolución ni un error, y no
+/// tapa una cantidad mal cargada. Un descuento también crece con las unidades: llevar 12 no es raro.
 #[test]
-fn un_descuento_con_un_centavo_de_menos_no_es_una_devolucion() {
-    let rows: String = ventas(3000, 7).iter().enumerate().map(|(i, (f, p, q, t))| {
-        let (bruto, descuento) = (t.round(), if i % 100 == 7 { -0.01 } else if i % 3 == 0 { (t * 0.1).round() } else { 0.0 });
-        format!("{f},{p},{},{bruto},{descuento},{:.2}\n", if i % 300 == 7 { -q } else { *q }, bruto - descuento)
-    }).collect();
-    let path = std::env::temp_dir().join("mio_descuento_centavo.csv");
-    std::fs::write(&path, format!("fecha,producto,cantidad,total_bruto,descuento_total,total_neto\n{rows}")).unwrap();
-    let m = Sheet::open(&path, None, &Progress::NONE).unwrap().analysis(Some("total_neto"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
-    assert!(m["devoluciones"].is_null(), "{}", m["devoluciones"]);
-    let negativas = m["problemas"].as_array().unwrap().iter().find(|p| p["columna"] == "cantidad" && p["tipo"] == "negativo").map(|p| p["filas"].as_u64().unwrap());
-    assert_eq!(negativas, Some(10), "{}", m["problemas"]);
+fn un_centavo_de_menos_es_un_redondeo() {
+    for (n, neto, cada) in [(3000, true, 100), (3000, false, 100), (3000, false, 40), (3000, false, 14), (300, false, 100)] {
+        let rows: String = ventas(n, 7).iter().enumerate().map(|(i, (f, p, q, t))| {
+            let (bruto, centavo) = (t.round(), i % cada == 7);
+            let (descuento, iva) = (if centavo { -0.01 } else { (t * 0.1).round() }, if centavo { -0.01 } else { (t * 0.21).round() });
+            let fin = if neto { format!(",{:.2}", bruto - descuento) } else { String::new() };
+            format!("{f},{p},{},{bruto},{descuento},{iva}{fin}\n", if n > 500 && i % 300 == 7 { -q } else { *q })
+        }).collect();
+        let path = std::env::temp_dir().join(format!("mio_centavo_{n}_{neto}_{cada}.csv"));
+        std::fs::write(&path, format!("fecha,producto,cantidad,total_bruto,descuento_total,iva_total{}\n{rows}", if neto { ",total_neto" } else { "" })).unwrap();
+        let m = Sheet::open(&path, None, &Progress::NONE).unwrap().analysis(Some("total_bruto"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
+        let caso = format!("{n} filas, neto {neto}, cada {cada}: {}", m["anomalias_detalle"]);
+        assert!(m["devoluciones"].is_null(), "{caso} {}", m["devoluciones"]);
+        let tipos: Vec<(&str, &str)> = m["problemas"].as_array().map_or(Vec::new(), |a| a.iter().map(|p| (p["columna"].as_str().unwrap(), p["tipo"].as_str().unwrap())).filter(|(c, _)| *c != "cantidad").collect());
+        assert!(tipos.is_empty(), "{caso}");
+        if n > 500 {
+            let negativas = m["problemas"].as_array().unwrap().iter().find(|p| p["columna"] == "cantidad" && p["tipo"] == "negativo").map(|p| p["filas"].as_u64().unwrap());
+            assert_eq!(negativas, Some(10), "{caso}");
+        } else {
+            assert_eq!(m["n_anomalias"], 0, "{caso}");
+        }
+    }
 }
