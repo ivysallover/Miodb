@@ -191,3 +191,15 @@ fn una_cantidad_en_cero_no_se_compara_por_unidad() {
     let m = raros(&abrir("cantidad_cero.csv", &v, true));
     assert!(!m["anomalias_detalle"].to_string().contains("«total»"), "{}", m["anomalias_detalle"]);
 }
+
+/// Devolver una parte (un 10 % de la venta) también es una devolución, no un error de tipeo.
+#[test]
+fn una_devolucion_parcial_no_es_un_error() {
+    for n in [300, 3000] {
+        let mut v = ventas(n, 1);
+        v.iter_mut().step_by(25).for_each(|r| r.3 = -r.3);
+        [50, 100, 200].iter().for_each(|&i| v[i].3 *= 0.1);
+        let m = raros(&abrir(&format!("devolucion_parcial_{n}.csv"), &v, true));
+        assert_eq!((m["n_anomalias"].as_u64(), m["devoluciones"]["filas"].as_u64()), (Some(0), Some((n / 25) as u64)), "{}", m["anomalias_detalle"]);
+    }
+}

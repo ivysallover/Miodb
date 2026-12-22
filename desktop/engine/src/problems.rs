@@ -369,7 +369,9 @@ pub fn find(s: &Sheet) -> Found {
                 }
             }
         }
-        let (far, peers, times) = far_rows(s, &values, &name, &groups, months.as_deref(), z);
+        let (mut far, peers, times) = far_rows(s, &values, &name, &groups, months.as_deref(), z);
+        // Devolver menos de lo que vale una venta es normal: una devolución parcial no es un error.
+        far.retain(|(i, away)| *away > 0.0 || !returned.contains(i));
         found.peers.extend(peers.clone().map(|p| (name.clone(), p)));
         let few = !far.is_empty() && (far.len() as f64) < RARE * n as f64;
         if few {
