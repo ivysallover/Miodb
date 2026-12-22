@@ -47,7 +47,6 @@ import { Comparar } from '@/components/escritorio/Comparar';
 import { ElegirFiltro, FiltroActivo } from '@/components/escritorio/Filtro';
 import { TablaDinamica } from '@/components/escritorio/TablaDinamica';
 import type { CompareRequest, Condition, PivotRequest } from '@/components/escritorio/desktop';
-import { InformeImpreso } from '@/components/escritorio/InformeImpreso';
 import { ExportarPdf } from '@/components/escritorio/ExportarPdf';
 import { Consultar, Desactualizado } from '@/components/escritorio/Recalcular';
 import { Compartir } from '@/components/escritorio/Compartir';
@@ -189,7 +188,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const [presenting, setPresenting] = useState(false);
   const [askingPdf, setAskingPdf] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [pdfKind, setPdfKind] = useState<PrintKind>('informe');
+  const [pdfKind, setPdfKind] = useState<PrintKind>('resumen');
   useEffect(() => {
     if (phase.kind === 'eligiendo') setView('general');
     else if (phase.kind === 'listo') setView('presentacion');
@@ -411,7 +410,6 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       </div>
       {/* Afuera de #escritorio: al imprimir el resumen, la pantalla se esconde y queda él solo. */}
       {summary && <ResumenImpreso summary={summary} brand={prefs.brand} />}
-      {printing === 'informe' && summary && phase.kind === 'listo' && <InformeImpreso result={phase.result} summary={summary} brand={prefs.brand} />}
       {sharing && phase.kind === 'listo' && (
         <Compartir uid={user.uid} analisis={phase.opened.analisis} nombre={phase.result.filename} columna={phase.result.targetCol ?? ''} look={{ tema: isDark ? 'oscuro' : 'claro', paleta: prefs.palette === 'sobria' ? prefs.sobria : 'marca' }} isDark={isDark} onClose={() => setSharing(false)} />
       )}
