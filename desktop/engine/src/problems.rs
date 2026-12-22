@@ -21,6 +21,7 @@ use crate::anomalies::cell;
 use crate::clean::{is_amount, median, name_words, Data, CATEGORICAL, DATE, NUMERIC};
 use crate::dates::{month_start, DAY_NS};
 use crate::explore::{labels, Labels};
+use crate::fill::is_discount;
 use crate::pynum::money;
 use crate::sheet::{spread, Sheet};
 use serde_json::{json, Map, Value};
@@ -113,10 +114,12 @@ pub(crate) fn z_cut(columns: usize) -> f64 {
 }
 
 /// Un monto de la venta (total, importe, `precio_total`), no lo que vale una unidad: un precio negativo es un error.
+/// Tampoco un descuento (`descuento_total` en −0,01 es un redondeo), aunque sí `total_con_descuento`.
 fn is_sale_amount(name: &str) -> bool {
     let words = name_words(name);
     let has = |k: &str| words.iter().any(|w| w.starts_with(k));
-    is_amount(name) && !has("unit") && (has("total") || !(has("precio") || has("price")))
+    let discount = is_discount(name) && !words.iter().any(|w| ["con", "sin", "menos", "neto", "with", "net", "after"].contains(&w.as_str()));
+    is_amount(name) && !discount && !has("unit") && (has("total") || !(has("precio") || has("price")))
 }
 
 /// La columna con cuántas unidades tiene cada venta, si hay una.
@@ -501,6 +504,16 @@ pub fn merge(s: &Sheet, odd: &mut Value, found: &Found, target: &str) {
 mod tests {
     use super::*;
     use crate::progress::Progress;
+
+    #[test]
+    fn que_columnas_son_un_monto_de_la_venta() {
+        for name in ["total", "subtotal", "Precio total", "total_neto", "total_con_descuento", "importe"] {
+            assert!(is_sale_amount(name), "{name}");
+        }
+        for name in ["descuento_total", "Total descuento", "total_bonificacion", "precio_unitario", "cantidad"] {
+            assert!(!is_sale_amount(name), "{name}");
+        }
+    }
 
     /// Precios parecidos por producto (un producto caro y uno barato), con un precio ×100, un cero y una
     /// cantidad negativa: los encuentra sin marcar los precios altos que son normales de su producto.

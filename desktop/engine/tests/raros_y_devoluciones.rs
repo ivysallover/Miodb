@@ -234,3 +234,18 @@ fn un_subtotal_completado_no_hace_una_devolucion() {
         assert_eq!(abrir("subtotal_vacio_muchas.csv", false, max, 25), (None, Some(120)), "hasta {max}");
     }
 }
+
+/// Un descuento en −0,01 es un centavo de redondeo: la fila no es una devolución ni tapa una cantidad mal cargada.
+#[test]
+fn un_descuento_con_un_centavo_de_menos_no_es_una_devolucion() {
+    let rows: String = ventas(3000, 7).iter().enumerate().map(|(i, (f, p, q, t))| {
+        let (bruto, descuento) = (t.round(), if i % 100 == 7 { -0.01 } else if i % 3 == 0 { (t * 0.1).round() } else { 0.0 });
+        format!("{f},{p},{},{bruto},{descuento},{:.2}\n", if i % 300 == 7 { -q } else { *q }, bruto - descuento)
+    }).collect();
+    let path = std::env::temp_dir().join("mio_descuento_centavo.csv");
+    std::fs::write(&path, format!("fecha,producto,cantidad,total_bruto,descuento_total,total_neto\n{rows}")).unwrap();
+    let m = Sheet::open(&path, None, &Progress::NONE).unwrap().analysis(Some("total_neto"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
+    assert!(m["devoluciones"].is_null(), "{}", m["devoluciones"]);
+    let negativas = m["problemas"].as_array().unwrap().iter().find(|p| p["columna"] == "cantidad" && p["tipo"] == "negativo").map(|p| p["filas"].as_u64().unwrap());
+    assert_eq!(negativas, Some(10), "{}", m["problemas"]);
+}
