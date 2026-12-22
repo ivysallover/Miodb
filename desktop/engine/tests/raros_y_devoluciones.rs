@@ -203,3 +203,29 @@ fn una_devolucion_parcial_no_es_un_error() {
         assert_eq!((m["n_anomalias"].as_u64(), m["devoluciones"]["filas"].as_u64()), (Some(0), Some((n / 25) as u64)), "{}", m["anomalias_detalle"]);
     }
 }
+
+/// Una cantidad mal cargada en negativo, con el subtotal vacío: MIO lo completa con la cuenta y da negativo, pero
+/// no es una devolución. En una planilla con devoluciones escritas, la que venía sin subtotal es una más.
+#[test]
+fn un_subtotal_completado_no_hace_una_devolucion() {
+    let dir = std::env::temp_dir().join("mio_raros_y_devoluciones");
+    std::fs::create_dir_all(&dir).unwrap();
+    let abrir = |name: &str, devoluciones: bool| {
+        let rows: String = ventas(3000, 6).iter().enumerate().map(|(i, (f, p, q, t))| {
+            let precio = (t / q).round();
+            let (cantidad, subtotal) = match i {
+                _ if i % 300 == 7 => (-q, String::new()),
+                _ if devoluciones && i % 50 == 1 => (-q, (-q * precio).to_string()),
+                _ => (*q, (q * precio).to_string()),
+            };
+            format!("{f},{p},{cantidad},{precio},{subtotal}\n")
+        }).collect();
+        std::fs::write(dir.join(name), format!("fecha,producto,cantidad,precio,subtotal\n{rows}")).unwrap();
+        let s = Sheet::open(&dir.join(name), None, &Progress::NONE).unwrap();
+        let m = s.analysis(Some("subtotal"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
+        let negativas = m["problemas"].as_array().unwrap().iter().find(|p| p["columna"] == "cantidad" && p["tipo"] == "negativo").map(|p| p["filas"].as_u64().unwrap());
+        (negativas, m["devoluciones"]["filas"].as_u64())
+    };
+    assert_eq!(abrir("subtotal_vacio.csv", false), (Some(10), None));
+    assert_eq!(abrir("subtotal_vacio_dev.csv", true), (None, Some(70)));
+}

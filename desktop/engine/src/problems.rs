@@ -131,7 +131,14 @@ fn returns(s: &Sheet, broken: &[Problem]) -> Vec<Returns> {
         let v = s.frame.col(&column)?.numbers()?;
         let wrong: BTreeSet<usize> = broken.iter().filter(|p| p.column == column).flat_map(|p| p.rows.iter().copied()).collect();
         let present = v.iter().filter(|x| x.is_finite()).count();
-        let rows: Vec<usize> = (0..v.len()).filter(|&i| v[i] < 0.0 && !wrong.contains(&i)).collect();
+        // Un monto que completó MIO no prueba nada: con la cantidad mal cargada en negativo, la cuenta también da
+        // negativo. Se toma como devolución solo si la planilla trae más escritas que completadas.
+        let (filled, written): (Vec<usize>, Vec<usize>) = (0..v.len()).filter(|&i| v[i] < 0.0 && !wrong.contains(&i)).partition(|&i| s.report.was_filled(&column, i));
+        let mut rows = written;
+        if rows.len() > filled.len() {
+            rows.extend(filled);
+            rows.sort_unstable();
+        }
         if rows.is_empty() || rows.len() as f64 > RETURNS_MAX * present as f64 {
             return None;
         }
