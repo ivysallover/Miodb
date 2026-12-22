@@ -40,7 +40,7 @@ const exact = (n: number) => num(n, Number.isInteger(n) ? 0 : 2);
 
 /** Un dato chico en un panel, como los de las notas de Presentación. */
 const Fact: React.FC<{ label: string; value: string; isDark: boolean }> = ({ label, value, isDark }) => (
-  <div className={`min-w-0 rounded-mio-sm px-3.5 py-3 ${isDark ? 'bg-white/[0.06]' : 'bg-[#f3f3f5]'}`}>
+  <div className={`min-w-0 rounded-mio-sm px-3.5 py-3 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>
     <p className={`text-xs ${muted(isDark)}`}>{label}</p>
     <p className="mt-0.5 truncate text-lg font-extrabold tabular-nums tracking-[-0.02em]">{value}</p>
   </div>
@@ -124,7 +124,7 @@ const Categoria: React.FC<{ c: OverviewColumn; rows: number; main: { columna: st
             </>
           );
           const whole = `${value}: ${num(k)} filas (${pct(k, rows)})${main && sum != null ? ` · ${exact(sum)} de ${main.columna} (${pct(sum, main.total)})` : ''}`;
-          const row = `group relative block w-full rounded-mio-sm px-2 py-1.5 text-left ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[#f3f3f5]'}`;
+          const row = `group relative block w-full rounded-mio-sm px-2 py-1.5 text-left ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[rgb(var(--pal-well))]'}`;
           const tip = (
             <span className={`pointer-events-none absolute bottom-full left-2 z-30 mb-1 hidden max-w-[calc(100%-1rem)] rounded-mio-sm bg-pal-ink px-3 py-1.5 text-[13px] font-bold leading-snug text-white group-hover:block group-focus-visible:block`}>
               {whole}{onFilter && <span className="font-medium text-white/75"> · tocá para ver solo esto</span>}

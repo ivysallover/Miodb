@@ -1,3 +1,5 @@
+import { VEIL_ATTRIBUTE, isVeiled } from './velo';
+
 /**
  * renderGate — pauses a requestAnimationFrame loop while its host element is
  * off-screen or the browser tab is hidden, and resumes it automatically.
@@ -12,7 +14,7 @@
  *
  * `options.fps` caps the frame rate (a slow background does not need 120 frames a second on a
  * ProMotion screen) and `options.focus` also pauses while the window is not focused (the desktop
- * app's background, while you work in another app).
+ * app's background, while you work in another app) or behind an open dialog (`Velo`).
  */
 export function startGatedLoop(
   element: Element,
@@ -24,7 +26,7 @@ export function startGatedLoop(
   let running = false;
   let inView = true;
   let tabVisible = !document.hidden;
-  let focused = !options.focus || document.hasFocus();
+  let focused = !options.focus || (document.hasFocus() && !isVeiled());
   let last = 0;
   let elapsed = 0;
   // A little under the frame length, so a 60 Hz screen still gets every other frame at 30 fps.
@@ -67,12 +69,14 @@ export function startGatedLoop(
   };
   document.addEventListener('visibilitychange', onVisibility);
   const onFocus = () => {
-    focused = document.hasFocus();
+    focused = document.hasFocus() && !isVeiled();
     sync();
   };
+  const veil = new MutationObserver(onFocus);
   if (options.focus) {
     window.addEventListener('focus', onFocus);
     window.addEventListener('blur', onFocus);
+    veil.observe(document.documentElement, { attributes: true, attributeFilter: [VEIL_ATTRIBUTE] });
   }
 
   sync();
@@ -84,5 +88,6 @@ export function startGatedLoop(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('blur', onFocus);
+    veil.disconnect();
   };
 }

@@ -44,7 +44,7 @@ export const Renombrar: React.FC<{
       maxLength={120}
       placeholder={placeholder}
       aria-label="Nombre del proyecto"
-      className={`w-full min-w-0 rounded-mio-sm px-2 ${FOCUS} ${isDark ? 'bg-white/[0.08] placeholder:text-zinc-500' : 'bg-[#f3f3f5] placeholder:text-zinc-400'} ${className}`}
+      className={`w-full min-w-0 rounded-mio-sm px-2 ${FOCUS} ${isDark ? 'bg-white/[0.08] placeholder:text-zinc-500' : 'bg-[rgb(var(--pal-well))] placeholder:text-zinc-400'} ${className}`}
     />
   );
 };

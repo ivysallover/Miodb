@@ -5,6 +5,7 @@ import planilla from '@/shaders/fondo/planilla.frag.glsl?raw';
 import curvas from '@/shaders/fondo/curvas.frag.glsl?raw';
 import quieto from '@/shaders/fondo/quieto.frag.glsl?raw';
 import { isStill } from '@/lib/motion';
+import { VEIL_ATTRIBUTE, isVeiled } from '@/lib/velo';
 import { FondoDatos } from './FondoDatos';
 import type { FondoDatosKind } from './fondosDatos';
 import { soberTints, type Sobria } from '@/lib/sobrias';
@@ -131,12 +132,12 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
       draw(now);
     };
     /**
-     * Anda si se mueve, la ventana se ve y está al frente, y no hay que quedarse quieto; si no, queda el
-     * último cuadro (mientras usás otra app el fondo no gasta nada).
+     * Anda si se mueve, la ventana se ve y está al frente, no hay un diálogo encima y no hay que quedarse
+     * quieto; si no, queda el último cuadro (mientras usás otra app el fondo no gasta nada).
      */
     const play = () => {
       cancelAnimationFrame(frame);
-      if (moves && !document.hidden && document.hasFocus() && !isStill()) frame = requestAnimationFrame(loop);
+      if (moves && !document.hidden && document.hasFocus() && !isVeiled() && !isStill()) frame = requestAnimationFrame(loop);
     };
 
     redraw.current = () => draw(performance.now());
@@ -146,9 +147,9 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
     document.addEventListener('visibilitychange', play);
     window.addEventListener('focus', play);
     window.addEventListener('blur', play);
-    // Se vuelve a mirar si hay que quedarse quieto cuando cambia lo que se eligió en Ajustes.
+    // Se vuelve a mirar si hay que quedarse quieto cuando cambia lo que se eligió en Ajustes o se abre un diálogo.
     const watch = new MutationObserver(play);
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class', VEIL_ATTRIBUTE] });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);

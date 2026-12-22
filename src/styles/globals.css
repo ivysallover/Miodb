@@ -625,3 +625,72 @@ html.dark #escritorio .rounded-mio:not(.rounded-mio .rounded-mio):not(.fixed):no
 @media (prefers-reduced-motion: reduce) {
   #escritorio :is(button, a).rounded-mio:hover { transform: none; }
 }
+
+/*
+ * Relieve de los controles: lo elegido (`mio-alza`) sube un escalón de su riel, y el riel y los campos
+ * (`mio-hundido`) quedan apenas hundidos en el bloque. Siempre con la tinta de la paleta y muy suave.
+ */
+.mio-alza {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 1px 2px rgb(var(--pal-ink) / 0.22),
+    0 7px 14px -6px rgb(var(--pal-violet-deep) / 0.6);
+}
+.mio-hundido {
+  box-shadow:
+    inset 0 1px 3px rgb(var(--pal-ink) / 0.13),
+    inset 0 -1px 0 rgb(255 255 255 / 0.6);
+}
+html.dark .mio-alza {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 8px 16px -6px rgb(0 0 0 / 0.8);
+}
+html.dark .mio-hundido {
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.42),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05);
+}
+
+/*
+ * Vidrio, solo en lo que flota: menús y avisos (`mio-vidrio`), el fondo de una ventana (`mio-velo`, con
+ * `Velo.tsx`) y el encabezado fijo de una tabla larga (`mio-cabezal`; su color, en `--cabezal`). Un bloque
+ * apoyado en la página es siempre sólido. Sin transparencias (lo pide la compu), todo sólido; en Mac
+ * todavía no, porque WebKit no reconoce esa preferencia.
+ */
+.mio-vidrio {
+  background-color: rgb(255 255 255 / 0.84);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 2px 6px rgb(var(--pal-ink) / 0.06),
+    0 28px 60px -20px rgb(var(--pal-ink) / 0.42);
+}
+html.dark .mio-vidrio {
+  background-color: rgb(var(--pal-night-2) / 0.86);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 28px 60px -20px rgb(0 0 0 / 0.85);
+}
+.mio-velo {
+  background-color: rgb(var(--pal-ink) / 0.42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+html.dark .mio-velo { background-color: rgb(var(--pal-ink) / 0.6); }
+.mio-cabezal :is(th, td) {
+  background-color: rgb(var(--cabezal) / 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mio-vidrio, html.dark .mio-vidrio, .mio-velo, .mio-cabezal :is(th, td) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mio-vidrio { background-color: #fff; }
+  html.dark .mio-vidrio { background-color: rgb(var(--pal-night-2)); }
+  .mio-velo, html.dark .mio-velo { background-color: rgb(var(--pal-ink) / 0.8); }
+  .mio-cabezal :is(th, td) { background-color: rgb(var(--cabezal)); }
+}
+/* Con una ventana abierta, lo que se mueve detrás se queda quieto (el fondo animado lo mira en `lib/velo.ts`). */
+html[data-velo] #escritorio > nav * { animation-play-state: paused !important; }

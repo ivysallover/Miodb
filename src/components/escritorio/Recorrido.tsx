@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { STEPS } from './ayuda';
+import { Velo } from './Velo';
 import { FOCUS, PRIMARY, slab, slabHover, slabText, track } from './ui';
 
 /**
@@ -29,7 +30,7 @@ export const Recorrido: React.FC<{ isDark: boolean; onEnd: () => void; onExample
   }, [onEnd]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-pal-ink/70 p-6 backdrop-blur-sm">
+    <Velo className="items-center p-6">
       <section role="dialog" aria-modal="true" aria-labelledby="recorrido-titulo" className={`grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-mio sm:grid-cols-[240px_1fr] ${slab(isDark)}`}>
         <div className="flex items-center justify-center bg-pal-violet p-8">
           <MioPet2D key={i} mood={step.mood} size={160} showShadow={false} animated />
@@ -65,6 +66,6 @@ export const Recorrido: React.FC<{ isDark: boolean; onEnd: () => void; onExample
           </div>
         </div>
       </section>
-    </div>
+    </Velo>
   );
 };

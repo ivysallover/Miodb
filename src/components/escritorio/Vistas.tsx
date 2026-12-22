@@ -29,8 +29,8 @@ export const Vistas: React.FC<{ views: View[]; value: View; onChange: (v: View) 
   const sober = palette === 'sobria';
   return (
     <div className={`flex items-center gap-1.5 rounded-mio p-1.5 ${surface(isDark)}`} data-no-print>
-      {/* Las vistas no se parten en dos renglones: si no entran, se deslizan de costado (el borde derecho se desvanece para que se note). */}
-      <div className="min-w-0 flex-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Las vistas no se parten en dos renglones: si no entran, se deslizan de costado (el borde derecho se desvanece para que se note). El margen deja lugar a la sombra de la elegida. */}
+      <div className="-m-1.5 min-w-0 flex-1 overflow-x-auto p-1.5 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Segmented bare nowrap label="Qué mirar" group="vista" value={value} isDark={isDark} onChange={(v) => onChange(v)} options={views.map((id) => ({ id, ...OPTIONS[id] }))} />
       </div>
       {/* Con la ventana angosta, solo los íconos (el nombre, al pasar el mouse). */}

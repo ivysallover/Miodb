@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
+import { Profundidad } from './Profundidad';
 import { TITLE, slab, soft, track } from './ui';
 import { STAGES, num, type Progress, type Reason } from './desktop';
 
@@ -33,9 +34,9 @@ export const Analizando: React.FC<{ name: string; progress: Progress | null; sin
   const current = progress ? STAGES.findIndex((s) => s.id === progress.etapa) : 0;
   return (
     <section className={`grid min-h-[min(560px,75vh)] grid-cols-1 items-center gap-10 rounded-mio p-8 sm:p-12 lg:grid-cols-[auto_1fr] ${slab(isDark)}`} aria-live="polite">
-      <div className="flex justify-center">
+      <Profundidad isDark={isDark}>
         <MioPet2D mood="trabajando" size={200} showShadow={false} animated />
-      </div>
+      </Profundidad>
       <div className="min-w-0">
         <h1 className={`min-w-0 ${TITLE}`}>
           Analizando
