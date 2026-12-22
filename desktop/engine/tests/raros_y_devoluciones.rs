@@ -210,13 +210,13 @@ fn una_devolucion_parcial_no_es_un_error() {
 fn un_subtotal_completado_no_hace_una_devolucion() {
     let dir = std::env::temp_dir().join("mio_raros_y_devoluciones");
     std::fs::create_dir_all(&dir).unwrap();
-    let abrir = |name: &str, devoluciones: bool| {
+    let abrir = |name: &str, devoluciones: bool, max: f64, cada: usize| {
         let rows: String = ventas(3000, 6).iter().enumerate().map(|(i, (f, p, q, t))| {
-            let precio = (t / q).round();
+            let (precio, q) = ((t / q).round(), q.min(max));
             let (cantidad, subtotal) = match i {
-                _ if i % 300 == 7 => (-q, String::new()),
+                _ if i % cada == 7 => (-q, String::new()),
                 _ if devoluciones && i % 50 == 1 => (-q, (-q * precio).to_string()),
-                _ => (*q, (q * precio).to_string()),
+                _ => (q, (q * precio).to_string()),
             };
             format!("{f},{p},{cantidad},{precio},{subtotal}\n")
         }).collect();
@@ -226,6 +226,11 @@ fn un_subtotal_completado_no_hace_una_devolucion() {
         let negativas = m["problemas"].as_array().unwrap().iter().find(|p| p["columna"] == "cantidad" && p["tipo"] == "negativo").map(|p| p["filas"].as_u64().unwrap());
         (negativas, m["devoluciones"]["filas"].as_u64())
     };
-    assert_eq!(abrir("subtotal_vacio.csv", false), (Some(10), None));
-    assert_eq!(abrir("subtotal_vacio_dev.csv", true), (None, Some(70)));
+    // También si se vende de a 1 a 4 unidades: con tan pocos valores, la cantidad queda para agrupar.
+    for max in [4.0, 100.0] {
+        assert_eq!(abrir("subtotal_vacio.csv", false, max, 300), (Some(10), None), "hasta {max}");
+        assert_eq!(abrir("subtotal_vacio_dev.csv", true, max, 300), (None, Some(70)), "hasta {max}");
+        // Demasiadas para ser un error de carga: se dicen como devoluciones, no se pierden.
+        assert_eq!(abrir("subtotal_vacio_muchas.csv", false, max, 25), (None, Some(120)), "hasta {max}");
+    }
 }

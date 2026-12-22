@@ -80,6 +80,8 @@ pub struct Returns {
     pub column: String,
     pub rows: Vec<usize>,
     pub total: f64,
+    /// Las que solo tienen un monto que completó MIO: son devoluciones si la fila no resulta ser un error.
+    doubtful: Vec<usize>,
 }
 
 impl Found {
@@ -132,19 +134,33 @@ fn returns(s: &Sheet, broken: &[Problem]) -> Vec<Returns> {
         let wrong: BTreeSet<usize> = broken.iter().filter(|p| p.column == column).flat_map(|p| p.rows.iter().copied()).collect();
         let present = v.iter().filter(|x| x.is_finite()).count();
         // Un monto que completó MIO no prueba nada: con la cantidad mal cargada en negativo, la cuenta también da
-        // negativo. Se toma como devolución solo si la planilla trae más escritas que completadas.
+        // negativo. Si la planilla no trae más escritas que completadas, queda en duda (lo decide `settle`).
         let (filled, written): (Vec<usize>, Vec<usize>) = (0..v.len()).filter(|&i| v[i] < 0.0 && !wrong.contains(&i)).partition(|&i| s.report.was_filled(&column, i));
-        let mut rows = written;
-        if rows.len() > filled.len() {
-            rows.extend(filled);
+        let (mut rows, mut doubtful) = (written, filled);
+        if rows.len() > doubtful.len() {
+            rows.append(&mut doubtful);
             rows.sort_unstable();
         }
-        if rows.is_empty() || rows.len() as f64 > RETURNS_MAX * present as f64 {
+        let all = rows.len() + doubtful.len();
+        if all == 0 || all as f64 > RETURNS_MAX * present as f64 {
             return None;
         }
-        let total = rows.iter().map(|&i| -v[i]).sum();
-        Some(Returns { column, rows, total })
+        Some(Returns { column, rows, total: 0.0, doubtful })
     }).collect()
+}
+
+/// Las devoluciones que quedan una vez que se sabe qué está mal: sin las mal cargadas (`wrong`) y con las que
+/// estaban en duda y no salieron con la cantidad en negativo. Así ninguna fila queda sin decirse.
+fn settle(s: &Sheet, returns: &mut Vec<Returns>, problems: &[Problem], wrong: &BTreeSet<usize>) {
+    let negative: BTreeSet<usize> = problems.iter().filter(|p| p.kind == "negativo").flat_map(|p| p.rows.iter().copied()).collect();
+    for r in returns.iter_mut() {
+        r.rows.extend(std::mem::take(&mut r.doubtful).into_iter().filter(|i| !negative.contains(i)));
+        r.rows.retain(|i| !wrong.contains(i));
+        r.rows.sort_unstable();
+        let v = s.frame.col(&r.column).and_then(|c| c.numbers()).unwrap_or_default();
+        r.total = r.rows.iter().map(|&i| -v[i]).sum();
+    }
+    returns.retain(|r| !r.rows.is_empty());
 }
 
 /// Un problema encontrado: en qué columna, qué es, en qué filas y cómo se dice.
@@ -325,6 +341,7 @@ pub fn find(s: &Sheet) -> Found {
     let mut out = if n < MIN_ROWS { Vec::new() } else { broken_sums(s) };
     let mut found = Found { returns: returns(s, &out), ..Found::default() };
     if n < MIN_PEER_ROWS {
+        settle(s, &mut found.returns, &[], &BTreeSet::new());
         return found;
     }
     let enough = n >= MIN_ROWS;
@@ -348,12 +365,17 @@ pub fn find(s: &Sheet) -> Found {
     let z = z_cut(looked.len());
     // Las devoluciones mal cargadas (un cero de más): son errores, no se suman con las otras.
     let mut wrong_returns: BTreeSet<usize> = BTreeSet::new();
-    for name in looked {
-        let Some(mut values) = s.frame.col(&name).and_then(|c| c.numbers()).map(|v| v.into_owned()) else { continue };
+    // El signo se mira también en una cantidad de pocos valores distintos (de a 1 a 4), que quedó para agrupar.
+    let few_units = quantity.iter().filter(|q| s.profile.kind(q) == Some(CATEGORICAL)).cloned();
+    for name in looked.iter().cloned().chain(few_units) {
+        let Some(values) = s.frame.col(&name).and_then(|c| c.numbers()) else { continue };
         let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0 && !found.is_return(i)).collect();
         if enough && !negative.is_empty() && (negative.len() as f64) < RARE * n as f64 {
-            out.push(Problem { text: format!("«{name}» tiene {} valores negativos, y casi nunca los tiene.", count(negative.len())), column: name.clone(), kind: "negativo", change: vec![2.0; negative.len()], rows: negative });
+            out.push(Problem { text: format!("«{name}» tiene {} valores negativos, y casi nunca los tiene.", count(negative.len())), column: name, kind: "negativo", change: vec![2.0; negative.len()], rows: negative });
         }
+    }
+    for name in looked {
+        let Some(mut values) = s.frame.col(&name).and_then(|c| c.numbers()).map(|v| v.into_owned()) else { continue };
         let zero: Vec<usize> = (0..n).filter(|&i| values[i] == 0.0).collect();
         if enough && !zero.is_empty() && (zero.len() as f64) < RARE * n as f64 {
             out.push(Problem { text: format!("«{name}» está en cero en {} filas, y casi nunca lo está.", count(zero.len())), column: name.clone(), kind: "cero", change: vec![f64::INFINITY; zero.len()], rows: zero });
@@ -404,14 +426,7 @@ pub fn find(s: &Sheet) -> Found {
             }
         }
     }
-    if !wrong_returns.is_empty() {
-        for r in &mut found.returns {
-            r.rows.retain(|i| !wrong_returns.contains(i));
-            let v = s.frame.col(&r.column).and_then(|c| c.numbers()).unwrap_or_default();
-            r.total = r.rows.iter().map(|&i| -v[i]).sum();
-        }
-        found.returns.retain(|r| !r.rows.is_empty());
-    }
+    settle(s, &mut found.returns, &out, &wrong_returns);
     out.sort_by_key(|p| std::cmp::Reverse(p.rows.len()));
     found.derived = derived.into_iter().map(str::to_string).collect();
     found.problems = out;
