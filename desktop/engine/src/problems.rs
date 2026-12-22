@@ -18,10 +18,10 @@
 //! Con planillas chicas no corre: pocas filas no alcanzan para saber qué es normal.
 
 use crate::anomalies::cell;
-use crate::clean::{is_amount, median, Data, CATEGORICAL, DATE, NUMERIC};
+use crate::clean::{is_amount, median, name_words, Data, CATEGORICAL, DATE, NUMERIC};
 use crate::dates::{month_start, DAY_NS};
 use crate::explore::{labels, Labels};
-use crate::pynum::format_number;
+use crate::pynum::money;
 use crate::sheet::{spread, Sheet};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
@@ -98,8 +98,8 @@ impl Returns {
     pub fn text(&self) -> String {
         let (k, one) = (self.rows.len(), self.rows.len() == 1);
         format!(
-            "«{}» tiene {k} {} en negativo por {}: {} como {}, ya {} del total.",
-            self.column, if one { "fila" } else { "filas" }, format_number(self.total),
+            "«{0}» tiene {k} {1} en negativo por {2}: {3} como {4}, ya {5} de «{0}».",
+            self.column, if one { "fila" } else { "filas" }, money(self.total),
             if one { "la tomé" } else { "las tomé" }, if one { "devolución" } else { "devoluciones" }, if one { "restada" } else { "restadas" },
         )
     }
@@ -110,10 +110,11 @@ pub(crate) fn z_cut(columns: usize) -> f64 {
     (ROBUST_Z * ROBUST_Z + 2.0 * (columns as f64 / FEW_COLUMNS).max(1.0).ln()).sqrt()
 }
 
-/// Un monto de la venta (total, importe, subtotal), no lo que vale una unidad: un precio negativo es un error.
+/// Un monto de la venta (total, importe, `precio_total`), no lo que vale una unidad: un precio negativo es un error.
 fn is_sale_amount(name: &str) -> bool {
-    let n = name.to_lowercase();
-    is_amount(&n) && !["precio", "price", "unit"].iter().any(|k| n.contains(k))
+    let words = name_words(name);
+    let has = |k: &str| words.iter().any(|w| w.starts_with(k));
+    is_amount(name) && !has("unit") && (has("total") || !(has("precio") || has("price")))
 }
 
 /// La columna con cuántas unidades tiene cada venta, si hay una.
@@ -123,8 +124,8 @@ fn quantity_column(s: &Sheet) -> Option<String> {
         .find(|n| n.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| NAMES.contains(&t)))
 }
 
-/// Las devoluciones de cada monto. Si el monto sale de una cuenta que en esa fila no cierra (cantidad y precio en
-/// positivo, subtotal en negativo), es un error de carga y no una devolución.
+/// Las devoluciones de cada monto. Si el monto sale de una cuenta que en esa fila no cierra, es un error de carga y
+/// no una devolución (una nota de crédito, que da la cuenta con el signo cambiado, sí lo es: `broken_sums`).
 fn returns(s: &Sheet, broken: &[Problem]) -> Vec<Returns> {
     s.profile.of_kind(NUMERIC).into_iter().filter(|n| is_sale_amount(n)).filter_map(|column| {
         let v = s.frame.col(&column)?.numbers()?;
@@ -296,12 +297,16 @@ fn broken_sums(s: &Sheet) -> Vec<Problem> {
             [t[i], a[i], b[i], di].iter().all(|x| x.is_finite())
                 && !names.iter().any(|name| s.report.was_filled(name, i))
                 && !c.holds(t[i], a[i], b[i], di)
+                // Una nota de crédito: cantidad y precio en positivo y el monto justo, en negativo.
+                && !(t[i] < 0.0 && is_sale_amount(&c.t) && c.holds(-t[i], a[i], b[i], di))
         }).collect();
+        // Lo que cambia es la diferencia con lo que da la cuenta: 90.000 cargado como 90 pesa mucho más que un redondeo.
+        let change = rows.iter().map(|&i| (c.apply(a[i], b[i], d.as_ref().map_or(0.0, |d| d[i])) - t[i]).abs() / t[i].abs()).collect();
         (!rows.is_empty() && (rows.len() as f64) < CUENTA_RARE * n as f64).then(|| Problem {
             text: format!("«{}» no da {} en {} filas, cuando en el resto sí.", c.t, c.text, rows.len()),
             column: c.t.clone(),
             kind: "cuenta",
-            change: vec![1.0; rows.len()],
+            change,
             rows,
         })
     }).collect()
@@ -334,6 +339,8 @@ pub fn find(s: &Sheet) -> Found {
     let derived: BTreeSet<&str> = s.report.cuentas.iter().map(|c| c.t.as_str()).collect();
     let looked: Vec<String> = s.profile.of_kind(NUMERIC).into_iter().filter(|n| !derived.contains(n.as_str())).collect();
     let z = z_cut(looked.len());
+    // Las devoluciones mal cargadas (un cero de más): son errores, no se suman con las otras.
+    let mut wrong_returns: BTreeSet<usize> = BTreeSet::new();
     for name in looked {
         let Some(mut values) = s.frame.col(&name).and_then(|c| c.numbers()).map(|v| v.into_owned()) else { continue };
         let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0 && !found.is_return(i)).collect();
@@ -344,11 +351,17 @@ pub fn find(s: &Sheet) -> Found {
         if enough && !zero.is_empty() && (zero.len() as f64) < RARE * n as f64 {
             out.push(Problem { text: format!("«{name}» está en cero en {} filas, y casi nunca lo está.", count(zero.len())), column: name.clone(), kind: "cero", change: vec![f64::INFINITY; zero.len()], rows: zero });
         }
+        // Una devolución se compara por su valor, sin el signo.
+        let returned: BTreeSet<usize> = found.returns.iter().filter(|r| r.column == name).flat_map(|r| r.rows.iter().copied()).collect();
+        returned.iter().for_each(|&i| values[i] = values[i].abs());
         // Un total grande por llevar muchas unidades no es raro: si por unidad varía bastante menos, se mira por unidad.
         let mut said = format!("«{name}»");
         if let Some(q) = quantity.as_ref().filter(|q| **q != name && is_sale_amount(&name)) {
             if let Some(units) = s.frame.col(q).and_then(|c| c.numbers()) {
-                let each: Vec<f64> = values.iter().zip(units.iter()).map(|(v, u)| if *u > 0.0 { v / u } else { f64::NAN }).collect();
+                let each: Vec<f64> = (0..n).map(|i| {
+                    let u = if returned.contains(&i) { units[i].abs() } else { units[i] };
+                    if u > 0.0 { values[i] / u } else { f64::NAN }
+                }).collect();
                 if best_peers(s, &each, &name, &groups).1 < PEER_GAIN * best_peers(s, &values, &name, &groups).1 {
                     values = each;
                     said = format!("«{name}» por unidad");
@@ -358,7 +371,11 @@ pub fn find(s: &Sheet) -> Found {
         }
         let (far, peers, times) = far_rows(s, &values, &name, &groups, months.as_deref(), z);
         found.peers.extend(peers.clone().map(|p| (name.clone(), p)));
-        if enough && !far.is_empty() && (far.len() as f64) < RARE * n as f64 {
+        let few = !far.is_empty() && (far.len() as f64) < RARE * n as f64;
+        if few {
+            wrong_returns.extend(far.iter().map(|(i, _)| *i).filter(|i| returned.contains(i)));
+        }
+        if enough && few {
             let against = peers.map_or_else(|| "el resto de la columna".to_string(), |p| format!("los demás de su «{p}»"));
             let month = if months.is_some() { " en el mismo mes" } else { "" };
             // Primero lo que se junta en pocos días (aunque sea 100 veces lo normal, una promoción no es un tipeo).
@@ -377,6 +394,14 @@ pub fn find(s: &Sheet) -> Found {
                 out.push(Problem { text: format!("{said} tiene {} valores a más de {times:.0} veces de lo normal, comparados con {against}{month}: pueden ser errores de carga o ventas fuera de lo común.", count(loose.len())), column: name.clone(), kind: "lejos", change: change(&loose), rows: loose });
             }
         }
+    }
+    if !wrong_returns.is_empty() {
+        for r in &mut found.returns {
+            r.rows.retain(|i| !wrong_returns.contains(i));
+            let v = s.frame.col(&r.column).and_then(|c| c.numbers()).unwrap_or_default();
+            r.total = r.rows.iter().map(|&i| -v[i]).sum();
+        }
+        found.returns.retain(|r| !r.rows.is_empty());
     }
     out.sort_by_key(|p| std::cmp::Reverse(p.rows.len()));
     found.derived = derived.into_iter().map(str::to_string).collect();

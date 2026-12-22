@@ -249,8 +249,8 @@ suite('devoluciones', () => {
       anomalies: { chartData: chart, metrics: { n_anomalias: 0, devoluciones: { columna: 'total', filas: 12, suma: 45000, texto: '' } } },
     });
     expect(m.oddCount).toBe(0);
-    expect(m.returns).toEqual({ count: 12, sum: 45000 });
-    expect(anomalyInsight(m)?.facts.find((f) => f.label.startsWith('12 devoluciones'))).toBeTruthy();
+    expect(m.returns).toEqual({ count: 12, sum: 45000, column: 'total' });
+    expect(anomalyInsight(m)?.facts.find((f) => f.label.startsWith('12 devoluciones en «'))).toBeTruthy();
     expect(buildModel({ anomalies: { chartData: chart, metrics: { n_anomalias: 0 } } }).returns).toBeNull();
   });
 });

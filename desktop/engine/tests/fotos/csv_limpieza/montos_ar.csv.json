@@ -441,7 +441,7 @@
           "columna": "importe",
           "filas": 1,
           "suma": 45.0,
-          "texto": "«importe» tiene 1 fila en negativo por 45.00: la tomé como devolución, ya restada del total."
+          "texto": "«importe» tiene 1 fila en negativo por 45: la tomé como devolución, ya restada de «importe»."
         }
       }
     },

@@ -539,7 +539,7 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
   const sampleRecords = rawSample.length ? rawSample : plottedNormal.slice(0, 100).map((s) => ({ ...s, _is_anomaly: false }));
   const oddCount = num(aMetrics.nAnomalias ?? aMetrics.n_anomalias) ?? anomalyRecords.length;
   const returns = (num(aMetrics.devoluciones?.filas) ?? 0) > 0
-    ? { count: Number(aMetrics.devoluciones!.filas), sum: num(aMetrics.devoluciones!.suma) ?? 0 }
+    ? { count: Number(aMetrics.devoluciones!.filas), sum: num(aMetrics.devoluciones!.suma) ?? 0, column: String(aMetrics.devoluciones!.columna) }
     : null;
   const oddShare = nRows && oddCount ? (oddCount / nRows) * 100 : null;
   const rawCols: string[] = aMetrics.tableColumns ?? aMetrics.table_columns ?? [];
@@ -774,7 +774,7 @@ export const anomalyInsight = (m: Model): Insight | null => {
   if (m.nRows != null) facts.push({ label: 'Registros revisados', value: m.nRows.toLocaleString('es-AR') });
   if (m.oddShare != null) facts.push({ label: 'Parte de la planilla', value: `${pct(m.oddShare)} %` });
   // Una devolución no es un error: se dice cuántas hay y cuánto suman, sin mezclarlas con lo que hay que revisar.
-  if (m.returns) facts.push({ label: m.returns.count === 1 ? '1 devolución, ya restada' : `${m.returns.count.toLocaleString('es-AR')} devoluciones, ya restadas`, value: fmt(m.returns.sum) });
+  if (m.returns) facts.push({ label: `${m.returns.count === 1 ? '1 devolución' : `${m.returns.count.toLocaleString('es-AR')} devoluciones`} en «${pretty(m.returns.column)}»`, value: fmt(m.returns.sum) });
   return {
     text: n > 0
       ? `${n.toLocaleString('es-AR')} ${n === 1 ? 'registro se aleja' : 'registros se alejan'} de lo que es normal en tu planilla.`

@@ -111,3 +111,83 @@ fn muchas_columnas_no_marcan_todo() {
     eprintln!("300 columnas: marcó {} de 1000", m["n_anomalias"]);
     assert!(m["n_anomalias"].as_u64().unwrap() <= 20);
 }
+
+/// Un detalle con cantidad, precio y subtotal, desde las ventas del kiosco.
+fn detalle(name: &str, n: usize, cambio: impl Fn(usize, f64, f64) -> f64) -> Sheet {
+    let rows: String = ventas(n, 5).iter().enumerate().map(|(i, (f, p, q, t))| {
+        let precio = (t / q).round();
+        format!("{f},{p},{q},{precio},{}\n", cambio(i, *q, precio))
+    }).collect();
+    let dir = std::env::temp_dir().join("mio_raros_y_devoluciones");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(name);
+    std::fs::write(&path, format!("fecha,producto,cantidad,precio,subtotal\n{rows}")).unwrap();
+    Sheet::open(&path, None, &Progress::NONE).unwrap()
+}
+
+/// Una nota de crédito (cantidad y precio en positivo, subtotal en negativo) es una devolución, sean pocas o muchas.
+#[test]
+fn una_nota_de_credito_es_una_devolucion() {
+    for cada in [50, 15] {
+        let s = detalle(&format!("nota_{cada}.csv"), 3000, |i, q, p| if i % cada == 0 { -q * p } else { q * p });
+        let m = s.analysis(Some("subtotal"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
+        assert_eq!((m["n_anomalias"].as_u64(), m["devoluciones"]["filas"].as_u64()), (Some(0), Some((3000 / cada) as u64)), "{}", m["anomalias_detalle"]);
+    }
+}
+
+/// Una devolución con dos ceros de más es un error: se marca, y no infla lo que suman las otras.
+#[test]
+fn una_devolucion_mal_cargada_es_un_error() {
+    for n in [300, 3000] {
+        let mut v = ventas(n, 1);
+        v.iter_mut().step_by(25).for_each(|r| r.3 = -r.3);
+        let malas = [50, 100, 200];
+        let suma: f64 = (0..n).step_by(25).filter(|i| !malas.contains(i)).map(|i| -v[i].3).sum();
+        malas.iter().for_each(|&i| v[i].3 *= 100.0);
+        let m = raros(&abrir(&format!("devolucion_mal_{n}.csv"), &v, true));
+        assert_eq!(m["n_anomalias"], 3, "{n} filas: {}", m["anomalias_detalle"]);
+        assert_eq!(m["devoluciones"]["filas"].as_u64(), Some((n / 25 - 3) as u64));
+        assert!((m["devoluciones"]["suma"].as_f64().unwrap() - suma).abs() < 0.01);
+    }
+}
+
+/// `precio_total` es lo que se cobró, no lo que vale una unidad. Y el aviso nombra la columna, con números de acá.
+#[test]
+fn el_precio_total_tambien_tiene_devoluciones() {
+    let mut v = ventas(3000, 1);
+    v.iter_mut().step_by(50).for_each(|r| r.3 = -r.3);
+    let text = std::iter::once("fecha,producto,cantidad,precio_total".to_string()).chain(v.iter().map(|(f, p, q, t)| format!("{f},{p},{q},{t}"))).collect::<Vec<_>>().join("\n");
+    let path = std::env::temp_dir().join("mio_precio_total.csv");
+    std::fs::write(&path, text).unwrap();
+    let s = Sheet::open(&path, None, &Progress::NONE).unwrap();
+    let m = s.analysis(Some("cantidad"), &Progress::NONE).unwrap()["anomalies"]["metrics"].clone();
+    let d = &m["devoluciones"];
+    assert_eq!((d["columna"].as_str(), d["filas"].as_u64()), (Some("precio_total"), Some(60)));
+    let texto = d["texto"].as_str().unwrap();
+    assert!(texto.ends_with("ya restadas de «precio_total».") && !texto.contains('K'), "{texto}");
+}
+
+/// Entre muchas cuentas que no cierran por poco, las que más cambian el total van primero.
+#[test]
+fn lo_que_mas_cambia_el_total_va_primero() {
+    let s = detalle("peso.csv", 6000, |i, q, p| match i {
+        _ if i % 97 != 3 || i / 97 >= 60 => q * p,
+        _ if i / 97 < 3 => 0.01 * q * p,
+        _ => q * p + 5.0 + p / 10.0,
+    });
+    let a = s.analysis(Some("subtotal"), &Progress::NONE).unwrap();
+    let m = &a["anomalies"]["metrics"];
+    let registros = m["anomaly_records"].as_array().unwrap();
+    assert_eq!((m["n_anomalias"].as_u64(), registros.len()), (Some(60), 40));
+    let bajas = registros.iter().filter(|r| r["subtotal"].as_f64().unwrap() < 0.02 * r["cantidad"].as_f64().unwrap() * r["precio"].as_f64().unwrap()).count();
+    assert_eq!(bajas, 3);
+}
+
+/// Una venta con cantidad 0 no se puede comparar por unidad: no es rara por eso.
+#[test]
+fn una_cantidad_en_cero_no_se_compara_por_unidad() {
+    let mut v = ventas(300, 1);
+    (0..4).for_each(|i| v[i * 50 + 7].2 = 0.0);
+    let m = raros(&abrir("cantidad_cero.csv", &v, true));
+    assert!(!m["anomalias_detalle"].to_string().contains("«total»"), "{}", m["anomalias_detalle"]);
+}

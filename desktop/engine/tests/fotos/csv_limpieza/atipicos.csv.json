@@ -1412,7 +1412,7 @@
           "columna": "monto",
           "filas": 1,
           "suma": 200.0,
-          "texto": "«monto» tiene 1 fila en negativo por 200.00: la tomé como devolución, ya restada del total."
+          "texto": "«monto» tiene 1 fila en negativo por 200: la tomé como devolución, ya restada de «monto»."
         }
       }
     },

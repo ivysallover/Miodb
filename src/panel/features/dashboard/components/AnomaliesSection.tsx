@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { tidy } from '../../../components/charts/plainText';
+import { pretty, tidy } from '../../../components/charts/plainText';
 import dynamic from 'next/dynamic';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ChartSchema, AnomalyMetricsSchema } from '@panel/types/analysis';
@@ -77,7 +77,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
           </p>
           {returns && returns.filas > 0 && (
             <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
-              Aparte hay {returns.filas === 1 ? 'una devolución' : `${returns.filas.toLocaleString('es-AR')} devoluciones`} por {returns.suma.toLocaleString('es-AR', { maximumFractionDigits: 0 })}, ya {returns.filas === 1 ? 'restada' : 'restadas'} del total. No son errores.
+              Aparte hay {returns.filas === 1 ? 'una devolución' : `${returns.filas.toLocaleString('es-AR')} devoluciones`} por {returns.suma.toLocaleString('es-AR', { maximumFractionDigits: 0 })}, ya {returns.filas === 1 ? 'restada' : 'restadas'} de «{pretty(returns.columna)}». No son errores.
             </p>
           )}
         </div>

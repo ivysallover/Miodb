@@ -229,7 +229,8 @@ pub fn anomalies(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&
             // Un total con muchas unidades se compara por unidad, como en `problems.rs`.
             let units = found.per_unit.iter().find(|(c, _)| *c == name).and_then(|(_, q)| filled_numbers(f, q, rows));
             if let Some(u) = &units {
-                v.iter_mut().zip(u).filter(|(_, u)| **u > 0.0).for_each(|(x, u)| *x /= u);
+                // Sin unidades no hay valor por unidad: la fila no se compara.
+                v.iter_mut().zip(u).for_each(|(x, u)| *x = if *u > 0.0 || (*u < 0.0 && *x < 0.0) { *x / u } else { f64::NAN });
             }
             column(f, rows, name, v, &found.peers, units.is_some())
         })
