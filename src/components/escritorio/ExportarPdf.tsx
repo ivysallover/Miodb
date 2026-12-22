@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, FileText, ScrollText, Sparkles, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { CampoLogo } from './CampoLogo';
 import { Segmented } from './Segmented';
 import type { PrintKind } from './useImpresion';
@@ -9,9 +10,12 @@ import { Velo } from './Velo';
 import { FOCUS, PRIMARY, field, muted, slab } from './ui';
 
 /**
- * Antes de hacer el PDF: el logo y el nombre de la empresa que van arriba, los colores, y si va el informe
- * entero o el resumen de una página. Lo elegido se guarda en esta compu (es lo mismo que en Ajustes).
+ * Antes de hacer el PDF: el logo y el nombre de la empresa que van arriba, los colores y qué va en el PDF.
+ * Lo elegido se guarda en esta compu (es lo mismo que en Ajustes).
  */
+/** Lo que se puede exportar en PDF. Con una sola opción no se muestra el selector. */
+const KINDS: { id: PrintKind; label: string; icon: LucideIcon }[] = [{ id: 'resumen', label: 'Una página', icon: ScrollText }];
+
 export const ExportarPdf: React.FC<{
   brand: Brand;
   onBrand: (b: Brand) => void;
@@ -51,10 +55,12 @@ export const ExportarPdf: React.FC<{
         </div>
 
         <div className="mt-6 space-y-5">
-          <div className={row}>
-            <p className="text-[15px] font-bold">Qué va</p>
-            <Segmented label="Qué va en el PDF" group="pdf-tipo" value={kind} isDark={isDark} onChange={onKind} options={[{ id: 'informe', label: 'Informe entero', icon: FileText }, { id: 'resumen', label: 'Una página', icon: ScrollText }]} />
-          </div>
+          {KINDS.length > 1 && (
+            <div className={row}>
+              <p className="text-[15px] font-bold">Qué va</p>
+              <Segmented label="Qué va en el PDF" group="pdf-tipo" value={kind} isDark={isDark} onChange={onKind} options={KINDS} />
+            </div>
+          )}
           <div className={row}>
             <p className="text-[15px] font-bold">Colores</p>
             <Segmented label="Colores del PDF" group="pdf-paleta" value={palette} isDark={isDark} onChange={onPalette} options={[{ id: 'marca', label: 'MIO', icon: Sparkles }, { id: 'sobria', label: 'Sobria', icon: Briefcase }]} />
