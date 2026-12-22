@@ -225,6 +225,25 @@ fn un_punto_de_venta_no_es_plata() {
     }
 }
 
+/// Un total con pocos valores (900 o 1.500 en un café) sigue siendo plata aunque el nombre diga de qué:
+/// `total_mes` o `ventas_por_dia` (revisión de main, 22/12/2026). Un código que dice "venta" sigue siendo código.
+#[test]
+fn un_total_por_mes_sigue_siendo_plata() {
+    let monto = |i: usize| if i.is_multiple_of(3) { 1500 } else { 900 };
+    let suma: usize = (0..400).map(monto).sum();
+    for total in ["total_mes", "ventas_por_dia", "ventas_del_dia", "venta_local", "monto_sucursal", "importe_cantidad", "ventatotal", "VentasPorHora"] {
+        let s = abrir("cafe.csv", &tabla(&format!("fecha;{total}"), 400, |i| format!("{};{}", dia(i), monto(i))));
+        assert_eq!(s.profile.kind(total), Some(mio_engine::clean::NUMERIC), "{total}");
+        assert_eq!(s.target(None), total, "{total}");
+        assert_eq!(s.total(total), Some(suma as f64), "{total}");
+    }
+    for codigo in ["venta_id", "venta_tipo", "mes_venta", "sucursal_venta", "lista_precio"] {
+        let s = abrir("codigos.csv", &tabla(&format!("fecha;{codigo};total"), 300, |i| format!("{};{};{}", dia(i), 1 + i % 4, 100 + i * 37 % 900)));
+        assert_eq!(s.target(None), "total", "{codigo}");
+        assert_ne!(s.profile.kind(codigo), Some(mio_engine::clean::NUMERIC), "{codigo}");
+    }
+}
+
 /// Un "0.750" prueba que en esa columna el punto es decimal, aunque el importe use el formato argentino.
 #[test]
 fn los_kilos_con_tres_decimales_no_se_multiplican() {
