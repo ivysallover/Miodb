@@ -142,7 +142,8 @@ export function buildChartOptions(
   payload: ChartSchema | null,
   dataset: { dimensions: string[]; source: Record<string, any>[] } | null,
   isColorblind: boolean,
-  isDark = false
+  isDark = false,
+  width = 0
 ): any {
   if (!payload || !dataset) return {};
 
@@ -181,6 +182,7 @@ export function buildChartOptions(
     canLog,
     resolvedXAxisType,
     resolvedYAxisType,
+    width,
   };
 
   const baseOptions = createBaseOptions(ctx);

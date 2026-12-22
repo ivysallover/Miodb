@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { tidy, groupName } from '../panel/components/charts/plainText';
 import { clipRange } from '../panel/components/charts/builders/scatter';
+import { buildDonut } from '../panel/components/charts/builders/donut';
+import { normalizeChartPayload, PIE_MAX } from '../panel/components/charts/normalizer';
 
 describe('títulos del motor en castellano llano', () => {
   it('cambia los técnicos por lo que dicen', () => {
@@ -42,5 +44,40 @@ describe('los tramos de un histograma tienen su propio orden', () => {
     expect(hasOwnOrder(['0 a 22,3K', '89,2K a 111,5K', '156,1K a 3,8M'])).toBe(true);
     expect(hasOwnOrder(['0 a 22,3 mil', '89,2 mil a 111,5 mil', '156,1 mil a 3,8 M'])).toBe(true);
     expect(hasOwnOrder(['Kiosco 24', 'Maxi Ahorro'])).toBe(false);
+  });
+});
+
+describe('torta en celular', () => {
+  const ctx = (width: number) => ({
+    dataset: { dimensions: ['categoria', 'filas'], source: [{ categoria: 'Electrónica', filas: 38 }, { categoria: 'Hogar', filas: 31 }, { categoria: 'Indumentaria', filas: 31 }] },
+    palette: {}, width,
+  }) as any;
+  it('en un gráfico angosto se achica y deja los nombres afuera, con su flecha', () => {
+    const o: any = {};
+    buildDonut(o, ctx(320));
+    expect(o.series[0].label.show).toBe(true);
+    expect(o.series[0].radius).toEqual(['24%', '38%']);
+    expect(o.series[0].labelLine).toBeDefined();
+  });
+  it('en uno ancho queda como siempre', () => {
+    const o: any = {};
+    buildDonut(o, ctx(600));
+    expect(o.series[0].radius).toEqual(['34%', '60%']);
+    expect('labelLine' in o.series[0]).toBe(false);
+  });
+});
+
+describe('torta con muchas partes', () => {
+  const torta = (n: number) => normalizeChartPayload({
+    dataset: { dimensions: ['zona', 'filas'], source: Array.from({ length: n }, (_, i) => ({ zona: `Zona ${i + 1}`, filas: 10 + i })) },
+    layoutDirectives: { chartType: 'Donut' },
+  })!;
+  it('hasta 5 sigue siendo torta', () => {
+    expect(torta(PIE_MAX).layoutDirectives.chartType).toBe('Donut');
+  });
+  it('con más pasa a barras horizontales', () => {
+    const c = torta(PIE_MAX + 1);
+    expect(c.layoutDirectives.chartType).toBe('HorizontalBar');
+    expect([c.layoutDirectives.xAxisType, c.layoutDirectives.yAxisType]).toEqual(['value', 'category']);
   });
 });

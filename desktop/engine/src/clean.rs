@@ -1311,19 +1311,19 @@ fn step08_dates(f: &mut Frame, r: &mut Report) {
 pub(crate) const NOT_AMOUNTS: [&str; 10] = ["lat", "lon", "lng", "latitud", "longitud", "latitude", "longitude", "ean", "ean13", "gtin"];
 
 /// Si el nombre dice que la columna es plata (un total, un monto, un precio): queda como número aunque tenga
-/// pocos valores distintos (en un café, el total solo vale 900 o 1.500). Se miran palabras enteras, y ninguna que
-/// diga que es otra cosa: `punto_de_venta` y `tipo_venta` son códigos, no plata.
+/// pocos valores distintos (en un café, el total solo vale 900 o 1.500). Se miran palabras enteras. Un código
+/// (`tipo_venta`, `venta_id`) nunca es plata; "de qué" (`punto_de_venta`, `mes_venta`) solo si va antes:
+/// `total_mes`, `ventas_por_dia` y `venta_local` son plata.
 pub(crate) fn is_amount(name: &str) -> bool {
-    const STARTS: [&str; 8] = ["total", "subtotal", "monto", "importe", "precio", "facturad", "facturac", "ingreso"];
-    const WORDS: [&str; 7] = ["venta", "ventas", "amount", "price", "prices", "sales", "revenue"];
-    const OTHER: [&str; 36] = ["punto", "pto", "tipo", "canal", "forma", "medio", "modo", "estado", "clase", "categoria", "categoría", "condicion", "condición",
-        "zona", "sucursal", "local", "vendedor", "id", "cod", "codigo", "código", "nro", "numero", "número", "cantidad", "cant", "fecha", "mes", "dia", "día",
-        "anio", "año", "hora", "type", "channel", "status"];
+    const STARTS: [&str; 9] = ["total", "subtotal", "monto", "importe", "precio", "facturad", "facturac", "ingreso", "venta"];
+    const WORDS: [&str; 5] = ["amount", "price", "prices", "sales", "revenue"];
+    const CODE: [&str; 23] = ["tipo", "canal", "forma", "medio", "modo", "estado", "clase", "categoria", "categoría", "condicion", "condición",
+        "vendedor", "id", "cod", "codigo", "código", "nro", "numero", "número", "fecha", "type", "channel", "status"];
+    const OF: [&str; 13] = ["punto", "pto", "zona", "sucursal", "local", "cantidad", "cant", "mes", "dia", "día", "anio", "año", "hora"];
     let words = name_words(name);
+    let Some(plata) = words.iter().position(|w| WORDS.contains(&w.as_str()) || STARTS.iter().any(|k| w.starts_with(k))) else { return false };
     // "lista_precio" es cuál lista (1, 2 o 3); "precio_lista", un precio.
-    !words.iter().any(|w| OTHER.contains(&w.as_str()))
-        && words.first().is_none_or(|w| w != "lista")
-        && words.iter().any(|w| WORDS.contains(&w.as_str()) || STARTS.iter().any(|k| w.starts_with(k)))
+    !words.iter().any(|w| CODE.contains(&w.as_str())) && !words[..plata].iter().any(|w| OF.contains(&w.as_str()) || w == "lista")
 }
 
 /// Las palabras del nombre de una columna, en minúscula: `punto_de_venta`, `Punto de venta` y `PuntoDeVenta` dan lo mismo.
