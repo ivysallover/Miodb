@@ -54,9 +54,11 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     return () => cancelAnimationFrame(animationFrameId);
   }, [isInView, value, duration]);
 
+  // Punto de miles en español y coma en inglés: sigue el idioma de la página (<html lang>).
+  const locale = typeof document !== 'undefined' && document.documentElement.lang.startsWith('en') ? 'en-US' : 'es-AR';
   const formatted = decimals > 0
-    ? displayValue.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-    : Math.round(displayValue).toLocaleString('en-US');
+    ? displayValue.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    : Math.round(displayValue).toLocaleString(locale);
 
   return (
     <span ref={ref} className={`font-mono tabular-nums will-change-contents ${className}`}>
