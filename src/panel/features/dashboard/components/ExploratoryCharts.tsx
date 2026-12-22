@@ -695,8 +695,9 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
 
     return (
       <Block key={chartKey} span={span} tone="white" isDark={isDark}>
-        <div className="mb-2 flex items-start justify-between gap-4">
-          <div className="min-w-0">
+        {/* Si no entran juntos (celular, bloque angosto), los botones bajan abajo del título en vez de apretarlo. */}
+        <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-60">
             <h4 className={HEADING}>{chartTitle}</h4>
             {subtitle && <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{subtitle}</p>}
           </div>

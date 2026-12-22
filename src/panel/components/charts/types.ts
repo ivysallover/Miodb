@@ -31,6 +31,8 @@ export interface ChartBuildContext {
   canLog: boolean;
   resolvedXAxisType: string;
   resolvedYAxisType: string;
+  /** Ancho del gráfico en px (0 si todavía no se midió): en celular algunos acomodan sus rótulos. */
+  width: number;
 }
 
 export type ChartBuilder = (baseOptions: any, context: ChartBuildContext) => void;

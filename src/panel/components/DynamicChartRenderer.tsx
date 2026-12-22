@@ -72,6 +72,8 @@ export default function DynamicChartRenderer({
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   /** La paleta sobria en uso ('' = los colores de MIO): cambiarla vuelve a armar el gráfico. */
   const [soberPalette, setSoberPalette] = useState('');
+  /** El ancho, de a 20 px (no se rearma por cada píxel): en celular algunos gráficos acomodan sus rótulos. */
+  const [width, setWidth] = useState(0);
 
   // Normalize payload
   const payload = useMemo(() => normalizeChartPayload(rawPayload), [rawPayload]);
@@ -130,6 +132,7 @@ export default function DynamicChartRenderer({
     if (!el) return;
 
     const obs = new ResizeObserver(() => {
+      setWidth(Math.round(el.clientWidth / 20) * 20);
       if (echartsRef.current) {
         try {
           echartsRef.current.getEchartsInstance?.()?.resize();
@@ -169,9 +172,9 @@ export default function DynamicChartRenderer({
   // Build chart configuration options — isDarkTheme drives adaptive palette
   const quiet = repainted === rawPayload;
   const options = useMemo(() => {
-    const built = buildChartOptions(payload, safeDataset, isColorblind, isDarkTheme);
+    const built = buildChartOptions(payload, safeDataset, isColorblind, isDarkTheme, width);
     return quiet || forPaper ? { ...built, animation: false } : built;
-  }, [payload, safeDataset, isColorblind, isDarkTheme, soberPalette, quiet, forPaper]);
+  }, [payload, safeDataset, isColorblind, isDarkTheme, soberPalette, quiet, forPaper, width]);
 
   // Force chart update when options, colorblind or dark mode changes
   useEffect(() => {
