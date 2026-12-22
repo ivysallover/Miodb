@@ -2464,7 +2464,7 @@
     "target_col": "total_venta",
     "profile": {
       "n_rows": 240,
-      "n_cols": 9,
+      "n_cols": 8,
       "quality_score": 100,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -2499,7 +2499,7 @@
     },
     "kpis": {
       "Registros": "240",
-      "Columnas": 9,
+      "Columnas": 8,
       "Total": "5.1M",
       "Promedio": "21.1K",
       "Maximo": "115.1K",
@@ -8130,35 +8130,35 @@
         "perfil": [
           {
             "Segmento": "Grupo ocasional",
-            "Cantidad": 69,
             "cantidad": 3.62,
             "precio_unitario": 4421.22,
             "total_venta": 14706.94,
-            "costo": 9687.24
+            "costo": 9687.24,
+            "Cantidad": 69
           },
           {
             "Segmento": "Grupo estrella",
-            "Cantidad": 59,
             "cantidad": 8.54,
             "precio_unitario": 5578.21,
             "total_venta": 46328.37,
-            "costo": 30565.33
+            "costo": 30565.33,
+            "Cantidad": 59
           },
           {
             "Segmento": "Grupo dormido",
-            "Cantidad": 36,
             "cantidad": 2.22,
             "precio_unitario": 1780.83,
             "total_venta": 3432.52,
-            "costo": 2186.68
+            "costo": 2186.68,
+            "Cantidad": 36
           },
           {
             "Segmento": "Grupo activo",
-            "Cantidad": 76,
             "cantidad": 8.34,
             "precio_unitario": 1901.58,
             "total_venta": 15698.01,
-            "costo": 10330.53
+            "costo": 10330.53,
+            "Cantidad": 76
           }
         ]
       }

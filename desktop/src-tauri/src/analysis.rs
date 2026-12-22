@@ -2,12 +2,10 @@
 //! anterior y guardarlo (`projects.rs`). Lo que recibe la pantalla sale de acá.
 
 use crate::projects::Projects;
-use crate::session::{in_background, load, prepare, Current, Filtered, Open};
+use crate::session::{in_background, load, prepare, Current, Filtered, Loaded, Open};
 use mio_engine::changes::{self, compare};
-use mio_engine::explore::Condition;
 use mio_engine::sheet::{Sheet, Source};
 use serde_json::{json, Value};
-use std::sync::Arc;
 use std::time::Instant;
 use tauri::{AppHandle, Emitter};
 
@@ -65,14 +63,14 @@ fn titled(mut v: Value, store: &Projects, current: &Current) -> Value {
 }
 
 /// Lee la planilla (si hace falta) y analiza `column`, en un hilo aparte, avisando el avance.
-async fn analyze(app: AppHandle, current: Current, column: String) -> Result<(Arc<Sheet>, Value), String> {
+async fn analyze(app: AppHandle, current: Current, column: String) -> Result<(Loaded, Value), String> {
     in_background(app, move |app, progress| {
         let t = Instant::now();
         let sheet = load(app, &current, progress)?;
-        let active = current.filter.as_ref().map_or(&sheet, |f| &f.sheet);
-        let mut out = opened(active, active.analysis(Some(&column), progress)?, t.elapsed().as_secs_f64());
+        let active = sheet.active(app, &current)?;
+        let mut out = opened(&active, active.analysis(Some(&column), progress)?, t.elapsed().as_secs_f64());
         if let Some(f) = &current.filter {
-            out["filtro"] = json!({ "condiciones": f.conditions, "filas": active.frame.rows(), "filas_total": sheet.frame.rows() });
+            out["filtro"] = json!({ "condiciones": f.conditions, "filas": active.frame.rows(), "filas_total": sheet.sheet.frame.rows() });
         }
         Ok((sheet, out))
     })
@@ -139,7 +137,7 @@ pub async fn start(app: AppHandle, current: Current, open: &Open, store: &Projec
     }
     let reading = current.clone();
     let sheet = in_background(app.clone(), move |app, progress| load(app, &reading, progress)).await?;
-    let out = json!({ "elegir": choosing(&sheet) });
+    let out = json!({ "elegir": choosing(&sheet.sheet) });
     let current = Current { loaded: Some(sheet), ..current };
     open.set(current.clone());
     prepare(&app, &current);
@@ -152,16 +150,14 @@ pub async fn apply_filter(app: AppHandle, conditions: Vec<Value>, column: String
     if conditions.is_empty() {
         return show(app, Current { filter: None, ..current }, column, open, store).await;
     }
-    let parsed = conditions.iter().map(Condition::from_json).collect::<Result<Vec<_>, _>>()?;
     let reading = current.clone();
     let (sheet, filtered) = in_background(app.clone(), move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let filtered = sheet.filtered(&parsed)?;
+        let filtered = Filtered::new(conditions, &sheet)?;
         Ok((sheet, filtered))
     })
     .await?;
-    let filter = Some(Filtered { conditions, sheet: Arc::new(filtered) });
-    show(app, Current { loaded: Some(sheet), filter, ..current }, column, open, store).await
+    show(app, Current { loaded: Some(sheet), filter: Some(filtered), ..current }, column, open, store).await
 }
 
 #[cfg(test)]

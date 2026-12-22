@@ -13,7 +13,7 @@
         "valores": [
           1.0,
           2.0,
-          2.0,
+          null,
           5.0
         ]
       },
@@ -21,7 +21,7 @@
         "nombre": "b",
         "tipo": "float32",
         "valores": [
-          4.0,
+          null,
           3.0,
           4.0,
           6.0
@@ -44,9 +44,9 @@
     "target_col": "a",
     "profile": {
       "n_rows": 4,
-      "n_cols": 3,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 2,
+      "quality_score": 55,
+      "quality_label": "Media",
       "numeric_columns": [
         "a",
         "b"
@@ -63,21 +63,18 @@
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'a': convertida exitosamente a numérico (75.0% de valores parseables).",
         "Columna 'b': convertida exitosamente a numérico (75.0% de valores parseables).",
-        "Columna 'a': 1 nulos imputados con la mediana (2.0).",
-        "Columna 'b': 1 nulos imputados con la mediana (4.0).",
+        "Columna 'a': 1 celdas vacías quedaron vacías.",
+        "Columna 'b': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "a": 1,
-        "b": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 3,
-      "Total": "10.00",
-      "Promedio": "2.50",
+      "Columnas": 2,
+      "Total": "8.00",
+      "Promedio": "2.67",
       "Maximo": "5.00",
       "Minimo": "1.00"
     },

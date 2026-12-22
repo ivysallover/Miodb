@@ -27,6 +27,12 @@ pub(crate) enum Cell {
 }
 
 impl Cell {
+    /// Un momento en nanosegundos desde 1970, o vacío si no entra (después del año 2262, como el 31/12/9999 que
+    /// se usa para decir «vigente»): igual que al leer CSV y Excel.
+    pub(crate) fn time(ns: Option<i64>) -> Cell {
+        ns.map_or(Cell::Null, Cell::Time)
+    }
+
     /// El valor como texto, para una columna que mezcla tipos.
     fn text(self) -> Option<String> {
         match self {
@@ -203,7 +209,7 @@ pub fn read_sqlite(path: &Path, name: &str) -> Result<Table, String> {
     use rusqlite::types::ValueRef;
     let db = open_sqlite(path)?;
     let mut q = db.prepare(&format!("SELECT * FROM \"{}\"", name.replace('"', "\"\""))).map_err(sql_error)?;
-    let names: Vec<String> = q.column_names().into_iter().map(str::to_string).collect();
+    let names: Vec<String> = q.column_names().map(str::to_string).collect();
     let width = names.len();
     let rows = q
         .query_map([], |r| {
@@ -255,9 +261,9 @@ fn parquet_cell(f: parquet::record::Field) -> Cell {
         F::Double(v) => Cell::Float(v),
         F::Decimal(d) => Cell::Float(decimal(&d)),
         F::Str(s) => Cell::Text(s),
-        F::Date(days) => Cell::Time(i64::from(days) * DAY_NS),
-        F::TimestampMillis(ms) => Cell::Time(ms * 1_000_000),
-        F::TimestampMicros(us) => Cell::Time(us * 1_000),
+        F::Date(days) => Cell::time(i64::from(days).checked_mul(DAY_NS)),
+        F::TimestampMillis(ms) => Cell::time(ms.checked_mul(1_000_000)),
+        F::TimestampMicros(us) => Cell::time(us.checked_mul(1_000)),
         // Horas sueltas, bytes, listas y grupos anidados: como texto.
         f => Cell::Text(f.to_string()),
     }
@@ -333,5 +339,15 @@ mod tests {
     fn un_decimal_de_parquet_es_un_numero() {
         let d = parquet::data_type::Decimal::from_bytes(parquet::data_type::ByteArray::from(vec![0xff, 0x85]), 6, 2);
         assert_eq!(decimal(&d), -1.23);
+    }
+
+    /// El 31/12/9999 («vigente hasta») no entra en nanosegundos desde 1970: queda vacío en vez de cerrar el motor.
+    #[test]
+    fn una_fecha_del_anio_9999_queda_vacia() {
+        use parquet::record::Field as F;
+        assert!(matches!(parquet_cell(F::Date(19_723)), Cell::Time(t) if t == 19_723 * DAY_NS));
+        assert!(matches!(parquet_cell(F::Date(2_932_896)), Cell::Null));
+        assert!(matches!(parquet_cell(F::TimestampMillis(253_402_214_400_000)), Cell::Null));
+        assert!(matches!(parquet_cell(F::TimestampMicros(253_402_214_400_000_000)), Cell::Null));
     }
 }

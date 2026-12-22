@@ -145,10 +145,11 @@ pub fn segments(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&s
     let profile: Vec<Value> = (0..k).map(|g| {
         let mut row = Map::new();
         row.insert("Segmento".into(), json!(names[g]));
-        row.insert("Cantidad".into(), json!(sizes[g]));
         for (c, _) in &cols {
             row.insert(c.clone(), json!(py_round(group_means(c)[g], 2)));
         }
+        // Al final: una columna de la planilla que se llame Cantidad no pisa cuántas filas tiene el grupo.
+        row.insert("Cantidad".into(), json!(sizes[g]));
         Value::Object(row)
     }).collect();
     json!({

@@ -55,7 +55,12 @@ fn by_feature(id: &str, title: String, insight: &str, kind: &str, metric: &str, 
 
 /// `run_feature_importance` sobre las filas `rows`: los gráficos de importancia y de SHAP, y las métricas.
 pub fn feature_importance(f: &Frame, rows: &[usize], target: &str, features: &[String]) -> Value {
-    let Some(y) = filled_numbers(f, target, rows) else { return failed(&format!("Columna objetivo '{target}' no encontrada.")) };
+    let Some(all) = f.col(target).and_then(|c| c.numbers()) else { return failed(&format!("Columna objetivo '{target}' no encontrada.")) };
+    // Una fila sin valor en lo que se analiza no dice qué lo mueve: completada con la mediana, solo agregaba
+    // filas inventadas al modelo. Las variables vacías sí se completan con la mediana para que el modelo corra.
+    let rows: Vec<usize> = rows.iter().copied().filter(|&i| !all[i].is_nan()).collect();
+    let rows = rows.as_slice();
+    let y: Vec<f64> = rows.iter().map(|&i| all[i]).collect();
     let available: Vec<(String, Vec<f64>)> = features.iter().filter(|c| *c != target).filter_map(|c| filled_numbers(f, c, rows).map(|v| (c.clone(), v))).collect();
     if available.is_empty() {
         return failed("No hay columnas de variables predictoras disponibles.");

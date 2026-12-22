@@ -44,7 +44,7 @@
     "target_col": "producto",
     "profile": {
       "n_rows": 4,
-      "n_cols": 3,
+      "n_cols": 2,
       "quality_score": 60,
       "quality_label": "Media",
       "numeric_columns": [],
@@ -64,7 +64,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 3
+      "Columnas": 2
     },
     "charts": [
       {

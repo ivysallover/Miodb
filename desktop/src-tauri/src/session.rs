@@ -2,10 +2,11 @@
 //! (de a una, avisando el avance, cortando si se cancela), en un hilo aparte para no trabar la ventana.
 
 use crate::bases::Bases;
-use crate::origin::Origin;
+use crate::origin::{stamp_of, Origin};
 use crate::projects::{Projects, View};
 use mio_engine::combine::{Choices, Part};
 use mio_engine::database::{self, Pick};
+use mio_engine::explore::Condition;
 use mio_engine::progress::{Progress, Stage, CANCELLED};
 use mio_engine::sheet::Sheet;
 use serde_json::{json, Value};
@@ -19,9 +20,47 @@ use tauri::{AppHandle, Emitter, Manager};
 #[derive(Clone)]
 pub struct Current {
     pub origin: Origin,
-    pub loaded: Option<Arc<Sheet>>,
+    pub loaded: Option<Loaded>,
     /// Si se está mirando solo una parte: lo que todo lo demás (análisis, vista general, exportar) usa.
     pub filter: Option<Filtered>,
+}
+
+/// Una planilla leída y cómo estaban los archivos al leerla (`Origin::stamp`): si cambiaron (se agregó el
+/// mes nuevo y se guardó), ya no sirve y se lee de nuevo.
+#[derive(Clone)]
+pub struct Loaded {
+    pub sheet: Arc<Sheet>,
+    stamp: Stamp,
+}
+
+/// Tamaño y fecha de los archivos al leerlos (`Origin::stamp`).
+type Stamp = Option<(u64, u64)>;
+
+impl Loaded {
+    fn fresh(&self, origin: &Origin) -> bool {
+        same(self.stamp, origin.stamp())
+    }
+
+    /// Lo que se está mirando: toda la planilla o, con un filtro, sus filas. Si la planilla se volvió a leer porque
+    /// cambió, el filtro se arma de nuevo sobre lo nuevo.
+    pub fn active(&self, app: &AppHandle, current: &Current) -> Result<Arc<Sheet>, String> {
+        let Some(old) = &current.filter else { return Ok(self.sheet.clone()) };
+        let filter = old.over(self)?;
+        if filter.stamp != old.stamp {
+            if let Some(c) = app.state::<Open>().get().as_mut().filter(|c| c.origin == current.origin) {
+                if let Some(f) = c.filter.as_mut().filter(|f| f.conditions == old.conditions) {
+                    *f = filter.clone();
+                }
+            }
+        }
+        Ok(filter.sheet)
+    }
+}
+
+/// Si los archivos siguen como al leerlos. Si ahora no se pueden mirar (se movieron, se desconectó el disco),
+/// sirve lo que ya se leyó.
+fn same(read: Stamp, now: Stamp) -> bool {
+    now.is_none() || read == now
 }
 
 /// Las filas que quedaron con un filtro, y las condiciones como las mandó la pantalla.
@@ -29,6 +68,20 @@ pub struct Current {
 pub struct Filtered {
     pub conditions: Vec<Value>,
     pub sheet: Arc<Sheet>,
+    /// Cómo estaban los archivos de la planilla que se filtró.
+    stamp: Stamp,
+}
+
+impl Filtered {
+    pub fn new(conditions: Vec<Value>, loaded: &Loaded) -> Result<Filtered, String> {
+        let parsed = conditions.iter().map(Condition::from_json).collect::<Result<Vec<_>, _>>()?;
+        Ok(Filtered { sheet: Arc::new(loaded.sheet.filtered(&parsed)?), conditions, stamp: loaded.stamp })
+    }
+
+    /// El mismo filtro sobre esta lectura de la planilla.
+    fn over(&self, loaded: &Loaded) -> Result<Filtered, String> {
+        if self.stamp == loaded.stamp { Ok(self.clone()) } else { Filtered::new(self.conditions.clone(), loaded) }
+    }
 }
 
 impl Current {
@@ -68,19 +121,21 @@ pub struct Reading(Mutex<()>);
 /// Planillas leídas tal cual, con lo que pesan juntas.
 pub type Read = Arc<(Vec<Part>, usize)>;
 
-/// Las planillas leídas para unir (y sus rutas): revisar la unión y analizarla no las vuelve a leer.
+/// Las planillas leídas para unir, con sus rutas y cómo estaban los archivos: revisar la unión y
+/// analizarla no las vuelve a leer.
 #[derive(Default)]
-pub struct Pending(Mutex<Option<(Vec<String>, Read)>>);
+pub struct Pending(Mutex<Option<(Vec<String>, Stamp, Read)>>);
 
-/// Las planillas leídas, de lo ya leído si son las mismas; si no, las lee (avisando el avance).
+/// Las planillas leídas, de lo ya leído si son las mismas y ninguna cambió; si no, las lee (avisando el avance).
 pub fn parts_of(paths: &[String], pending: &Pending, progress: &Progress) -> Result<Read, String> {
-    if let Some((p, parts)) = held(&pending.0).as_ref() {
-        if p == paths {
+    let stamp = stamp_of(paths);
+    if let Some((p, s, parts)) = held(&pending.0).as_ref() {
+        if p == paths && same(*s, stamp) {
             return Ok(parts.clone());
         }
     }
     let read = Arc::new(Sheet::read_parts(&paths.iter().map(Path::new).collect::<Vec<_>>(), progress)?);
-    *held(&pending.0) = Some((paths.to_vec(), read.clone()));
+    *held(&pending.0) = Some((paths.to_vec(), stamp, read.clone()));
     Ok(read)
 }
 
@@ -132,17 +187,19 @@ pub async fn in_background<T: Send + 'static>(app: AppHandle, work: impl FnOnce(
     tauri::async_runtime::spawn_blocking(move || with_progress(&app, |progress| work(&app, progress))).await.map_err(crashed)?
 }
 
-/// La planilla abierta, ya leída y limpia (si se abrió de lo guardado, la lee ahora).
-pub fn load(app: &AppHandle, current: &Current, progress: &Progress) -> Result<Arc<Sheet>, String> {
-    if let Some(s) = &current.loaded {
-        return Ok(s.clone());
+/// La planilla abierta, ya leída y limpia (si se abrió de lo guardado o el archivo cambió, la lee ahora).
+pub fn load(app: &AppHandle, current: &Current, progress: &Progress) -> Result<Loaded, String> {
+    if let Some(l) = current.loaded.as_ref().filter(|l| l.fresh(&current.origin)) {
+        return Ok(l.clone());
     }
     let reading = app.state::<Reading>();
     let _one_at_a_time = held(&reading.0);
     let open = app.state::<Open>();
-    if let Some(s) = open.get().as_ref().filter(|c| c.origin == current.origin).and_then(|c| c.loaded.clone()) {
-        return Ok(s);
+    if let Some(l) = open.get().as_ref().filter(|c| c.origin == current.origin).and_then(|c| c.loaded.clone()).filter(|l| l.fresh(&current.origin)) {
+        return Ok(l);
     }
+    // Antes de leer: si el archivo cambia mientras se lee, la próxima vez no coincide y se lee de nuevo.
+    let stamp = current.origin.stamp();
     let sheet = Arc::new(match &current.origin {
         Origin::Base { id, pick } => from_base(app, id, pick, progress)?,
         Origin::Files { paths, sheet, union } => match &paths[..] {
@@ -154,8 +211,9 @@ pub fn load(app: &AppHandle, current: &Current, progress: &Progress) -> Result<A
             }
         },
     });
-    remember(&open, current, sheet.clone());
-    Ok(sheet)
+    let loaded = Loaded { sheet, stamp };
+    remember(&open, current, loaded.clone());
+    Ok(loaded)
 }
 
 /// Consulta lo elegido (`pick`) de la conexión `id` y lo deja como una planilla.
@@ -170,9 +228,9 @@ fn from_base(app: &AppHandle, id: &str, pick: &str, progress: &Progress) -> Resu
 
 /// Deja anotada la planilla leída, si lo abierto sigue siendo lo mismo (mientras se trabajaba pudo
 /// abrirse otra o cambiar el filtro, que no hay que pisar).
-pub fn remember(open: &Open, read: &Current, sheet: Arc<Sheet>) {
+pub fn remember(open: &Open, read: &Current, loaded: Loaded) {
     if let Some(c) = open.get().as_mut().filter(|c| c.origin == read.origin) {
-        c.loaded = Some(sheet);
+        c.loaded = Some(loaded);
     }
 }
 
@@ -184,7 +242,8 @@ pub async fn with_sheet<T: Send + 'static>(app: AppHandle, open: &Open, work: im
     let reading = current.clone();
     let (sheet, out) = in_background(app, move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let out = work(reading.filter.as_ref().map_or(&sheet, |f| &f.sheet))?;
+        let active = sheet.active(app, &reading)?;
+        let out = work(&active)?;
         Ok((sheet, out))
     })
     .await?;
@@ -213,10 +272,10 @@ pub fn prepare(app: &AppHandle, current: &Current) {
         let open = app.state::<Open>();
         let stopped = || !open.get().as_ref().is_some_and(|c| c.origin == current.origin);
         let quiet = |_: Stage, _: Option<f64>| ();
-        if let Ok(sheet) = load(&app, &current, &Progress::cancellable(&quiet, &stopped)) {
+        if let Ok(loaded) = load(&app, &current, &Progress::cancellable(&quiet, &stopped)) {
             if !saved {
-                keep_view(&app, &current, View::Fields, sheet.fields());
-                keep_view(&app, &current, View::Overview, sheet.overview());
+                keep_view(&app, &current, View::Fields, loaded.sheet.fields());
+                keep_view(&app, &current, View::Overview, loaded.sheet.overview());
             }
         }
     });
@@ -246,7 +305,7 @@ pub async fn whole_sheet_view(app: AppHandle, open: &Open, which: View, whole: b
     let reading = if whole { Current { filter: None, ..current.clone() } } else { current.clone() };
     let (sheet, out) = in_background(app.clone(), move |app, progress| {
         let sheet = load(app, &reading, progress)?;
-        let active = reading.filter.as_ref().map_or(&sheet, |f| &f.sheet);
+        let active = sheet.active(app, &reading)?;
         let out = match which {
             View::Overview => active.overview().clone(),
             View::Fields => active.fields().clone(),
@@ -259,4 +318,58 @@ pub async fn whole_sheet_view(app: AppHandle, open: &Open, which: View, whole: b
         keep_view(&app, &current, which, &out);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn csv(dir: &Path, name: &str, body: &str) -> String {
+        std::fs::create_dir_all(dir).unwrap();
+        let path = dir.join(name);
+        std::fs::write(&path, body).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    /// Se agrega el mes nuevo y se guarda, sin cerrar MIO: lo ya leído no sirve más.
+    #[test]
+    fn una_planilla_que_cambio_se_vuelve_a_leer() {
+        let dir = std::env::temp_dir().join("mio_session_test");
+        let path = csv(&dir, "ventas.csv", "fecha,ventas\n2024-01-01,10\n");
+        let origin = Origin::file(path.clone(), None);
+        let loaded = Loaded { sheet: Arc::new(Sheet::open(Path::new(&path), None, &Progress::NONE).unwrap()), stamp: origin.stamp() };
+        assert!(loaded.fresh(&origin));
+        csv(&dir, "ventas.csv", "fecha,ventas\n2024-01-01,10\n2024-02-01,20\n");
+        assert!(!loaded.fresh(&origin));
+        std::fs::remove_file(&path).unwrap();
+        assert!(loaded.fresh(&origin), "si el archivo ya no está, se sigue con lo leído");
+    }
+
+    /// Con un filtro puesto, el mes nuevo también entra: el filtro se arma sobre lo que se volvió a leer.
+    #[test]
+    fn el_filtro_se_arma_de_nuevo_si_la_planilla_cambio() {
+        let dir = std::env::temp_dir().join("mio_session_filtro_test");
+        let read = |body: &str| {
+            let path = csv(&dir, "ventas.csv", body);
+            Loaded { sheet: Arc::new(Sheet::open(Path::new(&path), None, &Progress::NONE).unwrap()), stamp: Origin::file(path, None).stamp() }
+        };
+        let before = read("fecha,zona,ventas\n2024-01-01,Sur,10\n2024-01-02,Norte,5\n");
+        let filter = Filtered::new(vec![json!({ "columna": "zona", "valores": ["Sur"] })], &before).unwrap();
+        assert_eq!(filter.sheet.frame.rows(), 1);
+        assert!(Arc::ptr_eq(&filter.sheet, &filter.over(&before).unwrap().sheet), "sin cambios sirve el mismo");
+        let after = read("fecha,zona,ventas\n2024-01-01,Sur,10\n2024-01-02,Norte,5\n2024-02-01,Sur,20\n");
+        assert_eq!(filter.over(&after).unwrap().sheet.frame.rows(), 2);
+    }
+
+    /// Lo mismo con las planillas de una unión.
+    #[test]
+    fn una_planilla_de_la_union_que_cambio_se_vuelve_a_leer() {
+        let dir = std::env::temp_dir().join("mio_session_union_test");
+        let paths = vec![csv(&dir, "enero.csv", "fecha,ventas\n2024-01-01,10\n"), csv(&dir, "febrero.csv", "fecha,ventas\n2024-02-01,20\n")];
+        let pending = Pending::default();
+        let first = parts_of(&paths, &pending, &Progress::NONE).unwrap();
+        assert!(Arc::ptr_eq(&first, &parts_of(&paths, &pending, &Progress::NONE).unwrap()), "sin cambios no se vuelve a leer");
+        csv(&dir, "febrero.csv", "fecha,ventas\n2024-02-01,20\n2024-02-02,30\n");
+        assert!(!Arc::ptr_eq(&first, &parts_of(&paths, &pending, &Progress::NONE).unwrap()));
+    }
 }

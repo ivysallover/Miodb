@@ -116,9 +116,10 @@ impl Relation {
     }
 }
 
-fn is_discount(name: &str) -> bool {
+pub(crate) fn is_discount(name: &str) -> bool {
+    // "desc" y "dto", como palabra entera: "descarga" y "descanso" no son descuentos.
     let n = name.to_lowercase();
-    ["desc", "dto", "bonif"].iter().any(|k| n.contains(k))
+    ["descuent", "bonif", "discount"].iter().any(|k| n.contains(k)) || crate::clean::name_words(name).iter().any(|w| ["desc", "dto", "dtos", "dcto"].contains(&w.as_str()))
 }
 
 /// Las cuentas que se cumplen en la planilla: para cada columna que se podría calcular, la mejor.
@@ -559,7 +560,7 @@ mod tests {
         assert!(r.actions.iter().any(|a| a.contains("'flete'") && a.contains("mediana de su") && a.contains("mismo mes")), "{:?}", r.actions);
     }
 
-    /// Sin relación, sigue la imputación de siempre: no se inventan reglas.
+    /// Sin relación no se inventan reglas, y los vacíos quedan vacíos.
     #[test]
     fn sin_relacion_no_inventa_reglas() {
         let mut csv = String::from("fila,zona,azar,otro\n");
@@ -572,9 +573,10 @@ mod tests {
             let (a, b) = (next(), next());
             csv.push_str(&format!("F{i},Z{},{},{}\n", i % 4, if i % 20 == 0 { String::new() } else { a.to_string() }, b));
         }
-        let (_, r) = cleaned(&csv, "azar.csv");
+        let (f, r) = cleaned(&csv, "azar.csv");
         assert!(r.inferred.is_empty(), "{:?}", r.inferred);
-        assert_eq!(r.imputed.get("azar"), Some(&100));
+        assert!(!r.imputed.contains_key("azar"));
+        assert_eq!(numbers(&f, "azar").iter().filter(|x| x.is_nan()).count(), 100);
     }
 
     /// Una columna casi siempre igual no se "deduce", y un vacío que dice algo tampoco.
@@ -586,9 +588,11 @@ mod tests {
             let promo = if i % 4 == 0 { format!("Promo Z{}", i % 3) } else { String::new() };
             csv.push_str(&format!("F{i},Z{},{puesto},{promo}\n", i % 3));
         }
-        let (_, r) = cleaned(&csv, "casi.csv");
+        let (f, r) = cleaned(&csv, "casi.csv");
         assert!(r.inferred.is_empty(), "{:?}", r.inferred);
-        assert!(r.imputed.contains_key("puesto") && r.imputed.contains_key("promo"), "siguen con lo de siempre");
+        let Data::Obj(puestos) = &f.col("puesto").unwrap().data else { panic!("puesto es texto") };
+        let sin_dato = puestos.iter().filter(|o| **o == Obj::Str(crate::clean::NO_DATA.into())).count();
+        assert_eq!(sin_dato, 30, "el puesto vacío no pasa a ser Cajero");
     }
 
     /// Con pocas filas no se busca nada, como siempre.

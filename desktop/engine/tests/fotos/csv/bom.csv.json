@@ -44,7 +44,7 @@
     "target_col": "a",
     "profile": {
       "n_rows": 4,
-      "n_cols": 3,
+      "n_cols": 2,
       "quality_score": 80,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -68,7 +68,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 3,
+      "Columnas": 2,
       "Total": "16.00",
       "Promedio": "4.00",
       "Maximo": "7.00",

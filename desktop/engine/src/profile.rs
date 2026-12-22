@@ -2,7 +2,7 @@
 //! usan los gráficos y la elección de qué analizar, distinto del de la limpieza), la calidad de la
 //! planilla y qué columnas conviene analizar.
 
-use crate::clean::{first_rows, parses_as_date, Data, Frame, Obj, CATEGORICAL, DATE, ID, NUMERIC, TEXT};
+use crate::clean::{first_rows, is_amount, parses_as_date, Col, Data, Frame, Obj, CATEGORICAL, DATE, ID, NO_DATA, NUMERIC, TEXT};
 use serde_json::{json, Value};
 
 pub struct ColumnProfile {
@@ -27,22 +27,38 @@ fn column_kind(f: &Frame, i: usize, n_unique: usize) -> &'static str {
     let tokens: Vec<&str> = name.split(|ch: char| ch.is_whitespace() || ch == '_').filter(|t| !t.is_empty()).collect();
     const POSTAL: [&str; 16] = ["postal", "zip", "zipcode", "postcode", "cp", "cod_postal", "codigo_postal", "phone", "telefono",
         "teléfono", "celular", "fax", "dni", "ssn", "cuit", "cuil"];
-    if POSTAL.iter().any(|k| name.contains(k)) {
+    // Las cortas, como palabra entera: "cuit" está dentro de "circuito".
+    if POSTAL.iter().any(|k| if k.len() < 5 { tokens.contains(k) } else { name.contains(k) }) {
         return CATEGORICAL;
     }
     if crate::clean::NOT_AMOUNTS.iter().any(|k| tokens.contains(k)) {
         return CATEGORICAL;
     }
-    const IDS: [&str; 9] = ["id", "cod", "codigo", "código", "code", "key", "uuid", "numero", "número"];
+    const IDS: [&str; 11] = ["id", "cod", "codigo", "código", "code", "key", "uuid", "numero", "número", "sku", "nro"];
+    // Un código hecho de números se repite (el mismo producto en muchas ventas) y no se suma; "numero" y "key"
+    // pueden ser también una cantidad, así que esos solo si casi no se repiten. Un código con letras se puede
+    // usar para agrupar (la sucursal S01), salvo que identifique cada fila.
+    // ("ticket" no: muchas veces es el ticket promedio, un monto.) "nro" seguido de un plural es una cantidad
+    // (nro_personas), no un código (nro_cliente).
+    const NUMBER_CODES: [&str; 8] = ["id", "cod", "codigo", "código", "code", "uuid", "sku", "nro"];
     let n_rows = c.len();
-    if IDS.iter().any(|k| tokens.contains(k)) && n_unique as f64 / n_rows.max(1) as f64 > 0.95 {
+    let numeric = matches!(c.data, Data::Int(_) | Data::Float(_));
+    let unique = n_unique as f64 / n_rows.max(1) as f64 > 0.95;
+    let counted = tokens.contains(&"nro") && tokens.iter().any(|t| *t != "nro" && t.len() > 3 && t.ends_with('s'));
+    let few = n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05;
+    let code = numeric && !counted && NUMBER_CODES.iter().any(|k| tokens.contains(k));
+    // Un código de pocos valores (la sucursal 1 a 4) sirve para agrupar; tampoco se suma.
+    if code && few {
+        return CATEGORICAL;
+    }
+    if code || (unique && IDS.iter().any(|k| tokens.contains(k))) {
         return ID;
     }
     match &c.data {
         Data::Time(_) => DATE,
         Data::Bool(_) => CATEGORICAL,
         Data::Int(_) | Data::Float(_) => {
-            if n_unique <= 10 && (n_unique as f64) < n_rows as f64 * 0.05 { CATEGORICAL } else { NUMERIC }
+            if few && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC }
         }
         Data::Obj(d) => {
             // Un texto que en su mayoría se lee como fecha (de las primeras 20 con datos).
@@ -104,13 +120,23 @@ fn quality(f: &Frame, cols: &[ColumnProfile]) -> (i64, &'static str) {
     (score, if score >= 80 { "Alta" } else if score >= 55 { "Media" } else { "Baja" })
 }
 
+/// Las celdas de las que no se sabe el valor: las vacías y las que la limpieza dejó como "Sin dato". Lo deducido
+/// de la planilla (una cuenta, un descuento sin escribir) cuenta como sabido.
+fn unknown(c: &Col) -> usize {
+    let no_data = match &c.data {
+        Data::Obj(d) => d.values().iter().zip(d.counts()).filter(|(o, _)| matches!(o, Obj::Str(s) if s == NO_DATA)).map(|(_, n)| n).sum(),
+        _ => 0,
+    };
+    c.null_count() + no_data
+}
+
 /// El perfil completo, como `profile_dataframe`.
 pub fn profile(f: &Frame) -> Profile {
     let columns: Vec<ColumnProfile> = (0..f.cols.len())
         .map(|i| {
             let c = &f.cols[i];
             let n_unique = c.nunique();
-            ColumnProfile { name: c.name.clone(), kind: column_kind(f, i, n_unique), n_unique, null_count: c.null_count() }
+            ColumnProfile { name: c.name.clone(), kind: column_kind(f, i, n_unique), n_unique, null_count: unknown(c) }
         })
         .collect();
     let (quality_score, quality_label) = quality(f, &columns);
@@ -138,7 +164,7 @@ impl Profile {
     pub fn to_json(&self) -> Value {
         json!({
             "n_rows": self.n_rows,
-            "n_cols": self.columns.len(),
+            "n_cols": self.columns.iter().filter(|c| !c.name.starts_with('_')).count(),
             "quality_score": self.quality_score,
             "quality_label": self.quality_label,
             "numeric_columns": self.of_kind(NUMERIC),

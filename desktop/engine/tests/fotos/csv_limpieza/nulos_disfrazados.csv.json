@@ -26,10 +26,10 @@
         "tipo": "object",
         "valores": [
           "activo",
-          "activo",
-          "activo",
-          "activo",
-          "activo",
+          "Sin dato",
+          "Sin dato",
+          "Sin dato",
+          "Sin dato",
           "activo"
         ]
       },
@@ -39,10 +39,10 @@
         "valores": [
           "ok",
           "bien",
-          "bien",
-          "bien",
+          "Sin dato",
+          "Sin dato",
           "listo",
-          "bien"
+          "Sin dato"
         ]
       },
       {
@@ -64,9 +64,9 @@
     "target_col": "cliente",
     "profile": {
       "n_rows": 6,
-      "n_cols": 4,
-      "quality_score": 60,
-      "quality_label": "Media",
+      "n_cols": 3,
+      "quality_score": 30,
+      "quality_label": "Baja",
       "numeric_columns": [],
       "date_columns": [],
       "categorical_columns": [
@@ -80,8 +80,8 @@
       "actions": [
         "Se convirtieron 7 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'estado': 4 nulos imputados con la moda ('activo').",
-        "Columna 'nota': 3 nulos imputados con la moda ('bien')."
+        "Columna 'estado': 4 celdas vacías quedaron como «Sin dato».",
+        "Columna 'nota': 3 celdas vacías quedaron como «Sin dato»."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {
@@ -91,7 +91,7 @@
     },
     "kpis": {
       "Registros": "6",
-      "Columnas": 4
+      "Columnas": 3
     },
     "charts": [
       {
@@ -146,8 +146,8 @@
       {
         "chart_id": "cat2_dist",
         "metadata": {
-          "title": "Distribucion de nota",
-          "insight_subtitle": "Concentracion de registros por nota.",
+          "title": "Distribucion de estado",
+          "insight_subtitle": "Concentracion de registros por estado.",
           "source_metric": "Cantidad"
         },
         "layout_directives": {
@@ -161,21 +161,17 @@
         },
         "dataset": {
           "dimensions": [
-            "nota",
+            "estado",
             "Cantidad"
           ],
           "source": [
             {
-              "nota": "bien",
+              "estado": "Sin dato",
               "Cantidad": 4
             },
             {
-              "nota": "ok",
-              "Cantidad": 1
-            },
-            {
-              "nota": "listo",
-              "Cantidad": 1
+              "estado": "activo",
+              "Cantidad": 2
             }
           ]
         }

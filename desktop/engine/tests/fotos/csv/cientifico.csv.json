@@ -21,8 +21,8 @@
         "nombre": "y",
         "tipo": "float32",
         "valores": [
-          1.5,
-          1.5,
+          null,
+          null,
           1.0,
           2.0
         ]
@@ -54,9 +54,9 @@
     "target_col": "x",
     "profile": {
       "n_rows": 4,
-      "n_cols": 4,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 3,
+      "quality_score": 61,
+      "quality_label": "Media",
       "numeric_columns": [
         "x",
         "y",
@@ -66,25 +66,23 @@
       "categorical_columns": [],
       "suggested_targets": [
         "x",
-        "y",
-        "z"
+        "z",
+        "y"
       ]
     },
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'y': 2 valores infinitos o demasiado grandes quedaron vacíos.",
-        "Columna 'y': 2 nulos imputados con la mediana (1.5).",
+        "Columna 'y': 2 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "y": 2
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 4,
+      "Columnas": 3,
       "Total": "1.0K",
       "Promedio": "250.26",
       "Maximo": "1.0K",
@@ -95,7 +93,7 @@
         "chart_id": "correlation_heatmap",
         "metadata": {
           "title": "Mapa de Correlaciones",
-          "insight_subtitle": "Relacion muy fuerte negativa de -0.91 entre y y z.",
+          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre x y y.",
           "source_metric": "correlacion"
         },
         "layout_directives": {
@@ -115,6 +113,26 @@
           ],
           "source": [
             {
+              "x": "x",
+              "y": "x",
+              "value": 1.0
+            },
+            {
+              "x": "x",
+              "y": "y",
+              "value": 1.0
+            },
+            {
+              "x": "x",
+              "y": "z",
+              "value": -0.079
+            },
+            {
+              "x": "y",
+              "y": "x",
+              "value": 1.0
+            },
+            {
               "x": "y",
               "y": "y",
               "value": 1.0
@@ -122,12 +140,17 @@
             {
               "x": "y",
               "y": "z",
-              "value": -0.905
+              "value": -1.0
+            },
+            {
+              "x": "z",
+              "y": "x",
+              "value": -0.079
             },
             {
               "x": "z",
               "y": "y",
-              "value": -0.905
+              "value": -1.0
             },
             {
               "x": "z",

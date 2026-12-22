@@ -25,7 +25,7 @@
         "valores": [
           "x",
           "y",
-          "w",
+          "Sin dato",
           "z",
           "w"
         ]
@@ -48,8 +48,8 @@
     "target_col": "b",
     "profile": {
       "n_rows": 5,
-      "n_cols": 3,
-      "quality_score": 70,
+      "n_cols": 2,
+      "quality_score": 60,
       "quality_label": "Media",
       "numeric_columns": [
         "b"
@@ -67,7 +67,7 @@
         "Se convirtieron 1 celdas con valores 'N/A', '-', 's/d' o vacíos a NaN real.",
         "Se eliminaron 2 columna(s) completamente vacías: ['a', 'c'].",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'd': 1 nulos imputados con la moda ('w').",
+        "Columna 'd': 1 celdas vacías quedaron como «Sin dato».",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
@@ -77,7 +77,7 @@
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 3,
+      "Columnas": 2,
       "Total": "15.00",
       "Promedio": "3.00",
       "Maximo": "5.00",
@@ -88,7 +88,7 @@
         "chart_id": "num_cat",
         "metadata": {
           "title": "Promedio de b por d",
-          "insight_subtitle": "'w' lidera con un promedio de 4.0.",
+          "insight_subtitle": "'w' lidera con un promedio de 5.0.",
           "source_metric": "b"
         },
         "layout_directives": {
@@ -97,7 +97,7 @@
           "y_axis_type": "category",
           "is_log_scale": false,
           "has_time_gaps": false,
-          "high_cardinality": false,
+          "high_cardinality": true,
           "show_confidence_bands": false
         },
         "dataset": {
@@ -108,11 +108,15 @@
           "source": [
             {
               "d": "w",
-              "b": 4.0
+              "b": 5.0
             },
             {
               "d": "z",
               "b": 4.0
+            },
+            {
+              "d": "Sin dato",
+              "b": 3.0
             },
             {
               "d": "y",
@@ -133,12 +137,12 @@
           "source_metric": "Cantidad"
         },
         "layout_directives": {
-          "chart_type": "Donut",
-          "x_axis_type": "category",
-          "y_axis_type": "value",
+          "chart_type": "HorizontalBar",
+          "x_axis_type": "value",
+          "y_axis_type": "category",
           "is_log_scale": false,
           "has_time_gaps": false,
-          "high_cardinality": false,
+          "high_cardinality": true,
           "show_confidence_bands": false
         },
         "dataset": {
@@ -148,10 +152,6 @@
           ],
           "source": [
             {
-              "d": "w",
-              "Cantidad": 2
-            },
-            {
               "d": "x",
               "Cantidad": 1
             },
@@ -160,7 +160,15 @@
               "Cantidad": 1
             },
             {
+              "d": "Sin dato",
+              "Cantidad": 1
+            },
+            {
               "d": "z",
+              "Cantidad": 1
+            },
+            {
+              "d": "w",
               "Cantidad": 1
             }
           ]

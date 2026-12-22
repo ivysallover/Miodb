@@ -243,6 +243,8 @@ pub struct Report {
     pub dec_sep: char,
     pub dayfirst: bool,
     pub duplicates_removed: usize,
+    /// Filas iguales a otra en todo que quedaron, porque ninguna columna identifica cada fila: pueden ser ventas iguales.
+    pub duplicates_kept: usize,
     pub monetary: Vec<String>,
     pub coerced: Vec<String>,
     pub dates_parsed: Vec<String>,
@@ -250,8 +252,6 @@ pub struct Report {
     pub types: Vec<(String, String)>,
     pub outliers: BTreeMap<String, usize>,
     pub imputed: BTreeMap<String, usize>,
-    /// Con qué se completó cada columna (el valor más común o la mediana), para avisarlo.
-    pub filled: BTreeMap<String, String>,
     /// Qué filas de cada columna se completaron (un bit por fila): no son datos para comparar contra ellos.
     pub filled_rows: BTreeMap<String, Vec<u64>>,
     /// Lo que se dedujo de la misma planilla (`fill.rs`): cuántas celdas, cómo y cuánto acierta.
@@ -559,12 +559,78 @@ pub(crate) fn first_rows(f: &Frame) -> Vec<usize> {
     (0..f.rows()).filter(|&i| seen.insert(Row { cols: &cols, i })).collect()
 }
 
+/// Nombres de columnas que identifican cada fila (un ticket, una factura, un id).
+const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "numero", "número", "pedido", "orden", "order", "invoice",
+    "transaccion", "transacción", "operacion", "operación", "folio", "remito", "boleta", "uuid"];
+
+/// Los que nombran una venta: con el número de línea, identifican cada fila de un detalle.
+const SALE_KEYS: [&str; 13] = ["ticket", "factura", "comprobante", "pedido", "orden", "order", "invoice", "transaccion", "transacción", "operacion",
+    "operación", "remito", "boleta"];
+const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
+/// Una clave identifica cada fila si es distinta en al menos esta parte de las filas distintas: un ticket mal
+/// tipeado no quita que los demás digan cuál es cada venta.
+const KEY_UNIQUE: f64 = 0.99;
+
+/// Las filas que dicen cuál venta son, o `None` si la planilla no trae una clave: una columna que se llama como un
+/// ticket, una factura o un id (y no es un monto con centavos, como el ticket promedio) o, en un detalle, el ticket
+/// con su número de línea. La clave se elige mirando las filas distintas (`rows`), pero vale fila por fila: vacía, o
+/// compartida por filas distintas (el cliente 0 del mostrador), no dice cuál es.
+fn identified_rows(f: &Frame, rows: &[usize]) -> Option<Vec<bool>> {
+    let cents = |c: &Col| matches!(&c.data, Data::Float(v) if v.iter().any(|x| x.is_finite() && x.fract() != 0.0));
+    let named = |keys: &'static [&'static str]| f.cols.iter().filter(move |c| name_words(&c.name).iter().any(|w| keys.contains(&w.as_str())) && !cents(c));
+    // «línea» puede ser también una línea de productos: vale si son números.
+    let numbered = |c: &&Col| match &c.data {
+        Data::Int(_) | Data::Float(_) => true,
+        Data::Obj(d) => d.values().iter().all(|o| match o {
+            Obj::Str(s) => s.trim().bytes().all(|b| b.is_ascii_digit()),
+            _ => true,
+        }),
+        _ => false,
+    };
+    let singles = named(&ROW_KEYS).map(|c| vec![c]);
+    let lines: Vec<&Col> = named(&LINE_KEYS).filter(numbered).collect();
+    let pairs = named(&SALE_KEYS).flat_map(|c| lines.iter().map(move |&l| vec![c, l]));
+    let mut identified: Option<Vec<bool>> = None;
+    for key in singles.chain(pairs) {
+        let cols: Vec<Comparable> = key.iter().map(|&c| Comparable::new(c)).collect();
+        let mut times: FxHashMap<Row, usize> = FxHashMap::default();
+        for &i in rows {
+            *times.entry(Row { cols: &cols, i }).or_default() += 1;
+        }
+        if (times.len() as f64) < KEY_UNIQUE * rows.len() as f64 {
+            continue;
+        }
+        let known = identified.get_or_insert_with(|| vec![false; f.rows()]);
+        for (i, known) in known.iter_mut().enumerate() {
+            *known |= !key.iter().any(|c| c.is_null(i)) && times[&Row { cols: &cols, i }] == 1;
+        }
+    }
+    identified
+}
+
+/// Dos filas iguales en todo son la misma cargada dos veces solo si la fila dice cuál venta es: sin número de
+/// ticket, dos cafés iguales el mismo día son dos ventas, y borrarlos baja el total.
 fn step05_dedupe(f: &mut Frame, r: &mut Report) {
-    let keep = first_rows(f);
-    r.duplicates_removed = f.rows() - keep.len();
-    if r.duplicates_removed > 0 {
+    let first = first_rows(f);
+    let repeated = f.rows() - first.len();
+    if repeated == 0 {
+        return;
+    }
+    let identified = identified_rows(f, &first);
+    let why = if identified.is_some() { "su número está vacío o se repite en ventas distintas" } else { "ninguna columna identifica cada fila" };
+    if let Some(identified) = identified {
+        let mut is_first = vec![false; f.rows()];
+        first.iter().for_each(|&i| is_first[i] = true);
+        let keep: Vec<usize> = (0..f.rows()).filter(|&i| is_first[i] || !identified[i]).collect();
+        r.duplicates_removed = f.rows() - keep.len();
         f.keep_rows(&keep);
+    }
+    r.duplicates_kept = repeated - r.duplicates_removed;
+    if r.duplicates_removed > 0 {
         r.actions.push(format!("Se eliminaron {} filas duplicadas exactas.", r.duplicates_removed));
+    }
+    if r.duplicates_kept > 0 {
+        r.actions.push(format!("Se conservaron {} filas duplicadas exactas: {why}.", r.duplicates_kept));
     }
 }
 
@@ -1244,6 +1310,39 @@ fn step08_dates(f: &mut Frame, r: &mut Report) {
 /// Números que no son cantidades: coordenadas y códigos de barras. Sumarlos o correlacionarlos no dice nada.
 pub(crate) const NOT_AMOUNTS: [&str; 10] = ["lat", "lon", "lng", "latitud", "longitud", "latitude", "longitude", "ean", "ean13", "gtin"];
 
+/// Si el nombre dice que la columna es plata (un total, un monto, un precio): queda como número aunque tenga
+/// pocos valores distintos (en un café, el total solo vale 900 o 1.500). Se miran palabras enteras, y ninguna que
+/// diga que es otra cosa: `punto_de_venta` y `tipo_venta` son códigos, no plata.
+pub(crate) fn is_amount(name: &str) -> bool {
+    const STARTS: [&str; 8] = ["total", "subtotal", "monto", "importe", "precio", "facturad", "facturac", "ingreso"];
+    const WORDS: [&str; 7] = ["venta", "ventas", "amount", "price", "prices", "sales", "revenue"];
+    const OTHER: [&str; 36] = ["punto", "pto", "tipo", "canal", "forma", "medio", "modo", "estado", "clase", "categoria", "categoría", "condicion", "condición",
+        "zona", "sucursal", "local", "vendedor", "id", "cod", "codigo", "código", "nro", "numero", "número", "cantidad", "cant", "fecha", "mes", "dia", "día",
+        "anio", "año", "hora", "type", "channel", "status"];
+    let words = name_words(name);
+    // "lista_precio" es cuál lista (1, 2 o 3); "precio_lista", un precio.
+    !words.iter().any(|w| OTHER.contains(&w.as_str()))
+        && words.first().is_none_or(|w| w != "lista")
+        && words.iter().any(|w| WORDS.contains(&w.as_str()) || STARTS.iter().any(|k| w.starts_with(k)))
+}
+
+/// Las palabras del nombre de una columna, en minúscula: `punto_de_venta`, `Punto de venta` y `PuntoDeVenta` dan lo mismo.
+pub(crate) fn name_words(name: &str) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut before_lower = false;
+    for ch in name.chars() {
+        if !ch.is_alphanumeric() || (ch.is_uppercase() && before_lower) {
+            out.push(String::new());
+        }
+        if ch.is_alphanumeric() {
+            out.last_mut().expect("siempre hay una").extend(ch.to_lowercase());
+        }
+        before_lower = ch.is_lowercase();
+    }
+    out.retain(|w| !w.is_empty());
+    out
+}
+
 fn semantic_type(c: &Col, n_rows: usize, monetary: bool) -> &'static str {
     if monetary {
         return NUMERIC;
@@ -1270,7 +1369,7 @@ fn semantic_type(c: &Col, n_rows: usize, monetary: bool) -> &'static str {
         return CATEGORICAL; // sí/no es una categoría (arreglo también hecho en Python)
     }
     if c.is_numeric() {
-        return if n_unique <= 5 && n_rows > 30 { CATEGORICAL } else { NUMERIC };
+        return if n_unique <= 5 && n_rows > 30 && !is_amount(&c.name) { CATEGORICAL } else { NUMERIC };
     }
     let present = c.len() - c.null_count();
     if present == 0 {
@@ -1361,15 +1460,16 @@ pub(crate) fn filled_numbers(f: &Frame, name: &str, rows: &[usize]) -> Option<Ve
     Some(v.into_iter().map(|x| if x.is_nan() { med } else { x }).collect())
 }
 
+/// Cómo queda una categoría vacía: un grupo más, a la vista, así las sumas por grupo dan el total. Es uno de los
+/// vacíos disfrazados (`NULL_TOKENS`): si la planilla exportada se vuelve a abrir, vuelve a ser un vacío.
+pub const NO_DATA: &str = "Sin dato";
+
+/// Qué hacer con lo que sigue vacío después de deducir lo que se podía (`fill.rs`). Solo se completa lo que no
+/// es un invento: un descuento vacío en una columna sin ningún 0 escrito es "sin descuento", una categoría vacía
+/// pasa a "Sin dato" y una fecha vacía entre dos filas del mismo día es ese día. Un número vacío queda vacío: la
+/// mediana inflaba el total (1 de cada 5 montos vacíos: +14,6 %). La política, con sus fuentes, en `VACIOS.md`.
 fn step11_impute(f: &mut Frame, r: &mut Report) {
     let primary_date = f.cols.iter().find(|c| r.type_of(&c.name) == Some(DATE)).map(|c| c.name.clone());
-    let monotonic = primary_date.as_ref().and_then(|n| f.col(n)).is_some_and(|c| match &c.data {
-        Data::Time(v) => {
-            let s: Vec<i64> = v.iter().flatten().copied().collect();
-            s.len() >= 5 && s.windows(2).all(|w| w[0] <= w[1])
-        }
-        _ => false,
-    });
     let types = r.types.clone();
     for c in &mut f.cols {
         if c.name.starts_with('_') {
@@ -1380,45 +1480,44 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
             continue;
         }
         let kind = types.iter().find(|(n, _)| *n == c.name).map_or(TEXT, |(_, t)| t.as_str());
-        if kind == NUMERIC || kind == CATEGORICAL {
-            let rows = c.len();
-            let bits = r.filled_rows.entry(c.name.clone()).or_insert_with(|| vec![0u64; rows / 64 + 1]);
-            (0..rows).filter(|&i| c.is_null(i)).for_each(|i| bits[i / 64] |= 1 << (i % 64));
-        }
-        match kind {
-            NUMERIC => {
-                let med = median(floats_of(c));
-                if let Data::Float(v) = &mut c.data {
-                    v.iter_mut().filter(|x| x.is_nan()).for_each(|x| *x = med);
-                }
-                r.imputed.insert(c.name.clone(), nulls);
-                r.filled.insert(c.name.clone(), py_float_str(med));
-                r.actions.push(format!("Columna '{}': {nulls} nulos imputados con la mediana ({}).", c.name, py_float_str(med)));
+        let empty: Vec<usize> = (0..c.len()).filter(|&i| c.is_null(i)).collect();
+        let name = c.name.clone();
+        match (kind, &mut c.data) {
+            (NUMERIC | CATEGORICAL, Data::Float(v)) if crate::fill::is_discount(&name) && !v.contains(&0.0) => {
+                empty.iter().for_each(|&i| v[i] = 0.0);
+                filled(r, &name, &empty, v.len());
+                r.actions.push(format!("Columna '{name}': {nulls} celdas vacías pasaron a 0: la columna no tiene ningún 0 escrito, así que vacío quiere decir sin descuento."));
             }
-            CATEGORICAL => {
-                let fill = fill_mode(c);
-                r.imputed.insert(c.name.clone(), nulls);
-                r.filled.insert(c.name.clone(), fill.clone());
-                r.actions.push(format!("Columna '{}': {nulls} nulos imputados con la moda ('{fill}').", c.name));
+            (CATEGORICAL, Data::Obj(d)) => {
+                d.update(|o| (*o == Obj::Null).then(|| Obj::Str(NO_DATA.into())), ident);
+                filled(r, &name, &empty, d.len());
+                r.actions.push(format!("Columna '{name}': {nulls} celdas vacías quedaron como «{NO_DATA}»."));
             }
-            DATE => {
-                if monotonic {
-                    if let Data::Time(v) = &mut c.data {
-                        let mut last = None;
-                        for x in v.iter_mut() {
-                            if x.is_some() { last = *x } else { *x = last }
-                        }
-                        let mut next = None;
-                        for x in v.iter_mut().rev() {
-                            if x.is_some() { next = *x } else { *x = next }
-                        }
+            (NUMERIC | CATEGORICAL, _) => r.actions.push(format!("Columna '{name}': {nulls} celdas vacías quedaron vacías.")),
+            (DATE, Data::Time(v)) => {
+                // Con las filas en orden de fecha, un vacío entre dos filas del mismo día es de ese día; entre dos días
+                // distintos podría ser cualquiera de los del medio, y queda vacío.
+                let sorted = primary_date.as_deref() == Some(name.as_str()) && {
+                    let s: Vec<i64> = v.iter().flatten().copied().collect();
+                    s.len() >= 5 && s.windows(2).all(|w| w[0] <= w[1])
+                };
+                let mut same_day = Vec::new();
+                for run in empty.chunk_by(|a, b| b - a == 1) {
+                    let (first, last) = (run[0], run[run.len() - 1]);
+                    if sorted && first > 0 && last + 1 < v.len() && v[first - 1] == v[last + 1] {
+                        run.iter().for_each(|&i| v[i] = v[first - 1]);
+                        same_day.extend_from_slice(run);
                     }
-                    r.imputed.insert(c.name.clone(), nulls);
-                    r.actions.push(format!("Columna '{}': {nulls} fechas nulas imputadas mediante forward-fill (serie temporal cronológica confirmada).", c.name));
-                } else {
-                    r.actions.push(format!("Columna '{}': {nulls} fechas nulas preservadas (dataset no cronológico / sin orden temporal comprobado).", c.name));
+                }
+                if !same_day.is_empty() {
+                    filled(r, &name, &same_day, v.len());
+                    r.actions.push(format!("Columna '{name}': {} fechas vacías tomaron el día de las filas de al lado, que es el mismo.", same_day.len()));
+                }
+                if nulls > same_day.len() {
+                    r.actions.push(format!("Columna '{name}': {} fechas vacías quedaron vacías.", nulls - same_day.len()));
                 }
             }
+            (DATE, _) => {}
             _ => {
                 // texto o identificador: el vacío pasa a "" (si era numérica, la columna queda mezclada)
                 match &mut c.data {
@@ -1433,52 +1532,11 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
     }
 }
 
-/// Llena los vacíos con la moda (la menor si hay empate, como `Series.mode()[0]`) y la devuelve
-/// como la escribe Python.
-fn fill_mode(c: &mut Col) -> String {
-    match &mut c.data {
-        Data::Float(v) => {
-            let mut counts: FxHashMap<u64, usize> = FxHashMap::default();
-            for x in v.iter().filter(|x| !x.is_nan()) {
-                *counts.entry(x.to_bits()).or_default() += 1;
-            }
-            let top = counts.values().copied().max().unwrap_or(0);
-            let mode = counts.iter().filter(|(_, n)| **n == top).map(|(b, _)| f64::from_bits(*b)).fold(f64::INFINITY, f64::min);
-            v.iter_mut().filter(|x| x.is_nan()).for_each(|x| *x = mode);
-            py_float_str(mode)
-        }
-        Data::Obj(d) => {
-            // Conteo por valor como lo compara Python (True == 1); cada grupo, con su primer valor.
-            let mut counts = vec![0; d.values().len()];
-            for ((u, n), e) in d.counts().into_iter().enumerate().zip(equal_to(d)) {
-                if d.values()[u] != Obj::Null {
-                    counts[e] += n;
-                }
-            }
-            let top = counts.iter().copied().max().unwrap_or(0);
-            let mut modes: Vec<Obj> = (0..counts.len()).filter(|&u| top > 0 && counts[u] == top).map(|u| d.values()[u].clone()).collect();
-            modes.sort_by(obj_cmp);
-            let fill = modes.into_iter().next().unwrap_or(Obj::Str("Desconocido".into()));
-            d.update(|o| (*o == Obj::Null).then(|| fill.clone()), ident);
-            obj_str(&fill)
-        }
-        _ => String::new(),
-    }
-}
-
-/// Orden de Python entre objetos del mismo tipo (números entre sí, textos por código).
-fn obj_cmp(a: &Obj, b: &Obj) -> std::cmp::Ordering {
-    let num = |o: &Obj| match o {
-        Obj::Num(x) => Some(*x),
-        Obj::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-        _ => None,
-    };
-    match (a, b, num(a), num(b)) {
-        // Un valor que no es un número (NaN) no tiene orden: queda donde está, en lugar de cortar todo.
-        (_, _, Some(x), Some(y)) => x.partial_cmp(&y).unwrap_or(std::cmp::Ordering::Equal),
-        (Obj::Str(x), Obj::Str(y), _, _) => x.cmp(y),
-        _ => std::cmp::Ordering::Equal,
-    }
+/// Anota qué celdas se completaron, para contarlas y para no compararlas como datos.
+fn filled(r: &mut Report, name: &str, rows: &[usize], n: usize) {
+    let bits = r.filled_rows.entry(name.to_string()).or_insert_with(|| vec![0u64; n / 64 + 1]);
+    rows.iter().for_each(|&i| bits[i / 64] |= 1 << (i % 64));
+    *r.imputed.entry(name.to_string()).or_default() += rows.len();
 }
 
 // 12. Achicar memoria ----------------------------------------------------------------------------

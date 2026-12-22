@@ -74,12 +74,15 @@ pub struct Rules {
     /// Con 2 o más, también compite el promedio de los `blend` mejores, y gana si erra menos que el mejor solo
     /// (con ventas de Walmart, por semana bajó el error de 8,9 % a 8,1 %; ver `desktop/MEDICIONES.md`).
     pub blend: usize,
+    /// Si por semana quedan muchos períodos vacíos (una fila por mes, o solo algunos días de cada mes), probar por
+    /// mes antes de decir que no hay serie. Python decide solo por cuánto tiempo cubre la planilla.
+    pub by_month: bool,
 }
 
 impl Rules {
     /// Solo se muestra una predicción que le gana a lo obvio.
-    pub const MIO: Rules = Rules { total_error: true, seasonal_naive: true, slack: 1.0, plus: 0.0, sums: true, blend: 3 };
-    pub const PYTHON: Rules = Rules { total_error: false, seasonal_naive: false, slack: 1.25, plus: 0.5, sums: false, blend: 0 };
+    pub const MIO: Rules = Rules { total_error: true, seasonal_naive: true, slack: 1.0, plus: 0.0, sums: true, blend: 3, by_month: true };
+    pub const PYTHON: Rules = Rules { total_error: false, seasonal_naive: false, slack: 1.25, plus: 0.5, sums: false, blend: 0, by_month: false };
 
     pub fn error(&self, actual: &[f64], pred: &[f64]) -> f64 {
         if self.total_error { wape(actual, pred) } else { mape(actual, pred) }
