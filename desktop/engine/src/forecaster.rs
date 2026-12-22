@@ -10,7 +10,8 @@
 //!   los tramos escondidos;
 //! - con `Rules::MIO` (la de la app) lo vendido se proyecta como total por período y no como promedio por
 //!   fila, el error es sobre el total, y solo se muestra una predicción que le gana a lo obvio (repetir lo
-//!   último, el promedio o la temporada anterior). `Rules::PYTHON` deja todo como en la web.
+//!   último, el promedio o la temporada anterior). `Rules::PYTHON` deja todo como en la web;
+//! - con `Rules::MIO`, si por semana quedan muchos períodos vacíos (una fila por mes), se agrupa por mes.
 
 use crate::charts::{chart, Layout};
 use crate::dates::{month_start, week_end, ymd};
@@ -186,6 +187,14 @@ pub fn run_forecast_with(days: &[f64], values: &[f64], value_name: &str, periods
     let mut periods_out = if periods == 60 { default_horizon } else { periods.min(6.max((span_days.max(10) as f64 * 0.35) as usize)) };
 
     let (mut ds, mut y, mut total_bins, mut bins_with_data) = aggregate(&rows, freq, total);
+    // Con una fila por mes, 3 de cada 4 semanas quedan vacías: se prueba por mes.
+    if rules.by_month && freq == Freq::Week && (bins_with_data as f64) < MIN_COVERAGE * total_bins as f64 {
+        let agg = aggregate(&rows, Freq::MonthStart, total);
+        if agg.1.len() >= 5 {
+            freq = Freq::MonthStart;
+            (ds, y, total_bins, bins_with_data) = agg;
+        }
+    }
     if y.len() < 5 && freq != Freq::Day {
         freq = Freq::Day;
         periods_out = 30.min(7.max((span_days / 4) as usize));

@@ -12,7 +12,7 @@
         "tipo": "object",
         "valores": [
           "True",
-          "True",
+          "Sin dato",
           "False",
           "True"
         ]
@@ -44,8 +44,8 @@
     "target_col": "b",
     "profile": {
       "n_rows": 4,
-      "n_cols": 3,
-      "quality_score": 70,
+      "n_cols": 2,
+      "quality_score": 58,
       "quality_label": "Media",
       "numeric_columns": [
         "b"
@@ -61,7 +61,7 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'a': 1 nulos imputados con la moda ('True').",
+        "Columna 'a': 1 celdas vacías quedaron como «Sin dato».",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
@@ -71,7 +71,7 @@
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 3,
+      "Columnas": 2,
       "Total": "10.00",
       "Promedio": "2.50",
       "Maximo": "4.00",
@@ -106,7 +106,11 @@
             },
             {
               "a": "True",
-              "b": 2.3333
+              "b": 2.5
+            },
+            {
+              "a": "Sin dato",
+              "b": 2.0
             }
           ]
         }
@@ -135,7 +139,11 @@
           "source": [
             {
               "a": "True",
-              "Cantidad": 3
+              "Cantidad": 2
+            },
+            {
+              "a": "Sin dato",
+              "Cantidad": 1
             },
             {
               "a": "False",

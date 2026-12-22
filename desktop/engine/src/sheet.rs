@@ -4,7 +4,7 @@
 
 use crate::charts::auto_charts;
 use crate::dates::{month_start, DAY_NS};
-use crate::clean::{clean, Col, Data, Frame, Report, CATEGORICAL, DATE, NUMERIC};
+use crate::clean::{clean, median, Col, Data, Frame, Report, CATEGORICAL, DATE, NUMERIC};
 use crate::anomalies::{anomalies, cell, cell_text};
 use crate::drivers::feature_importance;
 use crate::segments::segments;
@@ -54,7 +54,7 @@ pub fn parts(path: &Path) -> Result<Option<Vec<String>>, String> {
 
 /// La versión de cómo se limpia y analiza: al subirla, lo guardado con la anterior se vuelve a calcular.
 /// Hay que subirla cada vez que el mismo archivo pasa a dar otros números.
-pub const ENGINE_VERSION: u32 = 8;
+pub const ENGINE_VERSION: u32 = 9;
 
 /// La hoja de un Excel (o la tabla de una base) que se abre si no se pide ninguna: la primera con datos.
 /// Una portada vacía adelante no tiene que hacer creer que el archivo está vacío.
@@ -273,7 +273,7 @@ impl Sheet {
             return Err("Ninguna fila cumple ese filtro.".into());
         }
         let frame = self.frame.select(&rows);
-        let report = Report { original_rows: rows.len(), duplicates_removed: 0, rows_dropped: 0, nulls_detected: Default::default(), imputed: Default::default(), filled_rows: self.report.keep_filled(&rows), ..self.report.clone() };
+        let report = Report { original_rows: rows.len(), duplicates_removed: 0, duplicates_kept: 0, rows_dropped: 0, nulls_detected: Default::default(), imputed: Default::default(), filled_rows: self.report.keep_filled(&rows), ..self.report.clone() };
         let profile = profile(&frame);
         Ok(Sheet { file: format!("{} · solo {}", self.file, label(conditions)), bytes: self.bytes, source: self.source.clone(), frame, report, profile, overview: OnceLock::new(), fields: OnceLock::new(), problems: OnceLock::new() })
     }
@@ -316,7 +316,7 @@ impl Sheet {
     }
 
     /// Qué se analiza, como `_resolve_target`: la columna pedida (sin importar mayúsculas), si no la
-    /// primera sugerida, si no la primera numérica, si no la primera.
+    /// primera sugerida, si no la primera numérica, si no la primera que no es una fecha.
     pub fn target(&self, requested: Option<&str>) -> String {
         let numeric = self.profile.of_kind(NUMERIC);
         if let Some(want) = requested.map(|t| t.trim().to_lowercase()) {
@@ -326,7 +326,8 @@ impl Sheet {
                 return c.clone();
             }
         }
-        self.profile.suggested_targets.first().or(numeric.first()).cloned().unwrap_or_else(|| self.frame.cols[0].name.clone())
+        let not_date = || self.columns().map(|c| &c.name).find(|c| self.profile.kind(c) != Some(DATE));
+        self.profile.suggested_targets.first().or(numeric.first()).or_else(not_date).unwrap_or(&self.frame.cols[0].name).clone()
     }
 
     /// Lo que se puede analizar, para elegirlo antes del primer análisis: las columnas con números (las
@@ -393,6 +394,10 @@ impl Sheet {
             return json!({ "chart_data": null, "metrics": {} });
         };
         let days: Vec<f64> = t.iter().map(|x| x.map_or(f64::NAN, |ns| ns.div_euclid(DAY_NS) as f64)).collect();
+        // En la planilla un monto vacío queda vacío, pero la fila es una venta que pasó: para la serie se completa
+        // con la mediana, que la deja más cerca de lo real que sacarla (`desktop/MEDICIONES.md`, 29/11/2026).
+        let med = median(values.clone());
+        let values: Vec<f64> = values.into_iter().map(|x| if x.is_nan() { med } else { x }).collect();
         // Si la predicción falla con una serie que nadie previó, se pierde la predicción, no todo el análisis.
         std::panic::catch_unwind(|| run_forecast(&days, &values, value, HORIZON))
             .unwrap_or_else(|_| json!({ "chart_data": null, "metrics": { "error": "No pude armar la predicción con esta serie." } }))
@@ -402,7 +407,7 @@ impl Sheet {
     /// máximo y mínimo, sumados como pandas (enteros exactos; decimales con la suma de numpy).
     fn kpis(&self, target: &str) -> Value {
         let p = &self.profile;
-        let mut kpis = json!({ "Registros": count_label(p.n_rows), "Columnas": p.columns.len() });
+        let mut kpis = json!({ "Registros": count_label(p.n_rows), "Columnas": self.columns().count() });
         let Some(v) = self.numbers(target).map(|v| v.into_iter().filter(|x| !x.is_nan()).collect::<Vec<f64>>()).filter(|v| !v.is_empty()) else {
             return kpis;
         };

@@ -22,7 +22,7 @@
         "tipo": "float32",
         "valores": [
           1200.5,
-          1100.25,
+          null,
           980.0,
           1100.25
         ]
@@ -34,7 +34,7 @@
           "Ana",
           "Beto",
           "Carla",
-          "Ana"
+          "Sin dato"
         ]
       },
       {
@@ -42,7 +42,7 @@
         "tipo": "float32",
         "valores": [
           3.0,
-          3.0,
+          null,
           2.0,
           4.0
         ]
@@ -64,9 +64,9 @@
     "target_col": "ventas",
     "profile": {
       "n_rows": 4,
-      "n_cols": 5,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 4,
+      "quality_score": 58,
+      "quality_label": "Media",
       "numeric_columns": [
         "ventas",
         "unidades"
@@ -86,22 +86,20 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'fecha': parseada como fecha con dayfirst=True.",
-        "Columna 'ventas': 1 nulos imputados con la mediana (1100.25).",
-        "Columna 'cliente': 1 nulos imputados con la moda ('Ana').",
-        "Columna 'unidades': 1 nulos imputados con la mediana (3.0).",
+        "Columna 'ventas': 1 celdas vacías quedaron vacías.",
+        "Columna 'cliente': 1 celdas vacías quedaron como «Sin dato».",
+        "Columna 'unidades': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {
-        "cliente": 1,
-        "unidades": 1,
-        "ventas": 1
+        "cliente": 1
       }
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 5,
-      "Total": "4.4K",
+      "Columnas": 4,
+      "Total": "3.3K",
       "Promedio": "1.1K",
       "Maximo": "1.2K",
       "Minimo": "980.00"
@@ -131,15 +129,19 @@
           "source": [
             {
               "cliente": "Ana",
-              "ventas": 1150.375
+              "ventas": 1200.5
             },
             {
-              "cliente": "Beto",
+              "cliente": "Sin dato",
               "ventas": 1100.25
             },
             {
               "cliente": "Carla",
               "ventas": 980.0
+            },
+            {
+              "cliente": "Beto",
+              "ventas": null
             }
           ]
         }
@@ -168,7 +170,7 @@
           "source": [
             {
               "cliente": "Ana",
-              "Cantidad": 2
+              "Cantidad": 1
             },
             {
               "cliente": "Beto",
@@ -176,6 +178,10 @@
             },
             {
               "cliente": "Carla",
+              "Cantidad": 1
+            },
+            {
+              "cliente": "Sin dato",
               "Cantidad": 1
             }
           ]
@@ -204,16 +210,20 @@
           ],
           "source": [
             {
-              "cliente": "Ana",
-              "unidades": 3.5
+              "cliente": "Sin dato",
+              "unidades": 4.0
             },
             {
-              "cliente": "Beto",
+              "cliente": "Ana",
               "unidades": 3.0
             },
             {
               "cliente": "Carla",
               "unidades": 2.0
+            },
+            {
+              "cliente": "Beto",
+              "unidades": null
             }
           ]
         }

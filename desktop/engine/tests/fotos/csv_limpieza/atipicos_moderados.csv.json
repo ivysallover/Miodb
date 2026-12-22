@@ -64,7 +64,7 @@
     "target_col": "monto",
     "profile": {
       "n_rows": 14,
-      "n_cols": 2,
+      "n_cols": 1,
       "quality_score": 70,
       "quality_label": "Media",
       "numeric_columns": [
@@ -86,7 +86,7 @@
     },
     "kpis": {
       "Registros": "14",
-      "Columnas": 2,
+      "Columnas": 1,
       "Total": "227.00",
       "Promedio": "16.21",
       "Maximo": "31.00",

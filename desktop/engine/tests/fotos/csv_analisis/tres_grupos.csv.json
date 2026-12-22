@@ -1480,7 +1480,7 @@
     "target_col": "antiguedad",
     "profile": {
       "n_rows": 240,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 100,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -1508,7 +1508,7 @@
     },
     "kpis": {
       "Registros": "240",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "2.0K",
       "Promedio": "8.52",
       "Maximo": "16.40",
@@ -5821,27 +5821,27 @@
         "perfil": [
           {
             "Segmento": "Grupo ocasional",
-            "Cantidad": 60,
             "gasto": 905.86,
             "visitas": 1.83,
             "antiguedad": 1.09,
-            "ticket": 5177.92
+            "ticket": 5177.92,
+            "Cantidad": 60
           },
           {
             "Segmento": "Grupo activo",
-            "Cantidad": 80,
             "gasto": 299.86,
             "visitas": 11.94,
             "antiguedad": 6.02,
-            "ticket": 4853.27
+            "ticket": 4853.27,
+            "Cantidad": 80
           },
           {
             "Segmento": "Grupo estrella",
-            "Cantidad": 100,
             "gasto": 79.69,
             "visitas": 30.0,
             "antiguedad": 14.96,
-            "ticket": 5026.25
+            "ticket": 5026.25,
+            "Cantidad": 100
           }
         ]
       }

@@ -19,9 +19,9 @@
       },
       {
         "nombre": "valor_ar",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
-          1.2339999675750732,
+          1.234,
           2.5,
           3.0,
           4.125
@@ -42,7 +42,7 @@
         "tipo": "float32",
         "valores": [
           10.0,
-          30.0,
+          null,
           30.0,
           40.0
         ]
@@ -64,9 +64,9 @@
     "target_col": "valor_ar",
     "profile": {
       "n_rows": 4,
-      "n_cols": 5,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 4,
+      "quality_score": 72,
+      "quality_label": "Media",
       "numeric_columns": [
         "valor_ar",
         "valor_us",
@@ -82,19 +82,18 @@
     },
     "cleaning_report": {
       "actions": [
-        "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
+        "Locale detectado: en-US (decimal: '.', miles: ',', dayfirst: False).",
+        "Columna 'valor_ar': convertida de moneda/porcentaje a float64 usando separador decimal '.'.",
         "Columna 'mezcla': convertida exitosamente a numérico (75.0% de valores parseables).",
-        "Columna 'mezcla': 1 nulos imputados con la mediana (30.0).",
-        "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'mezcla': 1 celdas vacías quedaron vacías.",
+        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "mezcla": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "10.86",
       "Promedio": "2.71",
       "Maximo": "4.12",
@@ -105,7 +104,7 @@
         "chart_id": "correlation_heatmap",
         "metadata": {
           "title": "Mapa de Correlaciones",
-          "insight_subtitle": "Relacion muy fuerte positiva de +0.97 entre mezcla y valor_ar.",
+          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre mezcla y valor_ar.",
           "source_metric": "correlacion"
         },
         "layout_directives": {
@@ -137,7 +136,7 @@
             {
               "x": "valor_ar",
               "y": "mezcla",
-              "value": 0.966
+              "value": 0.998
             },
             {
               "x": "valor_us",
@@ -152,17 +151,17 @@
             {
               "x": "valor_us",
               "y": "mezcla",
-              "value": 0.871
+              "value": 0.996
             },
             {
               "x": "mezcla",
               "y": "valor_ar",
-              "value": 0.966
+              "value": 0.998
             },
             {
               "x": "mezcla",
               "y": "valor_us",
-              "value": 0.871
+              "value": 0.996
             },
             {
               "x": "mezcla",

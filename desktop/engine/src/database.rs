@@ -378,9 +378,9 @@ fn finish(names: Vec<String>, kinds: Vec<String>, columns: Vec<Vec<Cell>>, unrea
     Ok(Read { table: from_columns(names, columns)?, truncated, notes })
 }
 
-/// Días y momentos como nanosegundos desde 1970 (como guarda las fechas la planilla).
-fn day_ns(d: NaiveDate) -> i64 {
-    (d - NaiveDate::default()).num_days() * DAY_NS
+/// Días y momentos como nanosegundos desde 1970 (como guarda las fechas la planilla); `None` si no entran.
+fn day_ns(d: NaiveDate) -> Option<i64> {
+    (d - NaiveDate::default()).num_days().checked_mul(DAY_NS)
 }
 fn moment_ns(t: NaiveDateTime) -> Option<i64> {
     t.and_utc().timestamp_nanos_opt()
@@ -406,9 +406,9 @@ fn pg_cell(row: &PgRow, i: usize, kind: &str) -> Option<Cell> {
         "FLOAT8" => row.try_get::<f64, _>(i).ok().map(Cell::Float),
         "NUMERIC" => row.try_get::<Decimal, _>(i).ok().and_then(decimal),
         "BOOL" => row.try_get::<bool, _>(i).ok().map(Cell::Bool),
-        "DATE" => row.try_get::<NaiveDate, _>(i).ok().map(|d| Cell::Time(day_ns(d))),
-        "TIMESTAMP" => row.try_get::<NaiveDateTime, _>(i).ok().and_then(moment_ns).map(Cell::Time),
-        "TIMESTAMPTZ" => row.try_get::<DateTime<Utc>, _>(i).ok().and_then(local_ns).map(Cell::Time),
+        "DATE" => row.try_get::<NaiveDate, _>(i).ok().map(|d| Cell::time(day_ns(d))),
+        "TIMESTAMP" => row.try_get::<NaiveDateTime, _>(i).ok().map(|t| Cell::time(moment_ns(t))),
+        "TIMESTAMPTZ" => row.try_get::<DateTime<Utc>, _>(i).ok().map(|t| Cell::time(local_ns(t))),
         "TEXT" | "VARCHAR" | "BPCHAR" | "NAME" | "CHAR" => row.try_get::<String, _>(i).ok().map(Cell::Text),
         _ => None,
     }
@@ -434,9 +434,9 @@ fn my_cell(row: &MySqlRow, i: usize, kind: &str) -> Option<Cell> {
         "FLOAT" => row.try_get::<f32, _>(i).ok().map(|v| Cell::Float(v.into())),
         "DOUBLE" => row.try_get::<f64, _>(i).ok().map(Cell::Float),
         "DECIMAL" => row.try_get::<Decimal, _>(i).ok().and_then(decimal),
-        "DATE" => row.try_get::<NaiveDate, _>(i).ok().map(|d| Cell::Time(day_ns(d))),
-        "DATETIME" => row.try_get::<NaiveDateTime, _>(i).ok().and_then(moment_ns).map(Cell::Time),
-        "TIMESTAMP" => row.try_get::<DateTime<Utc>, _>(i).ok().and_then(local_ns).map(Cell::Time),
+        "DATE" => row.try_get::<NaiveDate, _>(i).ok().map(|d| Cell::time(day_ns(d))),
+        "DATETIME" => row.try_get::<NaiveDateTime, _>(i).ok().map(|t| Cell::time(moment_ns(t))),
+        "TIMESTAMP" => row.try_get::<DateTime<Utc>, _>(i).ok().map(|t| Cell::time(local_ns(t))),
         "CHAR" | "VARCHAR" | "TEXT" | "TINYTEXT" | "MEDIUMTEXT" | "LONGTEXT" | "ENUM" | "SET" => row.try_get::<String, _>(i).ok().map(Cell::Text),
         _ => None,
     }
@@ -482,7 +482,8 @@ mod tests {
 
     #[test]
     fn las_fechas_quedan_como_en_la_planilla() {
-        assert_eq!(day_ns(NaiveDate::from_ymd_opt(2024, 1, 1).unwrap()), 19_723 * DAY_NS);
+        assert_eq!(day_ns(NaiveDate::from_ymd_opt(2024, 1, 1).unwrap()), Some(19_723 * DAY_NS));
+        assert_eq!(day_ns(NaiveDate::from_ymd_opt(9999, 12, 31).unwrap()), None, "pasado el año 2262 no entra: queda vacía");
         let t = NaiveDate::from_ymd_opt(2024, 1, 1).unwrap().and_hms_opt(12, 30, 0).unwrap();
         assert_eq!(moment_ns(t), Some(19_723 * DAY_NS + (12 * 3600 + 30 * 60) * 1_000_000_000));
         assert!(matches!(decimal(Decimal::new(123_456, 2)), Some(Cell::Float(x)) if (x - 1234.56).abs() < 1e-9));

@@ -228,7 +228,7 @@ fn main_number(s: &Sheet, name: &str, values: &[f64]) -> Value {
 }
 
 /// Lo que conviene mirar antes de analizar, dicho en palabras.
-fn warnings(s: &Sheet, columns: &[Value]) -> Vec<String> {
+fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     let n = s.report.original_rows.max(1) as f64;
     // De los meses vacíos solo importa la fecha principal (a nadie le faltan nacimientos en un mes).
     let main_date = s.profile.of_kind(DATE).into_iter().next();
@@ -236,18 +236,31 @@ fn warnings(s: &Sheet, columns: &[Value]) -> Vec<String> {
     if s.report.duplicates_removed > 0 {
         out.push(format!("Había {} filas repetidas: quedaron afuera.", s.report.duplicates_removed));
     }
+    // Lo que se analiza sin valor no se completa: se dice que el total es de las filas que lo tienen.
+    if let Some(v) = s.frame.col(target).filter(|_| s.profile.kind(target) == Some(NUMERIC)).and_then(|c| c.numbers()) {
+        let missing = v.iter().filter(|x| x.is_nan()).count();
+        if missing > 0 {
+            out.push(format!("«{target}» está vacía en {missing} de {} filas: los totales y promedios son de las {} que tienen valor.", v.len(), v.len() - missing));
+        }
+    }
+    if s.report.duplicates_kept > 0 {
+        out.push(format!(
+            "Hay {} filas iguales a otra en todo. Se dejaron porque pueden ser ventas iguales: nada en esas filas dice cuál es cada una. Si están cargadas dos veces, el total da de más.",
+            s.report.duplicates_kept
+        ));
+    }
     for c in columns {
         let name = c["nombre"].as_str().unwrap_or_default();
         let empty = c["vacios"].as_u64().unwrap_or(0) as f64;
         if empty / n >= MANY_EMPTY {
-            let filled = s.report.filled.get(name).map_or(String::new(), |v| format!(": se completó con {v}"));
-            out.push(format!("«{name}» venía vacía en el {:.0} % de las filas{filled}.", empty / n * 100.0));
+            out.push(format!("«{name}» venía vacía en el {:.0} % de las filas.", empty / n * 100.0));
         }
         if c["distintos"].as_u64() == Some(1) {
             out.push(format!("«{name}» tiene el mismo valor en todas las filas: no aporta nada al análisis."));
         }
         if c["tipo"] == ID {
-            out.push(format!("«{name}» parece un código (casi todos distintos): no se usa para buscar relaciones."));
+            let distinct = if c["distintos"].as_u64().unwrap_or(0) as f64 > 0.95 * n { " (casi todos distintos)" } else { "" };
+            out.push(format!("«{name}» parece un código{distinct}: no se suma ni se usa para buscar relaciones."));
         }
         if let Some((gone, years)) = s.report.far_dates.get(name) {
             out.push(format!("«{name}» tenía {gone} fechas muy lejos del resto ({years}): quedaron vacías, para que no arruinen lo que pasa en el tiempo."));
@@ -268,7 +281,7 @@ pub fn overview(s: &Sheet) -> Value {
     let target = s.target(None);
     let main = if s.profile.kind(&target) == Some(NUMERIC) { s.frame.col(&target).and_then(|c| c.numbers()).map(|v| v.into_owned()) } else { None };
     let columns: Vec<Value> = s.columns().map(|c| column(s, c, main.as_deref())).collect();
-    let warnings = warnings(s, &columns);
+    let warnings = warnings(s, &columns, &target);
     let count = |kind: &str| columns.iter().filter(|c| c["tipo"] == kind).count();
     json!({
         "filas": s.frame.rows(),
@@ -302,7 +315,8 @@ mod tests {
 
         let monto = col("monto");
         let tramos: u64 = monto["numeros"]["tramos"]["cuentas"].as_array().unwrap().iter().map(|k| k.as_u64().unwrap()).sum();
-        assert_eq!(tramos + monto["numeros"]["alejados"].as_u64().unwrap(), 3534, "cada fila cae en un tramo o está lejos del resto");
+        let con_monto = 3534 - monto["vacios"].as_u64().unwrap();
+        assert_eq!(tramos + monto["numeros"]["alejados"].as_u64().unwrap(), con_monto, "cada monto cae en un tramo o está lejos del resto");
         assert!((monto["numeros"]["suma"].as_f64().unwrap() - s.total("monto").unwrap()).abs() < 1e-6);
         assert!(monto["numeros"]["min"].as_f64() <= monto["numeros"]["mediana"].as_f64());
 
@@ -317,7 +331,7 @@ mod tests {
 
         let r = &o["relaciones"];
         assert!(r["fuertes"].as_array().unwrap().iter().any(|p| (p["a"] == "unidades" && p["b"] == "monto") || (p["a"] == "monto" && p["b"] == "unidades")), "{r}");
-        assert_eq!(col("unidades")["vacios"], 8, "las que venían vacías y completó la limpieza");
+        assert_eq!(col("unidades")["vacios"], 8, "las que venían vacías");
         assert!(o["avisos"].as_array().is_some());
 
         // El número principal cierra con la planilla, se lo mire por mes, por día o por categoría.

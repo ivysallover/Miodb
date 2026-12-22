@@ -59,7 +59,7 @@
     "target_col": "amount",
     "profile": {
       "n_rows": 5,
-      "n_cols": 4,
+      "n_cols": 3,
       "quality_score": 80,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -87,7 +87,7 @@
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 4,
+      "Columnas": 3,
       "Total": "14.3K",
       "Promedio": "2.9K",
       "Maximo": "12.0K",

@@ -24,7 +24,7 @@
         "tipo": "float32",
         "valores": [
           10.0,
-          35.0,
+          null,
           30.0,
           40.0,
           50.0
@@ -36,7 +36,7 @@
         "valores": [
           1.5,
           2.5,
-          3.25,
+          null,
           4.0,
           5.0
         ]
@@ -59,9 +59,9 @@
     "target_col": "cantidad",
     "profile": {
       "n_rows": 5,
-      "n_cols": 4,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 3,
+      "quality_score": 65,
+      "quality_label": "Media",
       "numeric_columns": [
         "cantidad",
         "precio"
@@ -76,102 +76,22 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'cantidad': 1 nulos imputados con la mediana (35.0).",
-        "Columna 'precio': 1 nulos imputados con la mediana (3.25).",
+        "Columna 'cantidad': 1 celdas vacías quedaron vacías.",
+        "Columna 'precio': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "cantidad": 1,
-        "precio": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 4,
-      "Total": "165.00",
-      "Promedio": "33.00",
+      "Columnas": 3,
+      "Total": "130.00",
+      "Promedio": "32.50",
       "Maximo": "50.00",
       "Minimo": "10.00"
     },
-    "charts": [
-      {
-        "chart_id": "boxplot_cantidad",
-        "metadata": {
-          "title": "Dispersion y Cuartiles: cantidad",
-          "insight_subtitle": "Mediana en 35.0 con rango central (IQR) de 30.0 a 40.0.",
-          "source_metric": "cantidad"
-        },
-        "layout_directives": {
-          "chart_type": "BoxPlot",
-          "x_axis_type": "category",
-          "y_axis_type": "value",
-          "is_log_scale": false,
-          "has_time_gaps": false,
-          "high_cardinality": false,
-          "show_confidence_bands": false
-        },
-        "dataset": {
-          "dimensions": [
-            "categoria",
-            "box",
-            "outliers"
-          ],
-          "source": [
-            {
-              "categoria": "cantidad",
-              "box": [
-                15.0,
-                30.0,
-                35.0,
-                40.0,
-                50.0
-              ],
-              "outliers": [
-                10.0
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "chart_id": "boxplot_sec_precio",
-        "metadata": {
-          "title": "Dispersion y Cuartiles: precio",
-          "insight_subtitle": "Mediana en 3.2 con rango central (IQR) de 2.5 a 4.0.",
-          "source_metric": "precio"
-        },
-        "layout_directives": {
-          "chart_type": "BoxPlot",
-          "x_axis_type": "category",
-          "y_axis_type": "value",
-          "is_log_scale": false,
-          "has_time_gaps": false,
-          "high_cardinality": false,
-          "show_confidence_bands": false
-        },
-        "dataset": {
-          "dimensions": [
-            "categoria",
-            "box",
-            "outliers"
-          ],
-          "source": [
-            {
-              "categoria": "precio",
-              "box": [
-                1.5,
-                2.5,
-                3.25,
-                4.0,
-                5.0
-              ],
-              "outliers": []
-            }
-          ]
-        }
-      }
-    ],
+    "charts": [],
     "forecast": {
       "chart_data": null,
       "metrics": {}

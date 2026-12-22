@@ -400,7 +400,7 @@
     "target_col": "a",
     "profile": {
       "n_rows": 60,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 90,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -428,7 +428,7 @@
     },
     "kpis": {
       "Registros": "60",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "-13.20",
       "Promedio": "-0.22",
       "Maximo": "1.54",
@@ -2092,35 +2092,35 @@
         "perfil": [
           {
             "Segmento": "Grupo dormido",
-            "Cantidad": 9,
             "a": -1.2,
             "b": -0.92,
             "c": 0.25,
-            "d": 1.01
+            "d": 1.01,
+            "Cantidad": 9
           },
           {
             "Segmento": "Grupo ocasional",
-            "Cantidad": 12,
             "a": -0.71,
             "b": -0.42,
             "c": -0.46,
-            "d": -1.36
+            "d": -1.36,
+            "Cantidad": 12
           },
           {
             "Segmento": "Grupo estrella",
-            "Cantidad": 27,
             "a": 0.41,
             "b": 0.32,
             "c": -0.12,
-            "d": -0.08
+            "d": -0.08,
+            "Cantidad": 27
           },
           {
             "Segmento": "Grupo activo",
-            "Cantidad": 12,
             "a": -0.4,
             "b": -0.3,
             "c": -1.92,
-            "d": 0.51
+            "d": 0.51,
+            "Cantidad": 12
           }
         ]
       }

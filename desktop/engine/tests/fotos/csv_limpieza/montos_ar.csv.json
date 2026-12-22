@@ -70,7 +70,7 @@
     "target_col": "importe",
     "profile": {
       "n_rows": 5,
-      "n_cols": 5,
+      "n_cols": 4,
       "quality_score": 80,
       "quality_label": "Alta",
       "numeric_columns": [
@@ -100,7 +100,7 @@
     },
     "kpis": {
       "Registros": "5",
-      "Columnas": 5,
+      "Columnas": 4,
       "Total": "14.2K",
       "Promedio": "2.8K",
       "Maximo": "12.0K",

@@ -32,7 +32,7 @@
         "tipo": "float32",
         "valores": [
           3.0,
-          12.0,
+          null,
           12.0,
           15.0
         ]
@@ -54,9 +54,9 @@
     "target_col": "a",
     "profile": {
       "n_rows": 4,
-      "n_cols": 4,
-      "quality_score": 80,
-      "quality_label": "Alta",
+      "n_cols": 3,
+      "quality_score": 71,
+      "quality_label": "Media",
       "numeric_columns": [
         "a",
         "b",
@@ -73,17 +73,15 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'c': 1 nulos imputados con la mediana (12.0).",
+        "Columna 'c': 1 celdas vacías quedaron vacías.",
         "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
-      "nulls_imputed": {
-        "c": 1
-      }
+      "nulls_imputed": {}
     },
     "kpis": {
       "Registros": "4",
-      "Columnas": 4,
+      "Columnas": 3,
       "Total": "28.00",
       "Promedio": "7.00",
       "Maximo": "13.00",
@@ -126,7 +124,7 @@
             {
               "x": "a",
               "y": "c",
-              "value": 0.843
+              "value": 1.0
             },
             {
               "x": "b",
@@ -141,17 +139,17 @@
             {
               "x": "b",
               "y": "c",
-              "value": 0.843
+              "value": 1.0
             },
             {
               "x": "c",
               "y": "a",
-              "value": 0.843
+              "value": 1.0
             },
             {
               "x": "c",
               "y": "b",
-              "value": 0.843
+              "value": 1.0
             },
             {
               "x": "c",

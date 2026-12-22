@@ -2,8 +2,11 @@
   "limpieza": {
     "filas": [
       0,
+      1,
       2,
-      4
+      3,
+      4,
+      5
     ],
     "columnas": [
       {
@@ -11,8 +14,11 @@
         "tipo": "object",
         "valores": [
           "Ana",
+          "Ana",
           "Beto",
-          "Carla"
+          "Beto",
+          "Carla",
+          "Ana"
         ]
       },
       {
@@ -20,14 +26,20 @@
         "tipo": "int8",
         "valores": [
           10,
+          10,
           20,
-          30
+          20,
+          30,
+          10
         ]
       },
       {
         "nombre": "_is_outlier",
         "tipo": "bool",
         "valores": [
+          false,
+          false,
+          false,
           false,
           false,
           false
@@ -39,10 +51,10 @@
     "filename": "duplicados.csv",
     "target_col": "monto",
     "profile": {
-      "n_rows": 3,
-      "n_cols": 3,
-      "quality_score": 70,
-      "quality_label": "Media",
+      "n_rows": 6,
+      "n_cols": 2,
+      "quality_score": 50,
+      "quality_label": "Baja",
       "numeric_columns": [
         "monto"
       ],
@@ -57,17 +69,17 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Se eliminaron 3 filas duplicadas exactas.",
+        "Se conservaron 3 filas duplicadas exactas: ninguna columna identifica cada fila.",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
-      "duplicates_removed": 3,
+      "duplicates_removed": 0,
       "nulls_imputed": {}
     },
     "kpis": {
-      "Registros": "3",
-      "Columnas": 3,
-      "Total": "60.00",
-      "Promedio": "20.00",
+      "Registros": "6",
+      "Columnas": 2,
+      "Total": "100.00",
+      "Promedio": "16.67",
       "Maximo": "30.00",
       "Minimo": "10.00"
     },
@@ -110,6 +122,43 @@
         }
       },
       {
+        "chart_id": "boxplot_monto",
+        "metadata": {
+          "title": "Dispersion y Cuartiles: monto por nombre",
+          "insight_subtitle": "'Ana' presenta la mediana mas alta (10.0). Las cajas muestran el rango intercuartil (IQR) y los puntos rojos son valores atipicos.",
+          "source_metric": "monto"
+        },
+        "layout_directives": {
+          "chart_type": "BoxPlot",
+          "x_axis_type": "category",
+          "y_axis_type": "value",
+          "is_log_scale": false,
+          "has_time_gaps": false,
+          "high_cardinality": false,
+          "show_confidence_bands": false
+        },
+        "dataset": {
+          "dimensions": [
+            "categoria",
+            "box",
+            "outliers"
+          ],
+          "source": [
+            {
+              "categoria": "Ana",
+              "box": [
+                10.0,
+                10.0,
+                10.0,
+                10.0,
+                10.0
+              ],
+              "outliers": []
+            }
+          ]
+        }
+      },
+      {
         "chart_id": "vol_nombre",
         "metadata": {
           "title": "Volumen por nombre",
@@ -133,11 +182,11 @@
           "source": [
             {
               "nombre": "Ana",
-              "Cantidad": 1
+              "Cantidad": 3
             },
             {
               "nombre": "Beto",
-              "Cantidad": 1
+              "Cantidad": 2
             },
             {
               "nombre": "Carla",
