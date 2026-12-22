@@ -219,9 +219,9 @@ export const DpaPage: React.FC = () => {
           12. Contacto
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          Para notificaciones o solicitudes asociadas a este DPA:{' '}
-          <a href="mailto:legal@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-            legal@mio.app
+          Para notificaciones o solicitudes asociadas a este DPA, usá{' '}
+          <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            la página de Contacto
           </a>.
         </p>
       </section>

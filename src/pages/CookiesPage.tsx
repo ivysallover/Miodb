@@ -151,9 +151,9 @@ export const CookiesPage: React.FC = () => {
           6. Contacto
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          Si tienes preguntas sobre nuestra política de almacenamiento o necesitas asistencia técnica para el borrado de datos locales, escribe a{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-            privacidad@mio.app
+          Si tienes preguntas sobre nuestra política de almacenamiento o necesitas asistencia técnica para el borrado de datos locales, escribinos desde{' '}
+          <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            la página de Contacto
           </a>.
         </p>
       </section>

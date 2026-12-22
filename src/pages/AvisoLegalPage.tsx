@@ -87,13 +87,13 @@ export const AvisoLegalPage: React.FC = () => {
         </h2>
         <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
           <li>Asuntos legales corporativos:{' '}
-            <a href="mailto:legal@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-              legal@mio.app
+            <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+              la página de Contacto
             </a>
           </li>
           <li>Privacidad y protección de datos:{' '}
-            <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-              privacidad@mio.app
+            <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+              la página de Contacto
             </a>
           </li>
         </ul>

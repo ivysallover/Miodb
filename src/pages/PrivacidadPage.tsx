@@ -53,8 +53,8 @@ export const PrivacidadPage: React.FC = () => {
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
           El responsable del tratamiento de los datos es MIO Technologies, con sede operativa en la Ciudad de Rosario, Santa Fe, República Argentina. Canal de contacto oficial de privacidad:{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-            privacidad@mio.app
+          <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            la página de Contacto
           </a>.
         </p>
       </section>
@@ -244,9 +244,9 @@ export const PrivacidadPage: React.FC = () => {
           10. Derechos ARCO
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          Como usuario, tienes el derecho en todo momento a Acceder, Rectificar, Cancelar u Oponerte al uso de tus datos. Puedes ejercer estos derechos enviando un correo a{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-            privacidad@mio.app
+          Como usuario, tienes el derecho en todo momento a Acceder, Rectificar, Cancelar u Oponerte al uso de tus datos. Puedes ejercer estos derechos escribiéndonos desde{' '}
+          <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            la página de Contacto
           </a>.
         </p>
       </section>
