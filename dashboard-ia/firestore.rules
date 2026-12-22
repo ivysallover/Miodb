@@ -94,6 +94,22 @@ service cloud.firestore {
         && request.resource.data.creado == request.time;
     }
 
+    // Mensajes de la página de contacto (src/lib/contacto.ts): se mandan sin cuenta, así que solo se pueden
+    // crear, con estos campos y topes. Solo quien administra los lee.
+    match /mensajes_contacto/{id} {
+      allow get, list: if admin();
+      allow update, delete: if false;
+      allow create: if id.size() == 20
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'empresa', 'mensaje', 'creado'])
+        && request.resource.data.keys().hasAll(['nombre', 'email', 'empresa', 'mensaje', 'creado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 200
+        && request.resource.data.email is string && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.empresa is string && request.resource.data.empresa.size() <= 200
+        && request.resource.data.mensaje is string && request.resource.data.mensaje.size() > 0 && request.resource.data.mensaje.size() <= 4000
+        && request.resource.data.creado == request.time;
+    }
+
     match /system_logs/{logId} {
       // Avisos del sitio viejo (logger.ts): de una cuenta verificada, pocos campos y con la hora del servidor.
       allow create: if verified()

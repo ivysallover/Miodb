@@ -6,13 +6,13 @@ import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
 import { petStory } from '@/lib/petStage';
 
 const FAQ: { q: string; a: string }[] = [
-  { q: '¿Qué pasa con mi planilla?', a: 'Para analizarla necesitás una cuenta, que es gratis. El resultado queda en tus proyectos para que lo retomes. Sin cuenta podés recorrer un ejemplo completo, ya analizado.' },
+  { q: '¿Qué pasa con mi planilla?', a: 'Se queda en tu compu: MIO la analiza ahí y no la sube a ningún lado. Para usarlo necesitás una cuenta, que es gratis. Sin cuenta podés recorrer un ejemplo completo, ya analizado.' },
   { q: '¿Cuánto cuesta?', a: 'Por ahora es gratis.' },
-  { q: '¿Necesito saber de datos?', a: 'No. Subís el Excel o el CSV como lo tenés y los resultados vienen en castellano, con el porqué de cada número.' },
-  { q: '¿Y si está desordenada?', a: 'Es lo normal. MIO acomoda fechas y montos, completa vacíos y, antes de analizar, te muestra cómo entendió cada columna para que lo confirmes.' },
+  { q: '¿Necesito saber de datos?', a: 'No. Abrís el Excel o el CSV como lo tenés y los resultados vienen en castellano, con el porqué de cada número.' },
+  { q: '¿Y si está desordenada?', a: 'Es lo normal. MIO acomoda fechas y montos y, antes de analizar, te muestra qué encontró en cada columna.' },
   { q: '¿Sirve para mi rubro?', a: 'Sirve para cualquier planilla con fechas y un número a seguir: ventas, turnos, gastos. Cuanta más historia tenga, mejor predice.' },
   { q: '¿Qué tan preciso es?', a: 'Depende de tus datos. En nuestra prueba con 138.116 ventas de un comercio, le escondimos 14 días y le pedimos que los prediga. Se acercó un 21 % más a lo que realmente se vendió que suponer que se repite la semana pasada. En cada análisis te mostramos el margen de error.' },
-  { q: '¿Qué archivos acepta?', a: 'En la web: Excel, CSV y JSON. En la app de escritorio, además, Parquet y bases SQLite (las de muchos sistemas de caja y de stock), y si elegís varios archivos juntos, los une.' },
+  { q: '¿Qué archivos acepta?', a: 'Excel, CSV, JSON, Parquet y bases SQLite (las de muchos sistemas de caja y de stock). También se conecta a PostgreSQL y MySQL, solo para leer. Si elegís varios archivos juntos, los une.' },
   { q: '¿Quién está detrás?', a: 'Tadeo Muñoz Garcés y Milena Abraham, estudiantes de Ciencia de Datos en Rosario, Santa Fe.' },
 ];
 
@@ -60,7 +60,7 @@ export const FaqDOM: React.FC = () => {
     <section id="dudas" className="relative z-10 w-full py-24 sm:py-32 select-none">
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         <h2 className={`max-w-4xl font-extrabold tracking-[-0.045em] leading-[0.98] text-4xl sm:text-6xl lg:text-7xl ${isDark ? 'text-white' : 'text-zinc-950'}`} style={{ textWrap: 'balance' }}>
-          <FlipText>Preguntale a MIO antes de subir nada.</FlipText>
+          <FlipText>Preguntale a MIO antes de bajar nada.</FlipText>
         </h2>
 
         <div className="mt-12 grid grid-cols-1 gap-2.5 lg:grid-cols-12">

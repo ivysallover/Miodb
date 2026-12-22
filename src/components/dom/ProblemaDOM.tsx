@@ -18,7 +18,7 @@ const ROWS: PainRow[] = [
   {
     tag: 'PLANILLA',
     hoy: 'Horas arreglando fechas, montos y filas repetidas. Y una venta rara te cambia todo el promedio sin que te des cuenta.',
-    mio: 'Acomoda fechas y montos, completa los vacíos y te marca las ventas que se salen de lo normal, con el motivo.',
+    mio: 'Acomoda fechas y montos y te marca las ventas que se salen de lo normal, con el motivo.',
   },
   {
     tag: 'PREDICCIÓN',
@@ -28,12 +28,12 @@ const ROWS: PainRow[] = [
   {
     tag: 'EXPLICACIÓN',
     hoy: 'La venta subió o bajó y nadie sabe por qué. En la reunión, silencio.',
-    mio: 'Te dice qué factor movió el número (precio, descuento, día, categoría) y te deja probar "¿y si subo un 10 %?" antes de decidir.',
+    mio: 'Te dice qué factor movió el número (una sucursal, un producto, un cliente) y te muestra las filas de donde sale.',
   },
   {
-    tag: 'PREGUNTAS',
+    tag: 'INFORME',
     hoy: 'Un informe que tarda semanas y llega viejo.',
-    mio: 'Le preguntás a tu planilla en castellano y bajás el resumen listo para compartir.',
+    mio: 'Lo arma en el momento, en castellano, y lo guardás en PDF listo para compartir.',
   },
 ];
 

@@ -20,7 +20,7 @@ export const AvisoLegalPage: React.FC = () => {
       title="Aviso Legal e Identidad Corporativa"
       subtitle="Datos identificatorios de MIO Technologies, domicilio societario, representación legal y directivas de transparencia algorítmica."
       category="TRANSPARENCIA CORPORATIVA // MIO 2026"
-      lastUpdated="Septiembre 2026"
+      lastUpdated="Diciembre 2026"
       sections={SECTIONS}
     >
       {/* Founders & Location Double-Bezel Card */}
@@ -45,7 +45,7 @@ export const AvisoLegalPage: React.FC = () => {
           1. Titularidad del sitio web
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          El presente sitio web y los motores de AutoML en la nube son operados por <strong>MIO Technologies</strong>, con domicilio legal en la República Argentina.
+          El presente sitio web y la app de escritorio MIO son operados por <strong>MIO Technologies</strong>, con domicilio legal en la República Argentina.
         </p>
       </section>
 
@@ -87,13 +87,13 @@ export const AvisoLegalPage: React.FC = () => {
         </h2>
         <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
           <li>Asuntos legales corporativos:{' '}
-            <a href="mailto:legal@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-              legal@mio.app
+            <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+              la página de Contacto
             </a>
           </li>
           <li>Privacidad y protección de datos:{' '}
-            <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
-              privacidad@mio.app
+            <a href="/contacto" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+              la página de Contacto
             </a>
           </li>
         </ul>
@@ -108,7 +108,7 @@ export const AvisoLegalPage: React.FC = () => {
           5. Objeto del sitio
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-          El sitio tiene por objeto ofrecer una plataforma SaaS de análisis de datos y Automated Machine Learning (AutoML), brindando herramientas para que los usuarios puedan cargar sus datasets, tipificarlos y obtener diagnósticos probabilísticos cuantitativos.
+          El sitio presenta MIO, una app de escritorio que analiza planillas en la computadora de quien la usa. Permite ver un ejemplo, descargar la app, escribirnos y abrir los análisis que otras personas comparten.
         </p>
       </section>
 

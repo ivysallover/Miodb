@@ -13,7 +13,7 @@ Si eres un **agente de IA** o **desarrollador nuevo**, consulta estos documentos
 * 🤖 **[AGENTS.md](Agents.md)** — Reglas críticas de gobernanza, roles de agentes e invariantes del sistema.
 * 🎨 **[DESIGN.md](DESIGN.md)** — Sistema de diseño MIO v2.0 (Regla 80/15/5, interacción háptica, física de resortes).
 * 🏷️ **[BRANDING.md](BRANDING.md)** — Tokens de diseño, paleta cromática y jerarquía tipográfica.
-* 🚀 **[DEPLOY.md](DEPLOY.md)** — Procedimientos de despliegue en producción (Vercel / Render).
+* 🚀 **[DEPLOY.md](DEPLOY.md)** — Procedimientos de despliegue en producción (Cloudflare Pages y app de escritorio).
 
 ---
 
@@ -26,7 +26,7 @@ Si eres un **agente de IA** o **desarrollador nuevo**, consulta estos documentos
 * **Estilos:** Tailwind CSS con paridad dual-theme (página gris `#f3f3f5` / Obsidiana `#0b0914`)
 * **Gráficos Analíticos:** Apache ECharts 6 + echarts-for-react
 * **Autenticación:** Firebase Auth (Google SSO)
-* **Backend:** FastAPI Python (Directorio `dashboard-ia/backend/` — *Strictly Read-Only*)
+* **App de escritorio:** Tauri 2 con motor propio en Rust (`desktop/`)
 
 ---
 
@@ -36,7 +36,7 @@ Si eres un **agente de IA** o **desarrollador nuevo**, consulta estos documentos
 # 1. Instalar dependencias
 npm install
 
-# 2. Servidor de desarrollo (Puerto 3000 con proxy a API en :10000)
+# 2. Servidor de desarrollo (puerto 3000)
 npm run dev
 
 # 3. Verificación de tipos TypeScript
@@ -57,10 +57,10 @@ npm run preview
 ## 🧭 Superficies y Enrutamiento de la Aplicación
 
 * `/` — **Landing Page Editorial:** Hardware console, Lusion particles, dither bot 3D, narrativa de 5 actos y telemetría.
-* `/dashboard` — **AutoML Analytics Engine:** ECharts exploratorios, pronóstico de series temporales, segmentación K-Means, detección de anomalías Isolation Forest (con inspector $\pm\sigma$), perfilado de datos y asistente Gemini.
-* `/projects` — **Workspace & Datasets:** Gestión multi-dataset e inspector de esquemas.
-* `/admin` — **Telemetría de Sistema:** Estado de servidores, consumo de memoria y logs de auditoría.
-* `/login` — **Autenticación:** Acceso mediante Google SSO vía Firebase y selector de espacio de trabajo.
+* `/ejemplo` — **La app, de muestra:** las pantallas de la app de escritorio con respuestas grabadas del motor, sin servidor.
+* `/descargar` — **Instaladores** para Windows y Mac.
+* `/contacto` — **Formulario de contacto.**
+* `/admin` — **Administración:** solicitudes de arrepentimiento y baja, y mensajes de contacto.
 * `/test-pet` — **Laboratorio MIO Companion:** Sandbox de pruebas para animaciones, moods y renderizadores 2D/3D de MIO.
 * `/terminos`, `/privacidad`, `/cookies`, `/aviso-legal`, `/dpa`, `/arrepentimiento` — **Cumplimiento Legal y Normativo**.
 

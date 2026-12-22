@@ -13,16 +13,16 @@ const COLS: { head: string; mark: string; items: string[] }[] = [
     head: 'Lo que hacemos',
     mark: '✓',
     items: [
-      'Te pedimos tu consentimiento antes de procesar la planilla.',
-      'Analizamos tus datos en el momento y te devolvemos el resultado.',
-      'Si iniciás sesión, guardamos el resultado del análisis en tus proyectos para que lo retomes.',
+      'Leemos tu planilla en tu compu, sin cambiarla.',
+      'Analizamos ahí mismo: funciona sin internet una vez que ingresaste.',
+      'Guardamos tus proyectos en tu compu. Un resultado sale solo si vos lo compartís con un enlace.',
     ],
   },
   {
     head: 'Lo que no hacemos',
     mark: '✕',
     items: [
-      'Sin cuenta no se sube nada: ves un ejemplo ya analizado.',
+      'No subimos tu planilla a ningún servidor.',
       'No usamos píxeles publicitarios ni rastreo de terceros.',
       'No te prometemos resultados: te mostramos el margen de error de cada predicción.',
     ],

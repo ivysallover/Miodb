@@ -12,7 +12,7 @@ import { keepPref, readPref } from '@/utils/prefs';
  */
 
 /** La versión vigente: la fecha de la última actualización, como la muestra la página de términos. */
-export const TERMS_VERSION = 'Septiembre 2026';
+export const TERMS_VERSION = 'Diciembre 2026';
 
 export type TermsApp = 'web' | 'escritorio';
 
