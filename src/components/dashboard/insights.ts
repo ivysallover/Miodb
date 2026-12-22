@@ -538,6 +538,9 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
   const anomalyRecords = rawOdd.length ? rawOdd : plottedOdd.map((s) => ({ ...s, _is_anomaly: true }));
   const sampleRecords = rawSample.length ? rawSample : plottedNormal.slice(0, 100).map((s) => ({ ...s, _is_anomaly: false }));
   const oddCount = num(aMetrics.nAnomalias ?? aMetrics.n_anomalias) ?? anomalyRecords.length;
+  const returns = (num(aMetrics.devoluciones?.filas) ?? 0) > 0
+    ? { count: Number(aMetrics.devoluciones!.filas), sum: num(aMetrics.devoluciones!.suma) ?? 0 }
+    : null;
   const oddShare = nRows && oddCount ? (oddCount / nRows) * 100 : null;
   const rawCols: string[] = aMetrics.tableColumns ?? aMetrics.table_columns ?? [];
   const tableColumns = rawCols.length ? rawCols : anomalyRecords.length ? Object.keys(anomalyRecords[0]).filter((c) => !c.startsWith('_')) : [];
@@ -655,7 +658,7 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
   return {
     charts, target, nRows, nCols, quality, trend, hasSeries,
     forecast, fChart, fLocal, fMetrics, fErr, mape, fTotal, fShaky, fFreq, competition,
-    aChart, aPlottable, oddCount, oddShare, anomalyRecords, sampleRecords, tableColumns, columnRoles,
+    aChart, aPlottable, oddCount, oddShare, returns, anomalyRecords, sampleRecords, tableColumns, columnRoles,
     fiChart, shapChart, feats, segChart, radarChart, segs,
     findings: findings.slice(0, 3), steps: steps.slice(0, 3),
   };
@@ -770,6 +773,8 @@ export const anomalyInsight = (m: Model): Insight | null => {
   const facts: Fact[] = [];
   if (m.nRows != null) facts.push({ label: 'Registros revisados', value: m.nRows.toLocaleString('es-AR') });
   if (m.oddShare != null) facts.push({ label: 'Parte de la planilla', value: `${pct(m.oddShare)} %` });
+  // Una devolución no es un error: se dice cuántas hay y cuánto suman, sin mezclarlas con lo que hay que revisar.
+  if (m.returns) facts.push({ label: m.returns.count === 1 ? '1 devolución, ya restada' : `${m.returns.count.toLocaleString('es-AR')} devoluciones, ya restadas`, value: fmt(m.returns.sum) });
   return {
     text: n > 0
       ? `${n.toLocaleString('es-AR')} ${n === 1 ? 'registro se aleja' : 'registros se alejan'} de lo que es normal en tu planilla.`

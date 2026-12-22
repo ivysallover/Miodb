@@ -11,25 +11,37 @@
 //! Lo lejos se separa en lo que se junta en pocos días (puede ser real: una promoción), lo que parece un error
 //! de tipeo (10, 100 o 1000 veces lo normal: un cero de más o la coma corrida) y el resto.
 //!
+//! Las devoluciones (una venta con el monto en negativo) no son errores: se cuentan aparte, con cuánto suman, y
+//! ningún aviso las mira. Un total se compara por unidad si la planilla tiene la cantidad (diez cafés no son un café
+//! con un cero de más), y algo muy bajo solo es raro contra su grupo (en la columna entera, es un producto barato).
+//!
 //! Con planillas chicas no corre: pocas filas no alcanzan para saber qué es normal.
 
 use crate::anomalies::cell;
-use crate::clean::{median, Data, CATEGORICAL, DATE, NUMERIC};
+use crate::clean::{is_amount, median, Data, CATEGORICAL, DATE, NUMERIC};
 use crate::dates::{month_start, DAY_NS};
 use crate::explore::{labels, Labels};
+use crate::pynum::format_number;
 use crate::sheet::{spread, Sheet};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 
 /// Desde cuántas filas se busca.
 const MIN_ROWS: usize = 500;
+/// Desde cuántas se mira qué grupo explica cada columna, para que el modelo de `anomalies.rs` compare contra él.
+const MIN_PEER_ROWS: usize = 50;
 /// Un negativo o un cero es raro si no llega a esta parte de la columna.
-const RARE: f64 = 0.02;
+pub(crate) const RARE: f64 = 0.02;
 /// Veces de diferencia con lo normal a partir de las que un valor puede ser raro: el cero de más (×10) ya llega…
-const FAR: f64 = 8.0;
+pub(crate) const FAR: f64 = 8.0;
 /// …si además se sale de lo que varía la columna: puntaje z robusto (0,6745 × distancia / desvío mediano) de al
 /// menos esto, el corte de Iglewicz y Hoaglin.
 const ROBUST_Z: f64 = 3.5;
+/// Con más columnas de números que estas, el corte sube: mirando 300 columnas, por azar casi todas las filas se
+/// salen en alguna.
+const FEW_COLUMNS: f64 = 5.0;
+/// Si más de esta parte de un monto es negativa, los negativos son lo normal de esa columna y no devoluciones.
+const RETURNS_MAX: f64 = 0.3;
 /// Una cuenta se marca si no cierra en menos de esta parte de las filas (si falla en más, la cuenta no es tal).
 const CUENTA_RARE: f64 = 0.05;
 /// Un valor parece un error de tipeo si queda a menos de esto (en potencias de 10) de 10, 100 o 1000 veces lo
@@ -48,8 +60,8 @@ const PEER_MIN: usize = 5;
 const PEER_GAIN: f64 = 0.7;
 /// Cuántas filas se miran para saber qué es típico de una columna.
 const STATS_SAMPLE: usize = 50_000;
-/// Cuántos ejemplos de filas van a la pantalla.
-const MAX_RECORDS: usize = 150;
+/// Cuántas filas raras van a la pantalla: las que más cambian lo que se analiza.
+const MAX_RECORDS: usize = 40;
 
 /// Lo encontrado en toda la planilla, qué grupo explica cada columna de números (el precio, el producto) y qué
 /// columnas salen de una cuenta: el modelo de `anomalies.rs` compara contra ese grupo y no mira esas columnas.
@@ -58,6 +70,73 @@ pub struct Found {
     pub problems: Vec<Problem>,
     pub peers: Vec<(String, String)>,
     pub derived: Vec<String>,
+    /// Los totales que se comparan por unidad, con la columna de la cantidad.
+    pub per_unit: Vec<(String, String)>,
+    pub returns: Vec<Returns>,
+}
+
+/// Las devoluciones de una columna de plata: las filas con el monto en negativo y cuánto suman (sin el signo).
+pub struct Returns {
+    pub column: String,
+    pub rows: Vec<usize>,
+    pub total: f64,
+}
+
+impl Found {
+    /// Si la fila es una devolución (en cualquiera de los montos).
+    pub fn is_return(&self, row: usize) -> bool {
+        self.returns.iter().any(|r| r.rows.binary_search(&row).is_ok())
+    }
+
+    /// Las devoluciones de lo que se analiza o, si ahí no hay, las de la columna con más.
+    pub fn returns_of(&self, target: &str) -> Option<&Returns> {
+        self.returns.iter().find(|r| r.column == target).or_else(|| self.returns.iter().max_by_key(|r| r.rows.len()))
+    }
+}
+
+impl Returns {
+    pub fn text(&self) -> String {
+        let (k, one) = (self.rows.len(), self.rows.len() == 1);
+        format!(
+            "«{}» tiene {k} {} en negativo por {}: {} como {}, ya {} del total.",
+            self.column, if one { "fila" } else { "filas" }, format_number(self.total),
+            if one { "la tomé" } else { "las tomé" }, if one { "devolución" } else { "devoluciones" }, if one { "restada" } else { "restadas" },
+        )
+    }
+}
+
+/// El corte del puntaje z según cuántas columnas se miran a la vez.
+pub(crate) fn z_cut(columns: usize) -> f64 {
+    (ROBUST_Z * ROBUST_Z + 2.0 * (columns as f64 / FEW_COLUMNS).max(1.0).ln()).sqrt()
+}
+
+/// Un monto de la venta (total, importe, subtotal), no lo que vale una unidad: un precio negativo es un error.
+fn is_sale_amount(name: &str) -> bool {
+    let n = name.to_lowercase();
+    is_amount(&n) && !["precio", "price", "unit"].iter().any(|k| n.contains(k))
+}
+
+/// La columna con cuántas unidades tiene cada venta, si hay una.
+fn quantity_column(s: &Sheet) -> Option<String> {
+    const NAMES: [&str; 8] = ["cantidad", "cant", "unidades", "qty", "quantity", "units", "kilos", "kg"];
+    s.columns().filter(|c| c.numbers().is_some()).map(|c| c.name.clone())
+        .find(|n| n.to_lowercase().split(|ch: char| !ch.is_alphanumeric()).any(|t| NAMES.contains(&t)))
+}
+
+/// Las devoluciones de cada monto. Si el monto sale de una cuenta que en esa fila no cierra (cantidad y precio en
+/// positivo, subtotal en negativo), es un error de carga y no una devolución.
+fn returns(s: &Sheet, broken: &[Problem]) -> Vec<Returns> {
+    s.profile.of_kind(NUMERIC).into_iter().filter(|n| is_sale_amount(n)).filter_map(|column| {
+        let v = s.frame.col(&column)?.numbers()?;
+        let wrong: BTreeSet<usize> = broken.iter().filter(|p| p.column == column).flat_map(|p| p.rows.iter().copied()).collect();
+        let present = v.iter().filter(|x| x.is_finite()).count();
+        let rows: Vec<usize> = (0..v.len()).filter(|&i| v[i] < 0.0 && !wrong.contains(&i)).collect();
+        if rows.is_empty() || rows.len() as f64 > RETURNS_MAX * present as f64 {
+            return None;
+        }
+        let total = rows.iter().map(|&i| -v[i]).sum();
+        Some(Returns { column, rows, total })
+    }).collect()
 }
 
 /// Un problema encontrado: en qué columna, qué es, en qué filas y cómo se dice.
@@ -65,6 +144,8 @@ pub struct Problem {
     pub column: String,
     pub kind: &'static str,
     pub rows: Vec<usize>,
+    /// Qué parte de su monto cambia cada fila si se corrige (1 = todo); infinito si hoy no suma nada (un cero).
+    pub change: Vec<f64>,
     pub text: String,
 }
 
@@ -75,12 +156,12 @@ fn spread_of(logs: &[f64]) -> (f64, f64) {
 }
 
 /// El grupo que mejor explica una columna: el que más baja su variación, si la baja de verdad.
-fn best_peers(s: &Sheet, values: &[f64], own: &str, groups: &[(String, Labels)]) -> Option<usize> {
+fn best_peers(s: &Sheet, values: &[f64], own: &str, groups: &[(String, Labels)]) -> (Option<usize>, f64) {
     let rows = spread((0..values.len()).filter(|&i| values[i] > 0.0 && !s.report.was_filled(own, i)).collect(), PEER_SAMPLE);
     let logs: Vec<f64> = rows.iter().map(|&i| values[i].ln()).collect();
     let (_, overall) = spread_of(&logs);
     if overall == 0.0 {
-        return None;
+        return (None, 0.0);
     }
     let mut best: Option<(f64, usize)> = None;
     for (at, (name, l)) in groups.iter().enumerate().filter(|(_, (n, _))| n != own) {
@@ -106,12 +187,12 @@ fn best_peers(s: &Sheet, values: &[f64], own: &str, groups: &[(String, Labels)])
             best = Some((within, at));
         }
     }
-    best.filter(|(within, _)| *within < PEER_GAIN * overall).map(|(_, at)| at)
+    best.filter(|(within, _)| *within < PEER_GAIN * overall).map_or((None, overall), |(within, at)| (Some(at), within))
 }
 
 /// Las filas con valores muchas veces lejos de su grupo (o de la columna, si no hay grupo), en su mes. Devuelve
 /// también contra qué grupo y desde cuántas veces de diferencia.
-fn far_rows(s: &Sheet, values: &[f64], own: &str, all_groups: &[(String, Labels)], months: Option<&[Option<i64>]>) -> (Vec<(usize, f64)>, Option<String>, f64) {
+fn far_rows(s: &Sheet, values: &[f64], own: &str, all_groups: &[(String, Labels)], months: Option<&[Option<i64>]>, z: f64) -> (Vec<(usize, f64)>, Option<String>, f64) {
     // Lo que completó la limpieza no se compara ni sirve de comparación.
     let positive = |i: usize| values[i] > 0.0 && !s.report.was_filled(own, i);
     // Lo típico (la mediana y cuánto se aparta) sale de una muestra fija: con un millón de filas, ordenarlas
@@ -121,7 +202,7 @@ fn far_rows(s: &Sheet, values: &[f64], own: &str, all_groups: &[(String, Labels)
         return (Vec::new(), None, FAR);
     }
     let (global_mid, _) = spread_of(&sample.iter().map(|&i| values[i].ln()).collect::<Vec<_>>());
-    let chosen = best_peers(s, values, own, all_groups).map(|at| &all_groups[at]);
+    let chosen = best_peers(s, values, own, all_groups).0.map(|at| &all_groups[at]);
     let peers = chosen.map(|(name, _)| name.clone());
     let groups = chosen.map(|(_, l)| l);
     let peer_filled = |i: usize| peers.as_ref().is_some_and(|p| s.report.was_filled(p, i));
@@ -148,8 +229,8 @@ fn far_rows(s: &Sheet, values: &[f64], own: &str, all_groups: &[(String, Labels)
     });
     let away = |i: usize| values[i].ln() - mid(i) - months.and_then(|m| m[i]).and_then(|k| month_shift.get(&k)).copied().unwrap_or(0.0);
     let devs: Vec<f64> = sample.iter().copied().filter(|&i| !peer_filled(i)).map(|i| away(i).abs()).collect();
-    let limit = FAR.ln().max(ROBUST_Z / 0.6745 * median(devs));
-    let rows = (0..values.len()).filter(|&i| positive(i) && !peer_filled(i) && away(i).abs() >= limit).map(|i| (i, away(i))).collect();
+    let limit = FAR.ln().max(z / 0.6745 * median(devs));
+    let rows = (0..values.len()).filter(|&i| positive(i) && !peer_filled(i) && (away(i) >= limit || (peers.is_some() && away(i) <= -limit))).map(|i| (i, away(i))).collect();
     (rows, peers, limit.exp())
 }
 
@@ -220,6 +301,7 @@ fn broken_sums(s: &Sheet) -> Vec<Problem> {
             text: format!("«{}» no da {} en {} filas, cuando en el resto sí.", c.t, c.text, rows.len()),
             column: c.t.clone(),
             kind: "cuenta",
+            change: vec![1.0; rows.len()],
             rows,
         })
     }).collect()
@@ -228,12 +310,14 @@ fn broken_sums(s: &Sheet) -> Vec<Problem> {
 /// Lo que se sale de lo normal, de la columna con más filas raras a la que menos.
 pub fn find(s: &Sheet) -> Found {
     let n = s.frame.rows();
-    if n < MIN_ROWS {
-        return Found::default();
+    let mut out = if n < MIN_ROWS { Vec::new() } else { broken_sums(s) };
+    let mut found = Found { returns: returns(s, &out), ..Found::default() };
+    if n < MIN_PEER_ROWS {
+        return found;
     }
-    let mut peers_of = Vec::new();
+    let enough = n >= MIN_ROWS;
+    let quantity = quantity_column(s);
     let count = |k: usize| k.to_string();
-    let mut out = broken_sums(s);
     // El mes de cada fila, si la planilla tiene fecha: lo normal se mide dentro del mismo mes.
     let days: Option<Vec<Option<i64>>> = s.profile.of_kind(DATE).first().and_then(|d| match &s.frame.col(d)?.data {
         Data::Time(t) => Some(t.iter().map(|x| x.map(|ns| ns.div_euclid(DAY_NS))).collect()),
@@ -248,39 +332,56 @@ pub fn find(s: &Sheet) -> Found {
     // Lo que sale de una cuenta (`subtotal` = `cantidad` × `precio`) no se mira solo: un subtotal alto es una
     // cantidad grande, y si está mal, la cuenta no cierra y ya se dijo.
     let derived: BTreeSet<&str> = s.report.cuentas.iter().map(|c| c.t.as_str()).collect();
-    for name in s.profile.of_kind(NUMERIC).into_iter().filter(|n| !derived.contains(n.as_str())) {
-        let Some(values) = s.frame.col(&name).and_then(|c| c.numbers()).map(|v| v.into_owned()) else { continue };
-        let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0).collect();
-        if !negative.is_empty() && (negative.len() as f64) < RARE * n as f64 {
-            out.push(Problem { text: format!("«{name}» tiene {} valores negativos, y casi nunca los tiene.", count(negative.len())), column: name.clone(), kind: "negativo", rows: negative });
+    let looked: Vec<String> = s.profile.of_kind(NUMERIC).into_iter().filter(|n| !derived.contains(n.as_str())).collect();
+    let z = z_cut(looked.len());
+    for name in looked {
+        let Some(mut values) = s.frame.col(&name).and_then(|c| c.numbers()).map(|v| v.into_owned()) else { continue };
+        let negative: Vec<usize> = (0..n).filter(|&i| values[i] < 0.0 && !found.is_return(i)).collect();
+        if enough && !negative.is_empty() && (negative.len() as f64) < RARE * n as f64 {
+            out.push(Problem { text: format!("«{name}» tiene {} valores negativos, y casi nunca los tiene.", count(negative.len())), column: name.clone(), kind: "negativo", change: vec![2.0; negative.len()], rows: negative });
         }
         let zero: Vec<usize> = (0..n).filter(|&i| values[i] == 0.0).collect();
-        if !zero.is_empty() && (zero.len() as f64) < RARE * n as f64 {
-            out.push(Problem { text: format!("«{name}» está en cero en {} filas, y casi nunca lo está.", count(zero.len())), column: name.clone(), kind: "cero", rows: zero });
+        if enough && !zero.is_empty() && (zero.len() as f64) < RARE * n as f64 {
+            out.push(Problem { text: format!("«{name}» está en cero en {} filas, y casi nunca lo está.", count(zero.len())), column: name.clone(), kind: "cero", change: vec![f64::INFINITY; zero.len()], rows: zero });
         }
-        let (far, peers, times) = far_rows(s, &values, &name, &groups, months.as_deref());
-        peers_of.extend(peers.clone().map(|p| (name.clone(), p)));
-        if !far.is_empty() && (far.len() as f64) < RARE * n as f64 {
+        // Un total grande por llevar muchas unidades no es raro: si por unidad varía bastante menos, se mira por unidad.
+        let mut said = format!("«{name}»");
+        if let Some(q) = quantity.as_ref().filter(|q| **q != name && is_sale_amount(&name)) {
+            if let Some(units) = s.frame.col(q).and_then(|c| c.numbers()) {
+                let each: Vec<f64> = values.iter().zip(units.iter()).map(|(v, u)| if *u > 0.0 { v / u } else { f64::NAN }).collect();
+                if best_peers(s, &each, &name, &groups).1 < PEER_GAIN * best_peers(s, &values, &name, &groups).1 {
+                    values = each;
+                    said = format!("«{name}» por unidad");
+                    found.per_unit.push((name.clone(), q.clone()));
+                }
+            }
+        }
+        let (far, peers, times) = far_rows(s, &values, &name, &groups, months.as_deref(), z);
+        found.peers.extend(peers.clone().map(|p| (name.clone(), p)));
+        if enough && !far.is_empty() && (far.len() as f64) < RARE * n as f64 {
             let against = peers.map_or_else(|| "el resto de la columna".to_string(), |p| format!("los demás de su «{p}»"));
             let month = if months.is_some() { " en el mismo mes" } else { "" };
             // Primero lo que se junta en pocos días (aunque sea 100 veces lo normal, una promoción no es un tipeo).
             let away: std::collections::BTreeMap<usize, f64> = far.into_iter().collect();
+            let change = |rows: &[usize]| rows.iter().map(|i| (1.0 - (-away[i]).exp()).abs()).collect::<Vec<_>>();
             let (events, rest) = on_busy_days(away.keys().copied().collect(), days.as_deref());
             let (slips, loose): (Vec<usize>, Vec<usize>) = rest.into_iter().partition(|i| slipped(away[i]));
             if !slips.is_empty() {
                 let rows = slips;
-                out.push(Problem { text: format!("«{name}» tiene {} valores 10, 100 o 1000 veces lejos de lo normal, comparados con {against}{month}: parecen errores de tipeo (un cero de más o la coma corrida).", count(rows.len())), column: name.clone(), kind: "tipeo", rows });
+                out.push(Problem { text: format!("{said} tiene {} valores 10, 100 o 1000 veces lejos de lo normal, comparados con {against}{month}: parecen errores de tipeo (un cero de más o la coma corrida).", count(rows.len())), column: name.clone(), kind: "tipeo", change: change(&rows), rows });
             }
             if let Some((rows, busy)) = events {
-                out.push(Problem { text: format!("«{name}» tiene {} valores muy altos o muy bajos que se juntan {busy}: puede ser algo real, como una promoción.", count(rows.len())), column: name.clone(), kind: "evento", rows });
+                out.push(Problem { text: format!("{said} tiene {} valores muy altos o muy bajos que se juntan {busy}: puede ser algo real, como una promoción.", count(rows.len())), column: name.clone(), kind: "evento", change: change(&rows), rows });
             }
             if !loose.is_empty() {
-                out.push(Problem { text: format!("«{name}» tiene {} valores a más de {times:.0} veces de lo normal, comparados con {against}{month}: pueden ser errores de carga o ventas fuera de lo común.", count(loose.len())), column: name.clone(), kind: "lejos", rows: loose });
+                out.push(Problem { text: format!("{said} tiene {} valores a más de {times:.0} veces de lo normal, comparados con {against}{month}: pueden ser errores de carga o ventas fuera de lo común.", count(loose.len())), column: name.clone(), kind: "lejos", change: change(&loose), rows: loose });
             }
         }
     }
     out.sort_by_key(|p| std::cmp::Reverse(p.rows.len()));
-    Found { problems: out, peers: peers_of, derived: derived.into_iter().map(str::to_string).collect() }
+    found.derived = derived.into_iter().map(str::to_string).collect();
+    found.problems = out;
+    found
 }
 
 /// Una fila para la tabla de valores raros, con el mismo formato que las del modelo.
@@ -294,53 +395,57 @@ fn record(s: &Sheet, table: &[String], row: usize, problem: &Problem) -> Value {
     Value::Object(m)
 }
 
-/// Suma lo encontrado en toda la planilla a lo que encontró el modelo: las cuentas pasan a ser de todas las
-/// filas (sin contar dos veces una fila) y sus ejemplos van primero, de a uno por problema.
-pub fn merge(s: &Sheet, odd: &mut Value, problems: &[Problem]) {
+/// Suma lo encontrado en toda la planilla a lo que encontró el modelo: las cuentas pasan a ser de todas las filas
+/// (sin contar dos veces una fila), a la pantalla van las que más cambian `target` y las devoluciones se dicen aparte.
+pub fn merge(s: &Sheet, odd: &mut Value, found: &Found, target: &str) {
     let model_rows: Vec<usize> = odd["_rows"].as_array().map_or(Vec::new(), |a| a.iter().filter_map(|x| x.as_u64().map(|x| x as usize)).collect());
     if let Some(o) = odd.as_object_mut() {
         o.remove("_rows");
     }
-    if problems.is_empty() {
+    let returned = found.returns_of(target);
+    if found.problems.is_empty() && model_rows.is_empty() && returned.is_none() {
         return;
     }
-    let mut every: BTreeSet<usize> = model_rows.iter().copied().collect();
-    problems.iter().for_each(|p| every.extend(p.rows.iter().copied()));
     let table: Vec<String> = s.columns().map(|c| c.name.clone()).collect();
-    let mut records: Vec<Value> = Vec::new();
-    let mut seen = BTreeSet::new();
-    for turn in 0.. {
-        let mut any = false;
-        for p in problems {
-            if let Some(&row) = p.rows.get(turn) {
-                any = true;
-                if records.len() < MAX_RECORDS && seen.insert(row) {
-                    records.push(record(s, &table, row, p));
-                }
-            }
-        }
-        if !any || records.len() >= MAX_RECORDS {
-            break;
-        }
-    }
+    let amounts = s.frame.col(target).and_then(|c| c.numbers()).map(|v| v.into_owned()).unwrap_or_default();
+    let typical = median(spread((0..amounts.len()).collect(), STATS_SAMPLE).into_iter().map(|i| amounts[i].abs()).filter(|x| x.is_finite()).collect());
+    // Cuánto cambia lo que se analiza si la fila se corrige: un cero, lo que suma una fila cualquiera.
+    let weight = |row: usize, change: f64| match amounts.get(row).map(|x| x.abs()) {
+        Some(x) if x.is_finite() && change.is_finite() => x * change,
+        Some(_) if typical.is_finite() => typical,
+        _ => 0.0,
+    };
+
     let m = &mut odd["metrics"];
     if !m.is_object() {
         *m = json!({});
     }
-    // Las del modelo, sin repetir una fila que ya entró por un problema: la tabla muestra cada fila una vez.
-    if let Some(before) = m["anomaly_records"].as_array() {
-        records.extend(before.iter().zip(&model_rows).filter(|(_, r)| !seen.contains(*r)).map(|(x, _)| x.clone()));
+    // Cada fila una sola vez, por el primer problema que la nombra; si ninguno, por lo que dijo el modelo.
+    let mut seen: BTreeSet<usize> = BTreeSet::new();
+    let mut listed: Vec<(f64, usize, Option<&Problem>)> = Vec::new();
+    for p in &found.problems {
+        listed.extend(p.rows.iter().zip(&p.change).filter(|(r, _)| seen.insert(**r)).map(|(&r, &c)| (weight(r, c), r, Some(p))));
     }
-    let mut details: Vec<Value> = problems.iter().map(|p| json!(p.text)).collect();
+    listed.extend(model_rows.iter().filter(|r| seen.insert(**r)).map(|&r| (weight(r, 1.0), r, None)));
+    listed.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let of_model = m["anomaly_records"].as_array().cloned().unwrap_or_default();
+    let records: Vec<Value> = listed.iter().take(MAX_RECORDS).filter_map(|(_, row, p)| match p {
+        Some(p) => Some(record(s, &table, *row, p)),
+        None => of_model.get(model_rows.iter().position(|r| r == row)?).cloned(),
+    }).collect();
+    let mut details: Vec<Value> = found.problems.iter().map(|p| json!(p.text)).collect();
     if let Some(before) = m["anomalias_detalle"].as_array() {
         details.extend(before.iter().cloned());
     }
-    m["n_anomalias"] = json!(every.len());
-    m["pct_anomalias"] = json!((every.len() as f64 / s.frame.rows() as f64 * 10_000.0).round() / 100.0);
+    m["n_anomalias"] = json!(listed.len());
+    m["pct_anomalias"] = json!((listed.len() as f64 / s.frame.rows() as f64 * 10_000.0).round() / 100.0);
     m["anomaly_records"] = json!(records);
     m["anomalias_detalle"] = json!(details);
     m["table_columns"] = json!(table);
-    m["problemas"] = json!(problems.iter().map(|p| json!({ "columna": p.column, "tipo": p.kind, "filas": p.rows.len(), "texto": p.text })).collect::<Vec<_>>());
+    m["problemas"] = json!(found.problems.iter().map(|p| json!({ "columna": p.column, "tipo": p.kind, "filas": p.rows.len(), "texto": p.text })).collect::<Vec<_>>());
+    if let Some(r) = returned {
+        m["devoluciones"] = json!({ "columna": r.column, "filas": r.rows.len(), "suma": r.total, "texto": r.text() });
+    }
 }
 
 #[cfg(test)]

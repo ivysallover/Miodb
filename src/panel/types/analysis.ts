@@ -114,6 +114,8 @@ export interface AnomalyMetricsSchema {
   n_anomalias?: number;
   pct_anomalias?: number;
   anomalias_detalle?: string[];
+  /** Las ventas con el monto en negativo, aparte de los errores (motor de escritorio). */
+  devoluciones?: { columna: string; filas: number; suma: number; texto: string };
   anomaly_records?: Record<string, any>[];
   sample_records?: Record<string, any>[];
   table_columns?: string[];

@@ -11,14 +11,17 @@
 //! - cada valor se compara con su grupo cuando hay uno que explica la columna (`problems::Found::peers`): el
 //!   precio de un producto caro es normal para ese producto; y lo que sale de una cuenta (el subtotal) no se
 //!   mira, porque un error ahí ya se ve en la cuenta que no cierra;
-//! - una fila es rara solo si es fácil de aislar y además se sale de verdad en alguna columna (puntaje z
-//!   robusto de al menos 3,5, el corte de Iglewicz y Hoaglin). Si nada cumple, no hay valores raros.
+//! - una fila es rara solo si es fácil de aislar y además se sale de verdad en alguna columna: puntaje z robusto
+//!   de al menos 3,5 (el corte de Iglewicz y Hoaglin; más alto si hay muchas columnas) y al menos 8 veces lo
+//!   normal, las mismas que pide `problems.rs`. Algo muy bajo, solo contra su grupo. Si nada cumple, no hay
+//!   valores raros. Las devoluciones no llegan acá: se cuentan aparte.
 //!
 //! Donde Python toma una muestra al azar para el gráfico, acá se toma repartida parejo.
 
 use crate::charts::{chart, Layout};
 use crate::clean::{filled_numbers, Col, Data, Frame, Obj};
 use crate::dates::timestamp;
+use crate::problems::{z_cut, FAR, RARE};
 use crate::pynum::{py_round, std};
 use crate::sheet::spread;
 use rand::seq::index::sample;
@@ -30,8 +33,6 @@ const TREES: usize = 100;
 /// Puntaje de aislamiento desde el que una fila es candidata (0,5 es una fila cualquiera; cerca de 1, una que
 /// se aísla enseguida).
 const SCORE: f64 = 0.62;
-/// …y tiene que salirse en alguna columna por al menos esto (puntaje z robusto).
-const ROBUST_Z: f64 = 3.5;
 /// Cuántas filas raras se marcan como mucho (las más fáciles de aislar).
 const MAX_ODD: usize = 40;
 const TITLE: &str = "Lo que se sale de lo normal";
@@ -116,12 +117,32 @@ struct Column {
     z: Vec<f64>,
     normal: Vec<f64>,
     peer: Option<String>,
+    /// Si son montos por unidad.
+    each: bool,
+    /// Qué parte de la columna es negativa y qué parte cero: si es común, el signo no dice nada.
+    negative: f64,
+    zero: f64,
+}
+
+impl Column {
+    /// Si el valor de la fila se sale de verdad, y no solo de lo que varía la columna.
+    fn odd(&self, r: usize, cut: f64) -> bool {
+        let (v, normal) = (self.values[r], self.normal[r]);
+        if self.z[r].abs() < cut {
+            return false;
+        }
+        if v * normal > 0.0 {
+            let times = v / normal;
+            return times >= FAR || (self.peer.is_some() && times <= 1.0 / FAR);
+        }
+        (v < 0.0 && self.negative < RARE) || (v == 0.0 && self.zero < RARE) || (v != 0.0 && v.abs() >= FAR * normal.abs().max(1.0))
+    }
 }
 
 /// Grupos de menos filas que esto se comparan contra toda la columna.
 const PEER_MIN: usize = 5;
 
-fn column(f: &Frame, rows: &[usize], name: String, values: Vec<f64>, peers: &[(String, String)]) -> Option<Column> {
+fn column(f: &Frame, rows: &[usize], name: String, values: Vec<f64>, peers: &[(String, String)], each: bool) -> Option<Column> {
     let logs: Vec<f64> = values.iter().map(|x| signed_log(*x)).collect();
     let whole = crate::clean::median(values.clone());
     let peer = peers.iter().find(|(c, _)| *c == name).and_then(|(_, p)| Some((p.clone(), crate::explore::labels(f.col(p)?))));
@@ -142,7 +163,9 @@ fn column(f: &Frame, rows: &[usize], name: String, values: Vec<f64>, peers: &[(S
     let away: Vec<f64> = logs.iter().zip(&shift).map(|(x, s)| x - s).collect();
     let (mid, scale) = robust(&away.iter().copied().filter(|x| !x.is_nan()).collect::<Vec<_>>())?;
     let z = away.iter().map(|x| if x.is_nan() { 0.0 } else { (x - mid) / scale }).collect();
-    Some(Column { name, values, z, normal, peer: peer.map(|(p, _)| p) })
+    let part = |is: fn(f64) -> bool| values.iter().filter(|x| is(**x)).count() as f64 / values.len() as f64;
+    let (negative, zero) = (part(|x| x < 0.0), part(|x| x == 0.0));
+    Some(Column { name, values, z, normal, peer: peer.map(|(p, _)| p), each, negative, zero })
 }
 
 /// Cuántas veces lo normal es un valor: "12 veces lo normal" o "la décima parte de lo normal".
@@ -202,14 +225,22 @@ pub fn anomalies(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&
         .filter(|name| !found.derived.contains(name))
         .filter_map(|name| filled_numbers(f, name, rows).map(|v| (name.clone(), v)))
         .filter(|(_, v)| std(v) > 0.0)
-        .filter_map(|(name, v)| column(f, rows, name, v, &found.peers))
+        .filter_map(|(name, mut v)| {
+            // Un total con muchas unidades se compara por unidad, como en `problems.rs`.
+            let units = found.per_unit.iter().find(|(c, _)| *c == name).and_then(|(_, q)| filled_numbers(f, q, rows));
+            if let Some(u) = &units {
+                v.iter_mut().zip(u).filter(|(_, u)| **u > 0.0).for_each(|(x, u)| *x /= u);
+            }
+            column(f, rows, name, v, &found.peers, units.is_some())
+        })
         .collect();
     if cols.is_empty() {
         return failed("Las columnas numéricas no tienen varianza para analizar anomalías.");
     }
     let z: Vec<Vec<f64>> = (0..n).map(|r| cols.iter().map(|c| c.z[r]).collect()).collect();
     let scores = isolation_forest(&z);
-    let mut candidates: Vec<usize> = (0..n).filter(|&r| scores[r] >= SCORE && z[r].iter().any(|x| x.abs() >= ROBUST_Z)).collect();
+    let cut = z_cut(cols.len());
+    let mut candidates: Vec<usize> = (0..n).filter(|&r| scores[r] >= SCORE && cols.iter().any(|c| c.odd(r, cut))).collect();
     candidates.sort_by(|a, b| scores[*b].total_cmp(&scores[*a]).then(a.cmp(b)));
     candidates.truncate(MAX_ODD);
     candidates.sort_unstable();
@@ -240,19 +271,19 @@ pub fn anomalies(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&
         _ => None,
     };
 
-    // La columna que más se sale en cada registro raro (|z| de mayor a menor).
+    // La columna que más se sale en cada registro raro (las que se salen de verdad primero; |z| de mayor a menor).
     let ranked = |r: usize| {
         let mut order: Vec<usize> = (0..cols.len()).collect();
-        order.sort_by(|a, b| z[r][*b].abs().total_cmp(&z[r][*a].abs()));
+        order.sort_by(|a, b| cols[*b].odd(r, cut).cmp(&cols[*a].odd(r, cut)).then(z[r][*b].abs().total_cmp(&z[r][*a].abs())));
         order
     };
     let side = |v: f64| if v > 0.0 { "alto" } else { "bajo" };
-    // Cuánto se aparta: en veces si el valor y lo normal son positivos; si no, en desvíos.
+    // Cuánto se aparta: en veces si el valor y lo normal son positivos; si no, contra cuánto.
     let how_far = |j: usize, r: usize| {
         let c = &cols[j];
         let (v, normal) = (c.values[r], c.normal[r]);
-        let of = c.peer.as_ref().map_or(String::new(), |p| format!(" de su «{p}»"));
-        if v > 0.0 && normal > 0.0 { format!("{}{of}", times(v, normal)) } else { format!("{}σ {}", crate::clean::obj_str(&Obj::Num(py_round(z[r][j].abs(), 1))), side(z[r][j])) }
+        let of = c.peer.as_ref().map_or(String::new(), |p| format!(" de su «{p}»")) + if c.each { ", por unidad" } else { "" };
+        if v > 0.0 && normal > 0.0 { format!("{}{of}", times(v, normal)) } else { format!("muy por {} de lo normal{of} ({})", if z[r][j] > 0.0 { "encima" } else { "debajo" }, round2(normal)) }
     };
     let value_of = |name: &str, r: usize| match cell(col(name), rows[r]) {
         Value::Number(x) => round2(x.as_f64().unwrap()),
@@ -275,12 +306,14 @@ pub fn anomalies(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&
         if is_odd {
             let order = ranked(r);
             let top = order[0];
-            let mut sig: Vec<usize> = order.iter().copied().filter(|&j| z[r][j].abs() >= 1.8).take(3).collect();
+            let mut sig: Vec<usize> = order.iter().copied().filter(|&j| cols[j].odd(r, cut)).take(3).collect();
             if sig.is_empty() {
                 sig = vec![top];
             }
             let details: Map<String, Value> = sig.iter().map(|&j| (cols[j].name.clone(), json!({
                 "z_score": py_round(z[r][j], 2), "direction": side(z[r][j]), "sigma": py_round(z[r][j].abs(), 1), "mediana": py_round(cols[j].normal[r], 2),
+                // Cuántas veces lo normal, para los dos lados; nada si uno es cero o negativo.
+                "veces": Some(cols[j].values[r] / cols[j].normal[r]).filter(|t| t.is_finite() && *t > 0.0).map(|t| py_round(t.max(1.0 / t), 1)),
             }))).collect();
             m.insert("_anomaly_features".into(), json!(sig.iter().map(|&j| &cols[j].name).collect::<Vec<_>>()));
             m.insert("_top_anomaly_feature".into(), json!(cols[top].name));
@@ -301,7 +334,7 @@ pub fn anomalies(f: &Frame, rows: &[usize], numeric: &[String], target: Option<&
             "n_anomalias": odd_rows.len(),
             "pct_anomalias": py_round(odd_rows.len() as f64 / n as f64 * 100.0, 2),
             "anomalias_detalle": descriptions,
-            "anomaly_records": odd_rows.iter().take(150).map(|&r| record(r, true)).collect::<Vec<_>>(),
+            "anomaly_records": odd_rows.iter().map(|&r| record(r, true)).collect::<Vec<_>>(),
             "sample_records": normal_rows.iter().take(150).map(|&r| record(r, false)).collect::<Vec<_>>(),
             "table_columns": table,
             "column_roles": roles,

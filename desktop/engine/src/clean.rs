@@ -571,6 +571,23 @@ const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
 /// tipeado no quita que los demás digan cuál es cada venta.
 const KEY_UNIQUE: f64 = 0.99;
 
+/// Un número de venta que no dice nada: vacío, `S/N`, «sin número», «sin ticket» o cero (`0`, `0000`).
+fn no_number(c: &Col, i: usize) -> bool {
+    match &c.data {
+        _ if c.is_null(i) => true,
+        Data::Int(v) => v[i] == 0,
+        Data::Float(v) => v[i] == 0.0,
+        Data::Obj(d) => match d.get(i) {
+            Obj::Str(s) => {
+                let t = s.trim().to_lowercase();
+                ["s/n", "s/n°", "s/nº", "s.n.", "s/nro", "sn"].contains(&t.as_str()) || t.starts_with("sin ") || (!t.is_empty() && t.bytes().all(|b| b == b'0'))
+            }
+            o => obj_str(o) == "0",
+        },
+        _ => false,
+    }
+}
+
 /// Las filas que dicen cuál venta son, o `None` si la planilla no trae una clave: una columna que se llama como un
 /// ticket, una factura o un id (y no es un monto con centavos, como el ticket promedio) o, en un detalle, el ticket
 /// con su número de línea. La clave se elige mirando las filas distintas (`rows`), pero vale fila por fila: vacía, o
@@ -602,7 +619,8 @@ fn identified_rows(f: &Frame, rows: &[usize]) -> Option<Vec<bool>> {
         }
         let known = identified.get_or_insert_with(|| vec![false; f.rows()]);
         for (i, known) in known.iter_mut().enumerate() {
-            *known |= !key.iter().any(|c| c.is_null(i)) && times[&Row { cols: &cols, i }] == 1;
+            // El renglón sí puede ser 0: hay sistemas que cuentan desde ahí.
+            *known |= !no_number(key[0], i) && !key.iter().any(|c| c.is_null(i)) && times[&Row { cols: &cols, i }] == 1;
         }
     }
     identified

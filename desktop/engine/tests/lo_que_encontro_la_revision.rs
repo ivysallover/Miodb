@@ -323,6 +323,19 @@ fn las_ventas_sin_numero_no_se_borran_aunque_las_demas_lo_tengan() {
     // Un solo café sin ticket, repetido 5 veces: que esté en una sola fila distinta no lo identifica.
     let con_ticket = tabla("fecha;ticket;producto;total", 1000, |i| format!("{};T{i};P{};{}", dia(i / 4), i % 7, 100 + i * 37 % 900));
     let cafe = format!("{};;Café;900\n", dia(3)).repeat(5);
+    // Igual si en vez de vacío dice «S/N» o 0, aunque sea la única venta así.
+    for sin in ["S/N", "s/n", "Sin número", "0", "0000"] {
+        let s = abrir("sin_numero.csv", &format!("{con_ticket}{}", format!("{};{sin};Café;900\n", dia(3)).repeat(5)));
+        assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1005, 0, 4), "{sin}");
+    }
+    let numeros = tabla("fecha;nro_ticket;producto;total", 1000, |i| format!("{};{};P{};{}", dia(i / 4), i + 1, i % 7, 100 + i * 37 % 900));
+    let s = abrir("ticket_0.csv", &format!("{numeros}{}", format!("{};0;Café;900\n", dia(3)).repeat(5)));
+    assert_eq!((s.frame.rows(), s.report.duplicates_removed, s.report.duplicates_kept), (1005, 0, 4));
+    // Un detalle que cuenta los renglones desde 0 se sigue leyendo bien.
+    let renglon = |i: usize| { let i = i % 300; format!("{};T{};{};P{};{}", dia(i / 3), i / 3, i % 3, i % 3, 100 + i * 37 % 900) };
+    let s = abrir("renglon_0.csv", &tabla("fecha;ticket;renglon;producto;total", 360, renglon));
+    assert_eq!((s.report.duplicates_removed, s.report.duplicates_kept), (60, 0));
+
     // Y en la misma planilla, 10 tickets cargados dos veces y uno mal tipeado (el 500 en dos ventas distintas).
     let otra_vez: String = con_ticket.lines().skip(1).take(10).map(|l| format!("{l}\n")).collect();
     let mal = format!("{};T500;P1;777\n", dia(9));

@@ -51,6 +51,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
   const totalRows = sourceItems.length > 0 ? sourceItems.length : (anomalyRecords.length + sampleRecords.length) || 1;
   const pct = metrics?.pctAnomalias ?? metrics?.pct_anomalias ?? (totalRows > 0 ? Math.round((count / totalRows) * 1000) / 10 : 0);
 
+  const returns = metrics?.devoluciones;
   const rawColumns = metrics?.tableColumns ?? metrics?.table_columns ?? [];
   const tableColumns = rawColumns.length > 0
     ? rawColumns
@@ -74,6 +75,11 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
           <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
             {subtitle}
           </p>
+          {returns && returns.filas > 0 && (
+            <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
+              Aparte hay {returns.filas === 1 ? 'una devolución' : `${returns.filas.toLocaleString('es-AR')} devoluciones`} por {returns.suma.toLocaleString('es-AR', { maximumFractionDigits: 0 })}, ya {returns.filas === 1 ? 'restada' : 'restadas'} del total. No son errores.
+            </p>
+          )}
         </div>
 
         {count > 0 && (
@@ -133,6 +139,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
             tableColumns={tableColumns}
             columnRoles={columnRoles}
             filename={filename}
+            total={count}
             isDark={isDark}
           />
         )}
