@@ -21,6 +21,17 @@ fn as_values(c: &Column) -> Vec<Value> {
     }
 }
 
+/// El nombre que pone pandas a una columna sin nombre o repetida ("Unnamed: 2", "ventas.1"), como lo pone MIO.
+fn de_mio(name: &str) -> String {
+    if let Some(i) = name.strip_prefix("Unnamed: ") {
+        return format!("Columna {}", i.parse::<usize>().unwrap() + 1);
+    }
+    match name.rsplit_once('.') {
+        Some((base, k)) if k.parse::<usize>().is_ok() => format!("{base} ({})", k.parse::<usize>().unwrap() + 1),
+        _ => name.to_string(),
+    }
+}
+
 #[test]
 fn el_lector_lee_como_pandas() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden");
@@ -43,7 +54,7 @@ fn el_lector_lee_como_pandas() {
             table
         };
         let cols = c["columns"].as_array().unwrap();
-        assert_eq!(table.names, cols.iter().map(|x| x["name"].as_str().unwrap().to_string()).collect::<Vec<_>>(), "{file}: nombres");
+        assert_eq!(table.names, cols.iter().map(|x| de_mio(x["name"].as_str().unwrap())).collect::<Vec<_>>(), "{file}: nombres");
         assert_eq!(table.rows() as u64, c["rows"].as_u64().unwrap(), "{file}: filas");
         for (got, want) in table.columns.iter().zip(cols) {
             let name = want["name"].as_str().unwrap();

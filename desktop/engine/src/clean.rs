@@ -232,6 +232,11 @@ const NULL_TOKENS: [&str; 22] = [
     "#n/a", "#na", "undefined", "desconocido", "vacio", "vacío", "",
 ];
 
+/// Si un texto quiere decir que no hay dato ("s/d", "-", "N/A").
+pub(crate) fn is_null_text(s: &str) -> bool {
+    NULL_TOKENS.contains(&s.trim().to_lowercase().as_str())
+}
+
 /// Lo que la limpieza informa además de la tabla.
 #[derive(Debug, Clone, Default)]
 pub struct Report {
@@ -260,6 +265,8 @@ pub struct Report {
     pub cuentas: Vec<crate::fill::Cuenta>,
     /// Fechas muy lejos del resto que dejaron de usarse: cuántas y de qué años.
     pub far_dates: BTreeMap<String, (usize, String)>,
+    /// Lo que hubo que decidir al leer el archivo (`Table::notes`).
+    pub notes: Vec<String>,
     /// Lo que hizo cada paso, con las mismas frases que el motor de la web (`actions`).
     pub actions: Vec<String>,
 }
@@ -301,9 +308,10 @@ pub fn clean(table: Table) -> (Frame, Report) {
 
 /// La limpieza, avisando después de cada paso que cambia la tabla (nombre del paso como en las
 /// fotos de Python: "1_nulos", "2_vacias", "4_textos"...). Sirve para encontrar dónde difiere.
-pub fn clean_with(table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
+pub fn clean_with(mut table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
+    let notes = std::mem::take(&mut table.notes);
     let mut f = Frame::from_table(table);
-    let mut r = Report { original_rows: f.rows(), ..Default::default() };
+    let mut r = Report { original_rows: f.rows(), actions: notes.clone(), notes, ..Default::default() };
     step01_nulls(&mut f, &mut r);
     snap("1_nulos", &f);
     step02_empty(&mut f, &mut r);
@@ -351,9 +359,7 @@ fn step01_nulls(f: &mut Frame, r: &mut Report) {
         }
         let Data::Obj(d) = &mut c.data else { continue };
         let null_like = |o: &Obj| {
-            let s = obj_str(o);
-            let t = s.trim();
-            t.is_empty() || NULL_TOKENS.contains(&t.to_lowercase().as_str())
+            is_null_text(&obj_str(o))
         };
         let new_nulls: usize = d.values().iter().zip(d.counts()).filter(|(o, _)| **o != Obj::Null && null_like(o)).map(|(_, n)| n).sum();
         if new_nulls > 0 {
@@ -1650,7 +1656,7 @@ mod tests {
     }
 
     fn unify(values: &[&str]) -> (Vec<String>, Report) {
-        let mut f = Frame::from_table(Table { names: vec!["x".into()], columns: vec![Column::Text(Dict::build(values.iter().map(|s| Some(s.to_string())), |s| s.clone()))], index: None });
+        let mut f = Frame::from_table(Table { names: vec!["x".into()], columns: vec![Column::Text(Dict::build(values.iter().map(|s| Some(s.to_string())), |s| s.clone()))], ..Default::default() });
         let mut r = Report::default();
         step08_variants(&mut f, &mut r);
         let Data::Obj(d) = &f.cols[0].data else { panic!() };
