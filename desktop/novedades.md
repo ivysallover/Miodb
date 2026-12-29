@@ -1,7 +1,4 @@
-- Por qué cambió: elegís qué comparar (el mes anterior, el mismo mes del año pasado, el trimestre anterior o el mismo trimestre del año pasado), y las etiquetas dicen contra qué mes o trimestre.
-- El análisis sigue aunque cambies de pantalla, y el menú muestra cómo va.
-- Gráficos que no engañan: los valores raros gigantes ya no aplastan al resto, el histograma reparte bien los montos y la serie en el tiempo suma lo que se suma, igual que la predicción.
-- Grupos y qué pesa más solo aparecen si hay algo real; si no, MIO lo dice.
-- Un solo botón Exportar, con el último formato que usaste primero.
-- Más colores en Presentación, mejor contraste y una vista Trabajo con el mismo estilo que el resto de la app.
-- En Mac, la barra de la ventana es transparente.
+- La primera versión de MIO para escritorio: abrís una planilla y ves qué pasó, qué se salió de lo normal y qué viene, sin que salga de tu compu.
+- Cinco vistas del mismo análisis: Toda la planilla, Presentación, Trabajo, Tabla dinámica y Comparar.
+- Colores nuevos, inspirados en Rosario, en claro y en oscuro. En Ajustes hay seis paletas sobrias más.
+- Exportar a PDF, PowerPoint, Excel y CSV, y compartir el resultado con un enlace.
