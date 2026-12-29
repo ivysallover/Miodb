@@ -267,6 +267,17 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
     }
   };
 
+  /** Limpia lo abierto deshaciendo `changes` y lo analiza de nuevo (o, si todavía no se analizó, vuelve a elegir qué). */
+  const cleanAs = (changes: string[]): Promise<void> => {
+    if (phase.kind === 'eligiendo') {
+      const { paths, union, choosing } = phase;
+      return run(choosing.nombre, async () => arrive(paths, await desktop.cleanAs(changes, null), union), phase).then(() => undefined);
+    }
+    if (phase.kind !== 'listo') return Promise.resolve();
+    const column = phase.result.targetCol ?? null;
+    return rework(() => desktop.cleanAs(changes, column).then((o) => ('listo' in o ? o.listo : phase.opened)));
+  };
+
   /** Analiza otra columna de lo que está abierto. */
   const reanalyze = (column: string) => rework(() => desktop.analyze(column)).catch((e) => setPhase({ kind: 'error', message: message(e) }));
 
@@ -360,5 +371,6 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   return {
     section, setSection, phase, busy, projects, dragging, reanalyzing, progress, since, unseen, reason, touring, startTour, endTour,
     open, openProject, openBase, tryExample, choose, reanalyze, recalculate, queryAgain, filter, analyzeFirst, cancel, remove, rename, clearProjects, setUnion, confirmUnion, changeUnion, back,
+    cleanAs,
   };
 }

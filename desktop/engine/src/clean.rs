@@ -237,6 +237,21 @@ pub(crate) fn is_null_text(s: &str) -> bool {
     NULL_TOKENS.contains(&s.trim().to_lowercase().as_str())
 }
 
+/// Un arreglo que la persona puede deshacer (o, si MIO dejó algo como estaba, pedir): qué se hizo, dicho con la
+/// misma frase que `actions`, y a cuántas filas o celdas toca.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Fix {
+    /// Qué arreglo es y de qué columna ("totales", "variantes:pago"): con esto se guarda lo elegido.
+    pub id: String,
+    pub count: usize,
+    pub done: bool,
+    pub text: String,
+    pub examples: Vec<String>,
+}
+
+/// Como lo elegido de un arreglo, pero para dejar todo como vino en el archivo.
+pub const UNTOUCHED: &str = "*";
+
 /// Lo que la limpieza informa además de la tabla.
 #[derive(Debug, Clone, Default)]
 pub struct Report {
@@ -269,9 +284,23 @@ pub struct Report {
     pub notes: Vec<String>,
     /// Lo que hizo cada paso, con las mismas frases que el motor de la web (`actions`).
     pub actions: Vec<String>,
+    /// Los arreglos que se pueden deshacer, en el orden en que se hacen, y los que la persona cambió (sus ids).
+    pub fixes: Vec<Fix>,
+    pub changed: Vec<String>,
 }
 
 impl Report {
+    /// Anota un arreglo y devuelve si hay que hacerlo: lo de siempre (`usual`), salvo que la persona haya elegido
+    /// lo contrario. Si queda como siempre, la frase va también en `actions`.
+    fn fix(&mut self, id: String, count: usize, usual: bool, text: String, examples: Vec<String>) -> bool {
+        let done = usual != self.changed.contains(&id) && !self.changed.iter().any(|c| c == UNTOUCHED);
+        if done == usual {
+            self.actions.push(text.clone());
+        }
+        self.fixes.push(Fix { id, count, done, text, examples });
+        done
+    }
+
     /// Si esa celda venía vacía y la completó la limpieza.
     pub fn was_filled(&self, col: &str, row: usize) -> bool {
         self.filled_rows.get(col).is_some_and(|b| b[row / 64] >> (row % 64) & 1 == 1)
@@ -303,15 +332,16 @@ pub const ID: &str = "identificador";
 
 /// Corre la limpieza completa.
 pub fn clean(table: Table) -> (Frame, Report) {
-    clean_with(table, &mut |_, _| {})
+    clean_with(table, &[], &mut |_, _| {})
 }
 
 /// La limpieza, avisando después de cada paso que cambia la tabla (nombre del paso como en las
-/// fotos de Python: "1_nulos", "2_vacias", "4_textos"...). Sirve para encontrar dónde difiere.
-pub fn clean_with(mut table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
+/// fotos de Python: "1_nulos", "2_vacias", "4_textos"...). Sirve para encontrar dónde difiere. `changed` son
+/// los arreglos que la persona eligió al revés de lo que hace MIO (`Fix::id`).
+pub fn clean_with(mut table: Table, changed: &[String], snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
     let notes = std::mem::take(&mut table.notes);
     let mut f = Frame::from_table(table);
-    let mut r = Report { original_rows: f.rows(), actions: notes.clone(), notes, ..Default::default() };
+    let mut r = Report { original_rows: f.rows(), actions: notes.clone(), notes, changed: changed.to_vec(), ..Default::default() };
     step01_nulls(&mut f, &mut r);
     snap("1_nulos", &f);
     step02_empty(&mut f, &mut r);
@@ -338,7 +368,7 @@ pub fn clean_with(mut table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Fram
     step09_types(&f, &mut r);
     step10_outliers(&mut f, &mut r);
     snap("10_atipicos", &f);
-    crate::fill::infer(&mut f, &mut r);
+    infer(&mut f, &mut r);
     step11_impute(&mut f, &mut r);
     snap("11_imputacion", &f);
     step12_downcast(&mut f, &mut r);
@@ -432,10 +462,10 @@ fn step02_totals(f: &mut Frame, r: &mut Report) {
         !missing
     }).collect();
     let gone = n - keep.len();
-    if gone > 0 {
+    let shown: Vec<String> = examples.iter().map(|e| format!("'{}'", e.trim())).collect();
+    let text = format!("Se sacaron {gone} filas de totales o subtotales ({}): sumarlas contaría todo dos veces.", shown.join(", "));
+    if gone > 0 && r.fix("totales".into(), gone, true, text, Vec::new()) {
         f.keep_rows(&keep);
-        let shown: Vec<String> = examples.iter().map(|e| format!("'{}'", e.trim())).collect();
-        r.actions.push(format!("Se sacaron {gone} filas de totales o subtotales ({}): sumarlas contaría todo dos veces.", shown.join(", ")));
     }
 }
 
@@ -633,19 +663,22 @@ fn step05_dedupe(f: &mut Frame, r: &mut Report) {
     }
     let identified = identified_rows(f, &first);
     let why = if identified.is_some() { "su número está vacío o se repite en ventas distintas" } else { "ninguna columna identifica cada fila" };
-    if let Some(identified) = identified {
-        let mut is_first = vec![false; f.rows()];
-        first.iter().for_each(|&i| is_first[i] = true);
-        let keep: Vec<usize> = (0..f.rows()).filter(|&i| is_first[i] || !identified[i]).collect();
-        r.duplicates_removed = f.rows() - keep.len();
-        f.keep_rows(&keep);
+    let mut is_first = vec![false; f.rows()];
+    first.iter().for_each(|&i| is_first[i] = true);
+    let known = |i: usize| identified.as_ref().is_some_and(|k| k[i]);
+    let twice = (0..f.rows()).filter(|&i| !is_first[i] && known(i)).count();
+    let alike = repeated - twice;
+    // Las que dicen cuál venta son se sacan; las otras se dejan, y la persona puede pedir que se saquen.
+    let drop_twice = twice > 0 && r.fix("repetidas".into(), twice, true, format!("Se eliminaron {twice} filas duplicadas exactas."), Vec::new());
+    let drop_alike = alike > 0 && r.fix("iguales".into(), alike, false, format!("Se conservaron {alike} filas duplicadas exactas: {why}."), Vec::new());
+    let keep: Vec<usize> = (0..f.rows()).filter(|&i| is_first[i] || !(if known(i) { drop_twice } else { drop_alike })).collect();
+    r.duplicates_removed = f.rows() - keep.len();
+    r.duplicates_kept = if drop_alike { 0 } else { alike };
+    if drop_alike {
+        r.actions.push(format!("Se sacaron {alike} filas iguales a otra en todo, como elegiste."));
     }
-    r.duplicates_kept = repeated - r.duplicates_removed;
     if r.duplicates_removed > 0 {
-        r.actions.push(format!("Se eliminaron {} filas duplicadas exactas.", r.duplicates_removed));
-    }
-    if r.duplicates_kept > 0 {
-        r.actions.push(format!("Se conservaron {} filas duplicadas exactas: {why}.", r.duplicates_kept));
+        f.keep_rows(&keep);
     }
 }
 
@@ -764,6 +797,7 @@ fn step06_currency(f: &mut Frame, r: &mut Report) {
         let present = (c.len() - c.null_count()).max(1);
         let valid = converted.iter().filter(|x| !x.is_nan()).count();
         if valid as f64 / present as f64 > 0.6 {
+            unread(r, &c.name, d, |o| py_float(&reader.normalize(&obj_str(o))).is_some_and(|x| !x.is_nan()));
             r.monetary.push(c.name.clone());
             r.actions.push(format!("Columna '{}': convertida de moneda/porcentaje a float64 usando separador decimal '{}'.", c.name, r.dec_sep));
             c.data = Data::Float(converted);
@@ -771,6 +805,17 @@ fn step06_currency(f: &mut Frame, r: &mut Report) {
         }
     }
     r.monetary.sort();
+}
+
+/// Las celdas con algo escrito que no se pudo leer como número quedan vacías y no suman: se anota cuáles, porque
+/// es lo primero que hay que mirar si el total no da. No es un arreglo que se pueda deshacer.
+fn unread(r: &mut Report, name: &str, d: &Dict<Obj>, reads: impl Fn(&Obj) -> bool) {
+    let lost: Vec<(&Obj, usize)> = d.values().iter().zip(d.counts()).filter(|(o, k)| *k > 0 && **o != Obj::Null && !reads(o)).collect();
+    let count = lost.iter().map(|l| l.1).sum();
+    if count > 0 {
+        let examples = lost.iter().take(3).map(|(o, _)| obj_str(o)).collect();
+        r.fixes.push(Fix { id: format!("ilegibles:{name}"), count, done: true, text: String::new(), examples });
+    }
 }
 
 // 7. Números escritos como texto -----------------------------------------------------------------
@@ -843,6 +888,7 @@ fn step07_numeric(f: &mut Frame, r: &mut Report) {
                 r.actions.push(format!("Columna '{}': venía con la unidad «{u}» pegada; quedó el número.", c.name));
             }
             r.actions.push(format!("Columna '{}': convertida exitosamente a numérico ({:.1}% de valores parseables).", c.name, valid as f64 / non_null as f64 * 100.0));
+            unread(r, &c.name, d, |o| to_numeric(&text(o)).is_some());
             let all_int = d.values().iter().all(|o| {
                 let s = text(o);
                 to_numeric(&s).is_some() && is_int_text(&s) && s.trim().parse::<i64>().is_ok()
@@ -1159,7 +1205,8 @@ fn step08_far_dates(f: &mut Frame, r: &mut Report) {
         }
         let mut years = BTreeSet::new();
         let mut gone = 0;
-        for x in v.iter_mut() {
+        let mut without = v.clone();
+        for x in &mut without {
             if let Some(ns) = *x {
                 if far.contains(&month_number(ns)) {
                     years.insert(civil_from_days(ns.div_euclid(86_400_000_000_000)).0);
@@ -1170,8 +1217,11 @@ fn step08_far_dates(f: &mut Frame, r: &mut Report) {
         }
         let list: Vec<String> = years.iter().map(i64::to_string).collect();
         let shown = if list.len() > 4 { format!("{} a {}", list[0], list[list.len() - 1]) } else { list.join(", ") };
-        r.actions.push(format!("Columna '{}': {gone} fechas muy lejos del resto ({shown}) quedaron vacías.", c.name));
-        r.far_dates.insert(c.name.clone(), (gone, shown));
+        let text = format!("Columna '{}': {gone} fechas muy lejos del resto ({shown}) quedaron vacías.", c.name);
+        if r.fix(format!("lejos:{}", c.name), gone, true, text, Vec::new()) {
+            *v = without;
+            r.far_dates.insert(c.name.clone(), (gone, shown));
+        }
     }
 }
 
@@ -1197,29 +1247,31 @@ const NO: [&str; 6] = ["no", "n", "0", "false", "f", "falso"];
 
 const MARKS: [&str; 7] = ["x", "si", "1", "true", "*", "✓", "✔"];
 
-/// Una columna para tildar (una "X" o nada): el vacío no falta, quiere decir que no. Pasa a Sí y No, y devuelve la marca.
-fn marks(c: &mut Col) -> Option<String> {
-    let Data::Obj(d) = &mut c.data else { return None };
+/// La marca de una columna para tildar (una "X" o nada): el vacío no falta, quiere decir que no.
+fn marks(c: &Col) -> Option<String> {
+    let Data::Obj(d) = &c.data else { return None };
     let present: Vec<&Obj> = d.values().iter().filter(|o| **o != Obj::Null).collect();
     let [Obj::Str(mark)] = present[..] else { return None };
     let has_empty = d.values().contains(&Obj::Null);
     if !has_empty || !(MARKS.contains(&variant_key(mark).as_str()) || MARKS.contains(&mark.trim())) {
         return None;
     }
-    let mark = mark.clone();
-    d.update(|o| Some(Obj::Str(if *o == Obj::Null { "No" } else { "Sí" }.into())), ident);
-    Some(mark)
+    Some(mark.clone())
 }
 
 /// La misma cosa escrita distinto (`Débito`, `debito`, `DÉBITO`; `SKU-001`, `sku001`; `Si`, `1`, `true`)
 /// cuenta como una sola, con la forma más común. Los números escritos como texto no se tocan.
 fn step08_variants(f: &mut Frame, r: &mut Report) {
     for c in &mut f.cols {
-        if let Some(marked) = marks(c) {
-            r.actions.push(format!("Columna '{}': las celdas con «{marked}» quedaron como Sí y las vacías como No.", c.name));
+        let (marked, rows) = (marks(c), c.len());
+        let Data::Obj(d) = &mut c.data else { continue };
+        if let Some(marked) = marked {
+            let text = format!("Columna '{}': las celdas con «{marked}» quedaron como Sí y las vacías como No.", c.name);
+            if r.fix(format!("marcas:{}", c.name), rows, true, text, Vec::new()) {
+                d.update(|o| Some(Obj::Str(if *o == Obj::Null { "No" } else { "Sí" }.into())), ident);
+            }
             continue;
         }
-        let Data::Obj(d) = &mut c.data else { continue };
         let spelled: Vec<(String, String, usize)> = d.values().iter().zip(d.counts()).filter_map(|(o, k)| match o {
             Obj::Str(s) if !s.is_empty() => Some((s.clone(), variant_key(s), k)),
             _ => None,
@@ -1249,12 +1301,24 @@ fn step08_variants(f: &mut Frame, r: &mut Report) {
         }
         let groups = best.values().filter(|e| e.2 > 1).count();
         let target: HashMap<String, String> = best.iter().filter(|(_, e)| e.2 > 1).map(|(g, e)| (g.clone(), e.0.to_string())).collect();
-        d.update(|o| {
-            let Obj::Str(s) = o else { return None };
-            let to = target.get(&group(&variant_key(s)))?;
-            (to != s).then(|| Obj::Str(to.clone()))
-        }, ident);
-        r.actions.push(format!("Columna '{}': {many} formas de escribir {groups} {} se unificaron.", c.name, if groups == 1 { "valor" } else { "valores" }));
+        // Qué se cambia por qué, para mostrarlo: «debito, DÉBITO → Débito».
+        let mut renamed: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        let mut cells = 0;
+        for (s, k, n) in &spelled {
+            if let Some(to) = target.get(&group(k)).filter(|to| to.as_str() != s) {
+                renamed.entry(to.as_str()).or_default().push(s);
+                cells += n;
+            }
+        }
+        let examples = renamed.iter().take(3).map(|(to, from)| format!("{} → {to}", from.iter().take(3).copied().collect::<Vec<_>>().join(", "))).collect();
+        let text = format!("Columna '{}': {many} formas de escribir {groups} {} se unificaron.", c.name, if groups == 1 { "valor" } else { "valores" });
+        if r.fix(format!("variantes:{}", c.name), cells, true, text, examples) {
+            d.update(|o| {
+                let Obj::Str(s) = o else { return None };
+                let to = target.get(&group(&variant_key(s)))?;
+                (to != s).then(|| Obj::Str(to.clone()))
+            }, ident);
+        }
     }
 }
 
@@ -1455,6 +1519,36 @@ fn step10_outliers(f: &mut Frame, r: &mut Report) {
     f.cols.push(Col { name: "_is_outlier".into(), dtype: "bool".into(), data: Data::Bool(any) });
 }
 
+/// Deduce lo vacío (`fill.rs`). Si la persona deshizo lo de una columna, sus celdas vuelven a quedar vacías.
+fn infer(f: &mut Frame, r: &mut Report) {
+    let undo = |c: &Col| r.changed.iter().any(|id| id == UNTOUCHED || id.strip_prefix("deducir:") == Some(&c.name)) && c.null_count() > 0;
+    let before: Vec<(usize, Data)> = f.cols.iter().enumerate().filter(|(_, c)| undo(c)).map(|(j, c)| (j, c.data.clone())).collect();
+    let said = r.actions.len();
+    crate::fill::infer(f, r);
+    // Sus frases (una columna puede tener más de una) pasan por `fix`: las de lo deshecho se van.
+    let names: Vec<String> = r.inferred.keys().cloned().collect();
+    for text in r.actions.split_off(said) {
+        let Some(name) = names.iter().find(|name| text.starts_with(&format!("Columna '{name}': "))) else {
+            r.actions.push(text);
+            continue;
+        };
+        let id = format!("deducir:{name}");
+        if let Some(done) = r.fixes.iter().find(|x| x.id == id).map(|x| x.done) {
+            r.actions.extend(done.then_some(text));
+            continue;
+        }
+        let count = r.filled_rows.get(name).map_or(0, |bits| bits.iter().map(|b| b.count_ones() as usize).sum());
+        if !r.fix(id, count, true, text, Vec::new()) {
+            r.inferred.remove(name);
+            r.imputed.remove(name);
+            r.filled_rows.remove(name);
+        }
+    }
+    for (j, data) in before {
+        f.cols[j].data = data;
+    }
+}
+
 // 11. Imputación ---------------------------------------------------------------------------------
 
 pub(crate) fn median(mut v: Vec<f64>) -> f64 {
@@ -1499,9 +1593,11 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
         let name = c.name.clone();
         match (kind, &mut c.data) {
             (NUMERIC | CATEGORICAL, Data::Float(v)) if crate::fill::is_discount(&name) && !v.contains(&0.0) => {
-                empty.iter().for_each(|&i| v[i] = 0.0);
-                filled(r, &name, &empty, v.len());
-                r.actions.push(format!("Columna '{name}': {nulls} celdas vacías pasaron a 0: la columna no tiene ningún 0 escrito, así que vacío quiere decir sin descuento."));
+                let text = format!("Columna '{name}': {nulls} celdas vacías pasaron a 0: la columna no tiene ningún 0 escrito, así que vacío quiere decir sin descuento.");
+                if r.fix(format!("descuento:{name}"), nulls, true, text, Vec::new()) {
+                    empty.iter().for_each(|&i| v[i] = 0.0);
+                    filled(r, &name, &empty, v.len());
+                }
             }
             (CATEGORICAL, Data::Obj(d)) => {
                 d.update(|o| (*o == Obj::Null).then(|| Obj::Str(NO_DATA.into())), ident);
@@ -1520,13 +1616,16 @@ fn step11_impute(f: &mut Frame, r: &mut Report) {
                 for run in empty.chunk_by(|a, b| b - a == 1) {
                     let (first, last) = (run[0], run[run.len() - 1]);
                     if sorted && first > 0 && last + 1 < v.len() && v[first - 1] == v[last + 1] {
-                        run.iter().for_each(|&i| v[i] = v[first - 1]);
                         same_day.extend_from_slice(run);
                     }
                 }
-                if !same_day.is_empty() {
+                let text = format!("Columna '{name}': {} fechas vacías tomaron el día de las filas de al lado, que es el mismo.", same_day.len());
+                if !same_day.is_empty() && r.fix(format!("dia:{name}"), same_day.len(), true, text, Vec::new()) {
+                    // En orden: cada una toma la de arriba, que ya tiene la suya.
+                    same_day.iter().for_each(|&i| v[i] = v[i - 1]);
                     filled(r, &name, &same_day, v.len());
-                    r.actions.push(format!("Columna '{name}': {} fechas vacías tomaron el día de las filas de al lado, que es el mismo.", same_day.len()));
+                } else {
+                    same_day.clear();
                 }
                 if nulls > same_day.len() {
                     r.actions.push(format!("Columna '{name}': {} fechas vacías quedaron vacías.", nulls - same_day.len()));

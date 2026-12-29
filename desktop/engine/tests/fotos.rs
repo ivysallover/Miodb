@@ -11,7 +11,7 @@
 //! git diff tests/fotos
 //! ```
 
-use mio_engine::clean::{clean_with, Data, Obj};
+use mio_engine::clean::{clean, Data, Obj};
 use mio_engine::progress::Progress;
 use mio_engine::reader::{read_csv, read_excel};
 use mio_engine::sheet::Sheet;
@@ -49,7 +49,7 @@ fn cleaning(path: &Path) -> Value {
         Ok(t) => t,
         Err(e) => return json!({ "error": e }),
     };
-    let (frame, _) = clean_with(table, &mut |_, _| {});
+    let (frame, _) = clean(table);
     json!({
         "filas": frame.index,
         "columnas": frame.cols.iter().map(|c| json!({ "nombre": c.name, "tipo": c.dtype, "valores": values(&c.data) })).collect::<Vec<_>>(),

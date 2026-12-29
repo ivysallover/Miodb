@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Crosshair, Filter, Grid3x3, LayoutGrid, Scale, Sparkles, Table2 } from 'lucide-react';
+import { Briefcase, Crosshair, Filter, Grid3x3, LayoutGrid, Scale, Sparkles, Table2, Wand2 } from 'lucide-react';
 import { Segmented } from './Segmented';
 import type { Palette } from './usePreferences';
 import { surface, tool } from './ui';
@@ -8,11 +8,12 @@ import { surface, tool } from './ui';
  * Lo que se mira de la planilla abierta: toda la tabla; con un análisis listo, ese análisis contado
  * (Presentación) o con todos los gráficos y números a la vista (Trabajo); antes del primer análisis,
  * elegir qué analizar (`elegir`); y siempre, cruzar los datos (`tabla`) o poner dos grupos lado a lado
- * (`comparar`).
+ * (`comparar`). `limpieza` es cada arreglo que hizo MIO al leerla, para revisarlo y deshacerlo.
  */
-export type View = 'general' | 'elegir' | 'presentacion' | 'trabajo' | 'tabla' | 'comparar';
+export type View = 'limpieza' | 'general' | 'elegir' | 'presentacion' | 'trabajo' | 'tabla' | 'comparar';
 
 const OPTIONS: Record<View, { label: string; icon: React.FC<{ className?: string }> }> = {
+  limpieza: { label: 'Limpieza', icon: Wand2 },
   general: { label: 'Toda la planilla', icon: Table2 },
   elegir: { label: 'Elegir qué analizar', icon: Crosshair },
   presentacion: { label: 'Presentación', icon: Sparkles },

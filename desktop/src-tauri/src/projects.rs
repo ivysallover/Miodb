@@ -33,6 +33,9 @@ pub struct Meta {
     /// Con varias planillas, lo que se eligió al revisar la unión (`combine::Choices`), si no es lo sugerido.
     #[serde(default)]
     pub union: Option<Value>,
+    /// Los arreglos de la limpieza que se eligieron al revés de lo que hace MIO (`Origin::changed`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub limpieza: Vec<String>,
     pub name: String,
     /// El nombre que le puso la persona ("Ventas 2025"), si le puso uno: se muestra en lugar del archivo.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -97,6 +100,8 @@ struct Views {
     bytes: u64,
     modified: u64,
     motor: u32,
+    #[serde(default)]
+    limpieza: Vec<String>,
     #[serde(default)]
     overview: Option<Value>,
     #[serde(default)]
@@ -201,6 +206,12 @@ impl Projects {
         read::<JustMeta>(&self.file(id, "json")).map(|c| c.meta)
     }
 
+    /// El mismo origen, con la limpieza que se eligió la vez anterior.
+    pub fn as_cleaned(&self, origin: Origin) -> Origin {
+        let changed = self.card(&origin).map(|m| m.limpieza).unwrap_or_default();
+        origin.cleaned_as(changed)
+    }
+
     /// Los proyectos, del más reciente al más viejo.
     pub fn list(&self) -> Vec<Meta> {
         let mut out: Vec<Meta> = std::fs::read_dir(&self.dir)
@@ -217,7 +228,7 @@ impl Projects {
     /// Lo guardado, si ningún archivo ni el motor cambiaron desde entonces.
     fn valid(&self, origin: &Origin) -> Option<Saved> {
         let saved = self.load(&origin.id())?;
-        (saved.meta.motor == ENGINE_VERSION && origin.stamp()? == (saved.meta.bytes, saved.meta.modified)).then_some(saved)
+        (saved.meta.motor == ENGINE_VERSION && saved.meta.limpieza == origin.changed() && origin.stamp()? == (saved.meta.bytes, saved.meta.modified)).then_some(saved)
     }
 
     /// El análisis guardado de `column`, si ningún archivo cambió.
@@ -235,7 +246,7 @@ impl Projects {
     /// cambió: se muestra hasta que la persona pida recalcularlo (con una planilla o una base grandes son horas).
     pub fn outdated(&self, origin: &Origin) -> Option<Value> {
         let mut saved = self.load(&origin.id())?;
-        let same = origin.stamp()? == (saved.meta.bytes, saved.meta.modified);
+        let same = saved.meta.limpieza == origin.changed() && origin.stamp()? == (saved.meta.bytes, saved.meta.modified);
         (saved.meta.motor != ENGINE_VERSION && same).then(|| saved.body.analyses.remove(&saved.meta.analizado)).flatten()
     }
 
@@ -270,9 +281,9 @@ impl Projects {
 
     /// El análisis de `column` de antes de que cambiara el archivo, y cuándo se hizo: el guardado, si el
     /// archivo cambió desde entonces; si no, el de la versión anterior. Con otro motor no hay con qué
-    /// comparar: la diferencia sería el arreglo, no lo que pasó en los datos.
+    /// comparar: la diferencia sería el arreglo, no lo que pasó en los datos. Con otra limpieza, tampoco.
     pub fn before(&self, origin: &Origin, column: &str) -> Option<(Value, u64)> {
-        let mut saved = self.load(&origin.id()).filter(|s| s.meta.motor == ENGINE_VERSION)?;
+        let mut saved = self.load(&origin.id()).filter(|s| s.meta.motor == ENGINE_VERSION && s.meta.limpieza == origin.changed())?;
         if origin.stamp() != Some((saved.meta.bytes, saved.meta.modified)) {
             return Some((saved.body.analyses.remove(column)?, saved.meta.saved_at));
         }
@@ -283,7 +294,7 @@ impl Projects {
     /// Lo guardado de toda la planilla, si ningún archivo ni el motor cambiaron.
     pub fn view(&self, origin: &Origin, which: View) -> Option<Value> {
         let saved: Views = read(&self.file(&origin.id(), "vistas"))?;
-        if saved.motor != ENGINE_VERSION || origin.stamp()? != (saved.bytes, saved.modified) {
+        if saved.motor != ENGINE_VERSION || saved.limpieza != origin.changed() || origin.stamp()? != (saved.bytes, saved.modified) {
             return None;
         }
         match which {
@@ -298,8 +309,9 @@ impl Projects {
         let _one = self.one_at_a_time();
         let file = self.file(&origin.id(), "vistas");
         let (bytes, modified) = read_at.unwrap_or_default();
-        let mut saved: Views = read(&file).filter(|v: &Views| v.motor == ENGINE_VERSION && (v.bytes, v.modified) == (bytes, modified)).unwrap_or_default();
+        let mut saved: Views = read(&file).filter(|v: &Views| v.motor == ENGINE_VERSION && v.limpieza == origin.changed() && (v.bytes, v.modified) == (bytes, modified)).unwrap_or_default();
         (saved.bytes, saved.modified, saved.motor) = (bytes, modified, ENGINE_VERSION);
+        saved.limpieza = origin.changed().to_vec();
         match which {
             View::Overview => saved.overview = Some(value.clone()),
             View::Fields => saved.fields = Some(value.clone()),
@@ -313,7 +325,7 @@ impl Projects {
         let _one = self.one_at_a_time();
         let id = origin.id();
         let (bytes, modified) = read_at.unwrap_or_default();
-        let Body { mut analyses, previous } = match self.load(&id).filter(|s| s.meta.motor == ENGINE_VERSION) {
+        let Body { mut analyses, previous } = match self.load(&id).filter(|s| s.meta.motor == ENGINE_VERSION && s.meta.limpieza == origin.changed()) {
             Some(s) if (s.meta.bytes, s.meta.modified) == (bytes, modified) => s.body,
             // Lo guardado pasa a ser lo de antes, resumido (sin sus propios cambios, que ya no dicen nada).
             Some(s) => {
@@ -337,6 +349,7 @@ impl Projects {
             path,
             archivos,
             union,
+            limpieza: origin.changed().to_vec(),
             hoja,
             bytes,
             modified,
@@ -479,6 +492,23 @@ mod tests {
         assert!(store.saved(&path));
     }
 
+    /// Deshacer un arreglo es el mismo proyecto calculado de nuevo: lo de antes no se muestra ni se compara, y al
+    /// abrirlo otra vez se acuerda de lo elegido.
+    #[test]
+    fn la_limpieza_elegida_queda_en_el_proyecto() {
+        let (store, _, path) = setup("mio_proyectos_limpieza_test");
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
+        store.save_view(&path, path.stamp(), View::Overview, &json!({ "filas": 1 })).unwrap();
+        let undone = path.clone().cleaned_as(vec!["totales".into()]);
+        assert!(store.last(&undone).is_none() && store.view(&undone, View::Overview).is_none());
+        assert!(store.before(&undone, "b").is_none(), "la diferencia sería el arreglo");
+        store.save(&undone, undone.stamp(), "b", &version(2.0)).unwrap();
+        assert_eq!(store.list().len(), 1);
+        assert!(store.last(&path).is_none());
+        assert_eq!(store.as_cleaned(path), undone);
+        assert_eq!(store.last(&undone), Some(version(2.0)));
+    }
+
     /// La vista general y los campos se guardan desde dos hilos a la vez: quedan los dos.
     #[test]
     fn dos_guardados_a_la_vez_no_se_pisan() {
@@ -563,7 +593,7 @@ mod tests {
         let dir = std::env::temp_dir().join("mio_proyectos_base_test");
         let _ = std::fs::remove_dir_all(&dir);
         let store = Projects::new(dir).unwrap();
-        let source = Origin::Base { id: "abc123".into(), pick: r#"{"tabla":"ventas","esquema":null}"#.into() };
+        let source = Origin::Base { id: "abc123".into(), pick: r#"{"tabla":"ventas","esquema":null}"#.into(), changed: Vec::new() };
         let version = |total: f64| json!({ "total": total, "analisis": { "target_col": "monto", "profile": { "n_rows": 1, "n_cols": 2, "quality_score": 60 } } });
         store.save(&source, None, "monto", &version(5.0)).unwrap();
         assert!(store.last(&source).is_none() && store.cached(&source, "monto").is_none(), "no se muestra lo guardado: se consulta de nuevo");
@@ -607,7 +637,7 @@ mod tests {
         let (a, b) = (dir.join("enero.csv"), dir.join("febrero.csv"));
         std::fs::write(&a, "x\n1\n").unwrap();
         std::fs::write(&b, "x\n2\n").unwrap();
-        let files = |paths: Vec<&PathBuf>, union: Option<Value>| Origin::Files { paths: paths.iter().map(|p| p.to_string_lossy().to_string()).collect(), sheet: None, union };
+        let files = |paths: Vec<&PathBuf>, union: Option<Value>| Origin::Files { paths: paths.iter().map(|p| p.to_string_lossy().to_string()).collect(), sheet: None, union, changed: Vec::new() };
         let opened = json!({ "analisis": { "filename": "enero.csv y 1 más", "target_col": "x", "profile": { "n_rows": 2, "n_cols": 2, "quality_score": 50 } } });
         let both = files(vec![&a, &b], None);
         store.save(&both, both.stamp(), "x", &opened).unwrap();

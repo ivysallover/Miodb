@@ -34,6 +34,8 @@ async fn invoke(app: AppHandle, cmd: &str, args: Value) -> Result<Value, String>
         "revisar_union" => json(revisar_union(app.clone(), list(&args, "paths"), args.get("union").cloned().filter(|v| !v.is_null())).await),
         "abrir_varias" => json(abrir_varias(app.clone(), list(&args, "paths"), args.get("union").cloned().filter(|v| !v.is_null()), open, store).await),
         "analizar" => json(analizar(app.clone(), text(&args, "columna")?, open, store).await),
+        "revisar_limpieza" => json(revisar_limpieza(app.clone(), args["cambios"].is_array().then(|| list(&args, "cambios")), maybe(&args, "objetivo"), open).await),
+        "limpiar" => json(limpiar(app.clone(), list(&args, "cambios"), maybe(&args, "columna"), open, store).await),
         "filas" => json(filas(app.clone(), text(&args, "columna")?, list(&args, "valores"), text(&args, "objetivo")?, open).await),
         "vista_general" => json(vista_general(app.clone(), open).await),
         "filtrar" => json(filtrar(app.clone(), args["condiciones"].as_array().cloned().unwrap_or_default(), text(&args, "columna")?, open, store).await),

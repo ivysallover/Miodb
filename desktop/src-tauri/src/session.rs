@@ -8,7 +8,7 @@ use mio_engine::combine::{Choices, Part};
 use mio_engine::database::{self, Pick};
 use mio_engine::explore::Condition;
 use mio_engine::progress::{Progress, Stage, CANCELLED};
-use mio_engine::sheet::Sheet;
+use mio_engine::sheet::{Raw, Sheet};
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -123,6 +123,56 @@ pub type Read = Arc<(Vec<Part>, usize)>;
 #[derive(Default)]
 pub struct Pending(Mutex<Option<(Vec<String>, Stamp, Read)>>);
 
+/// Lo leído de lo que está abierto, sin limpiar: de qué proyecto es, cómo estaban los archivos y la planilla. Se
+/// guarda mientras se revisa la limpieza, para no leer de nuevo con cada arreglo que se deshace, y siempre que
+/// viene de una base, para no consultarla otra vez.
+#[derive(Default)]
+pub struct Untouched(Mutex<Option<(String, Stamp, Arc<Raw>)>>);
+
+impl Untouched {
+    pub fn forget(&self) {
+        *held(&self.0) = None;
+    }
+
+    fn of(&self, origin: &Origin) -> Option<Arc<Raw>> {
+        held(&self.0).as_ref().filter(|(id, stamp, _)| *id == origin.id() && same(*stamp, origin.stamp())).map(|(_, _, raw)| raw.clone())
+    }
+
+    fn keep(&self, origin: &Origin, stamp: Stamp, raw: &Arc<Raw>) {
+        *held(&self.0) = Some((origin.id(), stamp, raw.clone()));
+    }
+}
+
+/// Más filas que estas de una base no se dejan dos veces en memoria por si se revisa la limpieza.
+const KEEP_ROWS: usize = 2_000_000;
+
+/// Lo abierto sin limpiar, para revisar la limpieza (de lo ya leído, si está).
+pub fn untouched(app: &AppHandle, origin: &Origin, progress: &Progress) -> Result<Arc<Raw>, String> {
+    let kept = app.state::<Untouched>();
+    if let Some(raw) = kept.of(origin) {
+        return Ok(raw);
+    }
+    let stamp = origin.stamp();
+    let raw = Arc::new(read(app, origin, progress)?);
+    kept.keep(origin, stamp, &raw);
+    Ok(raw)
+}
+
+/// Lee lo que dice el origen: el archivo, las planillas unidas o la consulta a la base.
+fn read(app: &AppHandle, origin: &Origin, progress: &Progress) -> Result<Raw, String> {
+    match origin {
+        Origin::Base { id, pick, .. } => from_base(app, id, pick, progress),
+        Origin::Files { paths, sheet, union, .. } => match &paths[..] {
+            [one] => Raw::open(Path::new(one), sheet.as_deref(), progress),
+            many => {
+                let read = parts_of(many, &app.state::<Pending>(), progress)?;
+                let choices = union.as_ref().map(Choices::from_json).unwrap_or_default();
+                Ok(Raw::from_parts(read.0.clone(), read.1, &choices))
+            }
+        },
+    }
+}
+
 /// Las planillas leídas, de lo ya leído si son las mismas y ninguna cambió; si no, las lee (avisando el avance).
 pub fn parts_of(paths: &[String], pending: &Pending, progress: &Progress) -> Result<Read, String> {
     let stamp = stamp_of(paths);
@@ -213,30 +263,30 @@ pub fn load(app: &AppHandle, current: &Current, progress: &Progress) -> Result<L
     }
     // Antes de leer: si el archivo cambia mientras se lee, la próxima vez no coincide y se lee de nuevo.
     let stamp = current.origin.stamp();
-    let sheet = Arc::new(match &current.origin {
-        Origin::Base { id, pick } => from_base(app, id, pick, progress)?,
-        Origin::Files { paths, sheet, union } => match &paths[..] {
-            [one] => Sheet::open(Path::new(one), sheet.as_deref(), progress)?,
-            many => {
-                let read = parts_of(many, &app.state::<Pending>(), progress)?;
-                let choices = union.as_ref().map(Choices::from_json).unwrap_or_default();
-                Sheet::from_parts(read.0.clone(), read.1, &choices, progress)?
+    let kept = app.state::<Untouched>();
+    let raw = match kept.of(&current.origin) {
+        Some(raw) => Arc::unwrap_or_clone(raw),
+        None => {
+            let raw = read(app, &current.origin, progress)?;
+            if current.origin.is_base() && raw.table.rows() <= KEEP_ROWS {
+                kept.keep(&current.origin, stamp, &Arc::new(raw.clone()));
             }
-        },
-    });
-    let loaded = Loaded { sheet, stamp };
+            raw
+        }
+    };
+    let loaded = Loaded { sheet: Arc::new(raw.into_sheet(current.origin.changed(), progress)?), stamp };
     remember(&open, current, loaded.clone());
     Ok(loaded)
 }
 
-/// Consulta lo elegido (`pick`) de la conexión `id` y lo deja como una planilla.
-fn from_base(app: &AppHandle, id: &str, pick: &str, progress: &Progress) -> Result<Sheet, String> {
+/// Consulta lo elegido (`pick`) de la conexión `id`.
+fn from_base(app: &AppHandle, id: &str, pick: &str, progress: &Progress) -> Result<Raw, String> {
     let bases = app.state::<Bases>();
     let saved = bases.get(id)?;
     let pick = Pick::from_json(&serde_json::from_str(pick).unwrap_or_default())?;
     let server = bases.server_of(&saved)?;
     let read = tauri::async_runtime::block_on(database::read(&server, &pick, saved.tope, progress))?;
-    Sheet::from_base(format!("{} · {}", saved.nombre, pick.label()), read, saved.tope, progress)
+    Ok(Raw::from_base(format!("{} · {}", saved.nombre, pick.label()), read, saved.tope))
 }
 
 /// Deja anotada la planilla leída, si lo abierto sigue siendo lo mismo (mientras se trabajaba pudo

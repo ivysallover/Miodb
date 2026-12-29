@@ -2,7 +2,7 @@
 //! `cargo run --release --example varias_planillas -- a.csv b.csv …`
 use mio_engine::combine::{combine_with, Choices};
 use mio_engine::progress::Progress;
-use mio_engine::sheet::Sheet;
+use mio_engine::sheet::{Raw, Sheet};
 use std::path::Path;
 use std::time::Instant;
 fn main() {
@@ -18,7 +18,7 @@ fn main() {
     let c = combine_with(copy, &Choices::default());
     println!("unir: {} ms ({} filas)", t.elapsed().as_millis(), c.table.rows());
     let t = Instant::now();
-    let s = Sheet::from_parts(parts, bytes, &Choices::default(), &Progress::NONE).unwrap();
+    let s = Raw::from_parts(parts, bytes, &Choices::default()).into_sheet(&[], &Progress::NONE).unwrap();
     println!("unir + limpiar + perfilar: {} ms", t.elapsed().as_millis());
     let t = Instant::now();
     let _ = s.analysis(None, &Progress::NONE).unwrap();

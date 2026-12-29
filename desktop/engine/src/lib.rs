@@ -26,6 +26,7 @@ pub mod progress;
 pub mod prophet;
 pub mod pynum;
 pub mod reader;
+pub mod review;
 pub mod segments;
 pub mod sheet;
 pub mod variation;

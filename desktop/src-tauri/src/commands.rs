@@ -1,6 +1,6 @@
 //! Lo que la ventana le puede pedir a la app (con los mismos nombres que usa `src/components/escritorio/desktop.ts`).
 
-use crate::analysis::{apply_filter, show, start};
+use crate::analysis::{apply_filter, clean_as, review_cleaning, show, start};
 use crate::bases::{Bases, Saved};
 use crate::origin::Origin;
 use crate::projects::{Meta, Projects, View};
@@ -64,7 +64,7 @@ pub async fn abrir_varias(app: AppHandle, paths: Vec<String>, union: Option<Valu
     at_least_two(&paths)?;
     // Lo elegido al revisar la unión, o `None` si es lo que MIO sugiere (así el proyecto es el mismo).
     let union = union.filter(|v| Choices::from_json(v) != Choices::default());
-    logged("abrir_varias", start(app, Current::new(Origin::Files { paths, sheet: None, union }), &open, &store).await)
+    logged("abrir_varias", start(app, Current::new(Origin::Files { paths, sheet: None, union, changed: Vec::new() }), &open, &store).await)
 }
 
 /// Abre lo elegido de una base (`{tabla, esquema}` o `{consulta}`) como una planilla: la primera vez
@@ -73,7 +73,7 @@ pub async fn abrir_varias(app: AppHandle, paths: Vec<String>, union: Option<Valu
 pub async fn abrir_base(app: AppHandle, id: String, eleccion: Value, open: State<'_, Open>, store: State<'_, Projects>) -> Result<Value, String> {
     // Lo elegido, siempre escrito igual: es parte de qué proyecto es.
     let pick = Pick::from_json(&eleccion)?.to_json().to_string();
-    logged("abrir_base", start(app, Current::new(Origin::Base { id, pick }), &open, &store).await)
+    logged("abrir_base", start(app, Current::new(Origin::Base { id, pick, changed: Vec::new() }), &open, &store).await)
 }
 
 /// Analiza una columna de la planilla abierta (o muestra la guardada).
@@ -87,6 +87,19 @@ pub async fn analizar(app: AppHandle, columna: String, open: State<'_, Open>, st
 #[tauri::command]
 pub async fn filtrar(app: AppHandle, condiciones: Vec<Value>, columna: String, open: State<'_, Open>, store: State<'_, Projects>) -> Result<Value, String> {
     logged("filtrar", apply_filter(app, condiciones, columna, &open, &store).await)
+}
+
+/// Cada arreglo de la limpieza y cuánto mueve el total de `objetivo`, con `cambios` (los arreglos al revés de lo
+/// que hace MIO) o, sin eso, con lo elegido hasta ahora.
+#[tauri::command]
+pub async fn revisar_limpieza(app: AppHandle, cambios: Option<Vec<String>>, objetivo: Option<String>, open: State<'_, Open>) -> Result<Value, String> {
+    logged("revisar_limpieza", review_cleaning(app, cambios, objetivo, &open).await)
+}
+
+/// Limpia lo abierto con `cambios` y analiza `columna` (sin ella, vuelve a preguntar qué analizar).
+#[tauri::command]
+pub async fn limpiar(app: AppHandle, cambios: Vec<String>, columna: Option<String>, open: State<'_, Open>, store: State<'_, Projects>) -> Result<Value, String> {
+    logged("limpiar", clean_as(app, cambios, columna, &open, &store).await)
 }
 
 /// Cuántas filas se muestran de cada grupo en "Ver las filas".
