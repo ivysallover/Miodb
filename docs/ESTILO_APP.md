@@ -84,6 +84,8 @@ Los papeles de cada color (los mismos en todas las paletas):
 - **Alturas:** 40 px dentro de un riel o una barra (`tool`, `Segmented`); 44 px un botón suelto (`soft`,
   `DANGER`, `field`); 52 px el principal (`PRIMARY`, `action`) y un riel con sus botones de 40. En una misma
   fila, todo a la misma altura.
+- **Elegir adentro de una frase:** `Hueco` (`Selector.tsx`): se lee como texto y se toca para cambiarlo. Es como se arma la
+  Tabla dinámica y se eligen los dos lados de Comparar. Pocas opciones a la vista: `Segmented`.
 - **Rellenos de bloque:** `PAD.compact` (listas, barras), `PAD.normal`, `PAD.big` (la portada de una pantalla).
 - **Títulos:** `TITLE` uno por pantalla; `HEADING` el de un bloque. Plus Jakarta Sans 800. Climate Crisis solo
   como acento corto (una cifra protagonista, una palabra), nunca en párrafos ni tablas.

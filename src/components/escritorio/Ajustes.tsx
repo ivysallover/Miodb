@@ -177,7 +177,7 @@ export const Ajustes: React.FC<{
       </Group>
 
       <Group title="Ayuda" text={version ? `MIO para escritorio ${version}.` : 'MIO para escritorio.'} isDark={isDark}>
-        <Setting title="Recorrido" text="Los cinco pasos, de nuevo, uno por vez." isDark={isDark}>
+        <Setting title="Recorrido" text="Los cinco pasos, uno por vez. Con la próxima planilla que abras, también el de las vistas." isDark={isDark}>
           <span className="inline-flex flex-wrap items-center gap-2">
             <button type="button" onClick={p.onTour} className={soft(isDark)}>
               <Play className="h-4 w-4" aria-hidden /> Hacer el recorrido

@@ -97,10 +97,10 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
     return share < 0.12 ? 'left' : share > 0.9 ? 'right' : 'center';
   };
 
-  // Un mínimo casi pegado al piso deja su etiqueta sobre el eje: se bajan las fechas para que no se pisen.
-  if (yDims.length > 0 && Math.min(...validValues) < Math.max(...validValues) * 0.2) {
-    baseOptions.xAxis = { ...baseOptions.xAxis, axisLabel: { ...baseOptions.xAxis?.axisLabel, margin: 22 }, nameGap: 40 };
-  }
+  // El pico y el mínimo se marcan con una sola línea: con varias, la etiqueta de una pisa a las otras.
+  const marked = yDims.length <= 1 && sourceRows.length >= 6;
+  // El mínimo queda cerca del piso y su etiqueta, sobre el eje: se bajan las fechas para que no se pisen.
+  if (marked) baseOptions.xAxis = { ...baseOptions.xAxis, axisLabel: { ...baseOptions.xAxis?.axisLabel, margin: 22 } };
 
   baseOptions.series = (yDims.length > 0 ? yDims : [dataset.dimensions[1]]).map((yCol: string, idx: number) => ({
     name: yCol,
@@ -120,7 +120,7 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
     },
     // Show symbols on all points up to 150; beyond that only on hover
     // La historia de la serie, en el gráfico mismo: el pico y el piso de la primera línea, con su valor.
-    ...(idx === 0 && sourceRows.length >= 6 ? {
+    ...(marked ? {
       markPoint: {
         symbol: 'circle',
         symbolSize: 11,

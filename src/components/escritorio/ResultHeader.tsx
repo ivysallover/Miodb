@@ -185,7 +185,7 @@ export const ResultHeader: React.FC<{
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5" data-no-print>
+        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5" data-senal="columna" data-no-print>
           {opened.hojas.length > 1 && (
             // El selector del sistema, invisible encima del bloque: se ve como el de la columna y se usa igual que siempre.
             <label className={`relative flex min-h-[52px] min-w-[9rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-1 cursor-pointer lg:min-h-[68px] lg:min-w-[11rem] lg:py-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>

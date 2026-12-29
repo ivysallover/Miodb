@@ -1,25 +1,25 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, FileSpreadsheet, Loader2, Sheet } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, FileSpreadsheet, Loader2, RefreshCcw, Sheet } from 'lucide-react';
 import { Block, H2 } from '@/components/dashboard/blocks';
-import { desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
-import { Leyendo, Selector, groupable, numeric, useCampos } from './Selector';
-import { pretty } from '@panel/components/charts/plainText';
-import { muted, soft, surface } from './ui';
+import { compact, desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
+import { Hueco, Leyendo, enFrase, groupable, numeric, telling, useCampos } from './Selector';
+import { pct, pretty } from '@panel/components/charts/plainText';
+import { muted, soft, surface, tool } from './ui';
 
 const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 const CALCS: { id: Calc; label: string; word: string }[] = [
-  { id: 'suma', label: 'Suma', word: 'Suma' },
-  { id: 'promedio', label: 'Promedio', word: 'Promedio' },
-  { id: 'maximo', label: 'Máximo', word: 'Máximo' },
-  { id: 'minimo', label: 'Mínimo', word: 'Mínimo' },
+  { id: 'suma', label: 'la suma', word: 'Suma' },
+  { id: 'promedio', label: 'el promedio', word: 'Promedio' },
+  { id: 'maximo', label: 'el máximo', word: 'Máximo' },
+  { id: 'minimo', label: 'el mínimo', word: 'Mínimo' },
 ];
-const PERIODS: { id: Period; label: string; by: string }[] = [
-  { id: 'dia', label: 'Día', by: 'día' },
-  { id: 'semana', label: 'Semana', by: 'semana' },
-  { id: 'mes', label: 'Mes', by: 'mes' },
-  { id: 'trimestre', label: 'Trimestre', by: 'trimestre' },
-  { id: 'anio', label: 'Año', by: 'año' },
+const PERIODS: { id: Period; label: string }[] = [
+  { id: 'dia', label: 'día' },
+  { id: 'semana', label: 'semana' },
+  { id: 'mes', label: 'mes' },
+  { id: 'trimestre', label: 'trimestre' },
+  { id: 'anio', label: 'año' },
 ];
 /** Cuántos grupos entran en el gráfico de arriba, y cuántas líneas. */
 const CHART_BARS = 15;
@@ -37,17 +37,51 @@ export const firstPivot = (fields: Fields, target?: string | null): PivotRequest
   return { filas: rows.nombre, columnas: '', valor: value?.nombre ?? '', calculo: 'suma', periodo: 'mes' };
 };
 
+/** Preguntas armadas con las columnas de esta planilla: para empezar tocando una, sin saber qué es una tabla dinámica. */
+export const ideas = (fields: Fields, target?: string | null): { label: string; request: PivotRequest }[] => {
+  const base = firstPivot(fields, target);
+  if (!base) return [];
+  const date = fields.columnas.find((f) => f.desde)?.nombre;
+  const all = fields.columnas.filter((f) => !f.desde && !numeric(f) && (f.valores?.length ?? 0) >= 2);
+  const [first, second] = [...all.filter(telling), ...all.filter((f) => !telling(f))].map((f) => f.nombre);
+  const what = base.valor ? pretty(base.valor) : 'Cantidad de filas';
+  const ask = (label: string, patch: Partial<PivotRequest>) => ({ label: label.charAt(0).toUpperCase() + label.slice(1), request: { ...base, columnas: '', ...patch } });
+  return [
+    ...(date ? [ask(`${what} por mes`, { filas: date })] : []),
+    ...(first ? [ask(`${what} por ${enFrase(first)}`, { filas: first })] : []),
+    ...(first && date ? [ask(`${what} por ${enFrase(first)}, mes a mes`, { filas: date, columnas: first })] : []),
+    ...(first && second ? [ask(`${what} por ${enFrase(first)} y ${enFrase(second)}`, { filas: first, columnas: second })] : []),
+    ...(first && base.valor ? [ask(`Cuántas filas hay por ${enFrase(first)}`, { filas: first, valor: '' })] : []),
+  ];
+};
+
+/** Lo que dice la tabla, en una frase: el grupo que más tiene (o el del mínimo) y cuánto es del total. */
+export const finding = (t: PivotTable, calc: Calc): string | null => {
+  const rows = t.etiquetas_filas.map((name, r) => ({ name, v: t.total_filas[r] })).filter((r): r is { name: string; v: number } => r.v != null && r.name !== 'Otros');
+  if (rows.length < 2) return null;
+  if (t.valor && calc === 'minimo') {
+    const low = rows.reduce((a, b) => (b.v < a.v ? b : a));
+    return `El mínimo está en ${low.name}: ${compact(low.v)}.`;
+  }
+  const top = rows.reduce((a, b) => (b.v > a.v ? b : a));
+  if (t.valor && calc === 'maximo') return `El máximo está en ${top.name}: ${compact(top.v)}.`;
+  if (t.valor && calc === 'promedio') return `El promedio más alto es el de ${top.name}: ${compact(top.v)}.`;
+  // La parte del total solo se dice si todo suma para el mismo lado.
+  const share = t.total && rows.every((r) => r.v >= 0) ? `, el ${pct((top.v / t.total) * 100)} % del total` : '';
+  return `Lo más alto es ${top.name}: ${compact(top.v)}${share}.`;
+};
+
 /** Lo que dibuja el gráfico de arriba: en el tiempo, líneas (una por columna, si hay); si no, los grupos más grandes en barras. */
 const chartOf = (t: PivotTable, what: string) => {
   const hasCols = t.etiquetas_columnas.length > 0;
   if (t.dias_filas) {
     const lines = hasCols ? t.etiquetas_columnas.slice(0, CHART_LINES) : [what];
-    const source = t.dias_filas.map((d, r) => Object.fromEntries([['periodo', d], ...lines.map((name, k) => [name, hasCols ? t.celdas[r][k] : t.total_filas[r]])]));
-    return { chartId: 'tabla_tiempo', metadata: { title: what }, layoutDirectives: { chartType: 'LineChart', xAxisType: 'time', yAxisType: 'value' }, dataset: { dimensions: ['periodo', ...lines], source } };
+    const source = t.dias_filas.map((d, r) => Object.fromEntries([['fecha', d], ...lines.map((name, k) => [name, hasCols ? t.celdas[r][k] : t.total_filas[r]])]));
+    return { chartId: 'tabla_tiempo', metadata: { title: what, sourceMetric: what }, layoutDirectives: { chartType: 'LineChart', xAxisType: 'time', yAxisType: 'value' }, dataset: { dimensions: ['fecha', ...lines], source } };
   }
-  const source = t.etiquetas_filas.map((name, r) => ({ grupo: name, [what]: t.total_filas[r] })).filter((r) => r[what] != null && r.grupo !== 'Otros');
+  const source = t.etiquetas_filas.map((name, r) => ({ [t.filas]: name, [what]: t.total_filas[r] })).filter((r) => r[what] != null && r[t.filas] !== 'Otros');
   const biggest = [...source].sort((a, b) => Number(b[what]) - Number(a[what])).slice(0, CHART_BARS);
-  return { chartId: 'tabla_grupos', metadata: { title: what }, layoutDirectives: { chartType: 'HorizontalBar', xAxisType: 'value', yAxisType: 'category' }, dataset: { dimensions: ['grupo', what], source: biggest } };
+  return { chartId: 'tabla_grupos', metadata: { title: what }, layoutDirectives: { chartType: 'HorizontalBar', xAxisType: 'value', yAxisType: 'category' }, dataset: { dimensions: [t.filas, what], source: biggest } };
 };
 
 /**
@@ -105,7 +139,7 @@ export const TablaDinamica: React.FC<{
     return rows.sort((a, b) => (sort.up ? at(a) - at(b) : at(b) - at(a)));
   }, [table, sort]);
 
-  const what = !req || !req.valor ? 'Cantidad de filas' : `${(CALCS.find((c) => c.id === req.calculo) ?? CALCS[0]).word} de ${req.valor}`;
+  const what = !req || !req.valor ? 'Cantidad de filas' : `${(CALCS.find((c) => c.id === req.calculo) ?? CALCS[0]).word} de ${enFrase(req.valor)}`;
   // Se arma una vez por tabla: un gráfico nuevo en cada dibujo se volvería a animar con cada toque.
   const chart = useMemo(() => (table ? chartOf(table, what) : null), [table]);
 
@@ -115,33 +149,59 @@ export const TablaDinamica: React.FC<{
   if (!req) return <p className={`rounded-mio p-6 ${surface(isDark)}`}>Esta planilla no tiene fechas ni columnas con pocos valores para agrupar.</p>;
 
   const set = (patch: Partial<PivotRequest>) => onRequest({ ...req, ...patch });
-  const groups = fields.columnas.filter(groupable).map((f) => ({ id: f.nombre, label: pretty(f.nombre) }));
+  const groups = fields.columnas.filter(groupable).map((f) => ({ id: f.nombre, label: enFrase(f.nombre) }));
+  const questions = ideas(fields, target);
+  const asked = JSON.stringify(req);
   const dates = fields.columnas.filter((f) => f.desde).map((f) => f.nombre);
-  const usesDate = dates.includes(req.filas) || dates.includes(req.columnas);
   const period = PERIODS.find((p) => p.id === req.periodo) ?? PERIODS[2];
 
-  const byRows = dates.includes(req.filas) ? period.by : req.filas;
-  const byCols = req.columnas ? ` y ${dates.includes(req.columnas) ? period.by : req.columnas}` : '';
-  // Con decimales solo si hace falta: los promedios y las columnas con centavos.
+  const by = (name: string) => (dates.includes(name) ? period.label : enFrase(name));
+  const title = `${what} por ${by(req.filas)}${req.columnas ? ` y ${by(req.columnas)}` : ''}`;
+  const said = table && finding(table, req.calculo);
+  // Con decimales solo si hacen falta: en números de miles, los centavos tapan lo que importa (en Excel y CSV van enteros).
   const every = table ? [...table.total_filas, ...table.celdas.flat()].filter((v): v is number => v != null) : [];
-  const decimals = every.some((v) => !Number.isInteger(v)) ? 2 : 0;
+  const decimals = every.some((v) => !Number.isInteger(v)) && Math.max(...every.map(Math.abs)) < 1000 ? 2 : 0;
   const biggest = Math.max(1e-9, ...(table ? table.celdas.flat().map((v) => Math.abs(v ?? 0)) : [0]));
   const line = 'whitespace-nowrap px-3 py-2 text-right tabular-nums';
   const head = isDark ? 'bg-pal-surface-dark' : 'bg-white';
   const toggle = (by: number) => setSort((s) => (s?.by === by ? (s.up ? null : { by, up: true }) : { by, up: false }));
-  const arrow = (by: number) => (sort?.by === by ? (sort.up ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />) : null);
+  const arrow = (by: number) => (sort?.by === by ? (sort.up ? <ArrowUp className="h-3 w-3" aria-hidden /> : <ArrowDown className="h-3 w-3" aria-hidden />) : <ArrowUpDown className="h-3 w-3 opacity-35" aria-hidden />);
+  /** Al lado de una fecha, cómo se junta: "fecha, cada mes". */
+  const cada = (name: string) => dates.includes(name) && (
+    <>
+      <span>cada</span>
+      <Hueco label="Cómo se juntan las fechas" value={req.periodo} options={PERIODS} dark={isDark} onChange={(periodo) => set({ periodo })} />
+    </>
+  );
   const ariaSort = (by: number) => (sort?.by === by ? (sort.up ? 'ascending' : 'descending') : undefined);
 
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
-      <Block span={12} tone="white" isDark={isDark}>
-        <div className="flex flex-wrap gap-3">
-          <Selector label="En las filas" value={req.filas} options={groups} isDark={isDark} onChange={(filas) => set({ filas, columnas: filas === req.columnas ? '' : req.columnas })} />
-          <Selector label="En las columnas" value={req.columnas} options={[{ id: '', label: 'Nada' }, ...groups.filter((g) => g.id !== req.filas)]} isDark={isDark} onChange={(columnas) => set({ columnas })} />
-          <Selector label="Qué se mira" value={req.valor} options={[{ id: '', label: 'Cantidad de filas' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: pretty(f.nombre) }))]} isDark={isDark} onChange={(valor) => set({ valor })} />
-          {req.valor && <Selector label="Cómo se calcula" value={req.calculo} options={CALCS} isDark={isDark} onChange={(calculo) => set({ calculo })} />}
-          {usesDate && <Selector label="Las fechas, por" value={req.periodo} options={PERIODS} isDark={isDark} onChange={(periodo) => set({ periodo })} />}
+      <Block span={12} tone="white" isDark={isDark} signal="frase">
+        {/* La tabla se arma como una frase: se lee qué va a mostrar y se cambia tocando cada palabra. */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 text-xl tracking-[-0.02em] sm:text-2xl">
+          <span>Mostrame</span>
+          {req.valor && <Hueco label="Cómo se calcula" value={req.calculo} options={CALCS} dark={isDark} onChange={(calculo) => set({ calculo })} />}
+          {req.valor && <span>de</span>}
+          <Hueco label="Qué se mira" value={req.valor} options={[{ id: '', label: 'cuántas filas hay' }, ...fields.columnas.filter(numeric).map((f) => ({ id: f.nombre, label: enFrase(f.nombre) }))]} dark={isDark} onChange={(valor) => set({ valor })} />
+          <span>por</span>
+          <Hueco label="Una fila por cada…" value={req.filas} options={groups} dark={isDark} onChange={(filas) => set({ filas, columnas: filas === req.columnas ? '' : req.columnas })} />
+          {cada(req.filas)}
+          {req.columnas && <span>y</span>}
+          <Hueco quiet={!req.columnas} label="Una columna por cada…" value={req.columnas} shown={req.columnas ? undefined : 'cruzar con otra'} options={[{ id: '', label: 'sin cruzar' }, ...groups.filter((g) => g.id !== req.filas)]} dark={isDark} onChange={(columnas) => set({ columnas })} />
+          {cada(req.columnas)}
         </div>
+        {questions.length > 1 && (
+          <div className="mt-6">
+            <p className={`text-sm font-bold ${muted(isDark)}`}>O empezá por una pregunta</p>
+            <div className="-ml-1 mt-2 flex flex-wrap gap-1.5">
+              {questions.map((q) => {
+                const on = JSON.stringify(q.request) === asked;
+                return <button key={q.label} type="button" aria-pressed={on} onClick={() => onRequest(q.request)} className={`${tool(isDark, on)} ${on ? '' : isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>{q.label}</button>;
+              })}
+            </div>
+          </div>
+        )}
       </Block>
 
       {error && <Block span={12} tone="mute" isDark={isDark}><p className="text-lg font-bold" role="alert">{error}</p></Block>}
@@ -149,8 +209,8 @@ export const TablaDinamica: React.FC<{
       {table && !error && (
         <>
           {table.etiquetas_filas.length >= 2 && (
-            <Block span={12} tone="white" kicker={what} isDark={isDark} className={`h-[28rem] transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
-              <h3 className={H2}>Por {byRows}{byCols}.</h3>
+            <Block span={12} tone="white" kicker={title} isDark={isDark} className={`h-[28rem] transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
+              <h3 className={H2}>{said ?? `${title}.`}</h3>
               <div className="relative mt-3 min-h-0 flex-1">
                 <div className="absolute inset-0">
                   <Suspense fallback={null}>
@@ -162,17 +222,21 @@ export const TablaDinamica: React.FC<{
           )}
           <Block span={12} tone="white" isDark={isDark} className={`transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em]">{what}{loading && <Loader2 className="h-4 w-4 animate-spin" aria-label="Calculando" />}</p>
-              <span className="flex gap-2" data-no-print>
+              <div>
+                <p className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em]">{title}{loading && <Loader2 className="h-4 w-4 animate-spin" aria-label="Calculando" />}</p>
+                <p className={`mt-0.5 text-sm ${muted(isDark)}`}>Tocá un encabezado para ordenar{table.etiquetas_columnas.length > 0 ? '. Más color, número más grande' : ''}.</p>
+              </div>
+              <span className="flex flex-wrap gap-2" data-no-print>
+                {req.columnas && <button type="button" onClick={() => set({ filas: req.columnas, columnas: req.filas })} className={`${soft(isDark)} min-h-[40px] px-4`} title="Las filas pasan a ser columnas y las columnas, filas"><RefreshCcw className="h-4 w-4" aria-hidden /> Dar vuelta</button>}
                 <button type="button" onClick={() => onExport(req, 'xlsx')} className={`${soft(isDark)} min-h-[40px] px-4`}><FileSpreadsheet className="h-4 w-4" aria-hidden /> Excel</button>
                 <button type="button" onClick={() => onExport(req, 'csv')} className={`${soft(isDark)} min-h-[40px] px-4`}><Sheet className="h-4 w-4" aria-hidden /> CSV</button>
               </span>
             </div>
             <div className="mt-4 max-h-[70vh] overflow-auto">
-              <table className={`w-full border-separate border-spacing-0 text-sm ${isDark ? '[--cabezal:var(--pal-surface-dark)]' : '[--cabezal:255_255_255]'}`}>
+              <table className={`w-full border-separate border-spacing-0 text-sm ${isDark ? '[--cabezal:var(--pal-surface-dark)]' : '[--cabezal:var(--mio-tarjeta)]'}`}>
                 <thead className="mio-cabezal">
                   <tr>
-                    <th scope="col" className="sticky left-0 top-0 z-20 px-3 py-2 text-left font-bold">{req.filas}</th>
+                    <th scope="col" className="sticky left-0 top-0 z-20 px-3 py-2 text-left font-bold">{pretty(req.filas)}</th>
                     {table.etiquetas_columnas.map((c, k) => (
                       <th key={c} scope="col" aria-sort={ariaSort(k)} className="sticky top-0 z-10 p-0 font-bold">
                         <button type="button" onClick={() => toggle(k)} className="ml-auto flex items-center gap-1 whitespace-nowrap px-3 py-2 cursor-pointer">{arrow(k)}{c}</button>
@@ -205,7 +269,7 @@ export const TablaDinamica: React.FC<{
             </div>
             {(table.otras_filas > 0 || table.otras_columnas > 0) && (
               <p className={`mt-3 text-[13px] ${muted(isDark)}`}>
-                En «Otros» se juntan {[table.otras_filas > 0 && `${num(table.otras_filas)} filas`, table.otras_columnas > 0 && `${num(table.otras_columnas)} columnas`].filter(Boolean).join(' y ')} de esta tabla: las que menos pesan.
+                En "Otros" se juntan {[table.otras_filas > 0 && `${num(table.otras_filas)} filas`, table.otras_columnas > 0 && `${num(table.otras_columnas)} columnas`].filter(Boolean).join(' y ')} de esta tabla: las que menos pesan.
               </p>
             )}
           </Block>

@@ -28,6 +28,7 @@ export function Segmented<T extends string | number>({ label, group, value, opti
           key={String(id)}
           type="button"
           role="radio"
+          data-opcion={id}
           aria-checked={value === id}
           onClick={(e) => onChange(id, e)}
           className={`relative isolate inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-mio-sm ${tight ? 'px-2.5 xl:px-4' : 'px-4'} text-sm font-bold transition-colors duration-150 cursor-pointer ${FOCUS} ${value === id ? 'text-white' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-white'}`}

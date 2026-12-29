@@ -57,10 +57,12 @@ interface BlockProps {
   id?: string;
   /** The brand's sheet grid inside the block, fading towards the text. */
   sheet?: boolean;
+  /** Un nombre para que un recorrido lo pueda señalar. */
+  signal?: string;
   children: React.ReactNode;
 }
-export const Block: React.FC<BlockProps> = ({ span, tone, kicker, isDark, className = '', actions, id, sheet, children }) => (
-  <section id={id} className={`relative flex min-w-0 flex-col rounded-mio p-6 sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
+export const Block: React.FC<BlockProps> = ({ span, tone, kicker, isDark, className = '', actions, id, sheet, signal, children }) => (
+  <section id={id} data-senal={signal} className={`relative flex min-w-0 flex-col rounded-mio p-6 sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
     {sheet && <div aria-hidden className="mio-sheet-bg mio-block-sheet pointer-events-none absolute inset-0 -z-10" />}
     {(kicker || actions) && (
       <div className="mb-3 flex min-h-[28px] items-start justify-between gap-3">

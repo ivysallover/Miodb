@@ -38,6 +38,7 @@ import { Ingreso } from '@/components/escritorio/Ingreso';
 import { Menu } from '@/components/escritorio/Menu';
 import { Proyectos } from '@/components/escritorio/Proyectos';
 import { Recorrido } from '@/components/escritorio/Recorrido';
+import { RecorridoProyecto } from '@/components/escritorio/RecorridoProyecto';
 import { TusDatos } from '@/components/escritorio/TusDatos';
 import { VistaGeneral } from '@/components/escritorio/VistaGeneral';
 import { Vistas, type View } from '@/components/escritorio/Vistas';
@@ -192,7 +193,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const [pdfKind, setPdfKind] = useState<PrintKind>('informe');
   useEffect(() => {
     if (phase.kind === 'eligiendo') setView('general');
-    else if (phase.kind === 'listo') setView('presentacion');
+    // Con el recorrido del primer proyecto, las vistas las va abriendo él.
+    else if (phase.kind === 'listo' && !d.showProject) setView('presentacion');
   }, [phase.kind]);
   // Lo elegido en la tabla dinámica, en la comparación y el filtro: siguen al cambiar de vista, hasta abrir otra planilla.
   const [pivot, setPivot] = useState<PivotRequest | null>(null);
@@ -408,6 +410,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         <Actualizacion isDark={isDark} />
         {saving.notice && <Aviso notice={saving.notice} isDark={isDark} onClose={saving.dismiss} />}
         {d.touring && <Recorrido isDark={isDark} onEnd={d.endTour} onExample={d.tryExample} />}
+        {/* La primera planilla analizada: qué hay en cada vista, sobre los datos propios. */}
+        {d.showProject && !d.touring && phase.kind === 'listo' && section === 'analisis' && !d.reanalyzing && !presenting && !filtering && <RecorridoProyecto onView={changeView} onEnd={d.endProjectTour} isDark={isDark} />}
       </div>
       {/* Afuera de #escritorio: al imprimir el resumen, la pantalla se esconde y queda él solo. */}
       {summary && <ResumenImpreso summary={summary} brand={prefs.brand} />}
