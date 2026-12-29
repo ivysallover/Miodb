@@ -25,7 +25,7 @@
       },
       {
         "nombre": "ventas",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           10.0,
           null,
@@ -106,8 +106,7 @@
         "Columna 'fecha': 1 fechas vacías quedaron vacías.",
         "Columna 'ventas': 2 celdas vacías quedaron vacías.",
         "Columna 'categoria': 1 celdas vacías quedaron como «Sin dato».",
-        "Columna 'comentario': 3 celdas vacías quedaron como «Sin dato».",
-        "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'comentario': 3 celdas vacías quedaron como «Sin dato»."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {

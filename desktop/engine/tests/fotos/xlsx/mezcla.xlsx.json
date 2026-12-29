@@ -9,7 +9,7 @@
     "columnas": [
       {
         "nombre": "a",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.0,
           2.0,
@@ -19,7 +19,7 @@
       },
       {
         "nombre": "b",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           null,
           3.0,
@@ -64,8 +64,7 @@
         "Columna 'a': convertida exitosamente a numérico (75.0% de valores parseables).",
         "Columna 'b': convertida exitosamente a numérico (75.0% de valores parseables).",
         "Columna 'a': 1 celdas vacías quedaron vacías.",
-        "Columna 'b': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'b': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}

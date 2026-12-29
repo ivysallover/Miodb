@@ -29,7 +29,7 @@
       },
       {
         "nombre": "c",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           3.0,
           null,
@@ -74,7 +74,7 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'c': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}

@@ -1,7 +1,6 @@
 //! Números calculados y escritos como en el motor de Python (numpy y pandas): sumas, promedios por
 //! grupo, redondeos, separador de miles y "1.2K", para que los gráficos y los números de la pantalla
-//! digan lo mismo que en la web. Las columnas `float32` (achicadas por la limpieza) se calculan en
-//! precisión simple, como lo hacen numpy y pandas.
+//! digan lo mismo que en la web.
 
 /// `round(x, d)` de Python (al par, sobre el valor binario exacto).
 pub fn py_round(x: f64, d: usize) -> f64 {
@@ -13,46 +12,39 @@ pub fn py_clamp(x: f64, lo: f64, hi: f64) -> f64 {
     if x.is_nan() { hi } else { x.clamp(lo, hi) }
 }
 
-/// El valor en la precisión de la columna (`float32` o `float64`). Sumar, restar, multiplicar o
-/// dividir en `f64` y después pasar a `f32` da lo mismo que hacerlo en `f32`.
-pub fn cast(x: f64, f32: bool) -> f64 {
-    if f32 { x as f32 as f64 } else { x }
-}
-
-/// `Series.round(d)` de pandas (escala, redondeo al par y vuelve, en la precisión de la columna).
-pub fn np_round(x: f64, d: i32, f32: bool) -> f64 {
+/// `Series.round(d)` de pandas (escala, redondeo al par y vuelve).
+pub fn np_round(x: f64, d: i32) -> f64 {
     let k = 10f64.powi(d);
-    cast(cast(x * k, f32).round_ties_even() / k, f32)
+    (x * k).round_ties_even() / k
 }
 
 /// `sum()` de numpy: el primer valor y después la suma por pares del resto (bloques de 8).
-pub fn np_sum(v: &[f64], f32: bool) -> f64 {
-    fn pairwise(a: &[f64], f32: bool) -> f64 {
-        let add = |x: f64, y: f64| cast(x + y, f32);
+pub fn np_sum(v: &[f64]) -> f64 {
+    fn pairwise(a: &[f64]) -> f64 {
         let n = a.len();
         if n < 8 {
-            a.iter().fold(0.0, |s, x| add(s, *x))
+            a.iter().fold(0.0, |s, x| s + x)
         } else if n <= 128 {
             let mut r = [0.0; 8];
             r.copy_from_slice(&a[..8]);
             let full = n - n % 8;
             for chunk in a[8..full].chunks(8) {
-                r.iter_mut().zip(chunk).for_each(|(acc, x)| *acc = add(*acc, *x));
+                r.iter_mut().zip(chunk).for_each(|(acc, x)| *acc += x);
             }
-            let res = add(add(add(r[0], r[1]), add(r[2], r[3])), add(add(r[4], r[5]), add(r[6], r[7])));
-            a[full..].iter().fold(res, |s, x| add(s, *x))
+            let res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+            a[full..].iter().fold(res, |s, x| s + x)
         } else {
             let half = n / 2 - (n / 2) % 8;
-            add(pairwise(&a[..half], f32), pairwise(&a[half..], f32))
+            pairwise(&a[..half]) + pairwise(&a[half..])
         }
     }
     match v.split_first() {
-        Some((first, rest)) => cast(*first + pairwise(rest, f32), f32),
+        Some((first, rest)) => *first + pairwise(rest),
         None => 0.0,
     }
 }
 
-/// Suma compensada (Kahan) como `group_mean` de pandas, en la precisión de la columna.
+/// Suma compensada (Kahan) como `group_mean` de pandas.
 #[derive(Default, Clone, Copy)]
 pub struct Kahan {
     sum: f64,
@@ -61,17 +53,17 @@ pub struct Kahan {
 }
 
 impl Kahan {
-    pub fn add(&mut self, x: f64, f32: bool) {
-        let y = cast(x - self.comp, f32);
-        let t = cast(self.sum + y, f32);
-        self.comp = cast(cast(t - self.sum, f32) - y, f32);
+    pub fn add(&mut self, x: f64) {
+        let y = x - self.comp;
+        let t = self.sum + y;
+        self.comp = (t - self.sum) - y;
         self.sum = t;
         self.n += 1;
     }
 
     /// El promedio (NaN sin valores).
-    pub fn mean(&self, f32: bool) -> f64 {
-        if self.n == 0 { f64::NAN } else { cast(self.sum / self.n as f64, f32) }
+    pub fn mean(&self) -> f64 {
+        if self.n == 0 { f64::NAN } else { self.sum / self.n as f64 }
     }
 }
 

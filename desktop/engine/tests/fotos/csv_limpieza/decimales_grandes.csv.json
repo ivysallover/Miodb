@@ -35,7 +35,7 @@
       },
       {
         "nombre": "chico",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           0.0,
           0.25,
@@ -92,8 +92,7 @@
     },
     "cleaning_report": {
       "actions": [
-        "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}
