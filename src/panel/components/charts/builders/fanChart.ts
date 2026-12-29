@@ -43,7 +43,7 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
       const row = params[0].data;
       if (row) {
         if (row.historical != null) html += `<div style="display:flex;justify-content:space-between;gap:14px;margin-bottom:3px;color:${palette.tooltipText};"><span><span style="display:inline-block;width:8px;height:8px;background:${palette.text};margin-right:6px;"></span>Histórico:</span><b>${fmtNum(row.historical, 2)}</b></div>`;
-        if (row.forecast != null) html += `<div style="display:flex;justify-content:space-between;gap:14px;margin-bottom:3px;color:#c4b5fd;"><span><span style="display:inline-block;width:8px;height:8px;background:#c4b5fd;margin-right:6px;"></span>Proyección:</span><b>${fmtNum(row.forecast, 2)}</b></div>`;
+        if (row.forecast != null) html += `<div style="display:flex;justify-content:space-between;gap:14px;margin-bottom:3px;color:#a3cda6;"><span><span style="display:inline-block;width:8px;height:8px;background:#a3cda6;margin-right:6px;"></span>Proyección:</span><b>${fmtNum(row.forecast, 2)}</b></div>`;
         if (row.lower != null) html += `<div style="display:flex;justify-content:space-between;gap:14px;font-size:11px;color:rgba(255,255,255,0.72);margin-bottom:2px;"><span>Piso del rango:</span><b>${fmtNum(row.lower, 2)}</b></div>`;
         const upVal = row.upper ?? (row.lower != null && row.band_width != null ? row.lower + row.band_width : null);
         if (upVal != null) html += `<div style="display:flex;justify-content:space-between;gap:14px;font-size:11px;color:rgba(255,255,255,0.72);"><span>Techo del rango:</span><b>${fmtNum(upVal, 2)}</b></div>`;

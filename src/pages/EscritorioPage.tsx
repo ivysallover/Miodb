@@ -257,7 +257,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     if (phase.kind === 'consultar') return <Consultar asking={phase.asking} isDark={isDark} onQuery={d.queryAgain} onBack={d.back} />;
     if (phase.kind === 'error') {
       return (
-        <section role="alert" className={`flex flex-col items-start gap-6 rounded-mio p-7 sm:flex-row sm:items-center sm:p-10 ${isDark ? 'bg-[#3a1220] text-[#ffd5dc]' : 'bg-[#ffe3e6] text-[#7a1022]'}`}>
+        <section role="alert" className={`flex flex-col items-start gap-6 rounded-mio p-7 sm:flex-row sm:items-center sm:p-10 ${isDark ? 'bg-[#3a1512] text-[#ffdcd4]' : 'bg-[#fbe1da] text-ceibo-fuerte'}`}>
           <MioPet2D mood="anomalia" size={120} showShadow={false} animated />
           <div className="min-w-0">
             <h1 className="text-3xl font-extrabold tracking-[-0.035em]">{phase.base ? 'No pude traer los datos de la base.' : 'No pude abrir esta planilla.'}</h1>
@@ -432,7 +432,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         />
       )}
       {printing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#f3f3f5]" data-no-print role="status">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-piedra" data-no-print role="status">
           <p className="text-2xl font-extrabold tracking-[-0.03em] text-zinc-950">Preparando el PDF…</p>
         </div>
       )}

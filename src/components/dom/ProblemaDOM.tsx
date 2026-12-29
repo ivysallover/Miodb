@@ -38,7 +38,7 @@ const ROWS: PainRow[] = [
 ];
 
 const strikeStyle: React.CSSProperties = {
-  backgroundImage: 'linear-gradient(#7647eb, #7647eb)',
+  backgroundImage: 'linear-gradient(#2e6b3a, #2e6b3a)',
   backgroundRepeat: 'no-repeat',
   backgroundPosition: '0 58%',
   backgroundSize: 'var(--strike, 0%) 3px',
@@ -102,7 +102,7 @@ export const ProblemaDOM: React.FC = () => {
           >
             <FlipText>Viernes, seis de la tarde.</FlipText>
             <br />
-            <span className="text-[#7647eb] dark:text-[#a78bfa] inline-block">
+            <span className="text-verde dark:text-jacaranda-claro inline-block">
               <FlipText delayOffset={0.25}>Cierre de mes, a mano.</FlipText>
             </span>
           </h2>
@@ -119,7 +119,7 @@ export const ProblemaDOM: React.FC = () => {
               className={`grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-10 py-9 sm:py-12 border-t ${isDark ? 'border-white/15' : 'border-zinc-900/80'}`}
             >
               <div className="lg:col-span-2 flex lg:flex-col gap-3 lg:gap-1 font-mono text-xs font-bold tracking-wider">
-                <span className="text-[#7647eb] dark:text-[#a78bfa]">0{i + 1}</span>
+                <span className="text-verde dark:text-jacaranda-claro">0{i + 1}</span>
                 <span className="text-zinc-600 dark:text-zinc-400">{row.tag}</span>
               </div>
 
@@ -131,8 +131,8 @@ export const ProblemaDOM: React.FC = () => {
               </p>
 
               <p data-mio className={`lg:col-span-5 text-xl sm:text-2xl lg:text-[1.7rem] leading-snug font-semibold ${isDark ? 'text-white' : 'text-zinc-950'}`}>
-                <span className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">
-                  <span className="w-2 h-2 bg-[#bdf559] border border-black/40" />
+                <span className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-verde dark:text-jacaranda-claro">
+                  <span className="w-2 h-2 bg-sol border border-black/40" />
                   Con MIO
                 </span>
                 {row.mio}

@@ -37,7 +37,7 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
                 <span className={e.winner ? 'font-bold' : ''}>{e.nombre}{e.winner && c.shown ? ' · ganó' : ''}</span>
                 <span className="tabular-nums font-semibold">{pct(e.error)} %</span>
               </div>
-              <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-[#f3f3f5]'}`} aria-hidden>
+              <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-piedra'}`} aria-hidden>
                 <div
                   className={`h-full rounded-full ${e.winner && c.shown ? 'bg-pal-violet' : isDark ? 'bg-white/35' : 'bg-zinc-400'}`}
                   style={{ width: `${Math.max(3, (e.error / max) * 100)}%` }}
@@ -51,7 +51,7 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
                 <span>Repetir lo de antes (la regla a superar)</span>
                 <span className="tabular-nums font-semibold">{pct(c.simple)} %</span>
               </div>
-              <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-[#f3f3f5]'}`} aria-hidden>
+              <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-piedra'}`} aria-hidden>
                 <div className={`h-full rounded-full ${isDark ? 'bg-pal-lime/70' : 'bg-pal-ink'}`} style={{ width: `${Math.max(3, (c.simple / max) * 100)}%` }} />
               </div>
             </li>

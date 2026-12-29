@@ -849,9 +849,9 @@ export const DashboardPage: React.FC = () => {
   const narrativeText = rawNarrative.length > 40 && !/^generando/i.test(rawNarrative) ? rawNarrative : '';
 
   return (
-    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#07070a] text-zinc-100' : 'bg-[#f3f3f5] text-zinc-950'}`}>
+    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-noche text-zinc-100' : 'bg-piedra text-zinc-950'}`}>
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-[#f3f3f5] dark:bg-[#07070a] border-b border-black/[0.06] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
+      <header className="sticky top-0 z-40 bg-piedra dark:bg-noche border-b border-black/[0.06] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -1155,7 +1155,7 @@ export const DashboardPage: React.FC = () => {
                   ['Elegís qué querés entender', 'MIO te muestra cómo leyó cada columna y vos elegís el dato que te importa.'],
                   ['Leés el diagnóstico', 'Qué se salió de lo normal, qué lo mueve y qué puede venir, en palabras simples.'],
                 ] as const).map(([title, text], i) => (
-                  <li key={title} className="rounded-mio-sm bg-[#f3f3f5] p-4 dark:bg-white/[0.05]">
+                  <li key={title} className="rounded-mio-sm bg-piedra p-4 dark:bg-white/[0.05]">
                     <span className="font-mono text-xs font-bold text-pal-violet dark:text-pal-lavender">{String(i + 1).padStart(2, '0')}</span>
                     <p className="mt-1.5 text-sm font-bold leading-tight text-zinc-950 dark:text-white">{title}</p>
                     <p className="mt-1 text-[13px] leading-snug text-zinc-600 dark:text-zinc-400">{text}</p>
@@ -1219,7 +1219,7 @@ export const DashboardPage: React.FC = () => {
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
                     onClick={() => setExportOpen((o) => !o)}
-                    className="min-h-[44px] rounded-mio-sm bg-[#f3f3f5] px-5 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-pal-soft active:scale-[0.97] cursor-pointer flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
+                    className="min-h-[44px] rounded-mio-sm bg-piedra px-5 text-sm font-bold text-zinc-900 transition-all duration-200 hover:bg-pal-soft active:scale-[0.97] cursor-pointer flex items-center gap-2 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]"
                   >
                     {downloadingPdf || downloadingPptx || downloadingCleanData ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                     <span>{downloadingPdf || downloadingPptx || downloadingCleanData ? 'Preparando…' : 'Exportar'}</span>
@@ -1255,7 +1255,7 @@ export const DashboardPage: React.FC = () => {
                   className={`min-h-[44px] rounded-mio-sm px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     copied
                       ? 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white'
-                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
+                      : 'bg-piedra text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
                   }`}
                   title="Copiar lo que encontró MIO, para pegarlo en WhatsApp o en un mail"
                 >
@@ -1275,7 +1275,7 @@ export const DashboardPage: React.FC = () => {
                   className={`min-h-[44px] rounded-mio-sm px-5 text-sm font-bold flex items-center gap-2 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     isProjectSaved
                       ? 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white'
-                      : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
+                      : 'bg-piedra text-zinc-900 hover:bg-pal-soft dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16]'
                   }`}
                   title="Guardar este análisis en Mis proyectos"
                 >
@@ -1341,7 +1341,7 @@ export const DashboardPage: React.FC = () => {
                   aria-checked={confidential}
                   onClick={() => setConfidential(!confidential)}
                   title="Con el modo confidencial, nada de esta planilla sale hacia la IA y el chat queda apagado"
-                  className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-mio-sm px-3.5 text-xs font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${dashMode === 'mejorado' || isDark ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft'}`}
+                  className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-mio-sm px-3.5 text-xs font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${dashMode === 'mejorado' || isDark ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-piedra text-zinc-900 hover:bg-pal-soft'}`}
                 >
                   <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors duration-200 ${confidential ? 'bg-pal-lime' : dashMode === 'mejorado' || isDark ? 'bg-white/25' : 'bg-zinc-300'}`}>
                     <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform duration-200 ${confidential ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
@@ -1351,7 +1351,7 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               {confidential ? (
-                <div className={`flex items-start gap-4 rounded-mio-sm p-5 ${dashMode === 'mejorado' ? 'bg-white/[0.06]' : 'bg-[#f3f3f5] dark:bg-white/[0.04]'}`}>
+                <div className={`flex items-start gap-4 rounded-mio-sm p-5 ${dashMode === 'mejorado' ? 'bg-white/[0.06]' : 'bg-piedra dark:bg-white/[0.04]'}`}>
                   <Lock className="mt-0.5 h-5 w-5 shrink-0 text-pal-violet dark:text-pal-lime" aria-hidden />
                   <div>
                     <p className="text-base font-bold">Nada de esta planilla sale hacia la IA.</p>
@@ -1416,7 +1416,7 @@ export const DashboardPage: React.FC = () => {
                       key={q}
                       type="button"
                       onClick={() => setChatInput(q)}
-                      className={`min-h-[40px] rounded-mio-sm px-4 text-left text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${dashMode === 'mejorado' || isDark ? 'bg-white/[0.08] text-white hover:bg-pal-violet' : 'bg-[#f3f3f5] text-zinc-900 hover:bg-pal-soft'}`}
+                      className={`min-h-[40px] rounded-mio-sm px-4 text-left text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${dashMode === 'mejorado' || isDark ? 'bg-white/[0.08] text-white hover:bg-pal-violet' : 'bg-piedra text-zinc-900 hover:bg-pal-soft'}`}
                     >
                       {q}
                     </button>

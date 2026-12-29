@@ -57,8 +57,8 @@ export const PixelateRevealCanvas: React.FC<PixelateRevealCanvasProps> = ({
 
       // 3. Glowing gradient area under predict curve
       const grad = ctx.createLinearGradient(0, 200, 0, 560);
-      grad.addColorStop(0, 'rgba(118, 71, 235, 0.45)');
-      grad.addColorStop(1, 'rgba(189, 245, 89, 0.0)');
+      grad.addColorStop(0, 'rgba(46, 107, 58, 0.45)');
+      grad.addColorStop(1, 'rgba(243, 193, 58, 0.0)');
 
       ctx.beginPath();
       ctx.moveTo(60, 480);
@@ -75,7 +75,7 @@ export const PixelateRevealCanvas: React.FC<PixelateRevealCanvasProps> = ({
       ctx.moveTo(60, 480);
       ctx.bezierCurveTo(240, 460, 400, 280, 560, 310);
       ctx.bezierCurveTo(720, 340, 840, 180, 960, 160);
-      ctx.strokeStyle = '#a78bfa';
+      ctx.strokeStyle = '#bba4e8';
       ctx.lineWidth = 4;
       ctx.stroke();
 
@@ -91,7 +91,7 @@ export const PixelateRevealCanvas: React.FC<PixelateRevealCanvasProps> = ({
       points.forEach((pt, idx) => {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
-        ctx.fillStyle = '#bdf559';
+        ctx.fillStyle = '#f3c13a';
         ctx.fill();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2.5;
@@ -104,7 +104,7 @@ export const PixelateRevealCanvas: React.FC<PixelateRevealCanvasProps> = ({
 
       // 6. Header HUD Banner
       ctx.font = 'bold 18px "Space Grotesk", sans-serif';
-      ctx.fillStyle = '#bdf559';
+      ctx.fillStyle = '#f3c13a';
       ctx.fillText('MIO AUTOML // MATRIZ DE PREDICCIÓN RESOLUCIÓN 4K', 60, 65);
 
       ctx.font = '14px "JetBrains Mono", monospace';
@@ -262,7 +262,7 @@ export const PixelateRevealCanvas: React.FC<PixelateRevealCanvasProps> = ({
       <div className="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded-full text-[10px] font-mono tracking-wider border backdrop-blur-md bg-black/60 border-white/15 text-white pointer-events-none">
         <span
           className={`w-1.5 h-1.5 rounded-full transition-colors ${
-            isResolved ? 'bg-[#bdf559]' : 'bg-amber-400 animate-pulse'
+            isResolved ? 'bg-sol' : 'bg-amber-400 animate-pulse'
           }`}
         />
         <span>

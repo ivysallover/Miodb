@@ -32,16 +32,51 @@
 }
 
 :root {
-  --mio-lime: #bdf559;
-  --mio-lime-hover: #c8ff6a;
-  --mio-violet: #7647eb;
-  --mio-violet-wcag: #602cd1;
   --mio-radius: 16px;
-  --mio-bg: #f3f3f5;
-  --mio-surface: #ffffff;
-  --mio-card-bg: rgba(255, 255, 255, 0.85);
-  --mio-border: rgba(0, 0, 0, 0.06);
-  --mio-ink: #0a0a0f;
+
+  /* Ciudad verde: los colores de MIO, inspirados en Rosario (BRANDING.md §3). Es el único lugar donde están
+     escritos: Tailwind los lee de acá (`bg-verde`, `text-jacaranda`, `bg-piedra`…). */
+  --mio-verde: 46 107 58;
+  --mio-verde-fuerte: 36 90 47;
+  --mio-verde-profundo: 24 61 32;
+  --mio-verde-noche: 28 58 36;
+  --mio-jacaranda: 110 70 184;
+  --mio-jacaranda-claro: 187 164 232;
+  --mio-jacaranda-suave: 232 224 247;
+  --mio-jacaranda-suave-2: 220 208 242;
+  --mio-sol: 243 193 58;
+  --mio-sol-claro: 247 207 98;
+  --mio-lapacho: 219 113 146;
+  --mio-ceibo: 200 55 45;
+  --mio-ceibo-medio: 163 36 28;
+  --mio-ceibo-fuerte: 136 8 15;
+  --mio-piedra: 245 237 223;
+  --mio-tarjeta: 253 248 239;
+  --mio-tinta: 27 31 26;
+  --mio-noche: 12 16 12;
+  --mio-noche-bloque: 22 28 22;
+  --mio-noche-tarjeta: 22 28 22;
+  --mio-noche-alta: 33 42 34;
+  --mio-noche-gris: 96 104 94;
+  --mio-noche-texto: 214 207 191;
+  /* Los grises (`zinc-*`), entibiados hacia la piedra y la tinta. */
+  --gris-50: 249 243 233;
+  --gris-100: 240 232 217;
+  --gris-200: 226 215 196;
+  --gris-300: 208 200 184;
+  --gris-400: 166 163 150;
+  --gris-500: 107 109 99;
+  --gris-600: 90 93 84;
+  --gris-700: 68 73 65;
+  --gris-800: 47 52 45;
+  --gris-900: 35 40 34;
+  --gris-950: 27 31 26;
+
+  --mio-bg: rgb(var(--mio-piedra));
+  --mio-surface: rgb(var(--mio-tarjeta));
+  --mio-card-bg: rgb(var(--mio-tarjeta) / 0.85);
+  --mio-border: rgb(var(--mio-tinta) / 0.08);
+  --mio-ink: rgb(var(--mio-tinta));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -49,11 +84,11 @@
 }
 
 .dark {
-  --mio-bg: #07070a;
-  --mio-surface: #0e0d16;
-  --mio-card-bg: rgba(14, 13, 22, 0.85);
+  --mio-bg: rgb(var(--mio-noche));
+  --mio-surface: rgb(var(--mio-noche-tarjeta));
+  --mio-card-bg: rgb(var(--mio-noche-tarjeta) / 0.85);
   --mio-border: rgba(255, 255, 255, 0.08);
-  --mio-ink: #ffffff;
+  --mio-ink: rgb(var(--mio-tarjeta));
   color-scheme: dark;
 }
 
@@ -149,7 +184,7 @@ html.lenis body {
   }
 
   .neo-card-dark {
-    background-color: #0b0914;
+    background-color: rgb(var(--mio-noche-bloque));
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -157,15 +192,15 @@ html.lenis body {
 
   /* Precision Action Buttons */
   .btn-neo-lime {
-    background-color: #bdf559;
-    color: #050508;
+    background-color: rgb(var(--mio-sol));
+    color: rgb(var(--mio-tinta));
     border: 1px solid rgba(0, 0, 0, 0.15);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     font-weight: 700;
     transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease;
   }
   .btn-neo-lime:hover {
-    background-color: #c8ff6a;
+    background-color: rgb(var(--mio-sol-claro));
     transform: translateY(-1px);
   }
   .btn-neo-lime:active {
@@ -173,16 +208,16 @@ html.lenis body {
   }
 
   .btn-neo-purple {
-    background-color: rgba(118, 71, 235, 0.15);
+    background-color: rgb(var(--mio-verde) / 0.15);
     color: #ffffff;
-    border: 1px solid rgba(118, 71, 235, 0.4);
+    border: 1px solid rgb(var(--mio-verde) / 0.4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
     font-weight: 600;
     transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.18s ease;
   }
   .btn-neo-purple:hover {
-    background-color: rgba(118, 71, 235, 0.25);
-    border-color: rgba(118, 71, 235, 0.6);
+    background-color: rgb(var(--mio-verde) / 0.25);
+    border-color: rgb(var(--mio-verde) / 0.6);
     transform: translateY(-1px);
   }
   .btn-neo-purple:active {
@@ -191,7 +226,7 @@ html.lenis body {
 
   .btn-neo-white {
     background-color: #ffffff;
-    color: #050508;
+    color: rgb(var(--mio-tinta));
     border: 1px solid rgba(0, 0, 0, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     font-weight: 700;
@@ -222,15 +257,15 @@ html.lenis body {
   }
 
   .neo-pill-lime {
-    background-color: rgba(189, 245, 89, 0.12);
-    color: #bdf559;
-    border: 1px solid rgba(189, 245, 89, 0.3);
+    background-color: rgb(var(--mio-sol) / 0.12);
+    color: rgb(var(--mio-sol));
+    border: 1px solid rgb(var(--mio-sol) / 0.3);
   }
 
   .neo-pill-purple {
-    background-color: rgba(118, 71, 235, 0.15);
-    color: #d8b4fe;
-    border: 1px solid rgba(118, 71, 235, 0.35);
+    background-color: rgb(var(--mio-verde) / 0.15);
+    color: rgb(var(--mio-jacaranda-claro));
+    border: 1px solid rgb(var(--mio-verde) / 0.35);
   }
 
   .tag-hardware {
@@ -303,17 +338,17 @@ html.lenis body {
 @keyframes cell-ripple-lime {
   0% {
     opacity: 0.25;
-    background-color: #0e091d;
+    background-color: rgb(var(--mio-noche-tarjeta));
     transform: scale(1);
   }
   50% {
     opacity: 0.9;
-    background-color: #bdf559;
+    background-color: rgb(var(--mio-sol));
     transform: scale(1.06);
   }
   100% {
     opacity: 0.25;
-    background-color: #0e091d;
+    background-color: rgb(var(--mio-noche-tarjeta));
     transform: scale(1);
   }
 }
@@ -321,17 +356,17 @@ html.lenis body {
 @keyframes cell-ripple-violet {
   0% {
     opacity: 0.25;
-    background-color: #0e091d;
+    background-color: rgb(var(--mio-noche-tarjeta));
     transform: scale(1);
   }
   50% {
     opacity: 0.9;
-    background-color: #7647eb;
+    background-color: rgb(var(--mio-verde));
     transform: scale(1.06);
   }
   100% {
     opacity: 0.25;
-    background-color: #0e091d;
+    background-color: rgb(var(--mio-noche-tarjeta));
     transform: scale(1);
   }
 }
@@ -385,7 +420,7 @@ html.lenis body {
   background-size: 100% 36px, 180px 100%;
   background-position: 0 0, 36px 0;
 }
-:root { --mio-cell-line: rgba(11, 9, 20, 0.045); }
+:root { --mio-cell-line: rgb(var(--mio-tinta) / 0.055); }
 /* La misma grilla dentro de un bloque de color: blanca, se apaga hacia el texto. */
 .mio-block-sheet {
   --mio-cell-line: rgba(255, 255, 255, 0.1);
@@ -404,7 +439,7 @@ html.lenis body {
 .mio-link:hover, .mio-link:focus-visible { background-size: 100% 1px; }
 
 /* A cell being "selected": lime outline that snaps on. */
-@keyframes mio-cell-select { 0% { box-shadow: inset 0 0 0 0 #bdf559; } 100% { box-shadow: inset 0 0 0 2px #bdf559; } }
+@keyframes mio-cell-select { 0% { box-shadow: inset 0 0 0 0 rgb(var(--mio-sol)); } 100% { box-shadow: inset 0 0 0 2px rgb(var(--mio-sol)); } }
 .mio-cell-on { animation: mio-cell-select 220ms ease-out forwards; }
 
 /* Pop for chips and badges that appear. */
@@ -430,7 +465,7 @@ html.lenis body {
 
 /* Caret for typed lines. */
 @keyframes mio-caret { 50% { opacity: 0; } }
-.mio-caret::after { content: ''; display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: #bdf559; animation: mio-caret 900ms steps(1) infinite; }
+.mio-caret::after { content: ''; display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: rgb(var(--mio-sol)); animation: mio-caret 900ms steps(1) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .mio-swap, .mio-pop, .mio-cell-on, .mio-slide, .mio-slide > *, .mio-seq > *, .mio-grow { animation: none; }
@@ -485,16 +520,16 @@ h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 
 /* Text selection, caret and form accents come from the palette. */
-::selection { background: #bdf559; color: #0b0914; }
-input, textarea { caret-color: #7647eb; }
-input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: #7647eb; }
+::selection { background: rgb(var(--mio-sol)); color: rgb(var(--mio-tinta)); }
+input, textarea { caret-color: rgb(var(--mio-verde)); }
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: rgb(var(--mio-verde)); }
 
 /* A thin scrollbar that sits quietly in the palette (the page itself stays untouched on touch devices). */
 @media (hover: hover) and (pointer: fine) {
-  * { scrollbar-width: thin; scrollbar-color: rgba(118, 71, 235, 0.45) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--pal-violet) / 0.45) transparent; }
   *::-webkit-scrollbar { width: 10px; height: 10px; }
-  *::-webkit-scrollbar-thumb { background: rgba(118, 71, 235, 0.45); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
-  *::-webkit-scrollbar-thumb:hover { background: rgba(118, 71, 235, 0.75); background-clip: content-box; }
+  *::-webkit-scrollbar-thumb { background: rgb(var(--pal-violet) / 0.45); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  *::-webkit-scrollbar-thumb:hover { background: rgb(var(--pal-violet) / 0.75); background-clip: content-box; }
   *::-webkit-scrollbar-track { background: transparent; }
 }
 
@@ -517,49 +552,72 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 /* El informe en PDF se arma afuera de la pantalla, con el ancho de la hoja A4 menos los márgenes, para que los gráficos se dibujen a ese tamaño. */
 .mio-informe { position: fixed; left: -10000px; top: 0; width: 186mm; }
 
-/* Los colores de la app de escritorio y del resultado, como variables: los de MIO. */
+/* Los colores de la app de escritorio y del resultado, como variables: los de MIO (Ciudad verde). Los nombres son de la
+   primera paleta y dicen el papel, no el tono: `violet` es el acento (hoy verde), `lavender` y `soft` el segundo
+   color (jacarandá) y `lime` la chispa (sol). */
 :root {
-  --pal-violet: 118 71 235;
-  --pal-violet-strong: 96 44 209;
-  --pal-violet-text: 91 50 204;
-  --pal-violet-deep: 61 31 138;
-  --pal-lavender: 167 139 250;
-  --pal-lavender-2: 165 139 255;
-  --pal-lavender-3: 185 165 255;
-  --pal-soft: 228 220 255;
-  --pal-soft-2: 233 227 255;
-  --pal-soft-3: 239 234 255;
-  --pal-soft-4: 221 211 255;
-  --pal-soft-5: 217 206 255;
-  --pal-mute: 233 231 241;
-  --pal-on-dark: 236 230 255;
-  --pal-on-dark-2: 207 200 245;
-  --pal-lime: 189 245 89;
-  --pal-lime-hover: 200 255 106;
-  --pal-night: 42 23 102;
-  --pal-night-2: 34 26 69;
-  --pal-night-3: 23 20 42;
-  --pal-night-4: 22 18 42;
-  --pal-night-5: 26 21 48;
-  --pal-night-6: 43 33 86;
-  --pal-ink: 11 9 20;
-  --pal-surface-dark: 14 13 22;
+  --pal-violet: 46 107 58;
+  --pal-violet-strong: 37 90 48;
+  --pal-violet-text: 36 90 47;
+  --pal-violet-deep: 24 61 32;
+  --pal-lavender: 155 122 216;
+  --pal-lavender-2: 168 139 224;
+  --pal-lavender-3: 187 164 232;
+  --pal-soft: 232 224 247;
+  --pal-soft-2: 237 231 249;
+  --pal-soft-3: 242 238 251;
+  --pal-soft-4: 225 215 244;
+  --pal-soft-5: 220 208 242;
+  --pal-mute: 236 229 214;
+  --pal-on-dark: 238 232 218;
+  --pal-on-dark-2: 214 207 191;
+  --pal-lime: 243 193 58;
+  --pal-lime-hover: 247 207 98;
+  --pal-night: 62 44 108;
+  --pal-night-2: 24 40 28;
+  --pal-night-3: 20 28 22;
+  --pal-night-4: 22 28 22;
+  --pal-night-5: 23 32 25;
+  --pal-night-6: 34 74 44;
+  --pal-ink: 27 31 26;
+  --pal-surface-dark: 22 28 22;
   /* El tono de un control hundido en un bloque claro (ui.ts): ni el blanco del bloque ni el gris de la página. */
-  --pal-well: 238 236 244;
-  --pal-surface-dark-2: 14 12 25;
-  /* Los dos tonos extra de Presentación: en MIO, lilas y noches que ya tiene (en las sobrias salen de sus colores 5.º y 6.º). */
-  --pal-sage: 217 206 255;
-  --pal-sage-dark: 43 33 86;
-  --pal-shade: 61 31 138;
-  --pal-shade-dark: 26 21 48;
+  --pal-well: 239 232 218;
+  --pal-surface-dark-2: 20 26 20;
+  /* Los dos tonos extra de Presentación: en MIO, el verde de las hojas y el jacarandá profundo (en las sobrias salen de sus colores 5.º y 6.º). */
+  --pal-sage: 220 233 214;
+  --pal-sage-dark: 34 74 44;
+  --pal-shade: 75 46 138;
+  --pal-shade-dark: 36 27 51;
 }
-/* Con colores sobrios, `usePreferences` pone encima las variables de la paleta elegida (`src/lib/sobrias.ts`). */
+/* Con colores sobrios, `usePreferences` pone encima las variables de la paleta elegida (`src/lib/sobrias.ts`);
+   la página, los bloques claros, los grises y los rojos vuelven a ser neutros, para no teñirlas de piedra. */
+.paleta-sobria {
+  --mio-piedra: 243 243 245;
+  --mio-tarjeta: 255 255 255;
+  --mio-tinta: 9 9 11;
+  --mio-noche: 7 7 10;
+  --mio-ceibo: 194 40 63;
+  --mio-ceibo-medio: 147 21 48;
+  --mio-ceibo-fuerte: 122 16 34;
+  --gris-50: 250 250 250;
+  --gris-100: 244 244 245;
+  --gris-200: 228 228 231;
+  --gris-300: 212 212 216;
+  --gris-400: 161 161 170;
+  --gris-500: 113 113 122;
+  --gris-600: 82 82 91;
+  --gris-700: 63 63 70;
+  --gris-800: 39 39 42;
+  --gris-900: 24 24 27;
+  --gris-950: 9 9 11;
+}
 
 .mio-app { accent-color: rgb(var(--pal-violet)); caret-color: rgb(var(--pal-violet)); }
 .mio-app ::selection { background: rgb(var(--pal-violet)); color: #fff; }
-:root:has(.mio-app), .mio-app * { scrollbar-width: thin; scrollbar-color: rgba(118, 71, 235, 0.45) transparent; }
+:root:has(.mio-app), .mio-app * { scrollbar-width: thin; scrollbar-color: rgb(var(--pal-violet) / 0.45) transparent; }
 :root:has(.mio-app)::-webkit-scrollbar, .mio-app *::-webkit-scrollbar { width: 10px; height: 10px; }
-:root:has(.mio-app)::-webkit-scrollbar-thumb, .mio-app *::-webkit-scrollbar-thumb { background: rgba(118, 71, 235, 0.4); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+:root:has(.mio-app)::-webkit-scrollbar-thumb, .mio-app *::-webkit-scrollbar-thumb { background: rgb(var(--pal-violet) / 0.4); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
 :root:has(.mio-app)::-webkit-scrollbar-track, .mio-app *::-webkit-scrollbar-track { background: transparent; }
 
 /* Movimiento reducido elegido en la app de escritorio (Ajustes), aunque la compu no lo pida. */
@@ -572,6 +630,9 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 @media print {
   [data-no-print] { display: none !important; }
   .mio-app, .mio-app * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* El papel es blanco: los bloques claros también, y los grises de fondo quedan apenas tibios. */
+  :root { --mio-tarjeta: 255 255 255; --mio-piedra: 247 243 235; }
+  .paleta-sobria { --mio-piedra: 243 243 245; }
   .mio-app main { width: 100%; }
   .mio-app section { break-inside: avoid; }
   /* Lo que se eligió en "Exportar en PDF" se imprime solo, en una hoja A4 blanca (`useImpresion.ts`). */
@@ -662,7 +723,7 @@ html.dark .mio-hundido {
  * todavía no, porque WebKit no reconoce esa preferencia.
  */
 .mio-vidrio {
-  background-color: rgb(255 255 255 / 0.84);
+  background-color: rgb(var(--mio-tarjeta) / 0.86);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
   box-shadow:
@@ -689,7 +750,7 @@ html.dark .mio-velo { background-color: rgb(var(--pal-ink) / 0.6); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .mio-vidrio, html.dark .mio-vidrio, .mio-velo, .mio-cabezal :is(th, td) { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .mio-vidrio { background-color: #fff; }
+  .mio-vidrio { background-color: rgb(var(--mio-tarjeta)); }
   html.dark .mio-vidrio { background-color: rgb(var(--pal-night-2)); }
   .mio-velo, html.dark .mio-velo { background-color: rgb(var(--pal-ink) / 0.8); }
   .mio-cabezal :is(th, td) { background-color: rgb(var(--cabezal)); }

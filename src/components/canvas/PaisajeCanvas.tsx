@@ -53,13 +53,13 @@ import postFrag from '@/shaders/paisajePost.frag.glsl?raw';
  * the end-of-year peak. The page scroll is the camera and it orbits.
  *
  * The look: the lit scene is rendered small and resolved through the brand's ordered dither onto
- * six inks from obsidian to the paper white, plus lime as the one spot colour (see
+ * six inks from obsidian to the paper white, plus the sun as the one spot colour, and jacarandá only for MIO (see
  * shaders/paisajePost.frag.glsl). Same language as the hero specimen, so MIO is the same MIO.
  *
  * Two variants share the world. "viaje" is the pinned flight: the method on real data, ending as
  * the proof (the camera cranes up, the columns lie down into a flat print and the four tests are
  * laid out in the middle of the dial, a segment per hidden day). "noche" is the closing shot: the
- * same dial at night, the moon in the gap between 31 December and 1 January, one lime cell where
+ * same dial at night, the moon in the gap between 31 December and 1 January, one sun-coloured cell where
  * tomorrow goes, and MIO strolling about the middle of the dial; it can be clicked.
  *
  * Budget: the 3D pass runs at one texel per 2 CSS px, one draw call for the field plus its shadow
@@ -72,13 +72,15 @@ const DOT = 2;
 const DEG = Math.PI / 180;
 const PET_SCALE = 3.6;
 
-// Inks (sRGB), darkest to the paper. The top stop is the page background, exactly.
-const RAMP = ['#0d0726', '#2a1670', '#4f2fc4', '#7647eb', '#b6a1ff', '#f3f3f5'];
-const LIME = '#bdf559';
-const PAPER = '#f3f3f5';
+// Inks (sRGB), darkest to the paper: the greens of Ciudad verde over its stone. The top stop is the page background, exactly.
+const RAMP = ['#0d1f11', '#183d20', '#2e6b3a', '#82a27f', '#bdc9b1', '#f5eddf'];
+// MIO keeps its own ink (jacarandá): in the scene, only the bot is violet.
+const PET_RAMP = ['#43287a', '#6e46b8', '#9b7ad8'];
+const SOL = '#f3c13a';
+const PAPER = '#f5eddf';
 // The paper is lit above 1 so that it lands on the top stop with margin and only real shadow dips below.
 const PAPER_GAIN = 2.6;
-const HAZE = '#8f84c8';
+const HAZE = '#8b8b8b';
 // Seen from the opening height with north up, a cell is the page's 180 x 36 px cell.
 const CELL_X = 10;
 const CELL_Z = 2;
@@ -96,23 +98,24 @@ interface Props {
   className?: string;
 }
 
-// What changes between the day of the flight and the night of the closing shot. Tone only.
+// What changes between the day of the flight and the night of the closing shot. Tone only: the scene is lit in
+// greys, so the print pass can tell MIO (the only violet thing) from the rest.
 const DAY = {
   fog: [HAZE, 170, 1150] as const,
-  sky: ['#030208', '#0b0820', '#2b2556', '#5d568f', '#9089bd', '#c2bce0'],
-  clouds: ['#e9e6f6', '#a9a2d2'],
-  ranges: ['#1c1740', '#2f2a5c'],
-  hemi: ['#e2deff', '#7b74b8', 0.85] as const,
+  sky: ['#030303', '#0a0a0a', '#2a2a2a', '#5c5c5c', '#8e8e8e', '#c0c0c0'],
+  clouds: ['#e8e8e8', '#a7a7a7'],
+  ranges: ['#1b1b1b', '#2f2f2f'],
+  hemi: ['#e1e1e1', '#7a7a7a', 0.85] as const,
   key: 3.4,
   fill: 0.55,
   paper: PAPER_GAIN,
 };
 const NIGHT = {
-  fog: ['#141033', 110, 900] as const,
-  sky: ['#020106', '#05041a', '#0d0a2b', '#1a1647', '#2a2563', '#39337a'],
-  clouds: ['#4a4490', '#231e52'],
-  ranges: ['#07051a', '#0e0b28'],
-  hemi: ['#8f88d8', '#16123a', 0.42] as const,
+  fog: ['#131313', 110, 900] as const,
+  sky: ['#020202', '#060606', '#0d0d0d', '#1a1a1a', '#2b2b2b', '#393939'],
+  clouds: ['#4b4b4b', '#232323'],
+  ranges: ['#070707', '#0e0e0e'],
+  hemi: ['#8f8f8f', '#161616', 0.42] as const,
   key: 2.3,
   fill: 0.5,
   paper: 0.4,
@@ -186,7 +189,8 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
         uniforms: {
           tScene: { value: target.texture },
           uRamp: { value: RAMP.map(srgb) },
-          uSpot: { value: srgb(LIME) },
+          uSpot: { value: srgb(SOL) },
+          uPet: { value: PET_RAMP.map(srgb) },
           uExposure: { value: 1.0 },
         },
         depthTest: false,
@@ -327,7 +331,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     key.shadow.normalBias = 0.1;
     key.shadow.radius = 3;
     scene.add(key, key.target);
-    const fill = new THREE.DirectionalLight('#d8d2ff', L.fill);
+    const fill = new THREE.DirectionalLight('#d7d7d7', L.fill);
     fill.position.set(-0.3, 0.5, 0.8);
     scene.add(fill);
 
@@ -342,7 +346,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
       g.fillRect(0, 0, 320, 64);
       // Hairlines, dark enough to survive the paper's gain: in the print they come out as a faint
       // dotted rule, like the page's own cell lines.
-      g.fillStyle = 'rgba(11,9,20,0.72)';
+      g.fillStyle = 'rgba(12,12,12,0.72)';
       g.fillRect(0, 0, 320, 1);
       g.fillRect(0, 0, 1, 64);
     }
@@ -370,7 +374,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
       const u = dc.width / DIAL;
       const cx = dc.width / 2;
       const outer = ringRadius(rows - 1) + COL_D / 2;
-      g.strokeStyle = '#0b0914';
+      g.strokeStyle = '#0a0a0a';
       const ray = (deg: number, r1: number, r2: number, width: number) => {
         const a = deg * DEG;
         g.lineWidth = width;
@@ -430,7 +434,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
       const paint = () => {
         const g = c.getContext('2d')!;
         g.clearRect(0, 0, c.width, c.height);
-        g.fillStyle = '#0b0914';
+        g.fillStyle = '#0a0a0a';
         g.font = `700 ${Math.round(c.height * 0.86)}px "JetBrains Mono", ui-monospace, monospace`;
         g.textBaseline = 'middle';
         g.textAlign = 'center';
@@ -491,8 +495,8 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     const radii = new Float32Array(n);
     const widths = new Float32Array(n);
     // Tone, not hue: low days are inked darker, high days lighter, so the relief reads in the print.
-    const low = new THREE.Color('#5a5498');
-    const high = new THREE.Color('#f4f1ff');
+    const low = new THREE.Color('#5a5a5a');
+    const high = new THREE.Color('#f3f3f3');
     const base: THREE.Color[] = [];
     // Lying flat it is a printed chart, and a chart reads the other way round: more ink, more sales.
     const heat: THREE.Color[] = [];
@@ -527,11 +531,11 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     };
     for (let i = 0; i < n; i++) writeColumn(i, 0);
 
-    // Odd days light up clockwise, ring by ring. An odd day is marked on its roof (a lime cap), so
-    // lime stays a spark and the field keeps its own tone underneath.
+    // Odd days light up clockwise, ring by ring. An odd day is marked on its roof (a sun-coloured cap), so
+    // the sun stays a spark and the field keeps its own tone underneath.
     const odd = [...data.odd_days].sort((a, b) => degs[a] - degs[b] || radii[a] - radii[b]);
     const oddState = new Float32Array(odd.length).fill(-1);
-    const caps = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false })), odd.length));
+    const caps = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: SOL, toneMapped: false })), odd.length));
     caps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     caps.frustumCulled = false;
     for (let k = 0; k < odd.length; k++) {
@@ -543,8 +547,8 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     // ── The last 14 days: a rod per prediction, standing in front of what actually happened ─
     const bt = data.backtest;
     const h14 = bt.mio.length;
-    const rodMio = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false })), h14));
-    const rodNaive = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshStandardMaterial({ color: '#56507f', roughness: 0.7 })), h14));
+    const rodMio = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: SOL, toneMapped: false })), h14));
+    const rodNaive = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshStandardMaterial({ color: '#555555', roughness: 0.7 })), h14));
     rodMio.frustumCulled = rodNaive.frustumCulled = false;
     rodMio.castShadow = rodNaive.castShadow = true;
     scene.add(rodMio, rodNaive);
@@ -558,7 +562,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
       for (let j = 0; j < h14; j++) {
         const i = bt.from_index + j;
         const grow = smooth(t * 1.6 - (j / h14) * 0.6) * squash;
-        // Side by side in front of the day: lime is MIO, grey is "repeat last week".
+        // Side by side in front of the day: the sun is MIO, grey is "repeat last week".
         place(degs[i] - rodOff, rodR, 0, 0.34, heightOf(bt.mio[j], max) * grow, 0.5);
         rodMio.setMatrixAt(j, dummy.matrix);
         place(degs[i] + rodOff, rodR, 0, 0.34, heightOf(bt.naive[j], max) * grow, 0.5);
@@ -574,13 +578,13 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     writeRods(0, 1);
 
     // ── The proof: the four tests, laid out in the middle of the dial ────────────────────────
-    // A row per test, oldest at the top. In each row a lime bar (MIO) over a dark one ("repeat last
+    // A row per test, oldest at the top. In each row a sun-coloured bar (MIO) over a dark one ("repeat last
     // week"); every bar is fourteen segments, one per hidden day, as long as that day's error. So a
     // bar's length is the test's sMAPE and nothing is drawn that the benchmark did not measure.
     const folds = data.folds?.length ? data.folds : [bt];
     const perFold = folds[0].mio.length;
     const segN = folds.length * perFold;
-    const segMio = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false, fog: false })), segN));
+    const segMio = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: SOL, toneMapped: false, fog: false })), segN));
     const segNaive = own(new THREE.InstancedMesh(colGeo, own(new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false })), segN));
     segMio.frustumCulled = segNaive.frustumCulled = false;
     segMio.visible = segNaive.visible = false;
@@ -683,9 +687,9 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     letters.visible = false;
     if (!night) scene.add(letters);
 
-    // ── Tomorrow (night only): the one lime cell of the scene, in the gap where the dial goes on ─
+    // ── Tomorrow (night only): the one sun-coloured cell of the scene, in the gap where the dial goes on ─
     if (night) {
-      const tomorrow = new THREE.Mesh(colGeo, own(new THREE.MeshBasicMaterial({ color: LIME, toneMapped: false })));
+      const tomorrow = new THREE.Mesh(colGeo, own(new THREE.MeshBasicMaterial({ color: SOL, toneMapped: false })));
       place(TURN, R0, 0.03, 3.4, 0.3, COL_D);
       tomorrow.position.copy(dummy.position);
       tomorrow.rotation.copy(dummy.rotation);
@@ -805,7 +809,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
     let lastLabel = '';
     const spot = { x: stroll[0].x, z: stroll[0].z };
     const head = new THREE.Vector3();
-    const lamp = new THREE.PointLight('#cfc6ff', night ? 70 : 0, 30, 2);
+    const lamp = new THREE.PointLight('#cccccc', night ? 70 : 0, 30, 2);
     if (night) scene.add(lamp);
     let px = 0;
     let py = 0;

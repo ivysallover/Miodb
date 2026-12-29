@@ -23,7 +23,7 @@ const Bars: React.FC<{ values: number[]; tip: (i: number) => string; label: stri
       {values.map((v, i) => (
         <span key={i} className="group relative flex h-full min-w-0 flex-1 items-end rounded-[4px] hover:bg-pal-violet/[0.08]">
           <span
-            className={`w-full rounded-[4px] transition-opacity duration-100 group-hover:opacity-100 ${v === 0 ? (isDark ? 'bg-[#ff8a9b]/40' : 'bg-[#c2283f]/25') : solid} ${peak && i !== top ? 'opacity-55' : ''}`}
+            className={`w-full rounded-[4px] transition-opacity duration-100 group-hover:opacity-100 ${v === 0 ? (isDark ? 'bg-[#ff9c8a]/40' : 'bg-ceibo/25') : solid} ${peak && i !== top ? 'opacity-55' : ''}`}
             style={{ height: v === 0 ? 4 : `${Math.max(3, (v / max) * 100)}%` }}
           />
           <span className={`pointer-events-none absolute bottom-full z-30 mb-1.5 hidden whitespace-nowrap rounded-mio-sm bg-pal-ink px-3 py-1.5 text-[13px] font-bold text-white group-hover:block ${i < values.length / 3 ? 'left-0' : i >= (values.length * 2) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>
@@ -219,7 +219,7 @@ const CategoryList: React.FC<{ title: string; columns: OverviewColumn[]; o: Over
 );
 
 /** Color de una correlación: violeta si suben juntas, rojo si van al revés. */
-const corrTone = (r: number | null) => (r == null ? 'transparent' : r >= 0 ? `rgb(var(--pal-violet) / ${Math.abs(r)})` : `rgba(192, 38, 74, ${Math.abs(r)})`);
+const corrTone = (r: number | null) => (r == null ? 'transparent' : r >= 0 ? `rgb(var(--pal-violet) / ${Math.abs(r)})` : `rgb(var(--mio-ceibo) / ${Math.abs(r)})`);
 
 /**
  * La vista general de la planilla abierta: toda la tabla, antes de elegir qué analizar (`overview.rs`
@@ -363,7 +363,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
                   <tr key={row}>
                     <th scope="row" className="max-w-[9rem] truncate pr-2 text-right font-bold" title={row}>{row}</th>
                     {related.matriz[i].map((v, j) => (
-                      <td key={j} onMouseEnter={() => setPair(i === j || v == null ? null : `${row} y ${related.columnas[j]}: ${num(v, 2)}. ${Math.abs(v) < 0.3 ? 'Casi no se relacionan.' : v > 0 ? 'Suben y bajan juntas.' : 'Cuando una sube, la otra baja.'}`)} onMouseLeave={() => setPair(null)} className={`h-11 w-16 rounded-md text-center font-mono tabular-nums ${v != null && Math.abs(v) > 0.55 ? 'text-white' : ''}`} style={{ background: i === j ? (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(11,9,20,0.05)') : corrTone(v) }}>
+                      <td key={j} onMouseEnter={() => setPair(i === j || v == null ? null : `${row} y ${related.columnas[j]}: ${num(v, 2)}. ${Math.abs(v) < 0.3 ? 'Casi no se relacionan.' : v > 0 ? 'Suben y bajan juntas.' : 'Cuando una sube, la otra baja.'}`)} onMouseLeave={() => setPair(null)} className={`h-11 w-16 rounded-md text-center font-mono tabular-nums ${v != null && Math.abs(v) > 0.55 ? 'text-white' : ''}`} style={{ background: i === j ? (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(27, 31, 26,0.05)') : corrTone(v) }}>
                         {i === j || v == null ? '' : num(v, 2)}
                       </td>
                     ))}

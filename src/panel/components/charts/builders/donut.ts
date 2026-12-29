@@ -34,7 +34,7 @@ export function buildDonut(baseOptions: any, ctx: ChartBuildContext) {
     radius: dataset.source.length <= 8 ? ['34%', '60%'] : ['38%', '72%'],
     center: ['50%', hasLegend ? '44%' : '50%'],
     avoidLabelOverlap: true,
-    itemStyle: { borderColor: ctx.isDark ? '#0e0c19' : palette.black, borderWidth: 2 },
+    itemStyle: { borderColor: ctx.isDark ? '#161c16' : palette.black, borderWidth: 2 },
     label: {
       show: dataset.source.length <= 8,
       formatter: (p: any) => `${p.name}\n${pct(p.percent ?? 0)} %`,

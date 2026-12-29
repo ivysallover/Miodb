@@ -8,14 +8,14 @@ interface AdminHeaderProps {
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({ cleaning, onCleanLogs }) => {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/95 dark:bg-[#0e0c19] backdrop-blur-xl p-6 rounded-mio border border-zinc-200/90 dark:border-white/10 shadow-sm">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white/95 dark:bg-noche-tarjeta backdrop-blur-xl p-6 rounded-mio border border-zinc-200/90 dark:border-white/10 shadow-sm">
       <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-tight mb-2 bg-[#bdf559]/20 text-zinc-950 dark:text-[#bdf559] border border-[#bdf559]/40">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559] animate-pulse" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-tight mb-2 bg-sol/20 text-zinc-950 dark:text-sol border border-sol/40">
+          <span className="w-1.5 h-1.5 rounded-full bg-sol animate-pulse" />
           <span>FASTAPI // PANEL ADMINISTRATIVO</span>
         </div>
         <h1 className="text-3xl font-black font-sans text-gray-950 dark:text-white flex items-center gap-3">
-          <Activity className="w-7 h-7 text-[#7647eb]" />
+          <Activity className="w-7 h-7 text-verde" />
           <span>Telemetría y Control</span>
         </h1>
         <p className="text-xs text-gray-500 dark:text-zinc-400 mt-1 font-medium">Monitoreo de endpoints, rendimiento de modelos y memoria RAM</p>

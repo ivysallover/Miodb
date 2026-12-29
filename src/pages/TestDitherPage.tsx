@@ -25,7 +25,7 @@ export const TestDitherPage: React.FC = () => (
     </div>
     <div className="grid md:grid-cols-3 gap-6">
       {VARIANTS.map(({ v, label }) => (
-        <div key={v} className="h-[280px] rounded-mio bg-[#0b0914] overflow-hidden" title={label}>
+        <div key={v} className="h-[280px] rounded-mio bg-noche-bloque overflow-hidden" title={label}>
           <DitherArt variant={v} seed={3} tone="dark" pixelSize={2} bleed={v === 'sheet' ? 'left' : 'none'} />
         </div>
       ))}

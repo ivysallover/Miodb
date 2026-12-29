@@ -45,17 +45,17 @@ export default function FileUploader({ onFileSelect, selectedFiles }: FileUpload
   });
 
   // Calculate dynamic classes for drag states
-  let borderColor = 'border-zinc-300 dark:border-white/15 hover:border-[#7647eb]';
+  let borderColor = 'border-zinc-300 dark:border-white/15 hover:border-verde';
   let bgColor = 'bg-white/80 dark:bg-white/[0.02] hover:bg-white/95 dark:hover:bg-white/[0.04] backdrop-blur-md';
   if (isDragReject) {
     borderColor = 'border-rose-500 animate-pulse';
     bgColor = 'bg-rose-50/80 dark:bg-rose-500/10 backdrop-blur-md';
   } else if (isDragAccept) {
-    borderColor = 'border-[#bdf559] scale-[1.01]';
-    bgColor = 'bg-[#bdf559]/10 backdrop-blur-md';
+    borderColor = 'border-sol scale-[1.01]';
+    bgColor = 'bg-sol/10 backdrop-blur-md';
   } else if (isDragActive) {
-    borderColor = 'border-[#7647eb] scale-[1.01]';
-    bgColor = 'bg-[#7647eb]/10 backdrop-blur-md';
+    borderColor = 'border-verde scale-[1.01]';
+    bgColor = 'bg-verde/10 backdrop-blur-md';
   } else if (selectedFiles.length > 0) {
     borderColor = 'border-emerald-500/80';
     bgColor = 'bg-emerald-50/40 dark:bg-emerald-500/5 backdrop-blur-md';
@@ -65,7 +65,7 @@ export default function FileUploader({ onFileSelect, selectedFiles }: FileUpload
     <div className="w-full select-none">
       <div
         {...getRootProps()}
-        className={`border border-dashed rounded-mio p-8 sm:p-12 text-center cursor-pointer transition-all duration-300 ${borderColor} ${bgColor} focus-visible:ring-2 focus-visible:ring-[#7647eb] focus-visible:outline-none shadow-sm hover:shadow-md`}
+        className={`border border-dashed rounded-mio p-8 sm:p-12 text-center cursor-pointer transition-all duration-300 ${borderColor} ${bgColor} focus-visible:ring-2 focus-visible:ring-verde focus-visible:outline-none shadow-sm hover:shadow-md`}
         role="button"
         tabIndex={0}
         aria-label="Zona para arrastrar y soltar datasets o hacer clic para seleccionar archivos"
@@ -89,7 +89,7 @@ export default function FileUploader({ onFileSelect, selectedFiles }: FileUpload
           </div>
         ) : (
           <div className="flex flex-col items-center">
-            <div className={`w-16 h-16 rounded-mio flex items-center justify-center mb-4 shadow-sm transition-transform ${isDragReject ? 'bg-rose-100 text-rose-500' : 'bg-[#7647eb]/10 text-[#7647eb] dark:text-[#a78bfa] group-hover:scale-105'}`}>
+            <div className={`w-16 h-16 rounded-mio flex items-center justify-center mb-4 shadow-sm transition-transform ${isDragReject ? 'bg-rose-100 text-rose-500' : 'bg-verde/10 text-verde dark:text-jacaranda-claro group-hover:scale-105'}`}>
               {isDragReject ? <XCircle className="w-8 h-8" aria-hidden="true" /> : <UploadCloud className="w-8 h-8" aria-hidden="true" />}
             </div>
             <h4 className={`text-lg sm:text-xl font-bold mb-1 tracking-tight ${isDragReject ? 'text-rose-600' : 'text-gray-900 dark:text-white'}`}>
@@ -105,7 +105,7 @@ export default function FileUploader({ onFileSelect, selectedFiles }: FileUpload
             )}
             
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-[#7647eb] dark:text-[#a78bfa] bg-[#7647eb]/10 border border-[#7647eb]/20 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-verde dark:text-jacaranda-claro bg-verde/10 border border-verde/20 px-3 py-1 rounded-full">
                 <FileSpreadsheet className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Excel / CSV</span>
               </span>
@@ -126,7 +126,7 @@ export default function FileUploader({ onFileSelect, selectedFiles }: FileUpload
         </div>
         <Link
           href="/privacidad"
-          className="underline font-bold text-[#7647eb] dark:text-[#a78bfa] hover:opacity-80 transition-opacity"
+          className="underline font-bold text-verde dark:text-jacaranda-claro hover:opacity-80 transition-opacity"
         >
           Garantías de Privacidad
         </Link>

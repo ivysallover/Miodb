@@ -25,9 +25,9 @@ export const AvisoLegalPage: React.FC = () => {
     >
       {/* Founders & Location Double-Bezel Card */}
       <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-[#0e0c19] text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3">
+        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-noche-tarjeta text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-3">
           <div className="flex items-center gap-2 text-zinc-950 dark:text-white font-bold">
-            <Users className="w-4 h-4 text-[#7647eb] dark:text-[#bdf559]" />
+            <Users className="w-4 h-4 text-verde dark:text-sol" />
             <span>Fundación y Sede Corporativa:</span>
           </div>
           <p>
@@ -38,7 +38,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 1 */}
       <section id="sec-1" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           01 // RAZÓN SOCIAL
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -51,7 +51,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 2 */}
       <section id="sec-2" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold flex items-center gap-1.5">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5" />
           <span>02 // DOMICILIO</span>
         </div>
@@ -65,7 +65,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 3 */}
       <section id="sec-3" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           03 // EQUIPO DIRECTIVO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -78,7 +78,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 4 */}
       <section id="sec-4" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold flex items-center gap-1.5">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold flex items-center gap-1.5">
           <Mail className="w-3.5 h-3.5" />
           <span>04 // CONTACTO</span>
         </div>
@@ -87,12 +87,12 @@ export const AvisoLegalPage: React.FC = () => {
         </h2>
         <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
           <li>Asuntos legales corporativos:{' '}
-            <a href="mailto:legal@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            <a href="mailto:legal@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
               legal@mio.app
             </a>
           </li>
           <li>Privacidad y protección de datos:{' '}
-            <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+            <a href="mailto:privacidad@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
               privacidad@mio.app
             </a>
           </li>
@@ -101,7 +101,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 5 */}
       <section id="sec-5" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           05 // NATURALEZA
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -114,7 +114,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 6 */}
       <section id="sec-6" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           06 // ACTIVOS
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -127,7 +127,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 7 */}
       <section id="sec-7" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           07 // JURISDICCIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -140,7 +140,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 8 */}
       <section id="sec-8" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold flex items-center gap-1.5">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" />
           <span>08 // TRANSPARENCIA IA</span>
         </div>
@@ -154,7 +154,7 @@ export const AvisoLegalPage: React.FC = () => {
 
       {/* Section 9 */}
       <section id="sec-9" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           09 // AUTORIDAD DE CONTROL
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">

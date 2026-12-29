@@ -401,7 +401,7 @@ export const Mio: React.FC<MioProps> = ({
         case 'violeta':
         default:
           return new THREE.MeshStandardMaterial({
-            color: '#6838E2', // Vibrant electric violet matching reference plate swatch
+            color: '#6E46B8', // Jacarandá: el cuerpo del bot en Ciudad verde
             metalness: 0.38,   // Anodized brushed metallic luster
             roughness: 0.24,
           });
@@ -425,7 +425,7 @@ export const Mio: React.FC<MioProps> = ({
         case 'violeta':
         default:
           return new THREE.MeshStandardMaterial({
-            color: '#361A88', // Deep royal violet body
+            color: '#43287A', // Jacarandá profundo
             metalness: 0.45,
             roughness: 0.28,
           });
@@ -449,7 +449,7 @@ export const Mio: React.FC<MioProps> = ({
         case 'violeta':
         default:
           return new THREE.MeshStandardMaterial({
-            color: '#321882',
+            color: '#3D2470',
             metalness: 0.45,
             roughness: 0.28,
           });
@@ -457,27 +457,27 @@ export const Mio: React.FC<MioProps> = ({
     };
 
     const blackChromeMaterial = new THREE.MeshStandardMaterial({
-      color: '#0E0C19',
+      color: '#1A1424',
       metalness: 1.0,
       roughness: 0.16,
     });
 
     const obsidianGlassMaterial = new THREE.MeshStandardMaterial({
-      color: '#07060D',
+      color: '#120D1A',
       metalness: 0.05,
       roughness: 0.35,
     });
 
     const standardLimeEmissiveMaterial = new THREE.MeshStandardMaterial({
-      color: '#BDF559',
-      emissive: '#BDF559',
+      color: '#F3C13A',
+      emissive: '#F3C13A',
       emissiveIntensity: 1.12, // Pure crisp neon lime without burning yellow
       roughness: 0.18,
     });
 
     const sleepOliveEmissiveMaterial = new THREE.MeshStandardMaterial({
-      color: '#5B7A2E',
-      emissive: '#5B7A2E',
+      color: '#8A6E2A',
+      emissive: '#8A6E2A',
       emissiveIntensity: 1.05,
       roughness: 0.30,
     });
@@ -490,29 +490,29 @@ export const Mio: React.FC<MioProps> = ({
     });
 
     const antennaCubeStandardMaterial = new THREE.MeshStandardMaterial({
-      color: '#C8F065', // Fresh bright pastel lime
-      emissive: '#A6E535',
+      color: '#F7CF62', // Sol claro
+      emissive: '#F3C13A',
       emissiveIntensity: 0.04,
       metalness: 0.05,
       roughness: 0.22,
     });
 
     const antennaCubeAnomaliaMaterial = new THREE.MeshStandardMaterial({
-      color: '#E4B8FF',
-      emissive: '#E4B8FF',
+      color: '#DB7192',
+      emissive: '#DB7192',
       emissiveIntensity: 1.15,
       roughness: 0.25,
     });
 
     const antennaCubeSleepMaterial = new THREE.MeshStandardMaterial({
-      color: '#7C9A45',
-      emissive: '#7C9A45',
+      color: '#A0853F',
+      emissive: '#A0853F',
       emissiveIntensity: 0.05,
       roughness: 0.28,
     });
 
     const inactiveMouthBarMaterial = new THREE.MeshStandardMaterial({
-      color: '#3B3566',
+      color: '#3A2C55',
       metalness: 0.0,
       roughness: 0.50,
       emissive: '#000000',
@@ -718,7 +718,7 @@ export const Mio: React.FC<MioProps> = ({
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 text-white text-[11px] font-mono">
-            <span className="w-2 h-2 rounded-full bg-[#bdf559] animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-sol animate-ping" />
             <span>Cargando {state}...</span>
           </div>
         </div>

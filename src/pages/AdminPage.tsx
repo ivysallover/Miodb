@@ -89,7 +89,7 @@ export const AdminPage: React.FC = () => {
 
   if (isAuthorized === null) {
     return (
-      <div className={`mio-sheet-bg min-h-screen flex items-center justify-center font-mono text-xs ${isDark ? 'bg-[#07070a] text-zinc-400' : 'bg-[#f3f3f5] text-zinc-600'}`}>
+      <div className={`mio-sheet-bg min-h-screen flex items-center justify-center font-mono text-xs ${isDark ? 'bg-noche text-zinc-400' : 'bg-piedra text-zinc-600'}`}>
         Verificando credenciales de administrador...
       </div>
     );
@@ -97,8 +97,8 @@ export const AdminPage: React.FC = () => {
 
   if (isAuthorized === false) {
     return (
-      <div className={`mio-sheet-bg min-h-screen flex flex-col items-center justify-center p-6 text-center select-none ${isDark ? 'bg-[#07070a] text-white' : 'bg-[#f3f3f5] text-zinc-950'}`}>
-        <div className="max-w-md p-8 rounded-mio bg-white dark:bg-[#0e0c19] border border-black/10 dark:border-white/10 shadow-xl space-y-6">
+      <div className={`mio-sheet-bg min-h-screen flex flex-col items-center justify-center p-6 text-center select-none ${isDark ? 'bg-noche text-white' : 'bg-piedra text-zinc-950'}`}>
+        <div className="max-w-md p-8 rounded-mio bg-white dark:bg-noche-tarjeta border border-black/10 dark:border-white/10 shadow-xl space-y-6">
           <div className="w-16 h-16 rounded-mio bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-500">
             <ShieldAlert className="w-8 h-8" />
           </div>
@@ -122,7 +122,7 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('/login')}
-              className="px-5 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white text-xs font-mono font-bold transition-all shadow-sm cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-verde hover:bg-verde-fuerte text-white text-xs font-mono font-bold transition-all shadow-sm cursor-pointer"
             >
               Iniciar Sesión con Google
             </button>
@@ -133,9 +133,9 @@ export const AdminPage: React.FC = () => {
   }
 
   return (
-    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#07070a] text-zinc-100' : 'bg-[#f3f3f5] text-zinc-950'}`}>
+    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-noche text-zinc-100' : 'bg-piedra text-zinc-950'}`}>
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#f3f3f5]/80 dark:bg-[#07070a]/80 border-b border-black/[0.08] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-piedra/80 dark:bg-noche/80 border-b border-black/[0.08] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -153,7 +153,7 @@ export const AdminPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <div className="flex items-baseline gap-1.5 font-mono font-bold">
               <span className="text-sm tracking-tight text-zinc-950 dark:text-white">MIO ADMIN CONSOLE</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
             </div>
             <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[9px] font-mono tracking-widest uppercase bg-red-500/10 border border-red-500/20 text-red-500 font-bold">
               RESTRICTED ACCESS
@@ -194,7 +194,7 @@ export const AdminPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigateTo('/dashboard')}
-            className="text-xs font-mono font-bold px-4 py-2 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer shadow-sm"
+            className="text-xs font-mono font-bold px-4 py-2 rounded-full bg-verde hover:bg-verde-fuerte text-white transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer shadow-sm"
           >
             Ir al Workspace
           </button>
@@ -209,50 +209,50 @@ export const AdminPage: React.FC = () => {
         {/* Real-time Telemetry Strip (FastAPI Health, RAM, Uptime) with Double-Bezel Architecture */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="p-1 rounded-mio bg-black/[0.03] dark:bg-white/[0.04] ring-1 ring-black/[0.06] dark:ring-white/10 shadow-sm">
-            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] flex items-center justify-between">
+            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 font-semibold mb-0.5">Salud del Motor</div>
-                <div className="text-sm font-bold font-mono text-emerald-700 dark:text-[#bdf559] flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#bdf559] animate-pulse" />
+                <div className="text-sm font-bold font-mono text-emerald-700 dark:text-sol flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-sol animate-pulse" />
                   <span>{healthStatus}</span>
                 </div>
               </div>
-              <div className="p-2.5 rounded-mio-sm bg-emerald-500/10 dark:bg-[#bdf559]/10">
-                <Activity className="w-4 h-4 text-emerald-600 dark:text-[#bdf559]" />
+              <div className="p-2.5 rounded-mio-sm bg-emerald-500/10 dark:bg-sol/10">
+                <Activity className="w-4 h-4 text-emerald-600 dark:text-sol" />
               </div>
             </div>
           </div>
 
           <div className="p-1 rounded-mio bg-black/[0.03] dark:bg-white/[0.04] ring-1 ring-black/[0.06] dark:ring-white/10 shadow-sm">
-            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] flex items-center justify-between">
+            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 font-semibold mb-0.5">RAM en Memoria</div>
                 <div className="text-xl font-bold font-mono text-zinc-950 dark:text-white">
                   {ramMb ? `${ramMb} MB` : '44.5 MB'}
                 </div>
               </div>
-              <div className="p-2.5 rounded-mio-sm bg-[#7647eb]/10">
-                <Cpu className="w-4 h-4 text-[#7647eb] dark:text-[#a78bfa]" />
+              <div className="p-2.5 rounded-mio-sm bg-verde/10">
+                <Cpu className="w-4 h-4 text-verde dark:text-jacaranda-claro" />
               </div>
             </div>
           </div>
 
           <div className="p-1 rounded-mio bg-black/[0.03] dark:bg-white/[0.04] ring-1 ring-black/[0.06] dark:ring-white/10 shadow-sm">
-            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] flex items-center justify-between">
+            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 font-semibold mb-0.5">Uptime del Servidor</div>
-                <div className="text-xl font-bold font-mono text-[#7647eb] dark:text-[#a78bfa]">
+                <div className="text-xl font-bold font-mono text-verde dark:text-jacaranda-claro">
                   {uptime ? `${Math.round(uptime / 60)} min` : '40 min'}
                 </div>
               </div>
-              <div className="p-2.5 rounded-mio-sm bg-[#7647eb]/10">
-                <Server className="w-4 h-4 text-[#7647eb]" />
+              <div className="p-2.5 rounded-mio-sm bg-verde/10">
+                <Server className="w-4 h-4 text-verde" />
               </div>
             </div>
           </div>
 
           <div className="p-1 rounded-mio bg-black/[0.03] dark:bg-white/[0.04] ring-1 ring-black/[0.06] dark:ring-white/10 shadow-sm">
-            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] flex items-center justify-between">
+            <div className="p-4 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta flex items-center justify-between">
               <div>
                 <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400 font-semibold mb-0.5">Endpoints Activos</div>
                 <div className="text-sm font-bold font-mono text-zinc-950 dark:text-white">
@@ -277,7 +277,7 @@ export const AdminPage: React.FC = () => {
                 : 'bg-white dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.08]'
             }`}
           >
-            <Activity className="w-3.5 h-3.5 text-[#bdf559]" />
+            <Activity className="w-3.5 h-3.5 text-sol" />
             <span>Auditoría de Eventos & Modelos ({logs.length})</span>
           </button>
 
@@ -290,7 +290,7 @@ export const AdminPage: React.FC = () => {
                 : 'bg-white dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/10 hover:bg-zinc-50 dark:hover:bg-white/[0.08]'
             }`}
           >
-            <Terminal className="w-3.5 h-3.5 text-[#7647eb] dark:text-[#a78bfa]" />
+            <Terminal className="w-3.5 h-3.5 text-verde dark:text-jacaranda-claro" />
             <span>Terminal de Operaciones FastAPI ({fastApiLogs.length})</span>
           </button>
 
@@ -333,10 +333,10 @@ export const AdminPage: React.FC = () => {
 
         {/* Tab 2: FastAPI Operations Terminal View */}
         {activeTab === 'fastapi' && (
-          <div className="p-6 rounded-mio bg-white/95 dark:bg-[#0e0c19] border border-zinc-200 dark:border-white/10 shadow-sm space-y-4">
+          <div className="p-6 rounded-mio bg-white/95 dark:bg-noche-tarjeta border border-zinc-200 dark:border-white/10 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[#bdf559]" />
+                <Terminal className="w-4 h-4 text-sol" />
                 <h2 className="text-sm font-bold font-mono text-zinc-950 dark:text-white">
                   REGISTRO RAW DEL SERVIDOR FASTAPI (127.0.0.1:10000/api/logs)
                 </h2>
@@ -346,7 +346,7 @@ export const AdminPage: React.FC = () => {
                 value={fastApiSearch}
                 onChange={(e) => setFastApiSearch(e.target.value)}
                 placeholder="Filtrar consola..."
-                className={`px-3 py-1.5 rounded-mio-sm border text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[#7647eb] ${
+                className={`px-3 py-1.5 rounded-mio-sm border text-xs font-mono focus:outline-none focus:ring-1 focus:ring-verde ${
                   isDark
                     ? 'bg-white/[0.04] border-white/10 text-white placeholder-zinc-500'
                     : 'bg-zinc-50 border-zinc-300 text-zinc-950 placeholder-zinc-400'
@@ -358,7 +358,7 @@ export const AdminPage: React.FC = () => {
               {filteredFastApiLogs.length > 0 ? (
                 filteredFastApiLogs.map((log, idx) => (
                   <div key={idx} className="flex gap-2">
-                    <span className="text-[#bdf559] select-none">&gt;</span>
+                    <span className="text-sol select-none">&gt;</span>
                     <span className="break-all">{log}</span>
                   </div>
                 ))

@@ -127,7 +127,7 @@ export const MioDitherBotHeroStage: React.FC<MioDitherBotHeroStageProps> = ({ cl
 
     const material = new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: isDark ? new THREE.Color('#c084fc') : new THREE.Color('#7c3aed') },
+        uColor: { value: isDark ? new THREE.Color('#c084fc') : new THREE.Color('#6e46b8') },
         uTime: { value: 0 },
       },
       vertexShader: `
@@ -230,7 +230,7 @@ export const MioDitherBotHeroStage: React.FC<MioDitherBotHeroStageProps> = ({ cl
         className="absolute -bottom-8 w-4/5 h-20 rounded-full blur-3xl pointer-events-none opacity-25 z-0"
         style={{
           background: isDark
-            ? 'radial-gradient(ellipse at center, #7647eb 0%, transparent 70%)'
+            ? 'radial-gradient(ellipse at center, #2e6b3a 0%, transparent 70%)'
             : 'radial-gradient(ellipse at center, #8b44ff 0%, transparent 70%)',
         }}
         aria-hidden="true"

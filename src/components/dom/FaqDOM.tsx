@@ -69,9 +69,9 @@ export const FaqDOM: React.FC = () => {
             role="tabpanel"
             id="dudas-respuesta"
             aria-live="polite"
-            className={`order-2 flex min-h-[420px] flex-col justify-between gap-8 rounded-mio p-6 text-white sm:p-10 lg:order-1 lg:col-span-7 lg:min-h-[560px] ${isDark ? 'bg-[#14112a]' : 'bg-[#0b0914]'}`}
+            className={`order-2 flex min-h-[420px] flex-col justify-between gap-8 rounded-mio p-6 text-white sm:p-10 lg:order-1 lg:col-span-7 lg:min-h-[560px] ${isDark ? 'bg-noche-tarjeta' : 'bg-noche-bloque'}`}
           >
-            <p key={`q-${i}`} className="mio-slide max-w-[85%] self-end rounded-mio rounded-br-none bg-[#7647eb] px-5 py-3 text-base font-semibold leading-snug sm:text-lg">
+            <p key={`q-${i}`} className="mio-slide max-w-[85%] self-end rounded-mio rounded-br-none bg-verde px-5 py-3 text-base font-semibold leading-snug sm:text-lg">
               {cur.q}
             </p>
 
@@ -103,14 +103,14 @@ export const FaqDOM: React.FC = () => {
                 onClick={() => ask(k)}
                 className={`flex min-h-[56px] flex-1 items-center justify-between gap-4 rounded-mio-sm px-5 text-left text-base font-semibold transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] cursor-pointer sm:text-lg ${
                   k === i
-                    ? 'bg-[#7647eb] text-white'
+                    ? 'bg-verde text-white'
                     : isDark
                     ? 'bg-white/[0.07] text-zinc-200 hover:bg-white/[0.13]'
-                    : 'bg-[#e4dcff] text-zinc-950 hover:bg-[#d5c9fb]'
+                    : 'bg-jacaranda-suave text-zinc-950 hover:bg-jacaranda-suave-2'
                 }`}
               >
                 {f.q}
-                <span aria-hidden="true" className={`font-mono text-sm transition-transform duration-200 ${k === i ? 'translate-x-0 text-[#bdf559]' : '-translate-x-1 opacity-40'}`}>
+                <span aria-hidden="true" className={`font-mono text-sm transition-transform duration-200 ${k === i ? 'translate-x-0 text-sol' : '-translate-x-1 opacity-40'}`}>
                   →
                 </span>
               </button>

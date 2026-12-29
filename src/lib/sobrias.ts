@@ -17,7 +17,7 @@ const css = (c: Rgb) => c.join(' ');
  * un neutro apenas teñido del acento) y cuánto se lleva hacia blanco (t > 0) o hacia negro (t < 0). Así una
  * paleta sobria usa cuatro de sus colores en la app, con los mismos papeles que los de MIO:
  * - el acento (0): los bloques principales, los botones y los textos de acento;
- * - la chispa (1, aclarada): los números grandes y lo resaltado sobre un bloque oscuro (lo que en MIO es el lima);
+ * - la chispa (1, aclarada): los números grandes y lo resaltado sobre un bloque oscuro (lo que en MIO es el sol);
  * - el segundo tono (2): los bloques suaves (claros) y los tintados (oscuros), y el acento sobre oscuro;
  * - el tercero (3): los bloques neutros;
  * - el cuarto y el quinto (4, 5): dos bloques más de Presentación (`sage`, claro, y `shade`, oscuro).

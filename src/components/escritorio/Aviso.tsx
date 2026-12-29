@@ -19,7 +19,7 @@ export const Aviso: React.FC<{ notice: Notice; isDark: boolean; onClose: () => v
       transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
       className={`fixed bottom-4 right-4 z-50 flex max-w-md items-center gap-3 rounded-mio py-3 pl-4 pr-2 ${glass(isDark)}`}
     >
-      <Icon className={`h-5 w-5 shrink-0 ${ok ? 'text-pal-violet' : 'text-[#c2283f]'}`} aria-hidden />
+      <Icon className={`h-5 w-5 shrink-0 ${ok ? 'text-pal-violet' : 'text-ceibo'}`} aria-hidden />
       <p className="min-w-0 text-sm">
         {notice.kind === 'guardado' && (
           <>

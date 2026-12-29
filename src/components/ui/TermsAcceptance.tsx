@@ -7,7 +7,7 @@ const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outli
 
 /** El texto de los términos en su caja, para leerlo con la rueda o el teclado sin mover la página. */
 export const TermsBox: React.FC<{ isDark: boolean; onNavigate: (path: string) => void; className?: string }> = ({ isDark, onNavigate, className = '' }) => (
-  <div tabIndex={0} aria-label="Términos y condiciones" className={`space-y-6 overflow-y-auto rounded-mio-sm p-5 sm:p-6 ${focus} ${isDark ? 'bg-pal-surface-dark' : 'bg-[#f3f3f5]'} ${className}`} data-lenis-prevent>
+  <div tabIndex={0} aria-label="Términos y condiciones" className={`space-y-6 overflow-y-auto rounded-mio-sm p-5 sm:p-6 ${focus} ${isDark ? 'bg-pal-surface-dark' : 'bg-piedra'} ${className}`} data-lenis-prevent>
     <TerminosTexto onNavigate={onNavigate} />
   </div>
 );
@@ -34,7 +34,7 @@ export const TermsAcceptance: React.FC<{
         Son los de {TERMS_VERSION}. La aceptación queda guardada en tu cuenta; si los términos cambian, te los volvemos a pedir.
       </p>
       <TermsBox isDark={isDark} onNavigate={onNavigate} className="mt-6 min-h-0 flex-1" />
-      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-bold text-ceibo">{error}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -45,7 +45,7 @@ export const TermsAcceptance: React.FC<{
           {accepting ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Check className="h-5 w-5 text-pal-lime" aria-hidden />}
           Acepto los términos
         </button>
-        <button type="button" onClick={onLeave} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold cursor-pointer ${focus} ${isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-[#f3f3f5]'}`}>
+        <button type="button" onClick={onLeave} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold cursor-pointer ${focus} ${isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-piedra'}`}>
           <LogOut className="h-4 w-4" aria-hidden /> Salir de la cuenta
         </button>
       </div>

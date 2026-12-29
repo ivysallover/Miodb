@@ -108,7 +108,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
 
       <ChartLegendExplainer
         whatItDoes="Proyecta hacia adelante cómo evolucionará tu métrica en los próximos meses basándose en lo ocurrido en el pasado."
-        whatItShows="La línea continua muestra los datos reales que ya ocurrieron. La curva violeta es la proyección más probable, y la franja sombreada indica el rango esperado (escenarios optimista y pesimista)."
+        whatItShows="La línea continua muestra los datos reales que ya ocurrieron. La curva de color es la proyección más probable, y la franja sombreada indica el rango esperado (escenarios optimista y pesimista)."
         actionHint="Usá esta proyección para planificar tus presupuestos, compras o metas comerciales con anticipación y sin sorpresas."
         collapsible={true}
         defaultOpen={true}

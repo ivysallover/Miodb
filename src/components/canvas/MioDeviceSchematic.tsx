@@ -56,8 +56,8 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
     const chassisBorder = isDark ? '#2e2c45' : '#c8c8d2';
     const innerBezel = isDark ? '#08080f' : '#14141c';
     const strokeColor = isDark ? '#ffffff' : '#1c1b26';
-    const violetColor = isDark ? '#a78bfa' : '#7647eb';
-    const limeColor = '#bdf559';
+    const violetColor = isDark ? '#bba4e8' : '#2e6b3a';
+    const limeColor = '#f3c13a';
     const silverAccent = isDark ? '#3d3b54' : '#d2d2dc';
 
     const svg = `
@@ -221,8 +221,8 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
               invert={false}
               animated={true}
               animationSpeed={0.012}
-              primaryColor={isDark ? '#07070a' : '#f0f0f5'}
-              secondaryColor={isDark ? '#7647eb' : '#602cd1'}
+              primaryColor={isDark ? '#0c100c' : '#f0f0f5'}
+              secondaryColor={isDark ? '#2e6b3a' : '#245a2f'}
               threshold={0.46}
               className="w-[520px] sm:w-[680px] lg:w-[780px] h-[360px] sm:h-[460px] lg:h-[520px]"
             />
@@ -233,7 +233,7 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
               type="button"
               onClick={handleDialClick}
               title="Girar Horizon Dial"
-              className="absolute cursor-pointer rounded-full border border-transparent hover:border-[#7647eb]/40 hover:bg-[#7647eb]/10 transition-all active:scale-95"
+              className="absolute cursor-pointer rounded-full border border-transparent hover:border-verde/40 hover:bg-verde/10 transition-all active:scale-95"
               style={{
                 right: '16%',
                 top: '23%',
@@ -247,8 +247,8 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
               type="button"
               onClick={handleButtonAClick}
               title="Pulsar Botón A (AutoML)"
-              className={`absolute cursor-pointer rounded-full border border-transparent hover:border-[#bdf559]/60 hover:bg-[#bdf559]/20 transition-all active:scale-90 ${
-                activeButton === 'A' ? 'ring-4 ring-[#bdf559]' : ''
+              className={`absolute cursor-pointer rounded-full border border-transparent hover:border-sol/60 hover:bg-sol/20 transition-all active:scale-90 ${
+                activeButton === 'A' ? 'ring-4 ring-sol' : ''
               }`}
               style={{
                 right: '12%',
@@ -263,8 +263,8 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
               type="button"
               onClick={handleButtonBClick}
               title="Pulsar Botón B (SHAP)"
-              className={`absolute cursor-pointer rounded-full border border-transparent hover:border-[#7647eb]/60 hover:bg-[#7647eb]/20 transition-all active:scale-90 ${
-                activeButton === 'B' ? 'ring-4 ring-[#7647eb]' : ''
+              className={`absolute cursor-pointer rounded-full border border-transparent hover:border-verde/60 hover:bg-verde/20 transition-all active:scale-90 ${
+                activeButton === 'B' ? 'ring-4 ring-verde' : ''
               }`}
               style={{
                 right: '20%',
@@ -284,10 +284,10 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
         <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-auto">
           {/* Hardware ID Badge */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 dark:bg-black/75 backdrop-blur-md border border-black/10 dark:border-white/15 text-[11px] font-mono text-zinc-950 dark:text-white shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559] animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-sol animate-pulse" />
             <span className="font-semibold">MIO-DEV 01</span>
             <span className="text-zinc-400">·</span>
-            <span className="text-[#7647eb] dark:text-[#a78bfa]">SILVER CERAMIC</span>
+            <span className="text-verde dark:text-jacaranda-claro">SILVER CERAMIC</span>
           </div>
 
           {/* Interactive Switch: Dither Schematic vs Live Interactive Station */}
@@ -298,12 +298,12 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
           >
             {viewMode === 'schematic' ? (
               <>
-                <Sliders className="w-3.5 h-3.5 text-[#bdf559]" />
+                <Sliders className="w-3.5 h-3.5 text-sol" />
                 <span>MODO CONSOLA</span>
               </>
             ) : (
               <>
-                <Eye className="w-3.5 h-3.5 text-[#7647eb]" />
+                <Eye className="w-3.5 h-3.5 text-verde" />
                 <span>ESQUEMA DITHER</span>
               </>
             )}
@@ -312,8 +312,8 @@ export const MioDeviceSchematic: React.FC<MioDeviceSchematicProps> = ({ classNam
 
         {/* Haptic Telemetry Feedback Toast */}
         {activeToast && (
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-zinc-950/90 text-white border border-[#bdf559]/40 backdrop-blur-md text-xs font-mono tracking-wide shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
-            <span className="text-[#bdf559] font-bold">●</span> {activeToast}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-zinc-950/90 text-white border border-sol/40 backdrop-blur-md text-xs font-mono tracking-wide shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <span className="text-sol font-bold">●</span> {activeToast}
           </div>
         )}
       </div>

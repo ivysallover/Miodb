@@ -291,7 +291,7 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
       aria-label={`Presentación de ${filename}`}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className={`fixed inset-0 z-[80] flex flex-col ${isDark ? 'dark bg-[#07070a] text-zinc-100' : 'bg-[#f3f3f5] text-zinc-950'}`}
+      className={`fixed inset-0 z-[80] flex flex-col ${isDark ? 'dark bg-noche text-zinc-100' : 'bg-piedra text-zinc-950'}`}
     >
       <header className="relative flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pb-2 pt-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">

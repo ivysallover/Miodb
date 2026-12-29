@@ -15,7 +15,7 @@ interface DitherMatrixCanvasProps {
 export const DitherMatrixCanvas: React.FC<DitherMatrixCanvasProps> = ({
   className = '',
   dotColor = '#4338ca',
-  accentColor = '#7647eb',
+  accentColor = '#2e6b3a',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

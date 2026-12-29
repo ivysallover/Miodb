@@ -178,7 +178,7 @@ const Row: React.FC<{ x: VariationValue; max: number; tags: { nuevo: string; per
       {tag && <span className={`shrink-0 rounded-mio-sm px-2 py-0.5 text-[11px] font-bold ${up ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.12]' : 'bg-pal-mute'}`}>{tag}</span>}
     </span>
   );
-  // Todas las barras arrancan en el mismo lugar: el largo es cuánto movió, el color si subió (violeta) o bajó (gris).
+  // Todas las barras arrancan en el mismo lugar: el largo es cuánto movió, el color si subió (el acento) o bajó (gris).
   return (
     <li className="col-span-3 grid grid-cols-subgrid items-center text-sm">
       {onRows ? (

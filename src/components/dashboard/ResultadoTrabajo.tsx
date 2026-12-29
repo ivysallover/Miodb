@@ -60,10 +60,10 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
     <>
       <SectionIndex isDark={isDark} items={workIndex} top={indexTop} />
 
-      {/* The numbers that frame everything else */}
-      <div id="t-resumen" className={`scroll-mt-36 grid grid-cols-2 gap-2.5 sm:gap-3 ${workKpis.length >= 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+      {/* The numbers that frame everything else. Five of them in a narrow window: three and two, no orphan. */}
+      <div id="t-resumen" className={`scroll-mt-36 grid gap-2.5 sm:gap-3 ${workKpis.length >= 5 ? 'grid-cols-2 md:grid-cols-6 lg:grid-cols-5' : 'grid-cols-2 lg:grid-cols-4'}`}>
         {workKpis.map((k, i) => (
-          <div key={k.label} title={k.title} className={`rounded-mio p-5 ${k.tone} ${workKpis.length % 2 === 1 && i === workKpis.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}>
+          <div key={k.label} title={k.title} className={`rounded-mio p-5 ${k.tone} ${workKpis.length % 2 === 1 && i === workKpis.length - 1 ? 'col-span-2' : ''} ${workKpis.length >= 5 ? (i < 3 ? 'md:col-span-2' : 'md:col-span-3') : ''} lg:col-span-1`}>
             <p className="text-xs font-bold opacity-90">{k.label}</p>
             <p className={`mt-2 text-3xl sm:text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{k.value}</p>
             {k.sub && <p className="mt-2 text-xs opacity-90">{k.sub}</p>}

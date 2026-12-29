@@ -79,31 +79,31 @@ export const DitherGeometricShape: React.FC<DitherGeometricShapeProps> = ({
     // Signature MIO Palettes:
     // electricViolet: High-contrast royal violet & obsidian chrome with pure white sparkle glints
     // obsidianOnLime: High-contrast deep obsidian and emerald stipple for neon lime background
-    // Verde MIO: Neon lime (#bdf559) with crisp white-lime specular and deep emerald forest shadows
-    // Violet: MIO classic obsidian iris (#7647eb / #602cd1)
+    // Verde MIO: Neon lime (#f3c13a) with crisp white-lime specular and deep emerald forest shadows
+    // Violet: MIO classic obsidian iris (#2e6b3a / #245a2f)
     const highlightColor = isElectricViolet
       ? new THREE.Color('#ffffff')
       : isObsidianOnLime
       ? new THREE.Color('#ffffff')
       : isLime
       ? new THREE.Color('#f0ffe0')
-      : (isDark ? new THREE.Color('#d8b4fe') : new THREE.Color('#7c3aed'));
+      : (isDark ? new THREE.Color('#d8b4fe') : new THREE.Color('#6e46b8'));
 
     const accentLime = isElectricViolet
       ? new THREE.Color('#c084fc')
       : isObsidianOnLime
       ? new THREE.Color('#000000')
       : isLime
-      ? new THREE.Color('#bdf559')
-      : (isDark ? new THREE.Color('#bdf559') : new THREE.Color('#10b981'));
+      ? new THREE.Color('#f3c13a')
+      : (isDark ? new THREE.Color('#f3c13a') : new THREE.Color('#10b981'));
 
     const primaryColor = isElectricViolet
-      ? new THREE.Color('#7c3aed')
+      ? new THREE.Color('#6e46b8')
       : isObsidianOnLime
       ? new THREE.Color('#090714')
       : isLime
-      ? new THREE.Color('#84cc16')
-      : (isDark ? new THREE.Color('#7647eb') : new THREE.Color('#602cd1'));
+      ? new THREE.Color('#d9a51f')
+      : (isDark ? new THREE.Color('#2e6b3a') : new THREE.Color('#245a2f'));
 
     const midShadowColor = isElectricViolet
       ? new THREE.Color('#312e81')

@@ -204,7 +204,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
         aria-expanded={open}
         aria-controls={listId}
         aria-haspopup="listbox"
-        className={`flex min-h-[68px] w-full min-w-[16rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-3 text-left transition-colors duration-200 cursor-pointer disabled:opacity-60 sm:w-auto ${FOCUS} ${lilac(isDark)} ${isDark ? 'hover:bg-pal-night-6' : 'hover:bg-pal-soft-4'}`}
+        className={`flex min-h-[52px] w-full min-w-[10rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-1 text-left transition-colors duration-200 cursor-pointer disabled:opacity-60 sm:w-auto lg:min-h-[68px] lg:min-w-[16rem] lg:py-3 ${FOCUS} ${lilac(isDark)} ${isDark ? 'hover:bg-pal-night-6' : 'hover:bg-pal-soft-4'}`}
       >
         <span className="min-w-0">
           <span className={`block text-xs font-bold ${muted(isDark)}`}>Lo que se analiza</span>
@@ -214,7 +214,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
       </button>
 
       {open && (
-        <div className={`absolute right-0 top-full z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
+        <div className={`absolute left-0 top-full z-30 mt-2 lg:left-auto lg:right-0 w-[min(24rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
           {total >= SEARCH_FROM && (
             <label className="mb-1 flex items-center gap-2 px-2">
               <Search className={`h-4 w-4 ${muted(isDark)}`} aria-hidden />
@@ -238,7 +238,7 @@ export const CambiarColumna: React.FC<{ result: Result; isDark: boolean; busy: b
                       data-opcion
                       onClick={() => pick(name)}
                       className={`flex min-h-[40px] w-full items-center justify-between gap-3 rounded-mio-sm px-3 text-left text-[15px] transition-colors duration-150 cursor-pointer ${FOCUS} ${
-                        on ? `font-bold ${isDark ? 'text-[#bdb0ff]' : 'text-pal-violet-text'}` : ''
+                        on ? `font-bold ${isDark ? 'text-jacaranda-claro' : 'text-pal-violet-text'}` : ''
                       } ${isDark ? 'hover:bg-white/[0.07]' : 'hover:bg-[rgb(var(--pal-well))]'}`}
                     >
                       <span className="truncate">{pretty(name)}</span>

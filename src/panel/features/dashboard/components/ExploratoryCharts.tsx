@@ -516,7 +516,7 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative bg-[#f3f3f5] dark:bg-black rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
+        className="relative bg-piedra dark:bg-black rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
         style={{ height: '94vh', maxHeight: '94vh' }}
       >
         <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 flex-shrink-0">
@@ -760,7 +760,8 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
           </p>
         </div>
 
-        <div role="radiogroup" aria-label="Cómo acomodar los gráficos" className={`inline-flex gap-1 self-start sm:self-auto ${rail(isDark)}`}>
+        {/* En una ventana angosta los gráficos van siempre de a uno: no hay nada que elegir. */}
+        <div role="radiogroup" aria-label="Cómo acomodar los gráficos" className={`hidden gap-1 lg:inline-flex ${rail(isDark)}`}>
           {([['adaptive', 'Dos columnas', LayoutGrid], ['full', 'Una columna', Square]] as const).map(([mode, label, Icon]) => (
             <button
               key={mode}

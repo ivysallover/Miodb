@@ -21,9 +21,9 @@ export const CookiesPage: React.FC = () => {
       sections={SECTIONS}
     >
       {/* Anti-Tracking Commitment Banner */}
-      <div className="p-1 rounded-mio bg-[#bdf559]/10 ring-1 ring-[#bdf559]/30">
-        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-[#bdf559]/[0.06] text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-emerald-800 dark:text-[#bdf559]">
+      <div className="p-1 rounded-mio bg-sol/10 ring-1 ring-sol/30">
+        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-sol/[0.06] text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 space-y-2">
+          <div className="font-bold flex items-center gap-2 text-emerald-800 dark:text-sol">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>Postura Estricta Anti-Rastreo:</span>
           </div>
@@ -35,7 +35,7 @@ export const CookiesPage: React.FC = () => {
 
       {/* Section 1 */}
       <section id="sec-1" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           01 // CONCEPTO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -48,7 +48,7 @@ export const CookiesPage: React.FC = () => {
 
       {/* Section 2 — Table */}
       <section id="sec-2" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           02 // INVENTARIO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -67,22 +67,22 @@ export const CookiesPage: React.FC = () => {
             <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06] text-zinc-600 dark:text-zinc-300">
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Estrictamente Necesarias</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">firebase:authUser:*</td>
+                <td className="p-3.5 font-mono text-[11px] text-verde dark:text-jacaranda-claro">firebase:authUser:*</td>
                 <td className="p-3.5">Gestión de sesión, token JWT y autenticación segura. Persistente. <strong>Obligatoria.</strong></td>
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Rendimiento & Caché</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_active_analysis, mio_result_*</td>
+                <td className="p-3.5 font-mono text-[11px] text-verde dark:text-jacaranda-claro">mio_active_analysis, mio_result_*</td>
                 <td className="p-3.5">Caché local en memoria del cliente para agilizar visualización de gráficos. Esencial.</td>
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Preferencias UI</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">mio_consent_settings, mio_sound_enabled</td>
+                <td className="p-3.5 font-mono text-[11px] text-verde dark:text-jacaranda-claro">mio_consent_settings, mio_sound_enabled</td>
                 <td className="p-3.5">Recuerda tus ajustes de tema (claro/oscuro), sonido analógico y consentimientos. Duración: 1 año.</td>
               </tr>
               <tr>
                 <td className="p-3.5 font-semibold text-zinc-950 dark:text-white">Telemetría de Sistema</td>
-                <td className="p-3.5 font-mono text-[11px] text-[#7647eb] dark:text-[#a78bfa]">system_logs</td>
+                <td className="p-3.5 font-mono text-[11px] text-verde dark:text-jacaranda-claro">system_logs</td>
                 <td className="p-3.5">Registro diagnóstico de errores de ejecución en FastAPI/Firestore. Efímero.</td>
               </tr>
             </tbody>
@@ -92,7 +92,7 @@ export const CookiesPage: React.FC = () => {
 
       {/* Section 3 */}
       <section id="sec-3" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           03 // TERCEROS
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -105,7 +105,7 @@ export const CookiesPage: React.FC = () => {
 
       {/* Section 4 */}
       <section id="sec-4" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           04 // NAVEGADORES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -124,7 +124,7 @@ export const CookiesPage: React.FC = () => {
 
       {/* Section 5 — Interactive Action */}
       <section id="sec-5" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           05 // CONTROL ACTIVO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -137,16 +137,16 @@ export const CookiesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('mio:open-cookie-preferences'))}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] shadow-md cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-verde hover:bg-verde-fuerte text-white font-mono text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] shadow-md cursor-pointer"
         >
-          <Settings className="w-4 h-4 text-[#bdf559]" />
+          <Settings className="w-4 h-4 text-sol" />
           <span>Abrir Panel de Preferencias de Cookies</span>
         </button>
       </section>
 
       {/* Section 6 */}
       <section id="sec-6" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           06 // CONTACTO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -154,7 +154,7 @@ export const CookiesPage: React.FC = () => {
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
           Si tienes preguntas sobre nuestra política de almacenamiento o necesitas asistencia técnica para el borrado de datos locales, escribe a{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
             privacidad@mio.app
           </a>.
         </p>

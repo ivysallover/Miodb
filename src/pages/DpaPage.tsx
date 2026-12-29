@@ -27,9 +27,9 @@ export const DpaPage: React.FC = () => {
       sections={SECTIONS}
     >
       {/* Intro B2B Card */}
-      <div className="p-1 rounded-mio bg-[#7647eb]/10 ring-1 ring-[#7647eb]/20">
-        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-[#7647eb]/[0.05] text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-[#7647eb] dark:text-[#a78bfa]">
+      <div className="p-1 rounded-mio bg-verde/10 ring-1 ring-verde/20">
+        <div className="p-6 rounded-[calc(1.5rem-2px)] bg-verde/[0.05] text-sm leading-relaxed text-zinc-900 dark:text-zinc-100 space-y-2">
+          <div className="font-bold flex items-center gap-2 text-verde dark:text-jacaranda-claro">
             <Building2 className="w-4 h-4 shrink-0" />
             <span>Ámbito de Aplicación Corporativo:</span>
           </div>
@@ -41,7 +41,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 1 */}
       <section id="sec-1" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           01 // PARTES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -54,7 +54,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 2 */}
       <section id="sec-2" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           02 // OBJETO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -67,7 +67,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 3 */}
       <section id="sec-3" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           03 // ALCANCE
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -80,7 +80,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 4 */}
       <section id="sec-4" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           04 // VIGENCIA
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -93,7 +93,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 5 */}
       <section id="sec-5" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           05 // OBLIGACIONES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -112,7 +112,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 6 — Table */}
       <section id="sec-6" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           06 // SUB-PROCESADORES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -151,7 +151,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 7 */}
       <section id="sec-7" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           07 // TRANSFERENCIAS
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -164,7 +164,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 8 */}
       <section id="sec-8" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           08 // SEGURIDAD
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -177,7 +177,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 9 */}
       <section id="sec-9" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           09 // CONTROL
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -190,7 +190,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 10 */}
       <section id="sec-10" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           10 // RESPONSABILIDAD
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -203,7 +203,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 11 */}
       <section id="sec-11" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           11 // JURISDICCIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -216,7 +216,7 @@ export const DpaPage: React.FC = () => {
 
       {/* Section 12 */}
       <section id="sec-12" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           12 // COMUNICACIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -224,7 +224,7 @@ export const DpaPage: React.FC = () => {
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
           Para notificaciones o solicitudes asociadas a este DPA:{' '}
-          <a href="mailto:legal@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+          <a href="mailto:legal@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
             legal@mio.app
           </a>.
         </p>

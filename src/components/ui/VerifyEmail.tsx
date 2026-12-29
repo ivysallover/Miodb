@@ -79,7 +79,7 @@ export const VerifyEmail: React.FC<{
         Te mandamos un mail a <strong className={isDark ? 'text-white' : 'text-zinc-950'}>{user.email}</strong> con un enlace. Tocalo y volvé acá: la cuenta se abre sola.
         Si no llega en un par de minutos, mirá en correo no deseado.
       </p>
-      {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-bold text-ceibo">{error}</p>}
       {notice && <p role="status" className="mt-4 text-sm font-bold text-pal-violet">{notice}</p>}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
@@ -95,11 +95,11 @@ export const VerifyEmail: React.FC<{
           type="button"
           onClick={resend}
           disabled={wait > 0}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-default ${focus} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-[#f3f3f5] hover:bg-pal-soft'}`}
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-default ${focus} ${isDark ? 'bg-white/[0.08] hover:bg-white/[0.16]' : 'bg-piedra hover:bg-pal-soft'}`}
         >
           {wait > 0 ? `Mandar otro (${wait} s)` : 'Mandar otro mail'}
         </button>
-        <button type="button" onClick={onLeave} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold cursor-pointer ${focus} ${isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-[#f3f3f5]'}`}>
+        <button type="button" onClick={onLeave} className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold cursor-pointer ${focus} ${isDark ? 'text-zinc-300 hover:bg-white/[0.08]' : 'text-zinc-600 hover:bg-piedra'}`}>
           <LogOut className="h-4 w-4" aria-hidden /> Salir de la cuenta
         </button>
       </div>

@@ -19,7 +19,7 @@ export const TactileCard: React.FC<TactileCardProps> = ({
   children,
   tiltIntensity = 3.5,
   glareIntensity = 0.07,
-  glareColor = '189, 245, 89', // MIO Lime RGB subtle specular
+  glareColor = '243, 193, 58', // MIO Lime RGB subtle specular
   enableTilt = true,
   className,
   ...props

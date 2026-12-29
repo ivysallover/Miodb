@@ -97,7 +97,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
 
           <ChartLegendExplainer
             whatItDoes="Marca los registros que se salen de lo que es normal en tu planilla."
-            whatItShows="Los puntos violetas son los registros habituales. Los rojos son los que se alejan: un pico, una caída o un posible error de carga."
+            whatItShows="Los puntos del color principal son los registros habituales. Los rojos son los que se alejan: un pico, una caída o un posible error de carga."
             actionHint="Mirá cuándo aparecen los puntos rojos: puede ser algo extraordinario que conviene repetir o un error que conviene corregir."
             collapsible={true}
             defaultOpen={false}

@@ -35,7 +35,7 @@ export const TITLE = 'text-3xl font-extrabold leading-[1.05] tracking-[-0.035em]
 export const HEADING = 'text-xl font-extrabold leading-tight tracking-[-0.025em] sm:text-2xl';
 
 /** Un botón para algo que no se deshace (borrar), en rojo oscuro. */
-export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm bg-[#7a1022] px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#931530] active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
+export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm bg-ceibo-fuerte px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-ceibo-medio active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
 
 /** Un enlace de texto (ir a otra pantalla). */
 export const LINK = `inline-flex min-h-[44px] items-center gap-1.5 rounded-mio-sm px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS}`;

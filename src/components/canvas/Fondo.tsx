@@ -29,12 +29,15 @@ type PropioKind = { [K in FondoKind]: (typeof FONDOS)[K] extends Propio ? K : ne
 
 /** Cuadros por segundo: alcanza para un movimiento lento. */
 const FPS = 30;
-/** Las páginas de MIO (`PageShell`), por tema. */
-const PAGE = { light: [243, 243, 245].map((v) => v / 255), dark: [7, 7, 10].map((v) => v / 255) };
+/** La página por tema (`--mio-piedra` y `--mio-noche` de `globals.css`): la de MIO, y la neutra de las sobrias. */
+const PAGES = {
+  marca: { light: [245, 237, 223].map((v) => v / 255), dark: [12, 16, 12].map((v) => v / 255) },
+  sobria: { light: [243, 243, 245].map((v) => v / 255), dark: [7, 7, 10].map((v) => v / 255) },
+};
+const pageOf = (isDark: boolean, sober: Sobria | null) => PAGES[sober ? 'sobria' : 'marca'][isDark ? 'dark' : 'light'];
 
-/** Los colores de cada paleta, de 0 a 1: el acento, su versión clara y la chispa. */
-/** Los tonos de MIO; con colores sobrios salen de la paleta elegida (`soberTints`). */
-const MARCA = { violet: [0.463, 0.278, 0.922], lavender: [0.725, 0.639, 1.0], lime: [0.741, 0.961, 0.349] };
+/** Los tonos de MIO, de 0 a 1: el acento (verde), el segundo (jacarandá claro) y la chispa (sol). Con colores sobrios salen de la paleta elegida (`soberTints`). */
+const MARCA = { violet: [0.18, 0.42, 0.227], lavender: [0.608, 0.478, 0.847], lime: [0.953, 0.757, 0.227] };
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   // Sin shader es que se perdió la placa (por ejemplo, al despertar la compu): queda el fondo de la página.
@@ -72,7 +75,7 @@ export const Fondo: React.FC<{ kind: FondoKind; isDark: boolean; sober: Sobria |
   const fondo = FONDOS[kind];
   if ('datos' in fondo) {
     // Los de datos son transparentes: van sobre el color de la página. Los colores salen de la paleta.
-    const [r, g, b] = PAGE[isDark ? 'dark' : 'light'].map((v) => Math.round(v * 255));
+    const [r, g, b] = pageOf(isDark, sober).map((v) => Math.round(v * 255));
     return (
       <div aria-hidden data-no-print className="pointer-events-none fixed inset-0 -z-10" style={{ background: `rgb(${r} ${g} ${b})` }}>
         <FondoDatos kind={fondo.datos} isDark={isDark} />
@@ -110,7 +113,7 @@ const Propio: React.FC<{ kind: PropioKind; isDark: boolean; sober: Sobria | null
       gl.uniform2f(p.res, el.width, el.height);
       gl.uniform1f(p.time, (now - start) / 1000);
       gl.uniform1f(p.dark, dark.current ? 1 : 0);
-      gl.uniform3fv(p.page, PAGE[dark.current ? 'dark' : 'light']);
+      gl.uniform3fv(p.page, pageOf(dark.current, tint.current));
       gl.uniform1f(p.scale, scale);
       const colors = tint.current ? soberTints(tint.current) : MARCA;
       gl.uniform3fv(p.violet, colors.violet);

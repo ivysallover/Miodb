@@ -20,11 +20,11 @@ export const PET_STATE_META: Record<
   PetState,
   { label: string; eyes: string; sigma: string; color: string }
 > = {
-  reposo: { label: '01 REPOSO', eyes: '[2,3,2] [2,3,2]', sigma: '0.47', color: '#bdf559' },
-  trabajando: { label: '02 TRABAJANDO', eyes: '[1,2,3] [3,2,1]', sigma: '0.82', color: '#60a5fa' },
-  celebrando: { label: '03 CELEBRANDO', eyes: '[2,3,4] [2,3,4]', sigma: '0.82', color: '#fbbf24' },
-  anomalia: { label: '04 ANOMALÍA', eyes: '[2,2,2] [2,2,4]', sigma: '0.75', color: '#f43f5e' },
-  durmiendo: { label: '05 DURMIENDO', eyes: '[1,1,1] [1,1,1]', sigma: '0.00', color: '#a78bfa' },
+  reposo: { label: '01 REPOSO', eyes: '[2,3,2] [2,3,2]', sigma: '0.47', color: '#f3c13a' },
+  trabajando: { label: '02 TRABAJANDO', eyes: '[1,2,3] [3,2,1]', sigma: '0.82', color: '#6bc0e6' },
+  celebrando: { label: '03 CELEBRANDO', eyes: '[2,3,4] [2,3,4]', sigma: '0.82', color: '#f7cf62' },
+  anomalia: { label: '04 ANOMALÍA', eyes: '[2,2,2] [2,2,4]', sigma: '0.75', color: '#db7192' },
+  durmiendo: { label: '05 DURMIENDO', eyes: '[1,1,1] [1,1,1]', sigma: '0.00', color: '#bba4e8' },
 };
 
 export function getPetGlbPath(state: PetState, material: PetMaterial): string {
@@ -86,9 +86,9 @@ export interface PetMaterialSet {
 export function createPetMaterials(variant: PetMaterial): PetMaterialSet {
   const palette = {
     violeta: {
-      frame: { color: '#6838E2', metalness: 0.38, roughness: 0.24 },
-      body: { color: '#361A88', metalness: 0.45, roughness: 0.28 },
-      feet: { color: '#321882', metalness: 0.45, roughness: 0.28 },
+      frame: { color: '#6E46B8', metalness: 0.38, roughness: 0.24 },
+      body: { color: '#43287A', metalness: 0.45, roughness: 0.28 },
+      feet: { color: '#3D2470', metalness: 0.45, roughness: 0.28 },
     },
     titanio: {
       frame: { color: '#8E8A9A', metalness: 1.0, roughness: 0.32 },
@@ -106,17 +106,17 @@ export function createPetMaterials(variant: PetMaterial): PetMaterialSet {
     frame: new THREE.MeshStandardMaterial(palette.frame),
     body: new THREE.MeshStandardMaterial(palette.body),
     feet: new THREE.MeshStandardMaterial(palette.feet),
-    blackChrome: new THREE.MeshStandardMaterial({ color: '#0E0C19', metalness: 1.0, roughness: 0.16 }),
-    glass: new THREE.MeshStandardMaterial({ color: '#07060D', metalness: 0.05, roughness: 0.35 }),
+    blackChrome: new THREE.MeshStandardMaterial({ color: '#1A1424', metalness: 1.0, roughness: 0.16 }),
+    glass: new THREE.MeshStandardMaterial({ color: '#120D1A', metalness: 0.05, roughness: 0.35 }),
     lime: new THREE.MeshStandardMaterial({
-      color: '#BDF559',
-      emissive: '#BDF559',
+      color: '#F3C13A',
+      emissive: '#F3C13A',
       emissiveIntensity: 1.12,
       roughness: 0.18,
     }),
     sleep: new THREE.MeshStandardMaterial({
-      color: '#5B7A2E',
-      emissive: '#5B7A2E',
+      color: '#8A6E2A',
+      emissive: '#8A6E2A',
       emissiveIntensity: 1.05,
       roughness: 0.3,
     }),
@@ -127,26 +127,26 @@ export function createPetMaterials(variant: PetMaterial): PetMaterialSet {
       roughness: 0.1,
     }),
     antennaStandard: new THREE.MeshStandardMaterial({
-      color: '#C8F065',
-      emissive: '#A6E535',
+      color: '#F7CF62',
+      emissive: '#F3C13A',
       emissiveIntensity: 0.04,
       metalness: 0.05,
       roughness: 0.22,
     }),
     antennaAnomaly: new THREE.MeshStandardMaterial({
-      color: '#E4B8FF',
-      emissive: '#E4B8FF',
+      color: '#DB7192',
+      emissive: '#DB7192',
       emissiveIntensity: 1.15,
       roughness: 0.25,
     }),
     antennaSleep: new THREE.MeshStandardMaterial({
-      color: '#7C9A45',
-      emissive: '#7C9A45',
+      color: '#A0853F',
+      emissive: '#A0853F',
       emissiveIntensity: 0.05,
       roughness: 0.28,
     }),
     mouthInactive: new THREE.MeshStandardMaterial({
-      color: '#3B3566',
+      color: '#3A2C55',
       metalness: 0,
       roughness: 0.5,
       emissive: '#000000',

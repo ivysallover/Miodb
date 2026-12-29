@@ -23,7 +23,7 @@ Si eres un **agente de IA** o **desarrollador nuevo**, consulta estos documentos
 * **Renderizado 3D & WebGL:** Three.js / React Three Fiber (R3F) + Shaders GLSL puros
 * **Movimiento & Animación:** GSAP (ScrollTrigger) + Lenis (Smooth Scroll)
 * **Estado Global:** Zustand 5
-* **Estilos:** Tailwind CSS con paridad dual-theme (página gris `#f3f3f5` / Obsidiana `#0b0914`)
+* **Estilos:** Tailwind CSS con paridad dual-theme (piedra `#F5EDDF` / noche `#0C100C`)
 * **Gráficos Analíticos:** Apache ECharts 6 + echarts-for-react
 * **Autenticación:** Firebase Auth (Google SSO)
 * **Backend:** FastAPI Python (Directorio `dashboard-ia/backend/` — *Strictly Read-Only*)

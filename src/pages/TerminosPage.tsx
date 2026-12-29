@@ -30,7 +30,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
   <>
     {/* Intro Double-Bezel Card */}
     <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-      <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-[#0e0c19] text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-noche-tarjeta text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
         <p className="font-medium text-zinc-950 dark:text-white">
           Al registrarte, acceder o utilizar los servicios de MIO Technologies, aceptas quedar vinculado por estos Términos y Condiciones. Si no estás de acuerdo con la totalidad de estas disposiciones, debes abstenerte de utilizar la plataforma.
         </p>
@@ -39,7 +39,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 1 */}
     <section id="sec-1" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         01 // DEFINICIONES DEL SERVICIO
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -52,7 +52,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 2 */}
     <section id="sec-2" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         02 // CONSENTIMIENTO
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -65,7 +65,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 3 */}
     <section id="sec-3" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         03 // TITULARIDAD
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -78,7 +78,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 4 */}
     <section id="sec-4" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         04 // CONDUCTA
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -145,7 +145,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 6 */}
     <section id="sec-6" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         06 // ALCANCE PROBABILÍSTICO
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -158,7 +158,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 7 — Defensa del Consumidor Double-Bezel */}
     <section id="sec-7" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         07 // DEFENSA DEL CONSUMIDOR (ARGENTINA)
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -185,8 +185,8 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
           </button>
         </div>
 
-        <div className="p-5 rounded-mio border border-[#7647eb]/20 bg-[#7647eb]/[0.04] space-y-2">
-          <div className="font-mono text-xs font-bold text-[#7647eb] dark:text-[#a78bfa] uppercase">
+        <div className="p-5 rounded-mio border border-verde/20 bg-verde/[0.04] space-y-2">
+          <div className="font-mono text-xs font-bold text-verde dark:text-jacaranda-claro uppercase">
             Baja de Suscripción (Res. 271/2020)
           </div>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
@@ -195,7 +195,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
           <button
             type="button"
             onClick={() => onNavigate('/arrepentimiento?tipo=baja')}
-            className="mt-2 text-xs font-mono font-bold text-[#7647eb] dark:text-[#a78bfa] underline hover:opacity-80 cursor-pointer block"
+            className="mt-2 text-xs font-mono font-bold text-verde dark:text-jacaranda-claro underline hover:opacity-80 cursor-pointer block"
           >
             Ir al Botón de Baja Directa →
           </button>
@@ -205,7 +205,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 8 */}
     <section id="sec-8" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         08 // RESPONSABILIDAD
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -218,7 +218,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 9 */}
     <section id="sec-9" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         09 // GARANTÍAS
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -231,7 +231,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 10 */}
     <section id="sec-10" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         10 // ELEGIBILIDAD
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -244,7 +244,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 11 */}
     <section id="sec-11" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         11 // PRECIOS
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -257,7 +257,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 12 */}
     <section id="sec-12" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         12 // RESOLUCIÓN
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -270,7 +270,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 13 */}
     <section id="sec-13" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         13 // ACTUALIZACIONES
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -283,7 +283,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 14 */}
     <section id="sec-14" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         14 // CASO FORTUITO
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -296,7 +296,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 15 */}
     <section id="sec-15" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         15 // VALIDEZ
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -309,7 +309,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
 
     {/* Section 16 */}
     <section id="sec-16" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-      <div className="font-mono text-[11px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+      <div className="font-mono text-[11px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
         16 // JURISDICCIÓN
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">

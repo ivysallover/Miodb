@@ -1,15 +1,17 @@
 // Print pass for "El paisaje de 1.826 días".
 // Input: the lit 3D scene, rendered small (one texel = one printed dot on the page).
-// Output: the scene as a two-ink print on the page's own paper: six stops from obsidian to the
+// Output: the scene as a print on the page's own paper: six stops from the darkest green to the
 // paper white, ordered-dithered (Bayer 8x8 loosened with a little grain so it reads as ink, not as
 // a checkerboard), plus one spot colour: anything saturated and not violet is laid down flat in
-// lime. Hue is discarded on purpose; what the scene controls is tone.
+// the sun yellow. Violet is MIO alone (the scene is lit in greys) and gets its own jacarandá ramp.
+// Every other hue is discarded on purpose; what the scene controls is tone.
 precision highp float;
 
 uniform sampler2D tScene;
 // sRGB values, written to the canvas as they are: the top stop is exactly the page background.
 uniform vec3 uRamp[6];
 uniform vec3 uSpot;
+uniform vec3 uPet[3];
 uniform float uExposure;
 
 varying vec2 vUv;
@@ -36,6 +38,13 @@ void main() {
   bool violetFamily = raw.b >= hi - 0.001 && raw.r > raw.g;
   if (sat > 0.42 && hi > 0.45 && !violetFamily) {
     gl_FragColor = vec4(uSpot, 1.0);
+    return;
+  }
+  if (violetFamily && sat > 0.3) {
+    float s = clamp(hi * 1.6, 0.0, 2.0);
+    float step3 = floor(s) + step(bayer8(gl_FragCoord.xy), fract(s));
+    vec3 pet = mix(uPet[0], uPet[1], step(0.5, step3));
+    gl_FragColor = vec4(mix(pet, uPet[2], step(1.5, step3)), 1.0);
     return;
   }
 

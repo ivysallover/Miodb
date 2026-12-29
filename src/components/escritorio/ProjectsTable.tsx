@@ -109,7 +109,7 @@ const Row: React.FC<{ p: Project; index: number; isDark: boolean; onOpen: () => 
           <span role="group" aria-label={`Quitar ${p.name} de los proyectos`} className="flex items-center justify-end gap-2 text-[13px] font-bold">
             {/* En la ventana más chica va en dos renglones: que el archivo no se toca se tiene que leer siempre. */}
             <span className={`min-w-0 pr-1 font-semibold leading-tight ${muted(isDark)}`}>¿Quitarlo? Tu archivo no se toca.</span>
-            <button type="button" onClick={remove} disabled={leaving} className={`min-h-[40px] shrink-0 rounded-mio-sm bg-[#7a1022] px-4 text-white transition-colors duration-150 hover:bg-[#931530] active:scale-[0.97] cursor-pointer ${FOCUS}`}>Quitar</button>
+            <button type="button" onClick={remove} disabled={leaving} className={`min-h-[40px] shrink-0 rounded-mio-sm bg-ceibo-fuerte px-4 text-white transition-colors duration-150 hover:bg-ceibo-medio active:scale-[0.97] cursor-pointer ${FOCUS}`}>Quitar</button>
             <button ref={keep} type="button" onClick={() => setConfirming(false)} disabled={leaving} className={`min-h-[40px] shrink-0 rounded-mio-sm px-4 transition-colors duration-150 active:scale-[0.97] cursor-pointer ${FOCUS} ${isDark ? 'bg-white/10 hover:bg-white/[0.16]' : 'bg-white hover:bg-pal-soft'}`}>No</button>
           </span>
         </td>

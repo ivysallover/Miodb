@@ -14,8 +14,8 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variants = {
-    lime: 'bg-[#bdf559]/15 text-[#bdf559] border border-[#bdf559]/40 font-semibold rounded-full',
-    violet: 'bg-[#7647eb]/20 text-[#d8b4fe] border border-[#7647eb]/40 font-medium rounded-full',
+    lime: 'bg-sol/15 text-sol border border-sol/40 font-semibold rounded-full',
+    violet: 'bg-verde/20 text-jacaranda-claro border border-verde/40 font-medium rounded-full',
     dark: 'bg-white/5 text-zinc-300 border border-white/10 font-medium rounded-full',
     paper: 'bg-white/10 text-white border border-white/15 font-medium rounded-full',
     outline: 'bg-transparent text-zinc-300 border border-white/20 font-medium rounded-full',
@@ -25,10 +25,10 @@ export const Badge: React.FC<BadgeProps> = ({
   const dots = {
     lime: 'bg-gray-950',
     violet: 'bg-white',
-    dark: 'bg-mio-lime',
-    paper: 'bg-mio-violet',
+    dark: 'bg-sol',
+    paper: 'bg-verde-fuerte',
     outline: 'bg-gray-950',
-    hardware: 'bg-mio-lime',
+    hardware: 'bg-sol',
   };
 
   return (

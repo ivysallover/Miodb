@@ -38,7 +38,7 @@ export const SolicitudesAdmin: React.FC<{ onCount?: (n: number) => void }> = ({ 
   };
 
   return (
-    <div className="rounded-mio bg-white dark:bg-[#0e0c19] p-6 space-y-4">
+    <div className="rounded-mio bg-white dark:bg-noche-tarjeta p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-extrabold font-sans text-zinc-950 dark:text-white">Arrepentimiento y bajas</h2>
@@ -65,7 +65,7 @@ export const SolicitudesAdmin: React.FC<{ onCount?: (n: number) => void }> = ({ 
           {items.map((s) => (
             <li key={s.codigo} className="rounded-mio-sm bg-black/[0.03] dark:bg-white/[0.05] p-4 text-sm space-y-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-bold text-[#7647eb] dark:text-[#bdf559]">{s.codigo}</span>
+                <span className="font-mono font-bold text-verde dark:text-sol">{s.codigo}</span>
                 <span className="text-xs text-zinc-500">{s.creado ? s.creado.toLocaleString('es-AR') : 'sin hora'}</span>
               </div>
               <div className="text-zinc-950 dark:text-white">

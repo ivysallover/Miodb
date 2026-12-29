@@ -105,21 +105,21 @@ export const LoginPage: React.FC = () => {
   const title = isRegister
     ? forSheet ? 'Creá tu cuenta para subir tu planilla.' : 'Creá tu cuenta.'
     : forSheet ? 'Entrá para subir tu planilla.' : 'Entrá a tu cuenta.';
-  const field = `w-full min-h-[48px] rounded-mio-sm px-4 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7647eb] ${
-    isDark ? 'bg-white/[0.07] text-white placeholder:text-zinc-400' : 'bg-[#f3f3f5] text-zinc-950 placeholder:text-zinc-600'
+  const field = `w-full min-h-[48px] rounded-mio-sm px-4 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-verde ${
+    isDark ? 'bg-white/[0.07] text-white placeholder:text-zinc-400' : 'bg-piedra text-zinc-950 placeholder:text-zinc-600'
   }`;
   const link = 'font-bold underline underline-offset-2 cursor-pointer';
 
   return (
     <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 flex flex-col justify-center py-10 px-4 sm:px-6 ${
-      isDark ? 'bg-[#07070a] text-white' : 'bg-[#f3f3f5] text-zinc-950'
+      isDark ? 'bg-noche text-white' : 'bg-piedra text-zinc-950'
     }`}>
       <div className="mx-auto w-full max-w-4xl">
         <button
           type="button"
           onClick={() => navigateTo(forSheet ? '/dashboard' : '/')}
           className={`mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors duration-200 active:scale-[0.97] cursor-pointer ${
-            isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-white text-zinc-900 hover:bg-[#e4dcff]'
+            isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-white text-zinc-900 hover:bg-jacaranda-suave'
           }`}
         >
           <ArrowLeft className="w-4 h-4" />
@@ -127,27 +127,27 @@ export const LoginPage: React.FC = () => {
         </button>
 
         <div className="grid gap-2.5 md:grid-cols-[1fr_1.1fr]">
-          <div className="flex flex-col rounded-mio bg-[#0b0914] p-6 text-white sm:p-9">
+          <div className="flex flex-col rounded-mio bg-noche-bloque p-6 text-white sm:p-9">
             <MioPet2D mood={success ? 'celebrando' : loading ? 'trabajando' : 'reposo'} size={72} showShadow={false} animated={true} />
             <h1 className="mt-6 text-3xl sm:text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.04em] [text-wrap:balance]">{title}</h1>
-            <ul className="mt-5 space-y-2 text-[15px] leading-relaxed text-[#cfc8f5]">
+            <ul className="mt-5 space-y-2 text-[15px] leading-relaxed text-noche-texto">
               <li>Es gratis.</li>
               <li>Cada análisis queda guardado en tus proyectos.</li>
               <li>Le preguntás a MIO sobre tus números y te llevás el informe.</li>
             </ul>
           </div>
 
-          <div className={`rounded-mio p-6 sm:p-9 ${isDark ? 'bg-[#0e0d16]' : 'bg-white'}`}>
+          <div className={`rounded-mio p-6 sm:p-9 ${isDark ? 'bg-noche-tarjeta' : 'bg-white'}`}>
             <button
               type="button"
               onClick={handleGoogleLogin}
               disabled={loading}
               className={`flex min-h-[48px] w-full items-center justify-center gap-3 rounded-full px-5 text-base font-bold transition-colors duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-50 ${
-                isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-[#f3f3f5] text-zinc-950 hover:bg-[#e4dcff]'
+                isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.16]' : 'bg-piedra text-zinc-950 hover:bg-jacaranda-suave'
               }`}
             >
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-[#7647eb]" />
+                <Loader2 className="w-4 h-4 animate-spin text-verde" />
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -168,7 +168,7 @@ export const LoginPage: React.FC = () => {
             <p className="mt-7 text-sm font-bold">O con tu mail</p>
 
             {error && (
-              <div role="alert" className={`mt-3 flex items-start gap-2.5 rounded-mio-sm p-3.5 text-sm font-medium ${isDark ? 'bg-[#3a1220] text-[#ffd5dc]' : 'bg-[#ffe3e6] text-[#7a1022]'}`}>
+              <div role="alert" className={`mt-3 flex items-start gap-2.5 rounded-mio-sm p-3.5 text-sm font-medium ${isDark ? 'bg-[#3a1512] text-[#ffdcd4]' : 'bg-[#fbe1da] text-ceibo-fuerte'}`}>
                 <AlertCircle className="mt-0.5 w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -191,7 +191,7 @@ export const LoginPage: React.FC = () => {
                     id="login-terms-checkbox"
                     checked={acceptedTerms}
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#7647eb]"
+                    className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-verde"
                   />
                   <label htmlFor="login-terms-checkbox" className={`text-sm leading-relaxed cursor-pointer ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                     Acepto los{' '}
@@ -205,9 +205,9 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#7647eb] px-5 text-base font-bold text-white transition-colors duration-200 hover:bg-[#602cd1] active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-verde px-5 text-base font-bold text-white transition-colors duration-200 hover:bg-verde-fuerte active:scale-[0.98] cursor-pointer disabled:opacity-50"
               >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : success ? <CheckCircle2 className="w-4 h-4 text-[#bdf559]" /> : <ArrowRight className="w-4 h-4 text-[#bdf559]" />}
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : success ? <CheckCircle2 className="w-4 h-4 text-sol" /> : <ArrowRight className="w-4 h-4 text-sol" />}
                 <span aria-live="polite">{success ? 'Listo, entrando…' : isRegister ? 'Crear cuenta' : 'Entrar'}</span>
               </button>
             </form>
@@ -218,7 +218,7 @@ export const LoginPage: React.FC = () => {
                 setIsRegister(!isRegister);
                 setError(null);
               }}
-              className={`mt-4 min-h-[44px] text-sm ${link} ${isDark ? 'text-[#c9b8ff]' : 'text-[#5a2fd0]'}`}
+              className={`mt-4 min-h-[44px] text-sm ${link} ${isDark ? 'text-jacaranda-claro' : 'text-verde-fuerte'}`}
             >
               {isRegister ? '¿Ya tenés cuenta? Entrá' : '¿No tenés cuenta? Creala gratis'}
             </button>

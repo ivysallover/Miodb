@@ -145,13 +145,15 @@ export const ResultHeader: React.FC<{
   ].filter(Boolean);
   return (
     <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
+      {/* Ancha: el nombre a la izquierda, lo que se analiza a la derecha y los botones abajo. Angosta: el nombre
+          más chico y lo demás en un solo renglón, para que la cabecera no se coma la ventana. */}
+      <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-5 lg:gap-y-6">
+        <div className="mb-3 w-full min-w-0 lg:mb-0">
           {renaming ? (
             <Renombrar value={opened.titulo ?? ''} placeholder={file} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className={`${TITLE} -ml-2 py-0.5`} />
           ) : (
             <div className="group/nombre flex items-start gap-2">
-              <h1 className={`${TITLE} min-w-0 [overflow-wrap:anywhere]`}>{result.filename}</h1>
+              <h1 className={`${TITLE} min-w-0 [overflow-wrap:anywhere] max-lg:!text-[1.75rem]`}>{result.filename}</h1>
               {opened.proyecto && (
                 <button
                   type="button"
@@ -183,10 +185,10 @@ export const ResultHeader: React.FC<{
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-stretch gap-2.5" data-no-print>
+        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5" data-no-print>
           {opened.hojas.length > 1 && (
             // El selector del sistema, invisible encima del bloque: se ve como el de la columna y se usa igual que siempre.
-            <label className={`relative flex min-h-[68px] min-w-[11rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-3 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>
+            <label className={`relative flex min-h-[52px] min-w-[9rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-1 cursor-pointer lg:min-h-[68px] lg:min-w-[11rem] lg:py-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>
               <span className="min-w-0">
                 <span className={`block text-xs font-bold ${muted(isDark)}`}>{partLabel}</span>
                 <span className="block max-w-[12rem] truncate text-lg font-extrabold tracking-[-0.01em]">{opened.hoja}</span>
@@ -199,16 +201,16 @@ export const ResultHeader: React.FC<{
           )}
           <CambiarColumna result={result} isDark={isDark} busy={busy} onAnalyze={onAnalyze} />
         </div>
-      </div>
-      {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2" data-no-print>
-        <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
-          <Presentation className="h-4 w-4" aria-hidden /> Presentar
-        </button>
-        <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
-          <Link2 className="h-4 w-4" aria-hidden /> Compartir
-        </button>
-        <Exportar isDark={isDark} busy={busy} exporting={exporting} onPdf={onPdf} onExport={onExport} />
+        {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
+        <div className="flex flex-wrap items-center gap-2 max-lg:[&_button]:px-3.5 lg:col-span-2" data-no-print>
+          <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
+            <Presentation className="h-4 w-4" aria-hidden /> Presentar
+          </button>
+          <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
+            <Link2 className="h-4 w-4" aria-hidden /> Compartir
+          </button>
+          <Exportar isDark={isDark} busy={busy} exporting={exporting} onPdf={onPdf} onExport={onExport} />
+        </div>
       </div>
     </section>
   );

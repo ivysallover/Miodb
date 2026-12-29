@@ -22,7 +22,7 @@ Un diagnóstico explicado, no un dashboard genérico: muestra qué modelo ganó,
 - Fuentes de marca fijas: Climate Crisis, Wellfleet, Plus Jakarta Sans, JetBrains Mono.
 
 ## Brand Commitments
-Violeta #7647eb, obsidiana #0b0914, página #f3f3f5, lima #bdf559 solo como chispa. Radio único 16 px. Voseo, directo, sin relleno corporativo ni promesas vagas. El MIO bot no se rediseña.
+Verde #2E6B3A, jacarandá #6E46B8, tinta #1B1F1A, página piedra #F5EDDF, sol #F3C13A solo como chispa. Radio único 16 px. Voseo, directo, sin relleno corporativo ni promesas vagas. El MIO bot no se rediseña.
 
 ## Evidence on Hand
 Benchmark propio sobre un dataset de ventas retail (138.116 transacciones, 2021-2025): sMAPE 13,5 % vs 17,0 % de la línea base ingenua, 108 anomalías, horizonte 14 días, backtesting de origen móvil (`scripts/benchmark_retail.py`, `public/data/benchmark_results.json`). Faltan: testimonios, clientes, logos, precios, URLs reales de LinkedIn y GitHub. No fabricarlos.
@@ -34,4 +34,4 @@ Benchmark propio sobre un dataset de ventas retail (138.116 transacciones, 2021-
 4. El tono es de oficio y cercanía, no de startup de hype.
 
 ## Accessibility & Inclusion
-Respetar prefers-reduced-motion; contraste AA (el lima no se usa como texto sobre claro); mobile completo, no solo desktop.
+Respetar prefers-reduced-motion; contraste AA (el sol no se usa como texto sobre claro); mobile completo, no solo desktop.

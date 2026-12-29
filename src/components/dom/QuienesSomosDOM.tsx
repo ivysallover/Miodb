@@ -51,7 +51,7 @@ export const QuienesSomosDOM: React.FC = () => {
           <div className="lg:col-span-8">
             <h2 className={`font-extrabold tracking-[-0.045em] leading-[0.98] text-4xl sm:text-6xl lg:text-7xl ${isDark ? 'text-white' : 'text-zinc-950'}`} style={{ textWrap: 'balance' }}>
               <FlipText>Dos personas, en Rosario,</FlipText>{' '}
-              <span className="text-[#7647eb] dark:text-[#a78bfa]">
+              <span className="text-verde dark:text-jacaranda-claro">
                 <FlipText delayOffset={0.2}>detrás de cada número.</FlipText>
               </span>
             </h2>
@@ -73,14 +73,14 @@ export const QuienesSomosDOM: React.FC = () => {
                 <div
                   aria-hidden="true"
                   data-stamp
-                  className="flex h-24 w-24 sm:h-32 sm:w-32 shrink-0 items-center justify-center rounded-mio bg-[#7647eb] font-climate text-3xl sm:text-4xl text-white transition-colors duration-300 group-hover:bg-[#bdf559] group-hover:text-black"
+                  className="flex h-24 w-24 sm:h-32 sm:w-32 shrink-0 items-center justify-center rounded-mio bg-verde font-climate text-3xl sm:text-4xl text-white transition-colors duration-300 group-hover:bg-sol group-hover:text-black"
                 >
                   {m.initials}
                 </div>
               )}
               <div className="min-w-0">
                 <h3 className={`font-extrabold tracking-[-0.035em] leading-tight text-2xl sm:text-4xl ${isDark ? 'text-white' : 'text-zinc-950'}`}>{m.name}</h3>
-                <p className="mt-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">{m.role}</p>
+                <p className="mt-1.5 font-mono text-xs font-bold uppercase tracking-wider text-verde dark:text-jacaranda-claro">{m.role}</p>
                 <p className={`mt-4 text-base sm:text-lg leading-relaxed ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>{m.bio}</p>
                 {(m.linkedin || m.github) && (
                   <p className="mt-4 flex gap-5 text-sm font-medium">

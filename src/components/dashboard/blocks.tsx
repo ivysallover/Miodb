@@ -31,15 +31,14 @@ export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   sage: isDark ? 'bg-pal-sage-dark text-white' : 'bg-pal-sage text-zinc-950',
   shade: isDark ? 'bg-pal-shade-dark text-white' : 'bg-pal-shade text-white',
 });
-/** Saturated or black blocks: the only ones that get the lima spark. */
+/** Saturated or black blocks: the only ones that get the spark (sol). */
 export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade' || (isDark && (t === 'lav' || t === 'dusk' || t === 'sage'));
 /** Blocks with a dark background, where text is white. */
 export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade';
 const accentFor = (t: Tone, isDark: boolean) => (strongTone(t, isDark) ? 'text-pal-lime' : isDark ? 'text-pal-lavender' : 'text-pal-violet');
 /**
- * El rótulo chico (13 px) de un bloque: lima sobre violeta da 4,2:1 y violeta sobre lila 4,1:1, debajo del 4,5:1
- * que pide un texto de ese tamaño: blanco sobre los bloques oscuros y violeta oscuro sobre los claros.
- * La lima queda para las cifras grandes, que con 3:1 alcanzan.
+ * El rótulo chico (13 px) de un bloque: sol sobre verde da 3,8:1, debajo del 4,5:1 que pide un texto de ese
+ * tamaño: crema sobre los bloques oscuros y verde profundo sobre los claros. El sol queda para las cifras grandes, que con 3:1 alcanzan.
  */
 const kickerFor = (t: Tone, isDark: boolean) => (darkTone(t, isDark) ? 'text-white' : 'text-pal-violet-deep');
 export const SPAN: Record<number, string> = {
@@ -114,7 +113,7 @@ export const findingSpans = (n: number) => (n === 1 ? [12] : n === 2 ? [7, 5] : 
 export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.RefObject<HTMLElement>; isDark: boolean }> = ({ chart, name, host, isDark }) => {
   const [busy, setBusy] = useState(false);
   const btn = `min-h-[28px] rounded-mio-sm px-3 text-[12px] font-bold transition-colors duration-200 cursor-pointer disabled:opacity-40 ${
-    isDark ? 'bg-white/[0.07] text-zinc-300 hover:bg-white/15 hover:text-white' : 'bg-[#f3f3f5] text-zinc-600 hover:bg-pal-soft hover:text-zinc-950'
+    isDark ? 'bg-white/[0.07] text-zinc-300 hover:bg-white/15 hover:text-white' : 'bg-piedra text-zinc-600 hover:bg-pal-soft hover:text-zinc-950'
   }`;
   const run = async (kind: 'png' | 'csv') => {
     setBusy(true);

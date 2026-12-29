@@ -22,8 +22,8 @@ export const DescargaBoton: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   return (
     <a
       href={DESCARGAS[mine].url}
-      className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7647eb] ${
-        isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.14]' : 'bg-zinc-950/[0.06] text-zinc-950 hover:bg-[#e4dcff]'
+      className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde ${
+        isDark ? 'bg-white/[0.08] text-white hover:bg-white/[0.14]' : 'bg-zinc-950/[0.06] text-zinc-950 hover:bg-jacaranda-suave'
       }`}
     >
       <Download className="h-4 w-4" aria-hidden="true" /> Descargar para {mine === 'windows' ? 'Windows' : 'Mac'}
@@ -43,7 +43,7 @@ export const DescargaAppDOM: React.FC = () => {
   return (
     <div className="flex flex-col gap-4 rounded-mio-sm bg-white/[0.07] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div className="flex min-w-0 items-start gap-3.5">
-        <Monitor className="mt-0.5 h-5 w-5 shrink-0 text-[#bdf559]" aria-hidden="true" />
+        <Monitor className="mt-0.5 h-5 w-5 shrink-0 text-sol" aria-hidden="true" />
         <div className="min-w-0">
           <p className="text-base font-bold text-white">¿Preferís que tu planilla no salga de tu compu?</p>
           <p className="mt-1 text-sm leading-relaxed text-zinc-300">
@@ -53,7 +53,7 @@ export const DescargaAppDOM: React.FC = () => {
             {others.map((k, i) => (
               <React.Fragment key={k}>
                 {i > 0 && ' · '}
-                <a href={DESCARGAS[k].url} className="whitespace-nowrap font-medium text-white underline decoration-1 underline-offset-4 hover:text-[#bdf559]">
+                <a href={DESCARGAS[k].url} className="whitespace-nowrap font-medium text-white underline decoration-1 underline-offset-4 hover:text-sol">
                   {DESCARGAS[k].label}
                 </a>
               </React.Fragment>
@@ -64,7 +64,7 @@ export const DescargaAppDOM: React.FC = () => {
       {mine && (
         <a
           href={DESCARGAS[mine].url}
-          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#0b0914] transition-colors duration-200 hover:bg-[#bdf559] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bdf559]"
+          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-tinta transition-colors duration-200 hover:bg-sol active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sol"
         >
           <Download className="h-4 w-4" aria-hidden="true" /> Descargar para {mine === 'windows' ? 'Windows' : 'Mac'}
         </a>

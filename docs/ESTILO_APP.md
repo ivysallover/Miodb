@@ -24,18 +24,22 @@ gracias a `experimental.externalDir` en su `next.config.js`.
 La app tiene **paletas a elegir** (la de MIO y las sobrias de Ajustes → Paletas). Cada color de la interfaz
 es una variable `--pal-*` que la paleta elegida reemplaza.
 
-- **Usá `bg-pal-*` / `text-pal-*`, nunca un hex.** Un `bg-[#7647eb]` o `bg-[#eeecf4]` queda fijo y rompe las
+- **Usá `bg-pal-*` / `text-pal-*`, nunca un hex.** Un `bg-[#2e6b3a]` o `bg-[#f0e8d9]` queda fijo y rompe las
   paletas sobrias. Si hace falta un tono nuevo: variable en `:root` de `globals.css`, su receta en
   `RECIPE` de `sobrias.ts`, y se usa como `bg-[rgb(var(--pal-…))]` (así se hizo `--pal-well`) o
   con una clase en `tailwind.config.js` (el servidor de desarrollo se reinicia para verla).
 - **No redefinas una variable `--pal-*` en un contenedor** (`#escritorio { --pal-… }`): pisa la de la paleta
   elegida, que se pone en `<html>`.
-- Excepciones toleradas: el blanco de los bloques claros (`bg-white`), la página `#f3f3f5` y los rojos de
-  error/borrar (`#7a1022` para botones, `#c2283f` para textos y marcas; `#ff8a9b` sobre fondo oscuro, donde
-  los otros no se leen), que no cambian con la paleta.
+- Los nombres dicen el papel y no el tono: en la paleta de MIO `violet` es el verde, `lav` el jacarandá suave y
+  `lime` el sol. Así las sobrias los reemplazan sin tocar una pantalla.
+- La tarjeta (`bg-white`), la página (`bg-piedra`), los grises (`zinc`) y los rojos de error (`ceibo`,
+  `ceibo-medio`, `ceibo-fuerte`) también son variables. Con una sobria, `.paleta-sobria` los pasa a sus
+  valores neutros (blanco, `#f3f3f5`, grises sin tinte).
 - Sombras: con el color de la tinta, `rgb(var(--pal-ink) / α)`, no con negro puro.
 
 ### Las paletas están aprobadas: no se tocan sin preguntar
+
+La de MIO es "Ciudad verde", elegida el 22/12/2026 (antes, violeta y lima).
 
 Los colores de la paleta de MIO (`:root`) y la receta de las sobrias (`RECIPE` en `src/lib/sobrias.ts`) son
 los que el usuario eligió y le gustan. **No se cambian sin pedirlo y mostrarlo antes.** El 24/11/2026 se
@@ -85,12 +89,12 @@ Los papeles de cada color (los mismos en todas las paletas):
   como acento corto (una cifra protagonista, una palabra), nunca en párrafos ni tablas.
 - **Texto:** mínimo 11 px (etiquetas); cuerpo 14–15 px. Sin rótulos en mono mayúscula como adorno: la mono es
   para cifras, nombres de archivo y datos.
-- **Contraste:** texto ≥ 4,5:1. Ojo con lima sobre violeta y violeta sobre lila (dan ~4,2:1): en tamaños
-  chicos, usá blanco o la tinta.
+- **Contraste:** texto ≥ 4,5:1. Ojo con sol sobre verde (da ~3,9:1): sirve para cifras grandes; en tamaños
+  chicos, usá la tarjeta o la tinta. El sol nunca va como texto sobre claro.
 
 ## 4. Profundidad: tres planos
 
-1. **La página** (`#f3f3f5` en claro; el fondo animado en oscuro).
+1. **La página** (piedra en claro; el fondo animado en oscuro).
 2. **Los bloques** (todo `rounded-mio` de primer nivel, de cualquier color): apoyados con una sombra larga y
    muy difusa, puesta en `globals.css` para toda la app. No hace falta agregarla a mano; un bloque que ya
    trae `shadow-*`, `fixed` o `absolute` (avisos, menús flotantes) queda afuera.

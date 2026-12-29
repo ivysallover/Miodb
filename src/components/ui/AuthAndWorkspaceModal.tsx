@@ -289,7 +289,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           className={`relative w-full max-w-2xl rounded-mio border p-6 sm:p-8 shadow-2xl z-10 select-none overflow-hidden ${
             isDark
-              ? 'bg-[#0b0914]/95 border-white/10 text-white shadow-[0_25px_50px_-12px_rgba(0,0,0,0.85)]'
+              ? 'bg-noche-bloque/95 border-white/10 text-white shadow-[0_25px_50px_-12px_rgba(0,0,0,0.85)]'
               : 'bg-white/95 border-black/10 text-zinc-950 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.15)]'
           }`}
           role="dialog"
@@ -306,7 +306,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                   view === 'admin'
-                    ? 'bg-[#bdf559] text-zinc-950 shadow-sm'
+                    ? 'bg-sol text-zinc-950 shadow-sm'
                     : isDark
                     ? 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                     : 'text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.04]'
@@ -344,7 +344,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                 }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   view === 'login'
-                    ? 'bg-[#7647eb] text-white shadow-sm'
+                    ? 'bg-verde text-white shadow-sm'
                     : isDark
                     ? 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
                     : 'text-zinc-600 hover:text-zinc-950 hover:bg-black/[0.04]'
@@ -373,15 +373,15 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold font-mono flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-[#bdf559]" />
+                    <Activity className="w-5 h-5 text-sol" />
                     <span>Telemetría FastAPI</span>
                   </h3>
                   <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
                     Monitoreo en vivo de endpoints, memoria y logs del motor AutoML
                   </p>
                 </div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/40">
-                  <span className="w-2 h-2 rounded-full bg-[#bdf559]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-sol/20 text-emerald-800 dark:text-sol border border-sol/40">
+                  <span className="w-2 h-2 rounded-full bg-sol" />
                   <span>{healthStatus}</span>
                 </div>
               </div>
@@ -390,14 +390,14 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className={`p-4 rounded-mio border ${isDark ? 'bg-white/[0.03] border-white/10' : 'bg-zinc-50 border-zinc-200'}`}>
                   <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">RAM Usada</div>
-                  <div className="text-xl font-mono font-bold text-[#bdf559] mt-1">
+                  <div className="text-xl font-mono font-bold text-sol mt-1">
                     {ramMb ? `${ramMb} MB` : '42.8 MB'}
                   </div>
                 </div>
 
                 <div className={`p-4 rounded-mio border ${isDark ? 'bg-white/[0.03] border-white/10' : 'bg-zinc-50 border-zinc-200'}`}>
                   <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 uppercase">Uptime Motor</div>
-                  <div className="text-xl font-mono font-bold text-[#7647eb] dark:text-[#a78bfa] mt-1">
+                  <div className="text-xl font-mono font-bold text-verde dark:text-jacaranda-claro mt-1">
                     {uptime ? `${Math.round(uptime / 60)} min` : '48 min'}
                   </div>
                 </div>
@@ -414,13 +414,13 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-mono text-zinc-600 dark:text-zinc-400">
                   <span>REGISTRO DE OPERACIONES (FASTAPI /api/logs)</span>
-                  {isLoadingAdmin && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#bdf559]" />}
+                  {isLoadingAdmin && <Loader2 className="w-3.5 h-3.5 animate-spin text-sol" />}
                 </div>
                 <div className="h-40 rounded-mio-sm bg-black p-3.5 font-mono text-[11px] leading-relaxed text-zinc-300 overflow-y-auto border border-white/10 space-y-1">
                   {logs.length > 0 ? (
                     logs.map((log, idx) => (
                       <div key={idx} className="flex gap-2">
-                        <span className="text-[#bdf559] shrink-0">&gt;</span>
+                        <span className="text-sol shrink-0">&gt;</span>
                         <span className="break-all">{log}</span>
                       </div>
                     ))
@@ -435,7 +435,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => navigateToPage('/admin')}
-                  className="px-4 py-2 rounded-full bg-[#bdf559] hover:bg-[#a6e03f] text-zinc-950 font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-sm flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-full bg-sol hover:bg-sol-claro text-zinc-950 font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-sm flex items-center gap-1.5"
                 >
                   <span>Abrir Panel /admin</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -457,7 +457,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                 <button
                   type="button"
                   onClick={() => navigateToPage('/dashboard')}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-[#7647eb] hover:bg-[#602cd1] text-white flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-sm"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-verde hover:bg-verde-fuerte text-white flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-sm"
                 >
                   <span>+ Nuevo Análisis</span>
                 </button>
@@ -476,7 +476,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-sm">{p.title || p.filename || 'Análisis de Planilla'}</span>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] font-bold">
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-sol/20 text-emerald-800 dark:text-sol font-bold">
                           {p.status || 'Completado'}
                         </span>
                       </div>
@@ -487,10 +487,10 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                     <button
                       type="button"
                       onClick={() => navigateToPage('/dashboard')}
-                      className="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-[#7647eb] hover:bg-[#602cd1] text-white flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-sm"
+                      className="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-verde hover:bg-verde-fuerte text-white flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-sm"
                     >
                       <span>Abrir</span>
-                      <ArrowRight className="w-3 h-3 text-[#bdf559]" />
+                      <ArrowRight className="w-3 h-3 text-sol" />
                     </button>
                   </div>
                 ))}
@@ -514,7 +514,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
             <div className="space-y-5">
               {currentUser ? (
                 <div className="space-y-6 text-center py-4">
-                  <div className="w-16 h-16 rounded-full bg-[#bdf559]/20 border border-[#bdf559] flex items-center justify-center mx-auto text-emerald-700 dark:text-[#bdf559]">
+                  <div className="w-16 h-16 rounded-full bg-sol/20 border border-sol flex items-center justify-center mx-auto text-emerald-700 dark:text-sol">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <div>
@@ -528,10 +528,10 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                     <button
                       type="button"
                       onClick={() => navigateToPage('/dashboard')}
-                      className="px-6 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                      className="px-6 py-2.5 rounded-full bg-verde hover:bg-verde-fuerte text-white font-mono text-xs font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer"
                     >
                       <span>Ir al Workspace /dashboard</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#bdf559]" />
+                      <ArrowRight className="w-3.5 h-3.5 text-sol" />
                     </button>
 
                     <button
@@ -554,7 +554,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                         </div>
                         <div className="text-xs font-bold text-zinc-950 dark:text-white flex items-center gap-1.5 mt-0.5">
                           <span>MIO AutoML Pro (Plan Activo)</span>
-                          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] font-bold">
+                          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-sol/20 text-emerald-800 dark:text-sol font-bold">
                             ACTIVO
                           </span>
                         </div>
@@ -644,7 +644,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                     }`}
                   >
                     {authLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#7647eb]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-verde" />
                     ) : (
                       <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                         <path
@@ -674,7 +674,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                       <div className="w-full border-t border-black/[0.08] dark:border-white/[0.08]" />
                     </div>
                     <div className="relative flex justify-center text-[11px] uppercase tracking-wider font-mono">
-                      <span className={`px-3 ${isDark ? 'bg-[#0b0914] text-zinc-600 dark:text-zinc-400' : 'bg-white text-zinc-400'}`}>
+                      <span className={`px-3 ${isDark ? 'bg-noche-bloque text-zinc-600 dark:text-zinc-400' : 'bg-white text-zinc-400'}`}>
                         O con correo corporativo
                       </span>
                     </div>
@@ -700,7 +700,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                         placeholder="tu@empresa.com"
-                        className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] ${
+                        className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-verde ${
                           isDark
                             ? 'bg-white/[0.04] border-white/10 text-white placeholder-zinc-500'
                             : 'bg-white border-zinc-300 text-zinc-950 placeholder-zinc-500 shadow-sm'
@@ -718,7 +718,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder="••••••••••••"
-                        className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] ${
+                        className={`w-full px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-verde ${
                           isDark
                             ? 'bg-white/[0.04] border-white/10 text-white placeholder-zinc-500'
                             : 'bg-white border-zinc-300 text-zinc-950 placeholder-zinc-500 shadow-sm'
@@ -733,14 +733,14 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                           id="modal-terms-checkbox"
                           checked={acceptedTerms}
                           onChange={(e) => setAcceptedTerms(e.target.checked)}
-                          className="mt-0.5 w-3.5 h-3.5 rounded border-zinc-400 text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
+                          className="mt-0.5 w-3.5 h-3.5 rounded border-zinc-400 text-verde focus:ring-verde cursor-pointer"
                         />
                         <label htmlFor="modal-terms-checkbox" className="text-[11px] text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
                           Acepto los{' '}
                           <button
                             type="button"
                             onClick={() => navigateToPage('/terminos')}
-                            className="underline text-[#7647eb] dark:text-[#a78bfa] font-semibold hover:opacity-80"
+                            className="underline text-verde dark:text-jacaranda-claro font-semibold hover:opacity-80"
                           >
                             Términos de Servicio
                           </button>{' '}
@@ -748,7 +748,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                           <button
                             type="button"
                             onClick={() => navigateToPage('/privacidad')}
-                            className="underline text-[#7647eb] dark:text-[#a78bfa] font-semibold hover:opacity-80"
+                            className="underline text-verde dark:text-jacaranda-claro font-semibold hover:opacity-80"
                           >
                             Política de Privacidad
                           </button>
@@ -764,7 +764,7 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                           setIsRegister(!isRegister);
                           setAuthError(null);
                         }}
-                        className="text-xs text-[#7647eb] dark:text-[#a78bfa] hover:underline cursor-pointer"
+                        className="text-xs text-verde dark:text-jacaranda-claro hover:underline cursor-pointer"
                       >
                         {isRegister ? '¿Ya tenés cuenta? Iniciá sesión' : '¿No tenés cuenta? Registrate gratis'}
                       </button>
@@ -772,14 +772,14 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
                       <button
                         type="submit"
                         disabled={authLoading}
-                        className="px-6 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-md flex items-center gap-2 disabled:opacity-50"
+                        className="px-6 py-2.5 rounded-full bg-verde hover:bg-verde-fuerte text-white font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-md flex items-center gap-2 disabled:opacity-50"
                       >
                         {authLoading ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : loginSuccess ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#bdf559]" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-sol" />
                         ) : (
-                          <ArrowRight className="w-3.5 h-3.5 text-[#bdf559]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-sol" />
                         )}
                         <span>{loginSuccess ? '✓ Conectado' : isRegister ? 'Crear Cuenta' : 'Iniciar Sesión'}</span>
                       </button>

@@ -71,7 +71,7 @@ export default function LoadingAnalysis({
   ];
 
   return (
-    <div role="status" aria-live="polite" className="mx-auto my-8 max-w-xl rounded-mio bg-[#0b0914] p-7 sm:p-10 text-white">
+    <div role="status" aria-live="polite" className="mx-auto my-8 max-w-xl rounded-mio bg-noche-bloque p-7 sm:p-10 text-white">
       <div className="flex items-center gap-5">
         <div className="shrink-0">
           <MioPet2D mood={waiting ? 'reposo' : 'trabajando'} size={84} showShadow={false} animated={true} />
@@ -87,7 +87,7 @@ export default function LoadingAnalysis({
       </div>
 
       <div className="mio-loading-track mt-7 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
-        {!waiting && <div className="mio-loading-bar h-full w-1/3 rounded-full bg-[#7647eb]" />}
+        {!waiting && <div className="mio-loading-bar h-full w-1/3 rounded-full bg-verde" />}
       </div>
 
       <ol className="mt-6 space-y-2.5">
@@ -96,7 +96,7 @@ export default function LoadingAnalysis({
             <span
               aria-hidden
               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
-                done ? 'bg-[#bdf559] text-zinc-950' : current ? 'bg-[#7647eb] text-white animate-pulse' : 'bg-white/10 text-transparent'
+                done ? 'bg-sol text-zinc-950' : current ? 'bg-verde text-white animate-pulse' : 'bg-white/10 text-transparent'
               }`}
             >
               {done ? '✓' : ''}
