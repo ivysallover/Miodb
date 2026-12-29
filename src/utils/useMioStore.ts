@@ -38,10 +38,6 @@ export interface MioState {
   toggleTheme: () => void;
   setTheme: (theme: 'dark' | 'light') => void;
 
-  // Confidential mode: nothing from the sheet goes to the AI (the chat stays off).
-  confidential: boolean;
-  setConfidential: (on: boolean) => void;
-
   // Analysis bridge: carry analysis across pages without localStorage timing issues
   pendingAnalysis: any | null;
   setPendingAnalysis: (analysis: any | null) => void;
@@ -63,15 +59,9 @@ export interface MioState {
 
 // The theme survives a reload (index.html applies it before the first paint).
 const THEME_KEY = 'mio_theme';
-const CONFIDENTIAL_KEY = 'mio_confidencial';
 
 export const useMioStore = create<MioState>((set, get) => ({
   theme: readPref(THEME_KEY) === 'dark' ? 'dark' : 'light',
-  confidential: readPref(CONFIDENTIAL_KEY) === '1',
-  setConfidential: (on: boolean) => {
-    set({ confidential: on });
-    keepPref(CONFIDENTIAL_KEY, on ? '1' : '0');
-  },
   modeIndex: 0,
   forecastIdx: 10, // Noviembre por defecto
   anomalyIdx: 0,

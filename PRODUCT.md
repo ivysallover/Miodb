@@ -10,7 +10,7 @@ web
 Primary (confirmed): dueño/a de una pyme sin equipo de datos (comercio, retail, servicios) que tiene sus ventas en Excel/CSV y decide a ojo. Secundarios (confirmados como objetivo): empresas chicas en general y usuarios particulares/emprendedores con sus propios datos. Habla español rioplatense; no sabe de ML y no quiere aprenderlo.
 
 ## Product Purpose
-MIO convierte planillas (Excel/CSV) en diagnósticos: detecta anomalías (Isolation Forest), compite modelos de predicción (Prophet/ARIMA/boosting), explica el resultado con SHAP y ofrece un copiloto de chat sobre los datos. Éxito: que alguien suba su planilla y entienda qué pasa y qué hacer, sin escribir código.
+MIO convierte planillas (Excel/CSV) en diagnósticos: detecta anomalías (Isolation Forest), compite modelos de predicción (Prophet/ARIMA/boosting) y explica el resultado con SHAP, sin inteligencia artificial generativa. Éxito: que alguien suba su planilla y entienda qué pasa y qué hacer, sin escribir código.
 
 ## Positioning
 Un diagnóstico explicado, no un dashboard genérico: muestra qué modelo ganó, con qué error, contra qué línea base, y por qué (SHAP). Mascota/guía (MIO bot, Espécimen 01) y consola MIO-DEV como carácter de marca. Fundado en Rosario, Argentina, por Tadeo Muñoz Garcés y Milena Abraham.

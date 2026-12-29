@@ -96,7 +96,7 @@ MIo/
 │   │       └── SmoothScrollProvider.tsx  # Proveedor de scroll suave (Lenis)
 │   │
 │   ├── pages/                     # Vistas principales de página completa
-│   │   ├── DashboardPage.tsx      # Cockpit AutoML interactivo (ECharts, profiling, chat)
+│   │   ├── DashboardPage.tsx      # Cockpit AutoML interactivo (ECharts, profiling)
 │   │   ├── ProjectsPage.tsx       # Gestión de proyectos, selector de datasets
 │   │   ├── AdminPage.tsx          # Telemetría de servidor, gauges de latencia y logs
 │   │   ├── LoginPage.tsx          # Acceso Google SSO, selector de workspace
@@ -180,7 +180,6 @@ MIo/
 │   │   │   ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
 │   │   │   ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
 │   │   │   ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
-│   │   │   ├── DataChatbot.tsx          # Interfaz de chat analítico sobre datos
 │   │   │   ├── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
 │   │   │   └── charts/                  # Gráficos y nombres de columnas legibles
 │   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`) y admin (`admin/`)
@@ -216,7 +215,6 @@ MIo/
 │   │   ├── api.ts                 # normalizeAnalysisResponse: la respuesta del análisis a una sola forma
 │   │   ├── firebase.ts            # Inicialización de la app Firebase
 │   │   ├── firebaseAuth.ts        # Manejo de sesión con Google SSO
-│   │   ├── geminiChat.ts          # Integración directa con streaming de la API de Gemini
 │   │   ├── landingSections.ts     # Registro de secciones de landing para scroll y companion
 │   │   ├── renderGate.ts          # Comprobación de aceleración por hardware / WebGL
 │   │   ├── sound.ts               # Sintetizador procedural con Web Audio API pura
