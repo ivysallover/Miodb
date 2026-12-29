@@ -2,7 +2,7 @@
 //! anterior y guardarlo (`projects.rs`). Lo que recibe la pantalla sale de acá.
 
 use crate::projects::Projects;
-use crate::session::{in_background, load, prepare, Current, Filtered, Loaded, Open};
+use crate::session::{in_background, load, logged, prepare, Current, Filtered, Loaded, Open};
 use mio_engine::changes::{self, compare};
 use mio_engine::sheet::{Sheet, Source};
 use serde_json::{json, Value};
@@ -98,7 +98,10 @@ pub async fn show(app: AppHandle, current: Current, column: String, open: &Open,
     }
     // De una base no queda nada en la compu: se guarda solo el resumen para decir qué cambió la próxima vez.
     let kept = if current.origin.is_base() { changes::summary(&out) } else { out.clone() };
-    store.save(&current.origin, &column, &kept).map_err(|e| format!("No pude guardar el proyecto: {e}"))?;
+    // Si no se puede guardar (disco lleno, sin permiso), lo analizado se muestra igual y la pantalla lo avisa.
+    if let Err(e) = logged("guardar", store.save(&current.origin, sheet.stamp, &column, &kept).map_err(|e| format!("No pude guardar el proyecto: {e}"))) {
+        out["sin_guardar"] = json!(e);
+    }
     let out = titled(out, store, &current);
     let current = Current { loaded: Some(sheet), ..current };
     open.set(current.clone());

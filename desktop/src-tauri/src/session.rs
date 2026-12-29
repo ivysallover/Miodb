@@ -3,7 +3,7 @@
 
 use crate::bases::Bases;
 use crate::origin::{stamp_of, Origin};
-use crate::projects::{Projects, View};
+use crate::projects::{Projects, Stamp, View};
 use mio_engine::combine::{Choices, Part};
 use mio_engine::database::{self, Pick};
 use mio_engine::explore::Condition;
@@ -30,11 +30,8 @@ pub struct Current {
 #[derive(Clone)]
 pub struct Loaded {
     pub sheet: Arc<Sheet>,
-    stamp: Stamp,
+    pub stamp: Stamp,
 }
-
-/// Tamaño y fecha de los archivos al leerlos (`Origin::stamp`).
-type Stamp = Option<(u64, u64)>;
 
 impl Loaded {
     fn fresh(&self, origin: &Origin) -> bool {
@@ -140,14 +137,30 @@ pub fn parts_of(paths: &[String], pending: &Pending, progress: &Progress) -> Res
 }
 
 /// Anota en el registro de esta compu (`carpeta_registro`) lo que falló, salvo cancelar, que no es una
-/// falla. El registro no sale de la compu: sirve para ver qué pasó.
+/// falla. El registro no sale de la compu: sirve para ver qué pasó. A la pantalla va dicho en palabras.
 pub fn logged<T>(what: &str, r: Result<T, String>) -> Result<T, String> {
     if let Err(e) = &r {
         if e != CANCELLED {
             log::error!("{what}: {e}");
         }
     }
-    r
+    r.map_err(in_words)
+}
+
+/// Lo que contesta el sistema ("Permission denied (os error 13)"), dicho en castellano. El número es el mismo en
+/// cualquier idioma; en Windows son otros que en macOS y Linux.
+fn in_words(e: String) -> String {
+    const CAUSES: [(&[&str], &str); 4] = [
+        (if cfg!(windows) { &["(os error 5)"] } else { &["(os error 1)", "(os error 13)"] }, "no tengo permiso. Probá en otra carpeta o revisá los permisos"),
+        (if cfg!(windows) { &["(os error 39)", "(os error 112)"] } else { &["(os error 28)", "(os error 69)", "(os error 122)"] }, "no queda lugar en el disco"),
+        (if cfg!(windows) { &["(os error 32)", "(os error 33)"] } else { &[] }, "lo está usando otro programa. Cerralo ahí (por ejemplo, en Excel) y probá de nuevo"),
+        (if cfg!(windows) { &["(os error 2)", "(os error 3)"] } else { &["(os error 2)"] }, "no lo encuentro donde estaba"),
+    ];
+    let found = CAUSES.iter().find_map(|(texts, why)| Some((texts.iter().find_map(|t| e.find(t))?, why)));
+    match found.and_then(|(at, why)| Some((e[..at].rfind([':', '('])?, why))) {
+        Some((cut, why)) => format!("{}: {why}.", e[..cut].trim_end()),
+        None => e,
+    }
 }
 
 /// Un trabajo que se cortó por un error adentro de MIO: queda en el registro y la pantalla lo dice en palabras.
@@ -274,20 +287,20 @@ pub fn prepare(app: &AppHandle, current: &Current) {
         let quiet = |_: Stage, _: Option<f64>| ();
         if let Ok(loaded) = load(&app, &current, &Progress::cancellable(&quiet, &stopped)) {
             if !saved {
-                keep_view(&app, &current, View::Fields, loaded.sheet.fields());
-                keep_view(&app, &current, View::Overview, loaded.sheet.overview());
+                keep_view(&app, &current, loaded.stamp, View::Fields, loaded.sheet.fields());
+                keep_view(&app, &current, loaded.stamp, View::Overview, loaded.sheet.overview());
             }
         }
     });
 }
 
 /// Guarda lo calculado de toda la planilla; si no se puede, solo se calculará de nuevo.
-fn keep_view(app: &AppHandle, current: &Current, which: View, value: &Value) {
+fn keep_view(app: &AppHandle, current: &Current, read_at: Stamp, which: View, value: &Value) {
     // De una base no se guarda nada (y abrirla consulta siempre: lo guardado no se usaría).
     if current.origin.is_base() {
         return;
     }
-    if let Err(e) = app.state::<Projects>().save_view(&current.origin, which, value) {
+    if let Err(e) = app.state::<Projects>().save_view(&current.origin, read_at, which, value) {
         log::warn!("no pude guardar lo de toda la planilla: {e}");
     }
 }
@@ -313,10 +326,10 @@ pub async fn whole_sheet_view(app: AppHandle, open: &Open, which: View, whole: b
         Ok((sheet, out))
     })
     .await?;
-    remember(open, &current, sheet);
     if unfiltered {
-        keep_view(&app, &current, which, &out);
+        keep_view(&app, &current, sheet.stamp, which, &out);
     }
+    remember(open, &current, sheet);
     Ok(out)
 }
 
@@ -329,6 +342,17 @@ mod tests {
         let path = dir.join(name);
         std::fs::write(&path, body).unwrap();
         path.to_string_lossy().into_owned()
+    }
+
+    /// Los errores del sistema se dicen en castellano; los de MIO quedan como están.
+    #[cfg(unix)]
+    #[test]
+    fn los_errores_del_sistema_se_dicen_en_palabras() {
+        let real = std::fs::read("/no/existe").unwrap_err();
+        assert_eq!(in_words(format!("No pude abrir el JSON: {real}")), "No pude abrir el JSON: no lo encuentro donde estaba.");
+        assert_eq!(in_words("No pude leer el archivo (Permission denied (os error 13)).".into()), "No pude leer el archivo: no tengo permiso. Probá en otra carpeta o revisá los permisos.");
+        assert_eq!(in_words("No pude guardar el Excel: No space left on device (os error 28)".into()), "No pude guardar el Excel: no queda lugar en el disco.");
+        assert_eq!(in_words("Elegí al menos dos planillas (o más).".into()), "Elegí al menos dos planillas (o más).");
     }
 
     /// Se agrega el mes nuevo y se guarda, sin cerrar MIO: lo ya leído no sirve más.

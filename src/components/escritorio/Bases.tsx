@@ -10,6 +10,8 @@ const ENGINES = [
 ];
 const DEFAULT_LIMIT = 1_000_000;
 const EMPTY: Connection = { motor: 'postgres', servidor: '', base: '', usuario: '', tope: DEFAULT_LIMIT };
+/** Un servidor de esta compu: ahí no hay red en el medio y cifrar no hace falta. */
+const LOCAL = /^(localhost|127\.[\d.]+|::1)?$/i;
 const message = (e: unknown) => String((e as Error)?.message || e);
 
 type Saved = Required<Connection>;
@@ -90,7 +92,9 @@ export const Bases: React.FC<{ isDark: boolean; onOpen: (id: string, pick: Pick,
 
 /** Crear o editar una conexión: probarla antes de guardarla. */
 const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Saved) => void; onRemoved: () => void }> = ({ draft, isDark, onSaved, onRemoved }) => {
-  const [c, setC] = useState<Connection>(draft);
+  const [form, setC] = useState<Connection>(draft);
+  // En una nueva, prendida si el servidor no es esta compu; en las guardadas, como quedó.
+  const c: Connection = { ...form, cifrada: form.cifrada ?? !LOCAL.test(form.servidor.trim()) };
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'probar' | 'guardar' | 'borrar' | null>(null);
   const [check, setCheck] = useState<{ ok: true; version: string; cifrada: boolean } | { ok: false; error: string } | null>(null);
@@ -159,6 +163,13 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
           <input className={`${field(isDark)} w-full font-mono`} inputMode="numeric" value={c.tope ?? DEFAULT_LIMIT} onChange={(e) => set({ tope: Number(e.target.value.replace(/\D/g, '')) || 1 })} />
         </label>
       </div>
+      <label className="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
+        <input type="checkbox" checked={c.cifrada} onChange={(e) => set({ cifrada: e.target.checked })} className={`h-5 w-5 shrink-0 cursor-pointer rounded ${FOCUS}`} />
+        <span className="min-w-0 text-sm">
+          <strong className="font-bold">Exigir conexión cifrada</strong>
+          <span className={`block text-[13px] ${muted(isDark)}`}>Si el servidor no la ofrece, MIO no se conecta: la contraseña y los datos nunca viajan a la vista.</span>
+        </span>
+      </label>
       <p className={`mt-2 text-[13px] ${muted(isDark)}`}>
         Con tablas enormes, mejor filtrar o agrupar en la consulta: la base hace el trabajo y tu compu solo recibe lo que hace falta.
       </p>

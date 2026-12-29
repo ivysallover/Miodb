@@ -49,7 +49,7 @@ import { TablaDinamica } from '@/components/escritorio/TablaDinamica';
 import type { CompareRequest, Condition, PivotRequest } from '@/components/escritorio/desktop';
 import { InformeImpreso } from '@/components/escritorio/InformeImpreso';
 import { ExportarPdf } from '@/components/escritorio/ExportarPdf';
-import { Consultar, Desactualizado } from '@/components/escritorio/Recalcular';
+import { Consultar, Desactualizado, SinGuardar } from '@/components/escritorio/Recalcular';
 import { Compartir } from '@/components/escritorio/Compartir';
 import { useImpresion, type PrintKind } from '@/components/escritorio/useImpresion';
 import { summaryOf, summaryText } from '@/components/escritorio/resumen';
@@ -298,6 +298,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         <>
           <ResultHeader result={phase.result} opened={phase.opened} busy={d.reanalyzing} progress={d.progress} isDark={isDark} onCancel={d.cancel} onExport={saving.exportAs} onPdf={() => setAskingPdf(true)} onShare={() => setSharing(true)} onPresent={() => setPresenting(true)} exporting={saving.exporting} onAnalyze={d.reanalyze} onSheet={(hoja) => d.open(phase.paths.slice(0, 1), hoja)} partLabel={SQLITE_EXTENSIONS.includes(extension(phase.paths[0])) ? 'Tabla' : 'Hoja'}  onRename={(t) => phase.opened.proyecto && d.rename(phase.opened.proyecto, t)} />
           {phase.opened.desactualizado && <Desactualizado busy={d.reanalyzing} isDark={isDark} onRecalculate={d.recalculate} />}
+          {phase.opened.sin_guardar && <SinGuardar why={phase.opened.sin_guardar} isDark={isDark} />}
           {filter && <FiltroActivo filter={filter} busy={d.reanalyzing} isDark={isDark} onChange={() => setFiltering(true)} onClear={() => applyFilter([])} />}
           <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar']} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
           {view === 'general' ? (

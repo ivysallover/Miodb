@@ -42,8 +42,8 @@ export type Changes = {
   prediccion: { frecuencia: string; motor: string; dentro: number; error_pct: number | null; periodos: Checked[] } | null;
 };
 /** Un análisis: lo que devuelve `analizar` (y abrir, si estaba guardado). */
-/** `titulo`: el nombre que le puso la persona al proyecto; `proyecto`: su id (para renombrarlo). */
-export type Opened = Facts & { analisis: RawAnalysisResponse; segundos: number; titulo?: string | null; proyecto?: string; guardado?: boolean; desactualizado?: boolean; cambios?: Changes; filtro?: ActiveFilter };
+/** `titulo`: el nombre que le puso la persona al proyecto; `proyecto`: su id (para renombrarlo); `sin_guardar`: por qué no quedó guardado. */
+export type Opened = Facts & { analisis: RawAnalysisResponse; segundos: number; titulo?: string | null; proyecto?: string; guardado?: boolean; desactualizado?: boolean; sin_guardar?: string; cambios?: Changes; filtro?: ActiveFilter };
 /** Una condición de un filtro (`explore::Condition`): la columna vale alguno de estos valores, o la fecha cae en este tramo. */
 export type Condition = { columna: string; valores: string[] } | { columna: string; desde: string; hasta: string };
 /** Lo que se está mirando, si no es toda la planilla. */
@@ -158,6 +158,8 @@ export type Reason = 'motor' | 'archivo' | 'base';
 export type Connection = {
   id?: string; nombre?: string; motor: 'postgres' | 'mysql'; servidor: string; puerto?: number | null;
   base: string; usuario: string; tope?: number;
+  /** Exigir conexión cifrada: si el servidor no la ofrece, no se conecta. */
+  cifrada?: boolean;
 };
 /** Una tabla o vista de una base, con cuántas filas tiene más o menos (`null` si la base no lo sabe). */
 export type BaseTable = { esquema: string | null; nombre: string; vista: boolean; filas: number | null };

@@ -2,10 +2,69 @@
 //! planillas unidas, o lo elegido de una base de datos. Es lo que identifica a un proyecto guardado.
 
 use crate::bases;
-use rustc_hash::FxHasher;
 use serde_json::Value;
-use std::hash::{Hash, Hasher};
 use std::time::UNIX_EPOCH;
+
+/// El número que identifica a un proyecto, a partir de sus textos. Es la cuenta que hacía `rustc-hash` 2.1 con el
+/// `Hash` de Rust, escrita acá: ninguna de las dos promete dar siempre lo mismo, y si una versión nueva cambiara,
+/// todos los proyectos guardados quedarían huérfanos. No se cambia nunca.
+struct ProjectId(u64);
+
+impl ProjectId {
+    fn number(&mut self, n: u64) {
+        self.0 = self.0.wrapping_add(n).wrapping_mul(0xf1357aea2e62a9c5);
+    }
+
+    fn text(&mut self, s: &str) {
+        self.number(bytes_hash(s.as_bytes()));
+        self.number(0xff);
+    }
+
+    fn maybe(&mut self, s: Option<&str>) {
+        self.number(s.is_some() as u64);
+        if let Some(s) = s {
+            self.text(s);
+        }
+    }
+
+    fn hex(&self) -> String {
+        format!("{:016x}", self.0.rotate_left(26))
+    }
+}
+
+fn bytes_hash(b: &[u8]) -> u64 {
+    let word = |at: usize| u64::from_le_bytes(b[at..at + 8].try_into().unwrap());
+    let half = |at: usize| u32::from_le_bytes(b[at..at + 4].try_into().unwrap()) as u64;
+    let mix = |x: u64, y: u64| {
+        let full = x as u128 * y as u128;
+        full as u64 ^ (full >> 64) as u64
+    };
+    let (mut s0, mut s1) = (0x243f6a8885a308d3, 0x13198a2e03707344);
+    let len = b.len();
+    match len {
+        0 => (),
+        1..4 => {
+            s0 ^= b[0] as u64;
+            s1 ^= (b[len - 1] as u64) << 8 | b[len / 2] as u64;
+        }
+        4..8 => {
+            s0 ^= half(0);
+            s1 ^= half(len - 4);
+        }
+        8..=16 => {
+            s0 ^= word(0);
+            s1 ^= word(len - 8);
+        }
+        _ => {
+            for at in (0..len - 16).step_by(16) {
+                (s0, s1) = (s1, mix(s0 ^ word(at), 0xa4093822299f31d0 ^ word(at + 8)));
+            }
+            s0 ^= word(len - 16);
+            s1 ^= word(len - 8);
+        }
+    }
+    mix(s0, s1) ^ len as u64
+}
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Origin {
@@ -28,20 +87,26 @@ impl Origin {
     /// El proyecto de este origen. Las planillas, en cualquier orden. Una sola (o una base) se identifica
     /// igual que antes de poder unir planillas: los proyectos guardados siguen valiendo.
     pub fn id(&self) -> String {
-        let mut h = FxHasher::default();
+        let mut h = ProjectId(0);
         match self {
             Origin::Files { paths, sheet, union } => {
                 let mut sorted: Vec<&String> = paths.iter().collect();
                 sorted.sort();
-                if let [one] = sorted[..] {
-                    (one.as_str(), sheet.as_deref()).hash(&mut h);
-                } else {
-                    (sorted, sheet.as_deref(), union.as_ref().map(Value::to_string)).hash(&mut h);
+                if sorted.len() != 1 {
+                    h.number(sorted.len() as u64);
+                }
+                sorted.iter().for_each(|p| h.text(p));
+                h.maybe(sheet.as_deref());
+                if sorted.len() != 1 {
+                    h.maybe(union.as_ref().map(Value::to_string).as_deref());
                 }
             }
-            Origin::Base { id, pick } => (bases::source(id).as_str(), Some(pick.as_str())).hash(&mut h),
+            Origin::Base { id, pick } => {
+                h.text(&bases::source(id));
+                h.maybe(Some(pick));
+            }
         }
-        format!("{:016x}", h.finish())
+        h.hex()
     }
 
     /// Tamaño y fecha de modificación de los archivos, para saber si alguno cambió (la suma de los tamaños
@@ -83,18 +148,25 @@ pub fn stamp_of(paths: &[String]) -> Option<(u64, u64)> {
 mod tests {
     use super::*;
 
-    /// El id de antes (una ruta y su hoja, o `base://<id>` y lo elegido): los proyectos guardados siguen valiendo.
+    /// Los ids de los proyectos ya guardados, anotados: si alguno cambia, esos proyectos no se encuentran más.
     #[test]
-    fn el_proyecto_es_el_mismo_que_antes() {
-        let old = |a: &str, b: Option<&str>| {
-            let mut h = FxHasher::default();
-            (a, b).hash(&mut h);
-            format!("{:016x}", h.finish())
-        };
-        assert_eq!(Origin::file("/a/ventas.xlsx".into(), Some("Hoja2".into())).id(), old("/a/ventas.xlsx", Some("Hoja2")));
-        assert_eq!(Origin::Base { id: "x1".into(), pick: "{}".into() }.id(), old("base://x1", Some("{}")));
-        let two = |a: &str, b: &str| Origin::Files { paths: vec![a.into(), b.into()], sheet: None, union: None };
-        assert_eq!(two("/a", "/b").id(), two("/b", "/a").id(), "el orden de las planillas no importa");
+    fn el_id_de_un_proyecto_no_cambia_nunca() {
+        let many = |paths: &[&str], union: Option<Value>| Origin::Files { paths: paths.iter().map(|p| p.to_string()).collect(), sheet: None, union };
+        for (origin, id) in [
+            (Origin::file("/a/ventas.csv".into(), None), "1dd898cfc91e0662"),
+            (Origin::file("/Users/ana/Documentos/ventas 2025.xlsx".into(), Some("Hoja2".into())), "9ac6531c4143a7dd"),
+            (Origin::file("C:\\Usuarios\\José\\año.csv".into(), Some("".into())), "f438027b271a5c36"),
+            (Origin::Base { id: "x1".into(), pick: r#"{"tabla":"ventas","esquema":null}"#.into() }, "7fc819b04c11e97c"),
+            (many(&["/a/enero.csv", "/a/febrero.csv"], None), "114dd77c973b6199"),
+            (many(&["/a", "/bc"], Some(serde_json::json!({ "fuera": ["/a"] }))), "c81427e4675e773f"),
+        ] {
+            assert_eq!(origin.id(), id, "{origin:?}");
+        }
+        assert_eq!(many(&["/a", "/b"], None).id(), many(&["/b", "/a"], None).id(), "el orden de las planillas no importa");
+    }
+
+    #[test]
+    fn de_una_base_no_hay_archivo_que_mirar() {
         assert!(Origin::Base { id: "x1".into(), pick: "{}".into() }.stamp().is_none());
     }
 }
