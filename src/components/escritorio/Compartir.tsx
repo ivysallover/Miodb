@@ -135,7 +135,7 @@ export const Compartir: React.FC<{
                 <div>
                   <p className="text-[15px] font-bold">Qué se sube</p>
                   <p className={`text-[13px] ${muted(isDark)}`}>
-                    {rows ? 'También hasta 300 filas de la planilla: los registros fuera de lo normal y otros para comparar.' : 'Totales, gráficos y nombres de categorías (clientes, productos). Ninguna fila entera.'}
+                    {rows ? 'Todo eso y hasta 300 filas de la planilla: los registros fuera de lo normal y otros para comparar.' : 'El nombre de la planilla, los totales, los gráficos y los nombres de categorías (clientes, productos). El gráfico de valores raros lleva la fecha y el valor de cada punto, sin las otras columnas de esa fila.'}
                   </p>
                 </div>
                 <div className="shrink-0">
