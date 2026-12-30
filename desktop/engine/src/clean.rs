@@ -27,7 +27,7 @@ pub enum Obj {
 pub enum Data {
     /// int64 (y los enteros achicados: int8/16/32). Sin vacíos.
     Int(Vec<i64>),
-    /// float64 o float32; `NaN` = vacío
+    /// float64; `NaN` = vacío
     Float(Vec<f64>),
     Bool(Vec<bool>),
     /// object: valores mezclados, como diccionario (cada valor distinto una vez)
@@ -39,7 +39,7 @@ pub enum Data {
 #[derive(Debug, Clone)]
 pub struct Col {
     pub name: String,
-    /// El tipo como lo escribe pandas ("int64", "float32", "object", "datetime64[ns]"...).
+    /// El tipo como lo escribe pandas ("int64", "float64", "object", "datetime64[ns]"...).
     pub dtype: String,
     pub data: Data,
 }
@@ -573,6 +573,10 @@ const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "
 const SALE_KEYS: [&str; 13] = ["ticket", "factura", "comprobante", "pedido", "orden", "order", "invoice", "transaccion", "transacción", "operacion",
     "operación", "remito", "boleta"];
 const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
+/// Lo que nombra a la fila misma y no a otra cosa: `id_venta` dice cuál venta es; `cliente_id` o `producto_id` dicen
+/// de quién es o qué es, y con casi todos distintos no prueban que dos filas iguales sean la misma.
+const ROW_WORDS: [&str; 16] = ["id", "nro", "numero", "número", "de", "venta", "ventas", "sale", "fila", "row", "registro", "record", "movimiento", "pago",
+    "cobro", "recibo"];
 /// Una clave identifica cada fila si es distinta en al menos esta parte de las filas distintas: un ticket mal
 /// tipeado no quita que los demás digan cuál es cada venta.
 const KEY_UNIQUE: f64 = 0.99;
@@ -593,7 +597,12 @@ fn identified_rows(f: &Frame, rows: &[usize]) -> Option<Vec<bool>> {
         }),
         _ => false,
     };
-    let singles = named(&ROW_KEYS).map(|c| vec![c]);
+    let of_the_row = |c: &&Col| {
+        let words = name_words(&c.name);
+        let has = |keys: &[&str]| words.iter().any(|w| keys.contains(&w.as_str()));
+        has(&SALE_KEYS) || has(&["folio", "uuid"]) || words.iter().all(|w| ROW_WORDS.contains(&w.as_str()))
+    };
+    let singles = named(&ROW_KEYS).filter(of_the_row).map(|c| vec![c]);
     let lines: Vec<&Col> = named(&LINE_KEYS).filter(numbered).collect();
     let pairs = named(&SALE_KEYS).flat_map(|c| lines.iter().map(move |&l| vec![c, l]));
     let mut identified: Option<Vec<bool>> = None;
@@ -1547,35 +1556,25 @@ fn filled(r: &mut Report, name: &str, rows: &[usize], n: usize) {
 
 // 12. Achicar memoria ----------------------------------------------------------------------------
 
+/// Solo los enteros: pasar un decimal a 32 bits le cambia el valor (un precio de 4330,14 se veía 4330.14013671875).
 fn step12_downcast(f: &mut Frame, r: &mut Report) {
     let mut shrunk = 0;
     for c in &mut f.cols {
         if r.monetary.contains(&c.name) || r.type_of(&c.name) == Some(ID) {
             continue;
         }
-        match &mut c.data {
-            Data::Float(v) => {
-                // `to_numeric(downcast="float")`: a float32 solo si ningún valor cambia más de 5e-4.
-                if v.iter().all(|x| x.is_nan() || (*x as f32 as f64 - x).abs() <= 5e-4 || (*x as f32 as f64) == *x) {
-                    v.iter_mut().for_each(|x| *x = (*x as f32) as f64);
-                    c.dtype = "float32".into();
-                }
-                shrunk += 1;
-            }
-            Data::Int(v) => {
-                let (lo, hi) = (v.iter().min().copied().unwrap_or(0), v.iter().max().copied().unwrap_or(0));
-                c.dtype = if lo >= i8::MIN as i64 && hi <= i8::MAX as i64 {
-                    "int8"
-                } else if lo >= i16::MIN as i64 && hi <= i16::MAX as i64 {
-                    "int16"
-                } else if lo >= i32::MIN as i64 && hi <= i32::MAX as i64 {
-                    "int32"
-                } else {
-                    "int64"
-                }.into();
-                shrunk += 1;
-            }
-            _ => {}
+        if let Data::Int(v) = &c.data {
+            let (lo, hi) = (v.iter().min().copied().unwrap_or(0), v.iter().max().copied().unwrap_or(0));
+            c.dtype = if lo >= i8::MIN as i64 && hi <= i8::MAX as i64 {
+                "int8"
+            } else if lo >= i16::MIN as i64 && hi <= i16::MAX as i64 {
+                "int16"
+            } else if lo >= i32::MIN as i64 && hi <= i32::MAX as i64 {
+                "int32"
+            } else {
+                "int64"
+            }.into();
+            shrunk += 1;
         }
     }
     if shrunk > 0 {

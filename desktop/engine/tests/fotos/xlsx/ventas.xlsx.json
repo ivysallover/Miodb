@@ -91,7 +91,7 @@
       },
       {
         "nombre": "ventas",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1000.0,
           1049.75,
@@ -183,7 +183,7 @@
       },
       {
         "nombre": "unidades",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.0,
           2.0,
@@ -301,8 +301,7 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Columna 'unidades': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'unidades': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}
@@ -525,11 +524,11 @@
           "source": [
             {
               "sucursal": "Norte",
-              "ventas": 1784.912353515625
+              "ventas": 1784.9125
             },
             {
               "sucursal": "Sur",
-              "ventas": 1748.0250244140625
+              "ventas": 1748.025
             }
           ]
         }
@@ -696,11 +695,11 @@
           "source": [
             {
               "sucursal": "Norte",
-              "unidades": 4.736800193786621
+              "unidades": 4.7368
             },
             {
               "sucursal": "Sur",
-              "unidades": 4.699999809265137
+              "unidades": 4.7
             }
           ]
         }

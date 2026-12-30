@@ -21,7 +21,7 @@
       },
       {
         "nombre": "cantidad",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           10.0,
           null,
@@ -32,7 +32,7 @@
       },
       {
         "nombre": "precio",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.5,
           2.5,
@@ -77,8 +77,7 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'cantidad': 1 celdas vacías quedaron vacías.",
-        "Columna 'precio': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'precio': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}

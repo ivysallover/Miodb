@@ -19,7 +19,7 @@
       },
       {
         "nombre": "ventas",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1200.5,
           null,
@@ -39,7 +39,7 @@
       },
       {
         "nombre": "unidades",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           3.0,
           null,
@@ -88,8 +88,7 @@
         "Columna 'fecha': parseada como fecha con dayfirst=True.",
         "Columna 'ventas': 1 celdas vacías quedaron vacías.",
         "Columna 'cliente': 1 celdas vacías quedaron como «Sin dato».",
-        "Columna 'unidades': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'unidades': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {

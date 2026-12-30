@@ -19,7 +19,7 @@
       },
       {
         "nombre": "decimal",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.5,
           null,
@@ -69,7 +69,7 @@
       },
       {
         "nombre": "vacios",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           null,
           3.0,
@@ -146,7 +146,7 @@
         "Columna 'decimal': 1 celdas vacías quedaron vacías.",
         "Columna 'texto': 1 celdas vacías quedaron como «Sin dato».",
         "Columna 'vacios': 2 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 5 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {

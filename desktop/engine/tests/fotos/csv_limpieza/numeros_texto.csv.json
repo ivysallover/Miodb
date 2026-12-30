@@ -29,7 +29,7 @@
       },
       {
         "nombre": "valor_us",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.5,
           2.25,
@@ -39,7 +39,7 @@
       },
       {
         "nombre": "mezcla",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           10.0,
           null,
@@ -85,8 +85,7 @@
         "Locale detectado: en-US (decimal: '.', miles: ',', dayfirst: False).",
         "Columna 'valor_ar': convertida de moneda/porcentaje a float64 usando separador decimal '.'.",
         "Columna 'mezcla': convertida exitosamente a numérico (75.0% de valores parseables).",
-        "Columna 'mezcla': 1 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'mezcla': 1 celdas vacías quedaron vacías."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}

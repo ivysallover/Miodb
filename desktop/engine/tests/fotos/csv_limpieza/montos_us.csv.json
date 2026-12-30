@@ -32,7 +32,7 @@
       },
       {
         "nombre": "rate",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.5,
           2.5,
@@ -79,8 +79,7 @@
       "actions": [
         "Locale detectado: en-US (decimal: '.', miles: ',', dayfirst: False).",
         "Columna 'amount': convertida de moneda/porcentaje a float64 usando separador decimal '.'.",
-        "Columna 'date': parseada como fecha con dayfirst=False.",
-        "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Columna 'date': parseada como fecha con dayfirst=False."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}

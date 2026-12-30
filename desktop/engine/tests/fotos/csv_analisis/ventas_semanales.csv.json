@@ -2592,7 +2592,7 @@
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'fecha': parseada como fecha con dayfirst=True (11 fechas potencialmente ambiguas tratadas con dayfirst=True).",
-        "Se optimizó memoria mediante downcasting selectivo en 4 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}
@@ -4904,7 +4904,7 @@
           "source": [
             {
               "feature": "cantidad",
-              "shap_importance": 985.4237256975449
+              "shap_importance": 985.423725697545
             },
             {
               "feature": "precio_unitario",
@@ -4912,7 +4912,7 @@
             },
             {
               "feature": "costo",
-              "shap_importance": 10521.104113507921
+              "shap_importance": 10521.104113507923
             }
           ]
         }
