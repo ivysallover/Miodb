@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import type { Tone } from './blocks';
 import type { VariationCategory, VariationSchema, VariationValue } from '../../panel/types/analysis';
 import { Segmented } from '@/components/escritorio/Segmented';
 import { desktop, inDesktop } from '@/components/escritorio/desktop';
@@ -195,7 +196,7 @@ const Row: React.FC<{ x: VariationValue; max: number; tags: { nuevo: string; per
 };
 
 /** `slide`: en una sola pantalla (Presentar), los dos bloques a lo alto y precio o cantidad como frase. */
-export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean }> = ({ v: first, isDark, onRows, slide }) => {
+export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean; tone?: Tone }> = ({ v: first, isDark, onRows, slide, tone = 'ink' }) => {
   const [pick, setPick] = useState(0);
   // Otra comparación elegida (la pide al motor); con otro análisis, vuelve a la de siempre.
   const [chosen, setChosen] = useState<VariationSchema | null>(null);
@@ -242,7 +243,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
 
   return (
     <>
-      <Block span={c ? 5 : 12} tone="ink" kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
+      <Block span={c ? 5 : 12} tone={tone} kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
         {canChoose && (
           <div className="mb-6">
             {/* El bloque es oscuro en los dos modos: el riel va como sobre oscuro. */}
@@ -250,7 +251,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
             {failed && <p className="mt-2 text-sm text-white/75">No pude calcular esa comparación. Probá de nuevo.</p>}
           </div>
         )}
-        <p className="text-5xl font-extrabold leading-none tracking-[-0.045em] text-pal-lime sm:text-6xl">{big}</p>
+        <p className="whitespace-nowrap text-5xl font-extrabold leading-none tracking-[-0.045em] text-pal-lime sm:text-6xl">{big}</p>
         <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.025em] sm:text-[1.7rem]">{headline(v)}</h3>
         <p className="mt-2 text-sm text-white/75">{totals(v)}</p>
         {(why || came || (slide && price)) && (
@@ -280,13 +281,13 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
         </Block>
       )}
       {price && !slide && (
-        <Block span={12} tone="violet" kicker="Precio o cantidad" isDark={isDark}>
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:gap-10">
+        <Block span={6} tone="violet" kicker="Precio o cantidad" isDark={isDark} className="[container-type:inline-size]">
+          <div className="mio-dos flex-1 gap-x-10 gap-y-6">
             <div>
               <h3 className={H2}>{price.title}</h3>
               {price.text && <p className="mt-3 text-base leading-relaxed text-white/90">{price.text}</p>}
             </div>
-            <dl className={`mt-6 grid grid-cols-2 gap-2 lg:mt-0 ${tiles.length > 2 ? 'lg:grid-cols-4' : ''}`}>
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-2 self-end">
               {tiles.map(([label, x, lead]) => (
                 <div key={label} className="min-w-0 rounded-mio-sm bg-white/[0.1] px-4 py-3.5">
                   <dt className="text-xs text-white/85">{label}</dt>

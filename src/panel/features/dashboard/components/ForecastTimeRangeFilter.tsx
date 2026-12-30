@@ -31,7 +31,7 @@ export const ForecastTimeRangeFilter: React.FC<ForecastTimeRangeFilterProps> = (
           type="button"
           onClick={() => onChange(key)}
           aria-pressed={value === key}
-          className={tool(isDark, value === key)}
+          className={`${tool(isDark, value === key)} whitespace-nowrap !px-3`}
         >
           {label}
         </button>

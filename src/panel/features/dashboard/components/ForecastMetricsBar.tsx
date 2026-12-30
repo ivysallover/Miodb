@@ -77,10 +77,10 @@ export const ForecastMetricsBar: React.FC<ForecastMetricsBarProps> = ({ metrics,
   return (
     <div className="mt-6">
       <h4 className="mb-3 text-base font-extrabold tracking-[-0.015em]">Qué tan confiable es</h4>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-2">
         {cells.map((c) => (
           <div key={c.label} title={c.title} className={`rounded-mio-sm p-4 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={`text-[13px] font-bold ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{c.label}</span>
               {c.tag && <span className={`rounded-mio-sm px-2 py-0.5 text-xs font-bold ${isDark ? 'bg-pal-night text-white' : 'bg-white text-zinc-950'}`}>{c.tag}</span>}
               {c.icon && <span className={isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}>{c.icon}</span>}

@@ -65,7 +65,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
 
   return (
     <>
-      <section className={`flex flex-col gap-6 rounded-mio ${PAD.normal} lg:flex-row lg:items-end lg:justify-between ${slab(isDark)}`}>
+      <section className={`flex flex-col gap-6 rounded-mio ${PAD.normal} lg:flex-row lg:items-end lg:gap-10 ${slab(isDark)}`}>
         <div className="min-w-0">
           <h2 className={TITLE}>¿Qué querés entender?</h2>
           <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
@@ -88,7 +88,7 @@ export const Elegir: React.FC<{ choosing: Choosing; isDark: boolean; onAnalyze: 
       )}
 
       {numbers.length > 0 ? (
-        <div role="radiogroup" aria-label="Columnas con números" onKeyDown={moveFocus} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 2xl:grid-cols-3">
+        <div role="radiogroup" aria-label="Columnas con números" onKeyDown={moveFocus} className="grid grid-cols-1 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] sm:gap-3">
           {numbers.map((c) => {
             const on = picked === c.nombre;
             return (

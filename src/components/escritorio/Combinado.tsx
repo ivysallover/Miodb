@@ -49,7 +49,7 @@ export const Combinado: React.FC<{ steps: CombineStep[]; isDark: boolean; onChan
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="union-pasos"
-          className={`flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-mio-sm px-4 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-white/60'}`}
+          className={`flex min-h-[52px] min-w-0 items-center gap-3 rounded-mio-sm px-4 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-white/60'}`}
         >
           <ChevronDown className={`h-5 w-5 shrink-0 transition-transform duration-200 ${open ? '' : '-rotate-90'}`} aria-hidden />
           <span className={`${HEADING} !text-lg sm:!text-xl`}>Cómo uní las planillas</span>
@@ -60,7 +60,7 @@ export const Combinado: React.FC<{ steps: CombineStep[]; isDark: boolean; onChan
         </button>
       </div>
       {open && (
-        <ul id="union-pasos" className="grid grid-cols-1 gap-x-10 gap-y-5 px-4 pb-4 pt-4 lg:grid-cols-2">
+        <ul id="union-pasos" className="grid grid-cols-1 gap-x-10 gap-y-5 px-4 pb-4 pt-4 md:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
           {steps.map((s, i) => {
             const { icon: Icon, title, text } = say(s);
             return (

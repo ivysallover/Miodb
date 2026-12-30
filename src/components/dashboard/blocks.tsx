@@ -48,7 +48,10 @@ export const SPAN: Record<number, string> = {
 export const H2 = 'font-extrabold tracking-[-0.035em] leading-[1.05] text-2xl sm:text-4xl';
 
 interface BlockProps {
+  /** Cuánto lugar pide, en doceavos: en un `Bento`, su ancho cómodo; en una diapositiva, sus columnas. */
   span: number;
+  /** En un `Bento`, va sola de lado a lado (tablas anchas, listas largas). */
+  wide?: boolean;
   tone: Tone;
   kicker?: string;
   isDark: boolean;
@@ -57,10 +60,12 @@ interface BlockProps {
   id?: string;
   /** The brand's sheet grid inside the block, fading towards the text. */
   sheet?: boolean;
+  /** Un nombre para que un recorrido lo pueda señalar. */
+  signal?: string;
   children: React.ReactNode;
 }
-export const Block: React.FC<BlockProps> = ({ span, tone, kicker, isDark, className = '', actions, id, sheet, children }) => (
-  <section id={id} className={`relative flex min-w-0 flex-col rounded-mio p-6 sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
+export const Block: React.FC<BlockProps> = ({ span, wide, tone, kicker, isDark, className = '', actions, id, sheet, signal, children }) => (
+  <section id={id} data-senal={signal} data-ancho={wide ? 'todo' : span} className={`relative flex min-w-0 flex-col rounded-mio p-6 sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
     {sheet && <div aria-hidden className="mio-sheet-bg mio-block-sheet pointer-events-none absolute inset-0 -z-10" />}
     {(kicker || actions) && (
       <div className="mb-3 flex min-h-[28px] items-start justify-between gap-3">
@@ -80,7 +85,7 @@ export const Sparkline: React.FC<{ values: number[]; accent: string }> = ({ valu
   const hi = Math.max(...values), lo = Math.min(...values);
   const y = (v: number) => (hi > lo ? 94 - ((v - lo) / (hi - lo)) * 88 : 50);
   return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={`pointer-events-none absolute right-6 top-6 h-16 w-[34%] sm:right-8 sm:top-8 ${accent}`}>
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={`pointer-events-none absolute right-6 top-6 h-14 w-[26%] sm:right-8 sm:top-8 ${accent}`}>
       <polyline points={values.map((v, k) => `${(k / (values.length - 1)) * 100},${y(v)}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -96,7 +101,7 @@ export const FindingBlock: React.FC<{ finding: Finding; span: number; tone: Tone
     <Block span={span} tone={tone} kicker={f.tag} isDark={isDark} className={`mio-pop ${POP_DELAY[tone] ?? ''}`} sheet={strong}>
       {f.spark && span >= 5 && <Sparkline values={f.spark} accent={strong ? 'text-pal-lime' : 'text-pal-violet'} />}
       <div className="flex flex-1 flex-col gap-4">
-        {f.big && <p className={`font-extrabold leading-none tracking-[-0.045em] text-5xl sm:text-6xl ${strong ? 'text-pal-lime' : 'text-pal-violet'}`}>{f.big}</p>}
+        {f.big && <p className={`whitespace-nowrap font-extrabold leading-none tracking-[-0.045em] text-5xl sm:text-6xl ${strong ? 'text-pal-lime' : 'text-pal-violet'}`}>{f.big}</p>}
         <p className={`font-bold leading-[1.15] tracking-[-0.025em] ${span <= 3 ? 'text-xl' : 'text-2xl sm:text-[1.7rem]'}`}>{f.text}</p>
         {f.detail && <p className={`mt-auto pt-2 text-[13px] leading-relaxed ${strong ? 'text-white/90' : 'text-zinc-600'}`}>{f.detail}</p>}
         {children}
@@ -139,8 +144,8 @@ export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.Re
 
 /** A chart block whose chart stretches to whatever height the row ends up with. */
 export const ChartBlock: React.FC<{
-  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number; className?: string; tone?: 'white' | 'paper';
-}> = ({ span, chart, id, kicker, title, isDark, minH = 400, className = '', tone = 'white' }) => {
+  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number | string; className?: string; tone?: 'white' | 'paper';
+}> = ({ span, chart, id, kicker, title, isDark, minH = 'var(--mio-alto, 400px)', className = '', tone = 'white' }) => {
   const host = useRef<HTMLDivElement>(null);
   return (
     <Block span={span} tone={tone} kicker={kicker} isDark={isDark} className={className} actions={<ChartActions chart={chart} name={title} host={host} isDark={isDark} />}>
@@ -200,16 +205,16 @@ export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean;
   const look = i.look && (
     shape === 'figure'
       // Under a big figure the advice is a single quiet line, not a panel of its own.
-      ? <p className={`border-l-2 pl-3 text-sm font-medium leading-snug sm:text-[15px] ${dark ? 'border-white/30 text-white/85' : 'border-pal-violet/40 text-zinc-800'}`}>{i.look}</p>
+      ? <p data-detalle className={`border-l-2 pl-3 text-sm font-medium leading-snug sm:text-[15px] ${dark ? 'border-white/30 text-white/85' : 'border-pal-violet/40 text-zinc-800'}`}>{i.look}</p>
       : (
-        <div className={`rounded-mio-sm p-4 ${panel}`}>
+        <div data-detalle className={`rounded-mio-sm p-4 ${panel}`}>
           <p className={label}>Qué mirar</p>
           <p className={`mt-1.5 font-medium leading-snug ${size === 'lg' ? 'text-base sm:text-lg' : 'text-sm sm:text-[15px]'}`}>{i.look}</p>
         </div>
       )
   );
   const ranking = shape === 'ranking' && i.rank.length > 0 && (
-    <div className={`rounded-mio-sm p-4 ${panel}`}>
+    <div data-detalle className={`rounded-mio-sm p-4 ${panel}`}>
       {i.rankTitle && <p className={label}>{i.rankTitle}</p>}
       <ul className="mt-2 space-y-2.5">
         {i.rank.map((r, k) => (
@@ -228,7 +233,7 @@ export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean;
     </div>
   );
   const facts = shape !== 'quote' && i.facts.length > 0 && (
-    <dl className={`grid grid-cols-2 gap-2 ${fit && i.rank.length ? '[@media(max-height:780px)]:hidden' : ''}`}>
+    <dl data-detalle className={`grid grid-cols-2 gap-2 ${fit && i.rank.length ? '[@media(max-height:780px)]:hidden' : ''}`}>
       {i.facts.map((f, k) => (
         <div key={k} className={`min-w-0 rounded-mio-sm px-3.5 py-3 ${panel} ${i.facts.length % 2 === 1 && k === i.facts.length - 1 ? 'col-span-2' : ''}`}>
           <dt className={label}>{f.label}</dt>

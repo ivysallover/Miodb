@@ -12,7 +12,7 @@ const when = (secs: number) => new Date(secs * 1000).toLocaleDateString('es-AR',
  * recalcula cuando la persona quiere, porque con una planilla grande puede tardar mucho.
  */
 export const Desactualizado: React.FC<{ busy: boolean; isDark: boolean; onRecalculate: () => void }> = ({ busy, isDark, onRecalculate }) => (
-  <section className={`flex flex-col gap-4 rounded-mio p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${lilac(isDark)}`} data-no-print>
+  <section className={`flex flex-col gap-4 rounded-mio p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6 ${lilac(isDark)}`} data-no-print>
     <div className="min-w-0">
       <h2 className="text-lg font-extrabold tracking-[-0.02em]">Hay una versión nueva de MIO.</h2>
       <p className={`mt-1 max-w-3xl text-[14px] leading-relaxed ${muted(isDark)}`}>

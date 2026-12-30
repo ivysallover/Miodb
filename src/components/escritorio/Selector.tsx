@@ -1,26 +1,46 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
+import { pretty } from '@panel/components/charts/plainText';
 import { desktop, type Field, type Fields } from './desktop';
-import { field, muted, surface } from './ui';
+import { FROM_FILE } from './panorama';
+import { muted, surface } from './ui';
 
-/** Elegir una opción de una lista larga: el selector del sistema con su nombre arriba. */
-export function Selector<T extends string>({ label, value, options, isDark, disabled, onChange }: {
+/**
+ * Una palabra de una frase que se puede cambiar ("la suma de monto por mes"): se lee como texto y al tocarla
+ * abre el selector del sistema, que va encima, invisible. Toma el tamaño de letra de la frase.
+ */
+export function Hueco<T extends string>({ label, value, options, dark, shown, quiet = false, onChange }: {
+  /** Qué se elige, para el lector de pantalla y al pasar el mouse. */
   label: string;
   value: T;
-  options: { id: T; label: string }[];
-  isDark: boolean;
-  disabled?: boolean;
+  options: { id: T; label: string; disabled?: boolean }[];
+  /** Sobre un fondo oscuro o de color. */
+  dark: boolean;
+  /** Lo que se lee en la frase, si no es el nombre de la opción. */
+  shown?: string;
+  /** Todavía sin elegir (algo para sumar): solo el contorno. */
+  quiet?: boolean;
   onChange: (v: T) => void;
 }) {
+  const skin = quiet
+    ? `border border-dashed font-bold ${dark ? 'border-white/40 hover:bg-white/10' : 'border-zinc-400 text-zinc-600 hover:bg-pal-soft-2'}`
+    : `font-extrabold ${dark ? 'bg-white/[0.16] hover:bg-white/[0.24]' : 'bg-pal-soft hover:bg-pal-soft-4'}`;
   return (
-    <label className="flex min-w-[9rem] flex-1 flex-col gap-1">
-      <span className={`text-xs font-bold ${muted(isDark)}`}>{label}</span>
-      <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as T)} className={`${field(isDark)} w-full cursor-pointer font-bold`}>
-        {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+    <span title={label} className={`relative inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-mio-sm px-3 align-middle transition-colors duration-150 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${skin}`}>
+      <span className="truncate">{shown ?? options.find((o) => o.id === value)?.label ?? value}</span>
+      <ChevronDown className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)} className="absolute inset-0 w-full cursor-pointer text-base opacity-0">
+        {options.map((o) => <option key={o.id} value={o.id} disabled={o.disabled}>{o.label}</option>)}
       </select>
-    </label>
+    </span>
   );
 }
+
+/** El nombre de una columna adentro de una frase: en minúscula, salvo una sigla (IVA). */
+export const enFrase = (name: string) => {
+  const nice = pretty(name);
+  return /^\p{Lu}{2}/u.test(nice) ? nice : nice.charAt(0).toLowerCase() + nice.slice(1);
+};
 
 /** Mientras se lee la planilla: la primera vez tarda (lo guardado se abre sin leerla); después es al instante. */
 export const Leyendo: React.FC<{ isDark: boolean }> = ({ isDark }) => (
@@ -45,3 +65,8 @@ const FEW_NUMBERS = 31;
 export const groupable = (f: Field) => !!f.desde || (!!f.valores && f.valores.length >= 1 && (f.tipo !== 'numérica' || f.valores.length <= FEW_NUMBERS));
 /** Las columnas de números. */
 export const numeric = (f: Field) => f.tipo === 'numérica';
+/** Cuántos grupos tiene, como mucho, una columna para empezar por ella; ni el archivo de origen ni un código dicen mucho. */
+const FEW_GROUPS = 12;
+const plain = (name: string) => name !== FROM_FILE && !/(^|[_\s])(id|cod|codigo|código)($|[_\s])/i.test(name);
+/** Las categorías que conviene ofrecer primero: con nombre propio y pocos grupos. */
+export const telling = (f: Field) => plain(f.nombre) && (f.valores?.length ?? 0) <= FEW_GROUPS;
