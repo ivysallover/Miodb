@@ -18,6 +18,8 @@ interface AnomaliesSectionProps {
   metrics?: AnomalyMetricsSchema;
   filename: string;
   isDark?: boolean;
+  /** Para el índice. */
+  id?: string;
 }
 
 export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
@@ -25,6 +27,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
   metrics,
   filename,
   isDark = false,
+  id,
 }) => {
   const [showTable, setShowTable] = useState<boolean>(true);
 
@@ -67,8 +70,8 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
     : 'Los registros que más se alejan del resto. Revisalos uno por uno en la tabla.';
 
   return (
-    <Block span={12} tone="paper" isDark={isDark} className="w-full">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <Block id={id} span={12} wide tone="paper" isDark={isDark} className="scroll-mt-36">
+      <div className="flex flex-col sm:flex-row sm:items-end gap-x-8 gap-y-4 mb-6">
         <div>
           <h3 className={HEADING}>Lo que se sale de lo normal</h3>
           <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
@@ -85,12 +88,12 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
 
       {plottable && (
         <>
-          <div className="relative w-full h-[420px]">
+          <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
             <ChartErrorBoundary>
               <DynamicChartRenderer
                 key={`anom-${filename}`}
                 payload={chartData}
-                height={420}
+                height="fill"
               />
             </ChartErrorBoundary>
           </div>
@@ -107,7 +110,7 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
 
       {/* Explorador de Tabla de Datos y Anomalías */}
       <div className={plottable ? 'mt-8' : ''}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-x-8 gap-y-3">
           <div>
             <h4 className="text-base font-extrabold tracking-[-0.015em]">Las filas, una por una</h4>
             <p className={`text-sm ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>

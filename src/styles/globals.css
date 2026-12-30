@@ -627,6 +627,21 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 /* El informe en PDF de la app de escritorio (Exportar → Informe PDF, con el diálogo de impresión): solo
    el resultado, sin el menú, el fondo ni los botones, y con los colores de los bloques. */
+/* Las tarjetas (`Bento.tsx`). Un gráfico y su nota van juntos: lado a lado si entran; si no, la nota abajo.
+   `--par` es cuánto toma cada uno. En tamaño chico, abajo del gráfico, la nota deja solo la frase y la cifra. */
+.mio-bento > * { min-width: 0; }
+.mio-par.mio-par > * { grid-column: auto; }
+.mio-par, .mio-dos { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 699.9px) {
+  .mio-bento[data-tamano='chico'] .mio-par [data-detalle] { display: none; }
+}
+@container (min-width: 700px) {
+  .mio-par { grid-template-columns: var(--par); }
+  .mio-par > .mio-primera { order: -1; }
+  .mio-dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; }
+}
+@media print { .mio-bento > * { width: 100% !important; } }
+
 @media print {
   [data-no-print] { display: none !important; }
   .mio-app, .mio-app * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

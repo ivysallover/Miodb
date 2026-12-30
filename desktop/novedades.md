@@ -1,4 +1,5 @@
 - La primera versión de MIO para escritorio: abrís una planilla y ves qué pasó, qué se salió de lo normal y qué viene, sin que salga de tu compu.
 - Cinco vistas del mismo análisis: Toda la planilla, Presentación, Trabajo, Tabla dinámica y Comparar. La primera vez que abrís una planilla, un recorrido te muestra cada una con tus datos.
+- Las tarjetas se acomodan al ancho de tu pantalla y, con − y +, elegís si las querés más chicas o más grandes.
 - Colores nuevos, inspirados en Rosario, en claro y en oscuro. En Ajustes hay seis paletas sobrias más.
 - Exportar a PDF, PowerPoint, Excel y CSV, y compartir el resultado con un enlace.

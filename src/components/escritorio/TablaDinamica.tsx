@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, FileSpreadsheet, Loader2, RefreshCcw, Sheet } from 'lucide-react';
+import { Bento } from '@/components/dashboard/Bento';
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
 import { Hueco, Leyendo, enFrase, groupable, numeric, telling, useCampos } from './Selector';
@@ -176,8 +177,8 @@ export const TablaDinamica: React.FC<{
   const ariaSort = (by: number) => (sort?.by === by ? (sort.up ? 'ascending' : 'descending') : undefined);
 
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
-      <Block span={12} tone="white" isDark={isDark} signal="frase">
+    <Bento>
+      <Block span={12} wide tone="white" isDark={isDark} signal="frase">
         {/* La tabla se arma como una frase: se lee qué va a mostrar y se cambia tocando cada palabra. */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2.5 text-xl tracking-[-0.02em] sm:text-2xl">
           <span>Mostrame</span>
@@ -204,12 +205,12 @@ export const TablaDinamica: React.FC<{
         )}
       </Block>
 
-      {error && <Block span={12} tone="mute" isDark={isDark}><p className="text-lg font-bold" role="alert">{error}</p></Block>}
+      {error && <Block span={12} wide tone="mute" isDark={isDark}><p className="text-lg font-bold" role="alert">{error}</p></Block>}
 
       {table && !error && (
         <>
           {table.etiquetas_filas.length >= 2 && (
-            <Block span={12} tone="white" kicker={title} isDark={isDark} className={`h-[28rem] transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
+            <Block span={9} tone="white" kicker={title} isDark={isDark} className={`min-h-[28rem] transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
               <h3 className={H2}>{said ?? `${title}.`}</h3>
               <div className="relative mt-3 min-h-0 flex-1">
                 <div className="absolute inset-0">
@@ -220,7 +221,7 @@ export const TablaDinamica: React.FC<{
               </div>
             </Block>
           )}
-          <Block span={12} tone="white" isDark={isDark} className={`transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
+          <Block span={6} wide={table.etiquetas_columnas.length > 3} tone="white" isDark={isDark} className={`transition-opacity duration-150 ${loading ? 'opacity-60' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em]">{title}{loading && <Loader2 className="h-4 w-4 animate-spin" aria-label="Calculando" />}</p>
@@ -275,6 +276,6 @@ export const TablaDinamica: React.FC<{
           </Block>
         </>
       )}
-    </div>
+    </Bento>
   );
 };

@@ -55,7 +55,7 @@ import { Compartir } from '@/components/escritorio/Compartir';
 import { useImpresion, type PrintKind } from '@/components/escritorio/useImpresion';
 import { summaryOf, summaryText } from '@/components/escritorio/resumen';
 import { SQLITE_EXTENSIONS, desktop, extension, inDesktop, macFrame } from '@/components/escritorio/desktop';
-import { PRIMARY, muted, surface } from '@/components/escritorio/ui';
+import { LECTURA, PRIMARY, muted, surface } from '@/components/escritorio/ui';
 import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
 import { useSaving } from '@/components/escritorio/useSaving';
@@ -128,7 +128,7 @@ export const EscritorioPage: React.FC = () => {
       {/* En Mac, la franja donde estaba la barra de título: los tres botones de la ventana y de donde se la arrastra. */}
       {macFrame() && <div data-tauri-drag-region aria-hidden className="fixed inset-x-0 top-0 z-[60] h-10" />}
         <div className="mio-app contents">
-          <Adentro user={{ uid: 'puente', email: 'desarrollo@localhost', displayName: 'Desarrollo' } as User} theme={theme} prefs={prefs} onLeave={() => undefined} daysLeft={null} />
+          <Adentro user={{ uid: 'puente', email: 'desarrollo@localhost', displayName: 'Desarrollo', metadata: {} } as User} theme={theme} prefs={prefs} onLeave={() => undefined} daysLeft={null} />
         </div>
       </MotionConfig>
     );
@@ -390,7 +390,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         <Menu section={section} phase={phase} busy={d.busy} progress={d.progress} unseen={d.unseen} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
           {/* Cada pantalla entra apenas desde abajo; el menú queda quieto. */}
-          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className="space-y-2.5 sm:space-y-3">
+          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className={`space-y-2.5 sm:space-y-3 ${section === 'analisis' && opened ? '' : LECTURA}`}>
             {daysLeft != null && <AvisoConexion daysLeft={daysLeft} isDark={isDark} />}
             {content()}
           </motion.div>

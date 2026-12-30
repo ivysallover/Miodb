@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { AnomalyTableInspector } from '../../panel/features/dashboard/components/AnomalyTableInspector';
+import { Bento } from './Bento';
 import { Block, ChartBlock, FINDING_TONES, FindingBlock, H2, NoteBody, findingSpans, type Tone } from './blocks';
 import { CompetitionBlock } from './Competition';
 import { PorQue, priceText } from './PorQue';
@@ -23,8 +24,8 @@ import { NO_DATES_REASON, anomalyInsight, buildModel, chartEntries, forecastInsi
 interface Props { result: any; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void }
 
 // [chart, note, note first]: sizes and sides rotate so the grid stays lively instead of a uniform stack.
-const PATTERNS: [number, number, boolean][] = [[8, 4, false], [7, 5, true], [7, 5, false], [8, 4, true]];
-// The notes' colours, in turn; `pick` skips the one right above, so no block sits on one of its own kind.
+const PATTERNS: [number, number, boolean][] = [[7, 5, false], [7, 5, true]];
+// The notes' colours, in turn; `pick` skips the last ones used, so no block sits beside one of its own kind.
 /** Los tipos de bloque de las notas, en orden (`sage` claro y `shade` oscuro, de los colores 5.º y 6.º de la paleta). */
 const NOTE_TONES: Tone[] = ['lav', 'violet', 'sage', 'mute', 'deep', 'shade', 'dusk', 'ink'];
 const CHART_TONES: Tone[] = ['white', 'paper'];
@@ -65,10 +66,11 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
     return i;
   };
   let turn = 0;
-  // What ended up right above, on the left and on the right half of the grid: the next row avoids it.
-  let above: { left: Tone; right: Tone } = { left: 'white', right: 'white' };
+  // The last colours drawn. How many blocks share a row depends on the window, so the next one avoids all of them.
+  const drawn: Tone[] = [];
+  const near = () => drawn.slice(-5);
   const row = (left: Tone, right: Tone = left) => {
-    above = { left, right };
+    drawn.push(left, right);
   };
   /** A chart and, next to it, the colour block that reads it. A note with little to say gets a narrow slot. */
   const pair = (e: Pick<ChartEntry, 'key' | 'chart' | 'kicker' | 'title'> & { insight: Insight }, noteKicker = 'En una frase') => {
@@ -76,23 +78,23 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
     const wide = isWide(e.chart);
     const insight = once(e.insight);
     const rich = richness(insight) >= 3;
-    const [cs, ns, noteFirst] = !rich ? ([9, 3, idx % 2 === 1] as [number, number, boolean]) : wide ? ([8, 4, idx % 2 === 1] as [number, number, boolean]) : PATTERNS[idx % PATTERNS.length];
-    const [noteAbove, chartAbove] = noteFirst ? [above.left, above.right] : [above.right, above.left];
-    const chartTone = pick(CHART_TONES, [chartAbove], idx);
-    const tone = pick(NOTE_TONES, [noteAbove, chartTone], idx);
-    if (noteFirst) row(tone, chartTone);
-    else row(chartTone, tone);
-    const chart = <ChartBlock key={`${e.key}-chart`} span={cs} chart={e.chart} id={`${filename}-${e.key}`} kicker={e.kicker} title={e.title} isDark={isDark} minH={wide ? 440 : 400} tone={chartTone as 'white' | 'paper'} />;
+    const [cs, ns, noteFirst] = !rich || wide ? ([7.5, 4.5, idx % 2 === 1] as [number, number, boolean]) : PATTERNS[idx % PATTERNS.length];
+    const chartTone = CHART_TONES[idx % 2];
+    const tone = pick(NOTE_TONES, near(), idx);
+    row(chartTone, tone);
+    const chart = <ChartBlock key={`${e.key}-chart`} span={cs} chart={e.chart} id={`${filename}-${e.key}`} kicker={e.kicker} title={e.title} isDark={isDark} tone={chartTone as 'white' | 'paper'} />;
     const note = (
-      <Block key={`${e.key}-note`} span={ns} tone={tone} kicker={noteKicker} isDark={isDark} className={`${LIFT} ${noteFirst ? 'lg:order-first' : ''}`}>
-        <NoteBody insight={insight} tone={tone} isDark={isDark} size={ns <= 3 ? 'sm' : 'md'} hint={kindOf(e.chart).hint} />
+      <Block key={`${e.key}-note`} span={ns} tone={tone} kicker={noteKicker} isDark={isDark} className={`${LIFT} ${noteFirst ? 'mio-primera' : ''}`}>
+        <NoteBody insight={insight} tone={tone} isDark={isDark} size="sm" hint={kindOf(e.chart).hint} />
       </Block>
     );
-    // On a phone the chart always comes first and its note right under it; on desktop the side alternates.
+    // El gráfico y su nota van siempre juntos, como una sola tarjeta: lado a lado si entran; si no, la nota abajo.
     return (
-      <div key={e.key} className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:col-span-12 lg:grid-cols-12">
-        {chart}
-        {note}
+      <div key={e.key} data-ancho={12} className="grid [container-type:inline-size]">
+        <div className="mio-par gap-2.5 sm:gap-3" style={{ ['--par' as string]: noteFirst ? `${ns}fr ${cs}fr` : `${cs}fr ${ns}fr` }}>
+          {chart}
+          {note}
+        </div>
       </div>
     );
   };
@@ -112,7 +114,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
   };
 
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
+    <Bento>
       {/* 1. What MIO found */}
       {findings.length > 0
         ? findings.map((f, i) => (
@@ -138,14 +140,14 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
 
       {afterFindings()}
       {/* 1b. Why it changed: the last period against the one before (desktop engine only) */}
-      {result?.variation && <PorQue v={result.variation} isDark={isDark} onRows={onRows} />}
+      {result?.variation && <PorQue v={result.variation} isDark={isDark} onRows={onRows} tone={findings.length > 2 ? 'deep' : 'ink'} />}
       {afterWhy()}
 
       {/* 2. What is coming: the classic forecast chart, read out loud */}
       {m.fChart && fIns
         ? pair({ key: 'forecast', chart: m.fChart, kicker: 'Qué viene', title: tidy(m.fChart.metadata?.title || 'Predicción'), insight: fIns }, m.fLocal ? 'Proyección simple' : 'La estimación')
         : m.hasSeries && (
-            <Block span={12} tone={(() => { const t = pick(['ink', 'deep'], [above.left, above.right]); row(t); return t; })()} kicker="Qué viene" isDark={isDark}>
+            <Block span={12} tone={(() => { const t = pick(['ink', 'deep'], near()); row(t); return t; })()} kicker="Qué viene" isDark={isDark}>
               <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-12">
                 <h3 className={H2}>Sin predicción esta vez.</h3>
                 <div className="mt-3 lg:mt-0">
@@ -161,7 +163,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
             </Block>
           )}
       {!m.fChart && !m.hasSeries && (
-        <Block span={12} tone={(() => { const t = pick(['mute', 'dusk'], [above.left, above.right]); row(t); return t; })()} kicker="Qué viene" isDark={isDark}>
+        <Block span={12} tone={(() => { const t = pick(['mute', 'dusk'], near()); row(t); return t; })()} kicker="Qué viene" isDark={isDark}>
           <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-12">
             <h3 className={H2}>Sin predicción en el tiempo.</h3>
             <p className="mt-3 max-w-2xl text-base leading-relaxed lg:mt-0">{NO_DATES_REASON}</p>
@@ -175,8 +177,8 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
       {/* 3. The charts behind the findings: same selection the classic panel makes */}
       {featured.map((e) => pair(e))}
       {rest.length > 0 && (
-        <Block span={12} tone={(() => { const t = pick(['mute', 'dusk', 'deep', 'lav'], [above.left, above.right]); row(t); return t; })()} isDark={isDark}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Block span={6} tone={(() => { const t = pick(['mute', 'dusk', 'deep', 'lav'], near()); row(t); return t; })()} isDark={isDark}>
+          <div className="flex flex-1 flex-wrap content-between items-center gap-4">
             <p className="max-w-3xl text-base font-semibold leading-snug sm:text-lg">
               Estos son los {featured.length} gráficos con más para contar. {rest.length === 1 ? 'Queda 1 más' : `Quedan ${rest.length} más`}, con menos novedad.
             </p>
@@ -200,8 +202,8 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
             ? pair({ key: 'anomalies', chart: m.aChart, kicker: 'Para revisar', title: tidy(m.aChart.metadata?.title || 'Registros fuera de lo normal'), insight: aIns }, 'Fuera de lo normal')
             : (
               (() => {
-                const t = pick(['ink', 'deep', 'violet'], [above.left]);
-                row(t, above.right);
+                const t = pick(['ink', 'deep', 'violet'], near());
+                row(t);
                 return (
                   <Block span={4} tone={t} kicker="Para revisar" isDark={isDark} className={LIFT}>
                     <NoteBody insight={aIns} tone={t} isDark={isDark} />
@@ -210,7 +212,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
               })()
             )}
           {(m.anomalyRecords.length > 0 || m.sampleRecords.length > 0) && (
-            <Block span={m.aPlottable ? 12 : 8} tone={(() => { const t = pick(CHART_TONES, m.aPlottable ? [above.left, above.right] : [above.right]); row(m.aPlottable ? t : above.left, t); return t; })()} kicker="Uno por uno" isDark={isDark}>
+            <Block span={8} wide={m.aPlottable} tone={(() => { const t = pick(CHART_TONES, drawn.slice(-2)); row(t); return t; })()} kicker="Uno por uno" isDark={isDark}>
               <details ref={oddRows} open={!m.aPlottable} className="scroll-mt-4">
                 <summary className="cursor-pointer text-lg font-bold">Ver los registros fuera de lo normal</summary>
                 <div className="mt-4">
@@ -224,7 +226,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
 
       {/* 5. What to do now, and what MIO did to the sheet */}
       {m.steps.length > 0 && (
-        <Block span={stepsSpan} tone={pick(['violet', 'deep'], [above.left])} kicker="Qué hacer ahora" isDark={isDark}>
+        <Block span={stepsSpan} tone={pick(['violet', 'deep'], near())} kicker="Qué hacer ahora" isDark={isDark}>
           <h3 className={H2}>{COUNT[m.steps.length - 1]} para hacer con esto.</h3>
           <ol className={`mt-6 grid flex-1 gap-2.5 ${stepsSpan === 12 ? 'sm:grid-cols-3' : ''}`}>
             {m.steps.map((s, i) => (
@@ -240,7 +242,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
         </Block>
       )}
       {cleaning.length > 0 && (
-        <Block span={m.steps.length ? 5 : 12} tone={pick(['mute', 'dusk'], [above.right])} kicker="Antes de analizar" isDark={isDark}>
+        <Block span={m.steps.length ? 5 : 12} tone={pick(['mute', 'dusk'], near())} kicker="Antes de analizar" isDark={isDark}>
           <h3 className="text-xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-2xl">Qué hizo MIO con tu planilla.</h3>
           <ul className="mt-4 space-y-2 text-sm">
             {cleaning.slice(0, 5).map((a, i) => (
@@ -259,7 +261,7 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
           )}
         </Block>
       )}
-    </div>
+    </Bento>
   );
 };
 

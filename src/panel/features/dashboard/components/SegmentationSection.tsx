@@ -14,6 +14,8 @@ interface SegmentationSectionProps {
   radarData?: ChartSchema;
   filename: string;
   isDark?: boolean;
+  /** Para el índice: va en la primera tarjeta. */
+  id?: string;
 }
 
 export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
@@ -21,23 +23,22 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
   radarData,
   filename,
   isDark = false,
+  id,
 }) => {
   if (!scatterData && !radarData) return null;
 
-  const hasBoth = Boolean(scatterData && radarData);
-
   return (
-    <div className="grid w-full grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
+    <>
       {scatterData && (
-        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
+        <Block id={id} span={7} tone="white" isDark={isDark} className="justify-between scroll-mt-36">
           <div>
             <h3 className={`mb-6 ${HEADING}`}>{tidy(scatterData.metadata?.title || 'Cuántos registros hay en cada grupo')}</h3>
-            <div className="relative w-full h-[460px]">
+            <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
                 <DynamicChartRenderer
                   key={`seg-dist-${filename}`}
                   payload={scatterData}
-                  height={460}
+                  height="fill"
                 />
               </ChartErrorBoundary>
             </div>
@@ -54,15 +55,15 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
       )}
 
       {radarData && (
-        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
+        <Block span={7} tone="white" isDark={isDark} className="justify-between scroll-mt-36">
           <div>
             <h3 className={`mb-6 ${HEADING}`}>{tidy(radarData.metadata?.title || 'En qué se diferencia cada grupo')}</h3>
-            <div className="relative w-full h-[460px]">
+            <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
                 <DynamicChartRenderer
                   key={`seg-prof-${filename}`}
                   payload={radarData}
-                  height={460}
+                  height="fill"
                 />
               </ChartErrorBoundary>
             </div>
@@ -77,6 +78,6 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
           />
         </Block>
       )}
-    </div>
+    </>
   );
 };

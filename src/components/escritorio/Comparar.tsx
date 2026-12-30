@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { Bento } from '@/components/dashboard/Bento';
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type CompareRequest, type CompareSide, type Comparison, type Fields } from './desktop';
 import { Segmented } from './Segmented';
@@ -44,11 +45,11 @@ export const headline = (c: Comparison): string => {
 
 /** Un grupo: cuál es (se cambia ahí mismo), su total en grande y sus números. */
 const Lado: React.FC<{ side: CompareSide; target: string | null; tone: 'violet' | 'ink'; isDark: boolean; picker: React.ReactNode }> = ({ side, target, tone, isDark, picker }) => (
-  <Block span={1} tone={tone} isDark={isDark} sheet>
+  <Block span={5} tone={tone} isDark={isDark} sheet>
     <div className="-ml-1 mb-5 text-xl tracking-[-0.02em]">{picker}</div>
     <p className="text-5xl font-extrabold leading-none tracking-[-0.045em] text-pal-lime sm:text-6xl">{target ? compact(side.suma ?? 0) : num(side.filas)}</p>
     <p className="mt-3 text-xl font-bold tracking-[-0.02em]">{target ? `de ${enFrase(target)}, en ${num(side.filas)} filas` : 'filas'}</p>
-    <dl className="mt-5 grid grid-cols-2 gap-2 xl:grid-cols-4">
+    <dl className="mt-5 grid grid-cols-2 gap-2">
       {[
         ['De toda la planilla', `${pct(side.parte)} de las filas`],
         ...(target ? [['Promedio', amount(side.promedio)], ['Mediana', amount(side.mediana)], ['De punta a punta', `${compact(side.minimo ?? 0)} a ${compact(side.maximo ?? 0)}`]] : []),
@@ -143,9 +144,9 @@ export const Comparar: React.FC<{
   );
 
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
-      <Block span={12} tone="white" isDark={isDark} signal="parejas">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <Bento>
+      <Block span={12} wide tone="white" isDark={isDark} signal="parejas">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <h2 className={HEADING}>¿Qué ponemos frente a frente?</h2>
           <p className="flex items-center gap-2 text-base">
             Mirando
@@ -159,23 +160,21 @@ export const Comparar: React.FC<{
         <p className={`mt-3 text-sm ${muted(isDark)}`}>Abajo, tocá cada nombre para cambiar quién se compara con quién.</p>
       </Block>
 
-      {error && <Block span={12} tone="mute" isDark={isDark}><p className="text-lg font-bold" role="alert">{error}</p></Block>}
-      {req.a === req.b && !error && <Block span={12} tone="mute" isDark={isDark}><p className="text-lg font-bold">Elegí dos valores distintos para compararlos.</p></Block>}
+      {error && <Block span={12} wide tone="mute" isDark={isDark}><p className="text-lg font-bold" role="alert">{error}</p></Block>}
+      {req.a === req.b && !error && <Block span={12} wide tone="mute" isDark={isDark}><p className="text-lg font-bold">Elegí dos valores distintos para compararlos.</p></Block>}
 
-      {loading && <p className={`flex items-center gap-2 px-1 text-sm font-bold lg:col-span-12 ${muted(isDark)}`} role="status"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Comparando…</p>}
+      {loading && <p data-ancho="todo" className={`flex items-center gap-2 px-1 text-sm font-bold ${muted(isDark)}`} role="status"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Comparando…</p>}
 
       {c && !error && req.a !== req.b && !(loading && (c.a.valor !== req.a || c.b.valor !== req.b)) && (
         <>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:col-span-12">
-            <Lado side={c.a} target={c.objetivo} tone="violet" isDark={isDark} picker={picker('a')} />
-            <Lado side={c.b} target={c.objetivo} tone="ink" isDark={isDark} picker={picker('b')} />
-          </div>
-          <Block span={12} tone="lav" kicker="En una frase" isDark={isDark}>
+          <Lado side={c.a} target={c.objetivo} tone="violet" isDark={isDark} picker={picker('a')} />
+          <Lado side={c.b} target={c.objetivo} tone="ink" isDark={isDark} picker={picker('b')} />
+          <Block span={4} tone="lav" kicker="En una frase" isDark={isDark}>
             <h2 className={`${H2} [overflow-wrap:anywhere]`}>{headline(c)}</h2>
           </Block>
 
           {chart && (
-            <Block span={12} tone="white" kicker="En el tiempo" isDark={isDark} className="h-[24rem]">
+            <Block span={9} tone="white" kicker="En el tiempo" isDark={isDark} className="min-h-[24rem]">
               <h3 className={H2}>Mes a mes, en {c.objetivo ? enFrase(c.objetivo) : 'filas'}.</h3>
               <div className="relative mt-3 min-h-0 flex-1">
                 <div className="absolute inset-0">
@@ -188,10 +187,10 @@ export const Comparar: React.FC<{
           )}
 
           {c.diferencias.length > 0 && (
-            <Block span={12} tone="white" kicker="Qué los diferencia" isDark={isDark}>
+            <Block span={8} tone="white" kicker="Qué los diferencia" isDark={isDark}>
               <h3 className={H2}>Lo que más cambia entre uno y otro.</h3>
               <p className={`mt-2 text-sm ${muted(isDark)}`}>Del total {c.objetivo ? `de ${enFrase(c.objetivo)}` : 'de filas'} de cada uno, cuánto corresponde a cada cosa.</p>
-              <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 lg:grid-cols-2">
+              <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
                 {c.diferencias.map((d) => (
                   <li key={`${d.columna}-${d.valor}`}>
                     <p className="text-[15px] font-bold [overflow-wrap:anywhere]">{d.valor} <span className={`text-[13px] font-medium ${muted(isDark)}`}>en {enFrase(d.columna)}</span></p>
@@ -210,7 +209,7 @@ export const Comparar: React.FC<{
           )}
 
           {c.numeros.length > 0 && (
-            <Block span={12} tone="mute" kicker="Otros promedios" isDark={isDark}>
+            <Block span={5} tone="mute" kicker="Otros promedios" isDark={isDark}>
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr>
@@ -233,6 +232,6 @@ export const Comparar: React.FC<{
           )}
         </>
       )}
-    </div>
+    </Bento>
   );
 };

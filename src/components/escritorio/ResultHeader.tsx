@@ -145,10 +145,10 @@ export const ResultHeader: React.FC<{
   ].filter(Boolean);
   return (
     <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
-      {/* Ancha: el nombre a la izquierda, lo que se analiza a la derecha y los botones abajo. Angosta: el nombre
-          más chico y lo demás en un solo renglón, para que la cabecera no se coma la ventana. */}
-      <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-5 lg:gap-y-6">
-        <div className="mb-3 w-full min-w-0 lg:mb-0">
+      {/* Ancha: el nombre, lo que se analiza y los botones seguidos, en un renglón. Mediana: los botones abajo.
+          Angosta: el nombre más chico y lo demás en un renglón, para que la cabecera no se coma la ventana. */}
+      <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-5 lg:gap-y-6 2xl:flex 2xl:flex-nowrap 2xl:items-center 2xl:gap-x-8">
+        <div className="mb-3 w-full min-w-0 lg:mb-0 2xl:w-auto">
           {renaming ? (
             <Renombrar value={opened.titulo ?? ''} placeholder={file} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className={`${TITLE} -ml-2 py-0.5`} />
           ) : (
@@ -185,7 +185,7 @@ export const ResultHeader: React.FC<{
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5" data-senal="columna" data-no-print>
+        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5 2xl:shrink-0 2xl:flex-nowrap" data-senal="columna" data-no-print>
           {opened.hojas.length > 1 && (
             // El selector del sistema, invisible encima del bloque: se ve como el de la columna y se usa igual que siempre.
             <label className={`relative flex min-h-[52px] min-w-[9rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-1 cursor-pointer lg:min-h-[68px] lg:min-w-[11rem] lg:py-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>
@@ -202,7 +202,7 @@ export const ResultHeader: React.FC<{
           <CambiarColumna result={result} isDark={isDark} busy={busy} onAnalyze={onAnalyze} />
         </div>
         {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
-        <div className="flex flex-wrap items-center gap-2 max-lg:[&_button]:px-3.5 lg:col-span-2" data-no-print>
+        <div className="flex flex-wrap items-center gap-2 max-lg:[&_button]:px-3.5 lg:col-span-2 2xl:shrink-0 2xl:flex-nowrap" data-no-print>
           <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
             <Presentation className="h-4 w-4" aria-hidden /> Presentar
           </button>
@@ -230,7 +230,7 @@ export const FileHeader: React.FC<{ choosing: Choosing; isDark: boolean; onBack:
     choosing.hoja ? `hoja ${choosing.hoja}` : null,
   ].filter(Boolean);
   return (
-    <section className={`flex flex-col gap-5 rounded-mio ${PAD.compact} lg:flex-row lg:items-center lg:justify-between ${surface(isDark)}`}>
+    <section className={`flex flex-col gap-5 rounded-mio ${PAD.compact} lg:flex-row lg:items-center lg:gap-8 ${surface(isDark)}`}>
       <div className="min-w-0">
         <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{choosing.nombre}</h1>
         <p className={`mt-2 font-mono text-[12px] ${muted(isDark)}`}>{facts.join(' · ')}</p>
