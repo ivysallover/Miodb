@@ -84,7 +84,7 @@ const Exportar: React.FC<{ isDark: boolean; busy: boolean; exporting: ExportForm
         <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
+        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
           {order.map(({ id, label, hint, icon: Icon }) => (
             <button key={id} type="button" role="menuitem" data-opcion onClick={() => pick(id)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-mio-sm px-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
