@@ -10,7 +10,7 @@ const rowsText = (k: number) => `${num(k)} ${k === 1 ? 'fila' : 'filas'}`;
 const cellsText = (k: number) => (k === 1 ? 'Una celda' : `${num(k)} celdas`);
 
 /** Qué dice el botón de cada arreglo: lo hecho se deshace; lo que MIO dejó como estaba (`iguales`), se puede sacar. */
-const verb = (f: CleaningFix) => (f.tipo === 'iguales' ? (f.hecho ? 'Dejarlas' : 'Sacarlas') : f.hecho ? 'Deshacer' : 'Volver a hacerlo');
+const verb = (f: CleaningFix) => (f.tipo === 'iguales' ? `${f.hecho ? 'Dejar' : 'Sacar'}${f.cuantas === 1 ? 'la' : 'las'}` : f.hecho ? 'Deshacer' : 'Volver a hacerlo');
 
 /** Qué es cada arreglo, en palabras. Lo que no se pudo leer como número no se deshace: se corrige en la planilla. */
 const says = (f: CleaningFix) =>
@@ -23,7 +23,7 @@ export const effect = (f: CleaningFix, now: number | null): string | null => {
   const other = f.al_reves?.total;
   if (other == null || now == null) return null;
   const change = other - now;
-  const when = f.tipo === 'iguales' ? (f.hecho ? 'Si las dejás' : 'Si las sacás') : f.hecho ? 'Si lo deshacés' : 'Si lo volvés a hacer';
+  const when = f.tipo === 'iguales' ? `Si ${f.cuantas === 1 ? 'la' : 'las'} ${f.hecho ? 'dejás' : 'sacás'}` : f.hecho ? 'Si lo deshacés' : 'Si lo volvés a hacer';
   if (Math.abs(change) < 0.005) return `${when}, el total no cambia.`;
   return `${when}, el total ${change > 0 ? 'sube' : 'baja'} ${amount(Math.abs(change))} (queda en ${amount(other)}).`;
 };
@@ -46,7 +46,7 @@ const Arreglo: React.FC<{ fix: CleaningFix; now: number | null; busy: boolean; i
     <li className={`flex flex-col gap-3 rounded-mio-sm p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${isDark ? 'bg-white/[0.05]' : 'bg-[rgb(var(--pal-well))]'}`}>
       <div className="min-w-0">
         <p className="text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">
-          {touched && <span className="mr-2 inline-block rounded-mio-sm bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">{fix.tipo === 'iguales' ? 'Sacadas' : 'Deshecho'}</span>}
+          {touched && <span className="mr-2 inline-block rounded-mio-sm bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">{fix.tipo !== 'iguales' ? 'Deshecho' : fix.cuantas === 1 ? 'Sacada' : 'Sacadas'}</span>}
           <span className={touched && fix.tipo !== 'iguales' ? 'line-through decoration-1 opacity-70' : ''}>{says(fix)}</span>
         </p>
         {fix.ejemplos.length > 0 && <p className={`mt-1 text-[13px] [overflow-wrap:anywhere] ${muted(isDark)}`}>{fix.ejemplos.join(' · ')}</p>}
@@ -129,10 +129,12 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
     </div>
   );
 
+  // En una ventana ancha el resumen y las listas van uno al lado del otro, para verlo todo sin renglones larguísimos.
+  const lists = (moving.length > 0 ? 1 : 0) + (still.length + others.length > 0 ? 1 : 0);
   return (
-    <>
-      <section className={`rounded-mio ${PAD.normal} ${slab(isDark)}`}>
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-10">
+    <div className={`grid grid-cols-1 items-start gap-2.5 sm:gap-3 ${['', 'min-[1800px]:grid-cols-2', 'xl:grid-cols-2 min-[1800px]:grid-cols-3'][lists]}`}>
+      <section className={`rounded-mio ${PAD.normal} ${slab(isDark)} ${lists === 2 ? 'xl:col-span-2 min-[1800px]:col-span-1' : ''}`}>
+        <div className={`grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-10 ${lists > 0 ? 'min-[1800px]:grid-cols-1' : ''}`}>
           <div className="min-w-0">
             <h2 className={TITLE}>Revisá la limpieza.</h2>
             <p className={`mt-4 max-w-xl text-base leading-relaxed ${slabText(isDark)}`} aria-live="polite">
@@ -169,28 +171,26 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
         {error && <p role="alert" className="mt-4 text-sm font-bold">{error}</p>}
       </section>
 
-      <div className={`grid grid-cols-1 items-start gap-2.5 sm:gap-3 ${moving.length > 0 && still.length + others.length > 0 ? 'xl:grid-cols-2' : ''}`}>
-        {moving.length > 0 && (
-          <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
-            <h3 className={HEADING}>Cambian el total</h3>
-            {list(moving)}
-          </section>
-        )}
-        {still.length + others.length > 0 && (
-          <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
-            <h3 className={HEADING}>No cambian el total</h3>
-            {still.length > 0 && list(still)}
-            {others.length > 0 && (
-              <details className="mt-5 text-sm">
-                <summary className="cursor-pointer font-bold">Cómo leí la planilla ({others.length})</summary>
-                <ul className={`mt-3 space-y-2 leading-relaxed ${muted(isDark)}`}>
-                  {others.map((a) => <li key={a}>{a}</li>)}
-                </ul>
-              </details>
-            )}
-          </section>
-        )}
-      </div>
-    </>
+      {moving.length > 0 && (
+        <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
+          <h3 className={HEADING}>Cambian el total</h3>
+          {list(moving)}
+        </section>
+      )}
+      {still.length + others.length > 0 && (
+        <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
+          <h3 className={HEADING}>No cambian el total</h3>
+          {still.length > 0 && list(still)}
+          {others.length > 0 && (
+            <details className="mt-5 text-sm">
+              <summary className="cursor-pointer font-bold">Cómo leí la planilla ({others.length})</summary>
+              <ul className={`mt-3 space-y-2 leading-relaxed ${muted(isDark)}`}>
+                {others.map((a) => <li key={a}>{a}</li>)}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
+    </div>
   );
 };
