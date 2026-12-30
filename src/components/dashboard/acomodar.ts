@@ -1,5 +1,5 @@
 /** Cuánto se puede achicar una tarjeta de su ancho cómodo para que entre otra. */
-export const APRETAR = 0.78;
+export const APRETAR = 0.75;
 
 /**
  * Reparte tarjetas en filas sin cambiarles el orden ni dejar huecos. `comodos` es el ancho cómodo de cada una
@@ -29,4 +29,24 @@ export const acomodar = (comodos: number[], total: number, espacio: number, mini
     anchos.unshift(...(fila.length === 1 ? [total] : fila.map((c) => Math.floor(c * escala(fila)))));
   }
   return anchos;
+};
+
+export const TAMANOS = ['chico', 'normal', 'grande'] as const;
+export type Tamano = (typeof TAMANOS)[number];
+/** Cuántos doceavos entran en una fila (un gráfico pide 8: van tres, dos o uno) y entre cuánto y cuánto mide cada uno. */
+const FILA: Record<Tamano, { entran: number; min: number; max: number }> = {
+  chico: { entran: 24, min: 46, max: 100 },
+  normal: { entran: 16, min: 72, max: 150 },
+  grande: { entran: 10, min: 120, max: 240 },
+};
+
+/** Las medidas de un `Bento` de este ancho: lo que mide un doceavo, el alto mínimo de un gráfico y lo más angosta que puede quedar una tarjeta para que se lea. */
+export const medidas = (tamano: Tamano, ancho: number) => {
+  const { entran, min, max } = FILA[tamano];
+  const doceavo = Math.min(max, Math.max(min, ancho / entran));
+  return {
+    doceavo,
+    alto: Math.round(Math.min(600, Math.max(tamano === 'chico' ? 280 : 340, doceavo * 3.5))),
+    minimo: (span: number) => (span < 7 ? Math.min(230, span * 60) : tamano === 'chico' ? 364 : 520),
+  };
 };

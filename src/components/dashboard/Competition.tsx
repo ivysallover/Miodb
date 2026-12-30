@@ -22,7 +22,7 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
       <div className="mio-dos flex-1 content-start gap-x-12 gap-y-6">
         <div>
           <p className={`mb-2 text-sm font-bold ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`}>MIO Predict</p>
-          <h3 className="text-2xl sm:text-3xl font-extrabold leading-[1.08] tracking-[-0.035em]">
+          <h3 className="text-[clamp(1.25rem,6cqi,1.875rem)] font-extrabold leading-[1.08] tracking-[-0.035em]">
             Compitieron {n} modelos por la estimación.
           </h3>
           <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { Tone } from './blocks';
+import { CIFRA, DETALLE, FRASE, type Tone } from './blocks';
 import type { VariationCategory, VariationSchema, VariationValue } from '../../panel/types/analysis';
 import { Segmented } from '@/components/escritorio/Segmented';
+import { FOCUS } from '@/components/escritorio/ui';
 import { desktop, inDesktop } from '@/components/escritorio/desktop';
 import { Block, H2 } from './blocks';
 import { cap, fmt, pct, type Finding } from './insights';
@@ -195,8 +196,12 @@ const Row: React.FC<{ x: VariationValue; max: number; tags: { nuevo: string; per
   );
 };
 
-/** `slide`: en una sola pantalla (Presentar), los dos bloques a lo alto y precio o cantidad como frase. */
-export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean; tone?: Tone }> = ({ v: first, isDark, onRows, slide, tone = 'ink' }) => {
+/**
+ * Una tarjeta con lo principal; "Ver de dónde sale" abre abajo, de lado a lado, el reparto y precio o cantidad.
+ * `slide`: en una sola pantalla (Presentar), los dos bloques a lo alto y precio o cantidad como frase.
+ */
+export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (rows: NonNullable<Finding['rows']>) => void; slide?: boolean; tone?: Tone; span?: number }> = ({ v: first, isDark, onRows, slide, tone = 'ink', span = 5 }) => {
+  const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(0);
   // Otra comparación elegida (la pide al motor); con otro análisis, vuelve a la de siempre.
   const [chosen, setChosen] = useState<VariationSchema | null>(null);
@@ -241,35 +246,44 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
       ] as const).filter(([, x, lead]) => lead || x !== 0)
     : [];
 
+  /** Contra qué período comparar: con el detalle, o en la tarjeta si no hay detalle que abrir (que es oscura en los dos modos). */
+  const periods = (dark: boolean) => canChoose && (
+    <div className={c ? '' : 'mb-6'}>
+      <Segmented label="Comparar con" group="por-que-periodo" value={v.comparacion ?? first.comparacion!} isDark={dark} onChange={choose} options={ids.map((id) => ({ id, label: COMPARE_LABELS[id] }))} />
+      {failed && <p className="mt-2 text-sm opacity-80">No pude calcular esa comparación. Probá de nuevo.</p>}
+    </div>
+  );
+
   return (
     <>
-      <Block span={c ? 5 : 12} tone={tone} kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
-        {canChoose && (
-          <div className="mb-6">
-            {/* El bloque es oscuro en los dos modos: el riel va como sobre oscuro. */}
-            <Segmented label="Comparar con" group="por-que-periodo" value={v.comparacion ?? first.comparacion!} isDark onChange={choose} options={ids.map((id) => ({ id, label: COMPARE_LABELS[id] }))} />
-            {failed && <p className="mt-2 text-sm text-white/75">No pude calcular esa comparación. Probá de nuevo.</p>}
-          </div>
-        )}
-        <p className="whitespace-nowrap text-5xl font-extrabold leading-none tracking-[-0.045em] text-pal-lime sm:text-6xl">{big}</p>
-        <h3 className="mt-4 text-2xl font-bold leading-[1.15] tracking-[-0.025em] sm:text-[1.7rem]">{headline(v)}</h3>
-        <p className="mt-2 text-sm text-white/75">{totals(v)}</p>
-        {(why || came || (slide && price)) && (
+      <Block span={slide && !c ? 12 : span} tone={tone} kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
+        {!c && periods(true)}
+        <p className={`${CIFRA} text-pal-lime`}>{big}</p>
+        <h3 className={`mt-4 ${FRASE}`}>{headline(v)}</h3>
+        <p className={`mt-2 text-white/80 ${DETALLE}`}>{totals(v)}</p>
+        {slide && (why || came || price) && (
           <div className="mt-5 space-y-2 text-[15px] leading-relaxed text-white/90">
             {why && <p>{why}</p>}
             {came && <p>{came}</p>}
-            {slide && price && <p>{price.title} {price.text}</p>}
+            {price && <p>{price.title} {price.text}</p>}
           </div>
         )}
+        {!slide && (c || price) && (
+          <button type="button" data-no-print aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`mt-auto self-start rounded-mio-sm pt-4 text-sm font-bold underline underline-offset-4 cursor-pointer ${FOCUS}`}>
+            {open ? 'Ocultar de dónde sale' : 'Ver de dónde sale →'}
+          </button>
+        )}
       </Block>
-      {c && (
+      {(slide || open) && c && (
         <Block span={7} tone="white" kicker="De dónde sale la diferencia" isDark={isDark} className={tall}>
-          {cats.length > 1 && (
-            <div className="mb-5">
+          <div className="mb-5 flex flex-wrap items-start gap-3">
+            {periods(isDark)}
+            {cats.length > 1 && (
               <Segmented label="Mirar por" group="por-que" value={at} isDark={isDark} onChange={setPick} options={cats.map((x, i) => ({ id: i, label: `Por ${x.nombre}` }))} />
-            </div>
-          )}
+            )}
+          </div>
           <p className={`mb-4 text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+            {!slide && why && <span className={`mb-2 block text-[15px] leading-relaxed ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{why} {came}</span>}
             Cuánto subió o bajó cada valor de «{c.nombre}» frente {against(before)}. Suman la diferencia total.
           </p>
           {/* El nombre toma solo lo que necesita (hasta 20rem, con su etiqueta) y la barra arranca enseguida. */}
@@ -280,7 +294,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
           </ul>
         </Block>
       )}
-      {price && !slide && (
+      {open && price && !slide && (
         <Block span={6} tone="violet" kicker="Precio o cantidad" isDark={isDark} className="[container-type:inline-size]">
           <div className="mio-dos flex-1 gap-x-10 gap-y-6">
             <div>

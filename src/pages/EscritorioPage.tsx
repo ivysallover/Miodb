@@ -309,19 +309,17 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           ) : (
             <>
               {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
-              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, en Trabajo va al final, como una sección más del índice, para que los datos aparezcan antes que las barras. */}
-              {joined && (view !== 'trabajo' || leftOut) && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
+              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, al final (en Trabajo, como una sección más del índice), para que los datos aparezcan antes que las barras. */}
+              {leftOut && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
               {view === 'trabajo' ? (
-                <>
-                  <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
-                  {joined && !leftOut && (
-                    <div id="t-union" className="scroll-mt-36">
-                      <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
-                    </div>
-                  )}
-                </>
+                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
               ) : (
                 <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
+              )}
+              {joined && !leftOut && (
+                <div id="t-union" className="scroll-mt-36">
+                  <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
+                </div>
               )}
             </>
           )}

@@ -56,9 +56,11 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
     show: true,
     bottom: 6,
     left: 'center',
-    itemGap: 20,
+    // En un renglón también en un gráfico angosto: en dos, pisa las fechas.
+    itemGap: 9,
+    itemWidth: 12,
     data: ['Histórico', 'Proyección', 'Rango esperado'],
-    textStyle: { fontWeight: 700, fontSize: 12, color: palette.text },
+    textStyle: { fontWeight: 700, fontSize: 11, color: palette.text },
   };
 
   baseOptions.series = [

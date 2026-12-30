@@ -69,12 +69,12 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
 
       {/* The numbers that frame everything else, with what they say. */}
       <div id="t-resumen" className="scroll-mt-36">
-        <Bento>
+        <Bento fijo>
           {workKpis.map((k) => (
-            <div key={k.label} data-ancho={2.5} title={k.title} className={`rounded-mio p-5 ${k.tone}`}>
+            <div key={k.label} data-ancho={2.5} title={k.title} className={`flex flex-col rounded-mio p-5 [container-type:inline-size] ${k.tone}`}>
               <p className="text-xs font-bold opacity-90">{k.label}</p>
-              <p className={`mt-2 text-3xl sm:text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{k.value}</p>
-              {k.sub && <p className="mt-2 text-xs opacity-90">{k.sub}</p>}
+              <p className={`mt-2 text-[clamp(1.9rem,22cqi,4rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{k.value}</p>
+              {k.sub && <p className="mt-auto pt-3 text-[13px] opacity-90">{k.sub}</p>}
             </div>
           ))}
 

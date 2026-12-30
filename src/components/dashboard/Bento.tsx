@@ -1,21 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { FOCUS, muted } from '../escritorio/ui';
-import { APRETAR, acomodar } from './acomodar';
+import { TAMANOS, acomodar, medidas, type Tamano } from './acomodar';
 
 /**
  * Cómo se acomodan las tarjetas, en un solo lugar para todas las vistas. Cada tarjeta dice su ancho cómodo en
- * doceavos (`data-ancho`, el `span` de `Block`) y `Bento` arma las filas con lo que entra: en una ventana ancha
- * suben tarjetas de abajo en lugar de estirarse las de arriba. El tamaño (− y +) cambia cuánto mide un doceavo.
+ * doceavos (`data-ancho`, el `span` de `Block`) y `Bento` arma las filas con lo que entra. En una pantalla más
+ * grande no entran más: crecen parejo la tarjeta, su letra y su gráfico, así no quedan ni estiradas ni apretadas.
+ * El tamaño (− y +) cambia cuántas van por fila.
  */
-export const TAMANOS = ['chico', 'normal', 'grande'] as const;
-export type Tamano = (typeof TAMANOS)[number];
-const DOCEAVO: Record<Tamano, number> = { chico: 46, normal: 80, grande: 144 };
-/** Lo más angosta que puede quedar, para que se lea: una de texto y una con un gráfico (de 7 doceavos para arriba). */
-const LEIBLE = { texto: 230, grafico: 380 };
-/** El alto mínimo de un gráfico. */
-const ALTO: Record<Tamano, number> = { chico: 300, normal: 360, grande: 540 };
-
 const KEY = 'mio_tamano_tarjetas';
 const saved = (): Tamano => {
   try {
@@ -45,18 +38,22 @@ const useTamano = () =>
     () => current,
   );
 
-export const Bento: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = 'gap-2.5 sm:gap-3' }) => {
+/** `fijo`: una fila de cifras, que no cambia con − y + (son para los gráficos). */
+export const Bento: React.FC<{ children: React.ReactNode; className?: string; fijo?: boolean }> = ({ children, className = 'gap-2.5 sm:gap-3', fijo }) => {
   const box = useRef<HTMLDivElement>(null);
-  const tamano = useTamano();
+  const elegido = useTamano();
+  const tamano = fijo ? 'normal' : elegido;
   const fit = useRef<() => void>(() => undefined);
   fit.current = () => {
     const el = box.current;
     if (!el?.clientWidth) return;
     const cards = [...el.children] as HTMLElement[];
     const spans = cards.map((c) => (c.dataset.ancho === 'todo' ? Infinity : Number(c.dataset.ancho || 12)));
-    const floor = spans.map((s) => Math.min(s < 7 ? LEIBLE.texto : LEIBLE.grafico, s * DOCEAVO.normal * APRETAR));
-    acomodar(spans.map((s) => s * DOCEAVO[tamano]), el.clientWidth, parseFloat(getComputedStyle(el).columnGap) || 0, floor).forEach((w, i) => {
+    const m = medidas(tamano, el.clientWidth);
+    el.style.setProperty('--mio-alto', `${m.alto}px`);
+    acomodar(spans.map((s) => s * m.doceavo), el.clientWidth, parseFloat(getComputedStyle(el).columnGap) || 0, spans.map(m.minimo)).forEach((w, i) => {
       cards[i].style.width = `${w}px`;
+      cards[i].toggleAttribute('data-sola', w === el.clientWidth);
     });
   };
   // Al dibujar, al cambiar el ancho de la ventana y cuando una tarjeta aparece o se va.
@@ -75,13 +72,13 @@ export const Bento: React.FC<{ children: React.ReactNode; className?: string }> 
     };
   }, []);
   return (
-    <div ref={box} data-tamano={tamano} className={`mio-bento flex flex-wrap ${className}`} style={{ ['--mio-alto' as string]: `${ALTO[tamano]}px` }}>
+    <div ref={box} className={`mio-bento flex flex-wrap ${className}`}>
       {children}
     </div>
   );
 };
 
-/** − y +: tarjetas más chicas (entran más por fila) o más grandes. En una ventana angosta van de a una y no hay qué elegir. */
+/** − y +: tarjetas más chicas (entran más por fila) o más grandes (menos). En una ventana angosta van de a una y no hay qué elegir. */
 export const ElegirTamano: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const at = TAMANOS.indexOf(useTamano());
   const step = (by: number, label: string, Icon: typeof Plus) => {

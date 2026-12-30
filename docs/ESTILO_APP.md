@@ -82,11 +82,15 @@ Los papeles de cada color (los mismos en todas las paletas):
 ## 3. Medidas
 
 - **Anchos, una sola regla:** las vistas de un resultado van en un `Bento` (`src/components/dashboard/Bento.tsx`): cada
-  tarjeta dice su ancho cómodo en doceavos (`span`; `wide` si va de lado a lado) y las filas se arman solas con lo
-  que entra, en orden y sin huecos. En una pantalla grande suben tarjetas de abajo; **ninguna se estira para llenar**.
-  Un gráfico y su nota son una sola tarjeta (`mio-par`). El tamaño lo elige la persona con − y + (`ElegirTamano`).
+  tarjeta dice su ancho cómodo en doceavos (`data-ancho`, el `span` de `Block`) y las filas se arman solas con lo
+  que entra, en orden y sin huecos. En una pantalla más grande **no entran más cosas**: crecen parejo la tarjeta, su
+  letra (`CIFRA`, `FRASE`, en `cqi`) y su gráfico. Ni estiradas ni apretadas. Con − y + (`ElegirTamano`) la persona
+  elige: tres, dos o un gráfico por fila.
   Las pantallas que se leen o se completan van centradas, con `LECTURA`. Lo que cambia con el ancho de la tarjeta (y no
   de la ventana) va con `@container`, no con `lg:`.
+- **Una tarjeta, una idea:** en Presentación, arriba van tres o cuatro tarjetas de texto (una cifra, una frase, un
+  enlace) y abajo los gráficos de a dos, cada uno con su nota pegada (`mio-par`). El resto se abre al tocar
+  ("Ver el detalle", "Ver de dónde sale").
 - **Los controles, al lado de lo que controlan:** nada de `justify-between` en una franja de lado a lado.
 - **Alturas:** 40 px dentro de un riel o una barra (`tool`, `Segmented`); 44 px un botón suelto (`soft`,
   `DANGER`, `field`); 52 px el principal (`PRIMARY`, `action`) y un riel con sus botones de 40. En una misma

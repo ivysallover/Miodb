@@ -77,7 +77,7 @@ export const PARTS: { title: string; text: string }[] = [
   { title: 'Tabla dinámica', text: 'Se arma como una frase ("la suma de ventas por sucursal"): tocás cada palabra para cambiarla, o empezás por una de las preguntas que trae. Las fechas se juntan por día, semana, mes, trimestre o año. La tabla se guarda en Excel o CSV.' },
   { title: 'Comparar', text: 'Elegís dos cosas, por ejemplo dos sucursales o dos marcas, y las ves frente a frente: cuál tiene más y cuánto, cómo les fue mes a mes y qué las diferencia. Se cambian tocando su nombre.' },
   { title: 'Desde la última vez', text: 'Aparece cuando la planilla cambió desde el análisis anterior: cuántas filas entraron, cuánto cambió el total, qué valores raros son nuevos y si lo que pasó cayó dentro del rango que había predicho MIO.' },
-  { title: 'Tamaño de las tarjetas', text: 'Con − y +, en la barra de vistas, entran más tarjetas por fila o se ven más grandes. MIO lo recuerda.' },
+  { title: 'Tamaño de las tarjetas', text: 'Con − y +, en la barra de vistas, van más gráficos por fila o se ven más grandes. MIO lo recuerda.' },
   { title: 'Predicción: MIO Predict', text: 'Así predice MIO: varios modelos predicen un tramo que se esconde y gana el que menos se equivoca. Si ninguno le gana a repetir el último valor o el promedio, MIO no muestra predicción y dice por qué.' },
 ];
 
