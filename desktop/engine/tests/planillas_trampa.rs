@@ -297,3 +297,20 @@ fn el_total_es_el_de_la_planilla() {
     let s = sheet("grande.csv", text.into_bytes());
     close("doscientas mil filas", s.total("monto"), (0..200_000).map(|i| (i % 900) as f64 + 0.5).sum());
 }
+
+/// "4.590": entero con punto de miles, como se escribe un precio en pesos sin centavos.
+fn entero(x: f64) -> String {
+    ar(x.round()).trim_end_matches(",00").to_string()
+}
+
+#[test]
+fn pesos_sin_centavos_con_punto_de_miles() {
+    let want: f64 = rows().iter().map(|r| (r.2 * 10.0).round()).sum();
+    for (name, pre) in [("pesos_signo.csv", "$ "), ("pesos_pegado.csv", "$"), ("pesos_ars.csv", "ARS "), ("pesos_solos.csv", "")] {
+        let s = csv(name, "fecha;sucursal;monto", |_, (d, b, m)| format!("{d};{b};{pre}{}", entero(m * 10.0)));
+        close(name, s.total("monto"), want);
+    }
+    // Una planilla en inglés, con dólares enteros.
+    let s = csv("dolares.csv", "date;branch;amount", |_, (d, b, m)| format!("{d};{b};${}", entero(m * 10.0).replace('.', ",")));
+    close("dolares.csv", s.total("amount"), want);
+}

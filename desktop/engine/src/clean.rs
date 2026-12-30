@@ -480,6 +480,10 @@ fn step03_locale(f: &Frame, r: &mut Report) {
         let Data::Obj(d) = &c.data else { continue };
         for o in d.iter().take(sample).filter(|o| **o != Obj::Null).take(30) {
             let v = obj_str(o).trim().to_string();
+            // "4.590" y "$ 4,590" no dicen nada: pueden ser miles o tres decimales.
+            if doubtful(&bare_number(&v)) {
+                continue;
+            }
             if latam_re.is_match(&v) {
                 latam += 1;
             } else if us_re.is_match(&v) {
@@ -725,6 +729,12 @@ fn bare_number(s: &str) -> String {
     out
 }
 
+/// "4.590" o "12,345": una sola marca y tres cifras después, que pueden ser miles o decimales.
+fn doubtful(t: &str) -> bool {
+    let t = t.trim_start_matches(['-', '+']);
+    t.split_once(['.', ',']).is_some_and(|(whole, rest)| (1..=3).contains(&whole.len()) && !whole.starts_with('0') && rest.len() == 3 && (whole.to_owned() + rest).bytes().all(|b| b.is_ascii_digit()))
+}
+
 /// Cómo leer los números de una columna. Cada columna (y cada valor) puede venir distinta aunque sea la
 /// misma planilla: `1685,57` tiene coma decimal, `10876.19` punto, `$ 1.234,56` los dos. Solo `1.234` o
 /// `1,234` son dudosos: se resuelven con lo que muestran los demás valores de la columna y, si ninguno
@@ -745,8 +755,11 @@ impl NumberReader {
             let t = bare_number(&obj_str(o));
             match (t.rfind('.'), t.rfind(',')) {
                 (Some(d), Some(c)) => if d > c { dot_decimal = true } else { comma_decimal = true },
-                (Some(d), None) => dot_decimal |= t.matches('.').count() == 1 && t.len() - d - 1 != 3,
-                (None, Some(c)) => comma_decimal |= t.matches(',').count() == 1 && t.len() - c - 1 != 3,
+                // Una marca repetida ("1.234.567") separa miles: el decimal es la otra.
+                (Some(_), None) if t.matches('.').count() > 1 => comma_decimal = true,
+                (None, Some(_)) if t.matches(',').count() > 1 => dot_decimal = true,
+                (Some(d), None) => dot_decimal |= t.len() - d - 1 != 3,
+                (None, Some(c)) => comma_decimal |= t.len() - c - 1 != 3,
                 (None, None) => {}
             }
         }
@@ -792,7 +805,8 @@ fn step06_currency(f: &mut Frame, r: &mut Report) {
         if !(has_symbol || has_pct || matches > 0.6) {
             continue;
         }
-        let reader = NumberReader::new(d.values().iter(), r.dec_sep);
+        // Ninguna plata lleva tres decimales: en "$ 4.590" (o "$ 4,590") la marca es de miles.
+        let reader = NumberReader::new(d.values().iter(), if has_symbol { ' ' } else { r.dec_sep });
         let converted: Vec<f64> = d.per_row(|o| if *o == Obj::Null { f64::NAN } else { py_float(&reader.normalize(&obj_str(o))).unwrap_or(f64::NAN) });
         let present = (c.len() - c.null_count()).max(1);
         let valid = converted.iter().filter(|x| !x.is_nan()).count();
