@@ -15,7 +15,7 @@ const verb = (f: CleaningFix) => (f.tipo === 'iguales' ? `${f.hecho ? 'Dejar' : 
 /** Qué es cada arreglo, en palabras. Lo que no se pudo leer como número no se deshace: se corrige en la planilla. */
 const says = (f: CleaningFix) =>
   f.tipo === 'ilegibles'
-    ? `${cellsText(f.cuantas)} de «${pretty(f.columna ?? '')}» no ${f.cuantas === 1 ? 'es un número: la tomé como vacía' : 'son números: las tomé como vacías'}.`
+    ? `${cellsText(f.cuantas)} de "${pretty(f.columna ?? '')}" no ${f.cuantas === 1 ? 'es un número: la tomé como vacía' : 'son números: las tomé como vacías'}.`
     : plainCleaning([f.texto]).map(columnsIn).join(' ');
 
 /** Cuánto movería el total poner un arreglo al revés: "Si lo deshacés, el total sube 1.500 (a 13.200)". */
