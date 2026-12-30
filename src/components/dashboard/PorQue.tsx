@@ -3,6 +3,7 @@ import { CIFRA, DETALLE, FRASE, type Tone } from './blocks';
 import type { VariationCategory, VariationSchema, VariationValue } from '../../panel/types/analysis';
 import { Segmented } from '@/components/escritorio/Segmented';
 import { FOCUS } from '@/components/escritorio/ui';
+import { comillas } from '@panel/components/charts/plainText';
 import { desktop, inDesktop } from '@/components/escritorio/desktop';
 import { Block, H2 } from './blocks';
 import { cap, fmt, pct, type Finding } from './insights';
@@ -145,7 +146,7 @@ export const totals = (v: VariationSchema): string => {
 export const whyLines = (v: VariationSchema): string[] => {
   const first = v.categorias[0];
   const price = priceText(v);
-  return [headline(v), totals(v), first ? explanation(v, first) : '', first ? comings(v, first) : '', price ? `${price.title}${price.text ? ` ${price.text}` : ''}` : ''].filter(Boolean);
+  return [headline(v), totals(v), first ? explanation(v, first) : '', first ? comings(v, first) : '', price ? `${price.title}${price.text ? ` ${price.text}` : ''}` : ''].filter(Boolean).map(comillas);
 };
 
 /** Cuánto movió cada valor, con su signo: para la tabla del informe. */
@@ -230,8 +231,8 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
   const { before } = periodNames(v);
   const big = v.variacion != null ? signedShare(v.variacion) : signed(v.diferencia);
   // El titular se explica con la categoría que mejor lo cuenta (la primera), mire lo que mire la persona abajo.
-  const why = cats.length ? explanation(v, cats[0]) : '';
-  const came = cats.length ? comings(v, cats[0]) : '';
+  const why = cats.length ? comillas(explanation(v, cats[0])) : '';
+  const came = cats.length ? comillas(comings(v, cats[0])) : '';
   const price = priceText(v);
   const tall = slide ? 'lg:h-full lg:overflow-y-auto' : '';
   const max = c ? Math.max(...c.valores.map((x) => Math.abs(x.diferencia)), 1e-9) : 1;
@@ -259,7 +260,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
       <Block span={slide && !c ? 12 : span} tone={tone} kicker="Por qué cambió" isDark={isDark} sheet className={tall}>
         {!c && periods(true)}
         <p className={`${CIFRA} text-pal-lime`}>{big}</p>
-        <h3 className={`mt-4 ${FRASE}`}>{headline(v)}</h3>
+        <h3 className={`mt-4 ${FRASE}`}>{comillas(headline(v))}</h3>
         <p className={`mt-2 text-white/80 ${DETALLE}`}>{totals(v)}</p>
         {slide && (why || came || price) && (
           <div className="mt-5 space-y-2 text-[15px] leading-relaxed text-white/90">
@@ -284,7 +285,7 @@ export const PorQue: React.FC<{ v: VariationSchema; isDark: boolean; onRows?: (r
           </div>
           <p className={`mb-4 text-sm ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
             {!slide && why && <span className={`mb-2 block text-[15px] leading-relaxed ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{why} {came}</span>}
-            Cuánto subió o bajó cada valor de «{c.nombre}» frente {against(before)}. Suman la diferencia total.
+            Cuánto subió o bajó cada valor de &quot;{c.nombre}&quot; frente {against(before)}. Suman la diferencia total.
           </p>
           {/* El nombre toma solo lo que necesita (hasta 20rem, con su etiqueta) y la barra arranca enseguida. */}
           <ul className="grid grid-cols-[fit-content(20rem)_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5">

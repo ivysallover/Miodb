@@ -34,7 +34,7 @@ export const Consultar: React.FC<{ asking: Asking; isDark: boolean; onQuery: () 
     <div className="min-w-0">
       <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{asking.nombre}</h1>
       <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
-        La última consulta fue el {when(asking.desde)}: {num(asking.filas)} filas, analizando «{pretty(asking.columna)}». De la base no se guarda ninguna fila, así que para verlo hay que consultarla de nuevo; con una base grande puede tardar mucho. Después te digo qué cambió desde esa vez.
+        La última consulta fue el {when(asking.desde)}: {num(asking.filas)} filas, analizando &quot;{pretty(asking.columna)}&quot;. De la base no se guarda ninguna fila, así que para verlo hay que consultarla de nuevo; con una base grande puede tardar mucho. Después te digo qué cambió desde esa vez.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <button type="button" onClick={onQuery} className={PRIMARY}>

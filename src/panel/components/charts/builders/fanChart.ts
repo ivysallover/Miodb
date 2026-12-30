@@ -52,17 +52,6 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
     },
   };
 
-  baseOptions.legend = {
-    show: true,
-    bottom: 6,
-    left: 'center',
-    // En un renglón también en un gráfico angosto: en dos, pisa las fechas.
-    itemGap: 9,
-    itemWidth: 12,
-    data: ['Histórico', 'Proyección', 'Rango esperado'],
-    textStyle: { fontWeight: 700, fontSize: 11, color: palette.text },
-  };
-
   baseOptions.series = [
     {
       name: 'Histórico', type: 'line', encode: { x: 'date', y: 'historical' },

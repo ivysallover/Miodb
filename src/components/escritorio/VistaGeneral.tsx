@@ -335,7 +335,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
 
       {more === 'meses' && dates?.fechas && (
         <Block span={8} tone="white" kicker="En el tiempo" isDark={isDark}>
-          <h3 className={H2}>Filas por mes, en «{dates.nombre}».</h3>
+          <h3 className={H2}>Filas por mes, en &quot;{dates.nombre}&quot;.</h3>
           <Bars values={months.map(([, k]) => k)} tip={(i) => `${month(months[i][0])}: ${num(months[i][1])} filas (${pct(months[i][1], o.filas)})`} label={`Filas por mes en ${dates.nombre}`} isDark={isDark} className="mt-6 h-32" />
           <div className={`mt-2 flex justify-between font-mono text-[11px] ${muted(isDark)}`}>
             <span>{month(months[0][0])}</span>

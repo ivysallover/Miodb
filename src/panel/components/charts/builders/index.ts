@@ -4,6 +4,7 @@ import { getPalette, getSeriesColors, isSober } from '../palettes';
 import { resolveAxisType, allValuesPositive } from '../helpers';
 import { columnName } from '../columnNames';
 import { createBaseOptions } from '../baseOptions';
+import { leyenda } from '../leyenda';
 
 import { buildHorizontalBar } from './horizontalBar';
 import { buildTornado } from './tornado';
@@ -237,6 +238,7 @@ export function buildChartOptions(
   }
 
   titleAxes(baseOptions, ctx);
+  leyenda(baseOptions, ctx);
   soften(baseOptions, ctx);
 
   if (isColorblind) {

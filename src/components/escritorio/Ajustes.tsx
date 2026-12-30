@@ -98,7 +98,7 @@ export const Ajustes: React.FC<{
             options={[{ id: 'claro', label: 'Claro', icon: Sun }, { id: 'oscuro', label: 'Oscuro', icon: Moon }, { id: 'sistema', label: 'Como la compu', icon: Monitor }]}
           />
         </Setting>
-        <Setting title="Colores" text="Sobrios cambia toda la app, los gráficos y el PDF a la paleta de abajo, para mostrar en una reunión. En el resultado, «Colores sobrios» los prende y los apaga." isDark={isDark}>
+        <Setting title="Colores" text="Sobrios cambia toda la app, los gráficos y el PDF a la paleta de abajo, para mostrar en una reunión. En el resultado, &quot;Colores sobrios&quot; los prende y los apaga." isDark={isDark}>
           <Segmented label="Colores" group="paleta" value={p.palette} isDark={isDark} onChange={p.onPalette} options={[{ id: 'marca', label: 'MIO', icon: Sparkles }, { id: 'sobria', label: 'Sobrios', icon: Briefcase }]} />
         </Setting>
         <div>
