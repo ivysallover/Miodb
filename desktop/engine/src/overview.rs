@@ -248,10 +248,10 @@ fn uneven(c: &Value) -> Option<String> {
         let filled = numbers["tramos"]["cuentas"].as_array()?.iter().filter_map(Value::as_u64).sum::<u64>() + numbers["alejados"].as_u64()?;
         let part = zeros as f64 / filled.max(1) as f64;
         if (MANY_ZEROS..1.0).contains(&part) {
-            return Some(format!("«{name}» vale 0 en el {} % de las filas: si ese 0 quiere decir «sin dato», baja el promedio.", percent(part)));
+            return Some(format!("\"{name}\" vale 0 en el {} % de las filas: si ese 0 quiere decir \"sin dato\", baja el promedio.", percent(part)));
         }
         let share = numbers["concentracion"].as_f64().filter(|&x| x >= UNEVEN)?;
-        return Some(format!("En «{name}», el 10 % de filas con los valores más altos junta el {} % del total: el promedio no describe a una fila común; la mediana, sí.", percent(share)));
+        return Some(format!("En \"{name}\", el 10 % de filas con los valores más altos junta el {} % del total: el promedio no describe a una fila común; la mediana, sí.", percent(share)));
     }
     if c["tipo"] != CATEGORICAL || c["distintos"].as_u64()? < 2 {
         return None;
@@ -260,7 +260,7 @@ fn uneven(c: &Value) -> Option<String> {
     let k = first[1].as_u64()?;
     let filled = values["comunes"].as_array()?.iter().filter_map(|v| v[1].as_u64()).sum::<u64>() + values["resto"].as_u64()?;
     let part = k as f64 / filled.max(1) as f64;
-    (part >= DOMINANT).then(|| format!("«{name}» es casi siempre «{}» (el {} % de las filas): comparar por esta columna dice poco.", first[0].as_str().unwrap_or_default(), percent(part)))
+    (part >= DOMINANT).then(|| format!("\"{name}\" es casi siempre \"{}\" (el {} % de las filas): comparar por esta columna dice poco.", first[0].as_str().unwrap_or_default(), percent(part)))
 }
 
 /// Lo que conviene mirar antes de analizar, dicho en palabras.
@@ -357,9 +357,9 @@ mod tests {
         std::fs::write(&path, csv).unwrap();
         let o = overview(&Sheet::open(&path, None, &Progress::NONE).unwrap());
         let avisos: Vec<&str> = o["avisos"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
-        let about = |name: &str| avisos.iter().filter(|a| a.contains(&format!("«{name}»"))).copied().collect::<Vec<_>>();
-        assert_eq!(about("canal"), ["«canal» es casi siempre «Local» (el 96 % de las filas): comparar por esta columna dice poco."]);
-        assert_eq!(about("unidades"), ["«unidades» vale 0 en el 60 % de las filas: si ese 0 quiere decir «sin dato», baja el promedio."]);
+        let about = |name: &str| avisos.iter().filter(|a| a.contains(&format!("\"{name}\""))).copied().collect::<Vec<_>>();
+        assert_eq!(about("canal"), ["\"canal\" es casi siempre \"Local\" (el 96 % de las filas): comparar por esta columna dice poco."]);
+        assert_eq!(about("unidades"), ["\"unidades\" vale 0 en el 60 % de las filas: si ese 0 quiere decir \"sin dato\", baja el promedio."]);
         assert!(about("monto").iter().any(|a| a.contains("junta el") && a.contains("la mediana, sí")), "{avisos:?}");
         assert!(about("zona").is_empty() && about("descuento").is_empty(), "{avisos:?}");
     }
