@@ -24,7 +24,8 @@ use tauri_plugin_updater::UpdaterExt;
 pub async fn abrir_planilla(app: AppHandle, path: String, hoja: Option<String>, open: State<'_, Open>, store: State<'_, Projects>) -> Result<Value, String> {
     let sheet = match hoja {
         Some(h) => Some(h),
-        None => first_part(Path::new(&path))?,
+        // Una hoja ya analizada se abre de lo guardado: no hace falta leer el Excel para saber que tiene datos.
+        None => logged("abrir_planilla", first_part(Path::new(&path), |name| store.saved(&Origin::file(path.clone(), Some(name.into())))))?,
     };
     logged("abrir_planilla", start(app, Current::new(Origin::file(path, sheet)), &open, &store).await)
 }
@@ -219,19 +220,19 @@ pub fn espacio_proyectos(store: State<'_, Projects>) -> u64 {
 /// Le pone a un proyecto un nombre propio (vacío: vuelve el del archivo).
 #[tauri::command]
 pub fn renombrar_proyecto(id: String, titulo: String, store: State<'_, Projects>) -> Result<(), String> {
-    store.rename(&id, &titulo).map_err(|e| format!("No pude renombrar el proyecto: {e}"))
+    logged("renombrar_proyecto", store.rename(&id, &titulo).map_err(|e| format!("No pude renombrar el proyecto: {e}")))
 }
 
 /// Borra un proyecto guardado (la planilla no se toca).
 #[tauri::command]
 pub fn borrar_proyecto(id: String, store: State<'_, Projects>) -> Result<(), String> {
-    store.remove(&id).map_err(|e| format!("No pude borrar el proyecto: {e}"))
+    logged("borrar_proyecto", store.remove(&id).map_err(|e| format!("No pude borrar el proyecto: {e}")))
 }
 
 /// Borra todos los proyectos guardados (las planillas no se tocan).
 #[tauri::command]
 pub fn borrar_proyectos(store: State<'_, Projects>) -> Result<(), String> {
-    store.clear().map_err(|e| format!("No pude borrar los proyectos: {e}"))
+    logged("borrar_proyectos", store.clear().map_err(|e| format!("No pude borrar los proyectos: {e}")))
 }
 
 /// Cancela lo que se esté leyendo, uniendo o analizando: corta en la próxima etapa y no se guarda nada.
@@ -297,7 +298,7 @@ pub fn guardar_conexion(conexion: Value, contrasena: Option<String>, bases: Stat
 /// Borra una conexión y su contraseña del llavero.
 #[tauri::command]
 pub fn borrar_conexion(id: String, bases: State<'_, Bases>) -> Result<(), String> {
-    bases.remove(&id)
+    logged("borrar_conexion", bases.remove(&id))
 }
 
 /// Prueba lo que está escrito en la pantalla (con la contraseña escrita o, si no, la guardada): la versión

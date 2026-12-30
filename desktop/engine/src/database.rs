@@ -8,7 +8,7 @@
 //!   si se cortó. Una tabla dice antes cuántas filas tiene (aproximado, lo que sabe la base sin contarlas).
 //!   Se lee de a partes: cancelar corta en la próxima tanda, y la consulta tiene un tiempo máximo.
 //! - **Cifrado.** Si el servidor lo ofrece, la conexión va cifrada (TLS con los certificados del sistema);
-//!   probar la conexión dice si lo está.
+//!   probar la conexión dice si lo está. Con «Exigir conexión cifrada», sin cifrado no se conecta.
 //!
 //! Termina en la misma `reader::Table` que los archivos (`formats::from_columns`, con la misma regla de
 //! tipos), así la limpieza, el perfil y los modelos no cambian.
@@ -75,10 +75,12 @@ pub struct Server {
     pub database: String,
     pub user: String,
     pub password: String,
+    /// No conectar si el servidor no ofrece cifrado (si no, se cifra cuando se puede).
+    pub encrypted: bool,
 }
 
 impl Server {
-    /// Desde lo que manda la pantalla: `{motor, servidor, puerto, base, usuario}`.
+    /// Desde lo que manda la pantalla: `{motor, servidor, puerto, base, usuario, cifrada}`.
     pub fn from_json(v: &Value, password: String) -> Result<Server, String> {
         let text = |k: &str| v[k].as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
         let engine = Engine::from_id(&text("motor").unwrap_or_default())?;
@@ -96,7 +98,14 @@ impl Server {
             database: text("base").ok_or("Falta el nombre de la base.")?,
             user: text("usuario").ok_or("Falta el usuario.")?,
             password,
+            encrypted: v["cifrada"].as_bool().unwrap_or(false),
         })
+    }
+
+    /// Si es la misma cuenta en el mismo lugar: la contraseña de una no se manda a otra.
+    pub fn same_account(&self, other: &Server) -> bool {
+        let key = |s: &Server| (s.engine, s.host.to_lowercase(), s.port, s.user.clone());
+        key(self) == key(other)
     }
 }
 
@@ -188,7 +197,14 @@ fn message(e: &sqlx::Error) -> String {
             }
         }
         sqlx::Error::Io(_) => "No pude llegar al servidor: revisá el servidor y el puerto, y que tu compu pueda llegar a él (red, VPN, firewall).".into(),
-        sqlx::Error::Tls(e) => format!("Falló la conexión cifrada: {e}"),
+        sqlx::Error::Tls(e) => {
+            let why = e.to_string();
+            if why.contains("certificate") {
+                format!("El certificado del servidor no es de confianza, así que no me conecté: {why}")
+            } else {
+                "El servidor no ofrece una conexión cifrada, así que no me conecté. Pedí que activen TLS o, si es una red de confianza, sacá «Exigir conexión cifrada».".into()
+            }
+        }
         e => format!("No pude leer la base: {e}"),
     }
 }
@@ -203,11 +219,11 @@ async fn connect(s: &Server) -> Result<Conn, String> {
     let open = async {
         match s.engine {
             Engine::Postgres => {
-                let o = PgConnectOptions::new().host(&s.host).port(s.port).username(&s.user).password(&s.password).database(&s.database).ssl_mode(PgSslMode::Prefer).application_name("MIO");
+                let o = PgConnectOptions::new().host(&s.host).port(s.port).username(&s.user).password(&s.password).database(&s.database).ssl_mode(if s.encrypted { PgSslMode::Require } else { PgSslMode::Prefer }).application_name("MIO");
                 PgConnection::connect_with(&o).await.map(Conn::Pg)
             }
             Engine::MySql => {
-                let o = MySqlConnectOptions::new().host(&s.host).port(s.port).username(&s.user).password(&s.password).database(&s.database).ssl_mode(MySqlSslMode::Preferred);
+                let o = MySqlConnectOptions::new().host(&s.host).port(s.port).username(&s.user).password(&s.password).database(&s.database).ssl_mode(if s.encrypted { MySqlSslMode::Required } else { MySqlSslMode::Preferred });
                 MySqlConnection::connect_with(&o).await.map(Conn::My)
             }
         }
