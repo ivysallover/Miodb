@@ -147,7 +147,7 @@ export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.Re
   );
 };
 
-/** A chart block whose chart stretches to whatever height the row ends up with. */
+/** A chart block whose chart stretches to the height of the row, up to 1.4 times its own. With a minH in pixels it fills it all, as on a slide. */
 export const ChartBlock: React.FC<{
   span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number | string; className?: string; tone?: 'white' | 'paper';
 }> = ({ span, chart, id, kicker, title, isDark, minH = 'var(--mio-alto, 400px)', className = '', tone = 'white' }) => {
@@ -155,7 +155,7 @@ export const ChartBlock: React.FC<{
   return (
     <Block span={span} tone={tone} kicker={kicker} isDark={isDark} className={className} actions={<ChartActions chart={chart} name={title} host={host} isDark={isDark} />}>
       <h3 className="text-xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-2xl">{title}</h3>
-      <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH, maxHeight: `calc(${typeof minH === 'number' ? `${minH}px` : minH} * 1.4)` }}>
+      <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH, maxHeight: typeof minH === 'number' ? undefined : `calc(${minH} * 1.4)` }}>
         <div className="absolute inset-0">
           <Suspense fallback={<div className={`h-full w-full animate-pulse rounded-mio-sm ${tonesFor(isDark).mute}`} />}>
             <DynamicChartRenderer key={id} payload={chart as any} height="fill" />
