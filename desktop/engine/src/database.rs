@@ -8,7 +8,7 @@
 //!   si se cortó. Una tabla dice antes cuántas filas tiene (aproximado, lo que sabe la base sin contarlas).
 //!   Se lee de a partes: cancelar corta en la próxima tanda, y la consulta tiene un tiempo máximo.
 //! - **Cifrado.** Si el servidor lo ofrece, la conexión va cifrada (TLS con los certificados del sistema);
-//!   probar la conexión dice si lo está. Con «Exigir conexión cifrada», sin cifrado no se conecta.
+//!   probar la conexión dice si lo está. Con "Exigir conexión cifrada", sin cifrado no se conecta.
 //!
 //! Termina en la misma `reader::Table` que los archivos (`formats::from_columns`, con la misma regla de
 //! tipos), así la limpieza, el perfil y los modelos no cambian.
@@ -202,7 +202,7 @@ fn message(e: &sqlx::Error) -> String {
             if why.contains("certificate") {
                 format!("El certificado del servidor no es de confianza, así que no me conecté: {why}")
             } else {
-                "El servidor no ofrece una conexión cifrada, así que no me conecté. Pedí que activen TLS o, si es una red de confianza, sacá «Exigir conexión cifrada».".into()
+                "El servidor no ofrece una conexión cifrada, así que no me conecté. Pedí que activen TLS o, si es una red de confianza, sacá \"Exigir conexión cifrada\".".into()
             }
         }
         e => format!("No pude leer la base: {e}"),
