@@ -138,7 +138,7 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
           <div className="min-w-0">
             <h2 className={TITLE}>Revisá la limpieza.</h2>
             <p className={`mt-4 max-w-xl text-base leading-relaxed ${slabText(isDark)}`} aria-live="polite">
-              {difference(review)} {moving.length > 0 ? 'Abajo está por qué: si algo no va, deshacelo.' : review.arreglos.length > 0 ? 'Ningún arreglo cambia el total.' : 'No hubo nada que arreglar.'}
+              {difference(review)} {moving.length > 0 ? 'Mirá por qué y, si algo no va, deshacelo.' : review.arreglos.length > 0 ? 'Ningún arreglo cambia el total.' : 'No hubo nada que arreglar.'}
             </p>
             {!target && review.columnas.length > 1 && (
               <label className="mt-4 flex flex-wrap items-center gap-3 text-sm font-bold">

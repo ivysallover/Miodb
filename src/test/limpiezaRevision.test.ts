@@ -16,7 +16,7 @@ describe('Revisá la limpieza: lo que se dice del total', () => {
   it('dice cuánto movería el total cada arreglo, según cómo está', () => {
     expect(effect(fix({ al_reves: { filas: 10, total: 13200 } }), 11700)).toBe('Si lo deshacés, el total sube 1.500 (queda en 13.200).');
     expect(effect(fix({ hecho: false, al_reves: { filas: 9, total: 11700 } }), 13200)).toBe('Si lo volvés a hacer, el total baja 1.500 (queda en 11.700).');
-    expect(effect(fix({ tipo: 'iguales', hecho: false, al_reves: { filas: 8, total: 10200 } }), 11700)).toBe('Si las sacás, el total baja 1.500 (queda en 10.200).');
+    expect(effect(fix({ tipo: 'iguales', hecho: false, al_reves: { filas: 8, total: 10200 } }), 11700)).toBe('Si la sacás, el total baja 1.500 (queda en 10.200).');
     expect(effect(fix({ al_reves: { filas: 9, total: 11700 } }), 11700)).toBe('Si lo deshacés, el total no cambia.');
     expect(effect(fix({}), 11700)).toBeNull();
   });
