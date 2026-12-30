@@ -97,7 +97,7 @@ pub(crate) fn from_columns(names: Vec<String>, columns: Vec<Vec<Cell>>) -> Resul
     if names.is_empty() || columns.first().is_none_or(Vec::is_empty) {
         return Err("El archivo no tiene datos.".into());
     }
-    Ok(Table { names, columns: columns.into_iter().map(column).collect(), index: None })
+    Ok(Table { names, columns: columns.into_iter().map(column).collect(), ..Default::default() })
 }
 
 // ── JSON ─────────────────────────────────────────────────────────────────────────────────────

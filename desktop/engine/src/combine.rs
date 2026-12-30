@@ -242,10 +242,10 @@ fn stack(parts: Vec<Part>) -> Table {
             origin.push(Some(&p.file));
         }
     }
-    let first = Table { names: names.clone(), columns: Vec::new(), index: None };
+    let first = Table { names: names.clone(), ..Default::default() };
     names.push(origin_name(&first));
     columns.push(Column::Text(origin.finish()));
-    Table { names, columns, index: None }
+    Table { names, columns, ..Default::default() }
 }
 
 /// Una columna lista para buscar claves: sus valores distintos (solo letras y números, en minúscula; los
@@ -523,6 +523,7 @@ pub fn combine(parts: Vec<Part>) -> Combined {
 /// devuelve tal cual.
 pub fn combine_with(parts: Vec<Part>, choices: &Choices) -> Combined {
     let mut steps = Vec::new();
+    let notes = parts.iter().flat_map(|p| p.table.notes.iter().map(|n| format!("{}: {n}", p.file))).collect();
     let mut files: Vec<FileInfo> = parts
         .iter()
         .map(|p| FileInfo { file: p.file.clone(), rows: p.table.rows(), columns: p.table.names.len(), role: "fuera", stacked: 1, candidates: Vec::new(), chosen: None })
@@ -647,7 +648,7 @@ pub fn combine_with(parts: Vec<Part>, choices: &Choices) -> Combined {
         let reason = reasons.remove(&file).unwrap_or_else(|| "No tiene una columna que coincida con la principal (mismos valores y, en esta, sin repetir).".into());
         steps.push(Step::Skipped { file, reason });
     }
-    main.index = None;
+    (main.index, main.notes) = (None, notes);
     Combined { table: main, steps, main: main_file, files }
 }
 
@@ -660,7 +661,7 @@ mod tests {
         Column::Text(Dict::build(v.iter().map(|s| (!s.is_empty()).then(|| s.to_string())), |s| s.clone()))
     }
     fn table(names: &[&str], columns: Vec<Column>) -> Table {
-        Table { names: names.iter().map(|s| s.to_string()).collect(), columns, index: None }
+        Table { names: names.iter().map(|s| s.to_string()).collect(), columns, ..Default::default() }
     }
     fn part(file: &str, t: Table) -> Part {
         Part { file: file.into(), table: t }

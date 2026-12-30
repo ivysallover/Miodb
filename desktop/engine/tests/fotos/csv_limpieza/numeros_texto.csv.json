@@ -19,12 +19,12 @@
       },
       {
         "nombre": "valor_ar",
-        "tipo": "float64",
+        "tipo": "int16",
         "valores": [
-          1.234,
-          2.5,
-          3.0,
-          4.125
+          1234,
+          2500,
+          3000,
+          4125
         ]
       },
       {
@@ -82,8 +82,8 @@
     },
     "cleaning_report": {
       "actions": [
-        "Locale detectado: en-US (decimal: '.', miles: ',', dayfirst: False).",
-        "Columna 'valor_ar': convertida de moneda/porcentaje a float64 usando separador decimal '.'.",
+        "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
+        "Columna 'valor_ar': convertida exitosamente a numérico (100.0% de valores parseables).",
         "Columna 'mezcla': convertida exitosamente a numérico (75.0% de valores parseables).",
         "Columna 'mezcla': 1 celdas vacías quedaron vacías."
       ],
@@ -93,10 +93,10 @@
     "kpis": {
       "Registros": "4",
       "Columnas": 4,
-      "Total": "10.86",
-      "Promedio": "2.71",
-      "Maximo": "4.12",
-      "Minimo": "1.23"
+      "Total": "10.9K",
+      "Promedio": "2.7K",
+      "Maximo": "4.1K",
+      "Minimo": "1.2K"
     },
     "charts": [
       {

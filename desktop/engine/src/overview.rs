@@ -232,7 +232,7 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     let n = s.report.original_rows.max(1) as f64;
     // De los meses vacíos solo importa la fecha principal (a nadie le faltan nacimientos en un mes).
     let main_date = s.profile.of_kind(DATE).into_iter().next();
-    let mut out = Vec::new();
+    let mut out = s.report.notes.clone();
     if s.report.duplicates_removed > 0 {
         out.push(format!("Había {} filas repetidas: quedaron afuera.", s.report.duplicates_removed));
     }
