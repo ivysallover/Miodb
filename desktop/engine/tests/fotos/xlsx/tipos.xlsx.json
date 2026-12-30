@@ -141,7 +141,7 @@
     },
     "cleaning_report": {
       "actions": [
-        "Hay más de una columna que se llama «entero»: a la segunda le puse «entero (2)».",
+        "Hay más de una columna que se llama \"entero\": a la segunda le puse \"entero (2)\".",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'decimal': 1 celdas vacías quedaron vacías.",
         "Columna 'texto': 1 celdas vacías quedaron como «Sin dato».",

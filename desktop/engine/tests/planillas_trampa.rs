@@ -178,7 +178,7 @@ fn names(s: &Sheet) -> Vec<&str> {
 }
 fn says(s: &Sheet, text: &str) {
     let o = s.overview();
-    assert!(o["avisos"].as_array().unwrap().iter().any(|a| a.as_str().unwrap().contains(text)), "falta «{text}» en {}", o["avisos"]);
+    assert!(o["avisos"].as_array().unwrap().iter().any(|a| a.as_str().unwrap().contains(text)), "falta \"{text}\" en {}", o["avisos"]);
 }
 
 /// Dos filas de encabezado: la de los nombres entraba como un dato y se analizaban las unidades (1501 filas en vez
@@ -226,7 +226,7 @@ fn un_encabezado_doble_en_excel() {
 fn los_nombres_repetidos_o_vacios_se_entienden() {
     let s = csv("repetidos.csv", "fecha;total;;total", |i, (d, _, m)| format!("{d};{};{};{}", ar(*m), i % 4, ar(m * 2.0)));
     assert_eq!(names(&s), ["fecha", "total", "Columna 3", "total (2)"]);
-    says(&s, "«total»: a la segunda le puse «total (2)»");
+    says(&s, "\"total\": a la segunda le puse \"total (2)\"");
     let a = s.analysis(None, &Progress::NONE).unwrap().to_string();
     assert!(!a.contains("Unnamed") && !a.contains("total.1"));
 }

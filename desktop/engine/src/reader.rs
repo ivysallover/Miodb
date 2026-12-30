@@ -430,8 +430,8 @@ fn column_names(header: &[String]) -> (Vec<String>, Vec<String>) {
         names.push(name);
     }
     let notes = repeated.iter().map(|base| {
-        let again: Vec<String> = names.iter().filter(|n| n.strip_prefix(base.as_str()).is_some_and(|x| x.starts_with(" ("))).map(|n| format!("«{n}»")).collect();
-        format!("Hay más de una columna que se llama «{base}»: a {} le puse {}.", if again.len() == 1 { "la segunda" } else { "las otras" }, again.join(", "))
+        let again: Vec<String> = names.iter().filter(|n| n.strip_prefix(base.as_str()).is_some_and(|x| x.starts_with(" ("))).map(|n| format!("\"{n}\"")).collect();
+        format!("Hay más de una columna que se llama \"{base}\": a {} le puse {}.", if again.len() == 1 { "la segunda" } else { "las otras" }, again.join(", "))
     }).collect();
     (names, notes)
 }
