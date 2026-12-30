@@ -85,7 +85,8 @@
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'valor_ar': convertida exitosamente a numérico (100.0% de valores parseables).",
         "Columna 'mezcla': convertida exitosamente a numérico (75.0% de valores parseables).",
-        "Columna 'mezcla': 1 celdas vacías quedaron vacías."
+        "Columna 'mezcla': 1 celdas vacías quedaron vacías.",
+        "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}
