@@ -78,7 +78,7 @@
     },
     "cleaning_report": {
       "actions": [
-        "Hay más de una columna que se llama «ventas»: a las otras le puse «ventas (2)», «ventas (3)».",
+        "Hay más de una columna que se llama \"ventas\": a las otras le puse \"ventas (2)\", \"ventas (3)\".",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Se optimizó memoria mediante downcasting selectivo en 4 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
