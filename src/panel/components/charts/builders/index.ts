@@ -4,6 +4,7 @@ import { getPalette, getSeriesColors, isSober } from '../palettes';
 import { resolveAxisType, allValuesPositive } from '../helpers';
 import { columnName } from '../columnNames';
 import { createBaseOptions } from '../baseOptions';
+import { leyenda } from '../leyenda';
 
 import { buildHorizontalBar } from './horizontalBar';
 import { buildTornado } from './tornado';
@@ -48,7 +49,8 @@ function titleAxes(o: any, ctx: ChartBuildContext) {
   if (['Donut', 'Radar', 'CorrelationHeatmap'].includes(type)) return;
   const dims = ctx.dataset.dimensions || [];
   const title = String(ctx.payload.metadata?.title || '');
-  const metric = ctx.payload.metadata?.sourceMetric || dims[1] || '';
+  // Con varias series, la primera no es la medida: sin saber cuál es, el eje va sin nombre.
+  const metric = ctx.payload.metadata?.sourceMetric || (type === 'LineChart' && dims.length > 2 ? '' : dims[1]) || '';
   let category = dims[0] || '';
   let value = metric;
   const spread = /^distribuci[oó]n de (.+)$/i.exec(title);
@@ -236,6 +238,7 @@ export function buildChartOptions(
   }
 
   titleAxes(baseOptions, ctx);
+  leyenda(baseOptions, ctx);
   soften(baseOptions, ctx);
 
   if (isColorblind) {

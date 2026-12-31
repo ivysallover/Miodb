@@ -23,6 +23,8 @@ export type Phase =
 export type Section = 'inicio' | 'proyectos' | 'guia' | 'cuenta' | 'ajustes' | 'datos' | 'bases' | 'analisis';
 
 const GUIDE_KEY = 'mio_escritorio_guia_vista';
+/** El recorrido sobre el primer proyecto que se abre (`RecorridoProyecto.tsx`). */
+const PROJECT_KEY = 'mio_escritorio_proyecto_visto';
 /** Sin elegir nada: todas adentro y las claves que sugiere MIO. */
 const SUGGESTED: UnionChoices = { fuera: [], claves: {} };
 /**
@@ -57,6 +59,7 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   /** Por qué se vuelve a analizar un proyecto guardado (`motor`: otra versión de MIO; `archivo`: la planilla cambió). */
   const [reason, setReason] = useState<Reason | null>(null);
   const [touring, setTouring] = useState(() => readPref(GUIDE_KEY) !== '1');
+  const [showProject, setShowProject] = useState(() => readPref(PROJECT_KEY) !== '1');
   /** Cuándo empezó lo que está en curso: el reloj sigue bien aunque se vaya a otra pantalla y se vuelva. */
   const [since, setSince] = useState(() => Date.now());
   /** Terminó mientras se miraba otra pantalla: el menú lo marca hasta que se lo mira. */
@@ -313,10 +316,19 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   };
 
   /** Empieza el recorrido de la guía, o lo da por visto al terminarlo o saltearlo. */
-  const startTour = () => setTouring(true);
+  const startTour = () => {
+    setTouring(true);
+    // Pedido de nuevo, el del proyecto también vuelve a salir con la próxima planilla que se abra.
+    keepPref(PROJECT_KEY, '');
+    setShowProject(true);
+  };
   const endTour = () => {
     keepPref(GUIDE_KEY, '1');
     setTouring(false);
+  };
+  const endProjectTour = () => {
+    keepPref(PROJECT_KEY, '1');
+    setShowProject(false);
   };
 
   // Los proyectos, el avance del análisis y soltar un archivo en cualquier parte de la ventana.
@@ -358,7 +370,7 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   }, [choose]);
 
   return {
-    section, setSection, phase, busy, projects, dragging, reanalyzing, progress, since, unseen, reason, touring, startTour, endTour,
+    section, setSection, phase, busy, projects, dragging, reanalyzing, progress, since, unseen, reason, touring, startTour, endTour, showProject, endProjectTour,
     open, openProject, openBase, tryExample, choose, reanalyze, recalculate, queryAgain, filter, analyzeFirst, cancel, remove, rename, clearProjects, setUnion, confirmUnion, changeUnion, back,
   };
 }

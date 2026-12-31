@@ -114,7 +114,7 @@ export const Compartir: React.FC<{
           </button>
         </div>
         <p className={`mt-3 text-[15px] leading-relaxed ${muted(isDark)}`}>
-          Se sube el resultado de «{columna}» a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
+          Se sube el resultado de &quot;{columna}&quot; a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
         </p>
 
         {made ? (

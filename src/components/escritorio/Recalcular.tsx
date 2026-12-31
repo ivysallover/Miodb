@@ -12,7 +12,7 @@ const when = (secs: number) => new Date(secs * 1000).toLocaleDateString('es-AR',
  * recalcula cuando la persona quiere, porque con una planilla grande puede tardar mucho.
  */
 export const Desactualizado: React.FC<{ busy: boolean; isDark: boolean; onRecalculate: () => void }> = ({ busy, isDark, onRecalculate }) => (
-  <section className={`flex flex-col gap-4 rounded-mio p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 ${lilac(isDark)}`} data-no-print>
+  <section className={`flex flex-col gap-4 rounded-mio p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-6 ${lilac(isDark)}`} data-no-print>
     <div className="min-w-0">
       <h2 className="text-lg font-extrabold tracking-[-0.02em]">Hay una versión nueva de MIO.</h2>
       <p className={`mt-1 max-w-3xl text-[14px] leading-relaxed ${muted(isDark)}`}>
@@ -34,7 +34,7 @@ export const Consultar: React.FC<{ asking: Asking; isDark: boolean; onQuery: () 
     <div className="min-w-0">
       <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{asking.nombre}</h1>
       <p className={`mt-4 max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
-        La última consulta fue el {when(asking.desde)}: {num(asking.filas)} filas, analizando «{pretty(asking.columna)}». De la base no se guarda ninguna fila, así que para verlo hay que consultarla de nuevo; con una base grande puede tardar mucho. Después te digo qué cambió desde esa vez.
+        La última consulta fue el {when(asking.desde)}: {num(asking.filas)} filas, analizando &quot;{pretty(asking.columna)}&quot;. De la base no se guarda ninguna fila, así que para verlo hay que consultarla de nuevo; con una base grande puede tardar mucho. Después te digo qué cambió desde esa vez.
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <button type="button" onClick={onQuery} className={PRIMARY}>

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { plain } from '../../../lib/csvText';
+import { columnsIn } from '../../../components/charts/plainText';
 import {
   Search,
   ArrowUpDown,
@@ -664,14 +665,14 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                         <div className="flex flex-col gap-0.5">
                           <span
                             className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold w-fit ${isDark ? 'text-xs bg-pal-night-2 text-white' : 'text-xs bg-pal-soft text-pal-violet-deep'}`}
-                            title={attr.reason || `Valor inusual detectado en ${attr.topFeature}`}
+                            title={(attr.reason && columnsIn(attr.reason)) || `Valor inusual detectado en ${attr.topFeature}`}
                           >
                             <AlertTriangle className={`w-3 h-3 shrink-0 ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`} />
                             <span className="truncate max-w-[130px]">{attr.topFeature}</span>
                           </span>
                           {attr.reason && (
                             <span className={`pl-0.5 text-xs leading-snug ${sub}`}>
-                              {attr.reason.replace(`${attr.topFeature}: `, '')}
+                              {columnsIn(attr.reason.replace(`${attr.topFeature}: `, ''))}
                             </span>
                           )}
                         </div>

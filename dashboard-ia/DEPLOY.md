@@ -36,7 +36,6 @@ git push -u origin main
    - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
    - **Instance Type:** `Free`
 5. En la sección **Environment Variables**, agrega:
-   - `GEMINI_API_KEY`: *(Tu clave de Gemini)*
    - `BACKEND_CORS_ORIGINS`: `https://tu-frontend.vercel.app` (agregá el origen local sólo para desarrollo)
    - `MAX_UPLOAD_BYTES`: `104857600`
    - `MAX_CONCURRENT_ANALYSES`: `2`

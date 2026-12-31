@@ -87,7 +87,7 @@ export const Cambios: React.FC<{ changes: Changes; target: string; isDark: boole
         <div className={`col-span-full flex min-w-0 flex-col gap-3 rounded-mio-sm p-5 ${surface(isDark)}`}>
           <span className={`text-xs font-bold ${muted(isDark)}`}>La predicción de entonces</span>
           {p ? (
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
               <span className="min-w-0">
                 <span className="block text-2xl font-extrabold tracking-[-0.03em]">
                   Acertó {p.dentro} de {p.periodos.length} {unit(p.frecuencia, p.periodos.length)}

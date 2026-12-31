@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Block, FINDING_TONES, FindingBlock, H2, Sparkline, findingSpans } from '@/components/dashboard/blocks';
+import { Bento } from '@/components/dashboard/Bento';
+import { Block, FindingBlock, H2, Sparkline, findingSpans, type Tone } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type Overview, type OverviewColumn } from './desktop';
 import { categoryColumns, dateColumn, day, edaFindings, firstCategories, firstNumbers, month, monthStats, numberColumns } from './panorama';
 import { Segmented } from './Segmented';
@@ -38,11 +39,14 @@ const Bars: React.FC<{ values: number[]; tip: (i: number) => string; label: stri
 /** Un número exacto: sin decimales si no los tiene. */
 const exact = (n: number) => num(n, Number.isInteger(n) ? 0 : 2);
 
+/** En una tarjeta chica: de mil para arriba, los centavos no entran ni dicen nada. */
+const short = (n: number) => num(n, Number.isInteger(n) || Math.abs(n) >= 1000 ? 0 : 2);
+
 /** Un dato chico en un panel, como los de las notas de Presentación. */
 const Fact: React.FC<{ label: string; value: string; isDark: boolean }> = ({ label, value, isDark }) => (
   <div className={`min-w-0 rounded-mio-sm px-3.5 py-3 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`}>
     <p className={`text-xs ${muted(isDark)}`}>{label}</p>
-    <p className="mt-0.5 truncate text-lg font-extrabold tabular-nums tracking-[-0.02em]">{value}</p>
+    <p className="mt-0.5 text-[17px] font-extrabold leading-tight tabular-nums tracking-[-0.02em]">{value}</p>
   </div>
 );
 
@@ -74,12 +78,12 @@ const Numeros: React.FC<{ c: OverviewColumn; span: number; rows: number; isDark:
         <span>{compact(desde)}</span>
         <span>{compact(hasta)}</span>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Fact label="Total" value={exact(n.suma)} isDark={isDark} />
-        <Fact label="Promedio" value={exact(n.promedio)} isDark={isDark} />
-        <Fact label="Mediana" value={exact(n.mediana)} isDark={isDark} />
-        <Fact label="Mínimo" value={exact(n.min)} isDark={isDark} />
-        <Fact label="Máximo" value={exact(n.max)} isDark={isDark} />
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(max(8.75rem,30%),1fr))] gap-2">
+        <Fact label="Total" value={short(n.suma)} isDark={isDark} />
+        <Fact label="Promedio" value={short(n.promedio)} isDark={isDark} />
+        <Fact label="Mediana" value={short(n.mediana)} isDark={isDark} />
+        <Fact label="Mínimo" value={short(n.min)} isDark={isDark} />
+        <Fact label="Máximo" value={short(n.max)} isDark={isDark} />
         {n.p25 != null && n.p75 != null && <Fact label="La mitad del medio" value={`${compact(n.p25)} a ${compact(n.p75)}`} isDark={isDark} />}
       </div>
       <p className={`mt-auto pt-4 text-[13px] leading-relaxed ${muted(isDark)}`}>{notes.join(' ')}</p>
@@ -87,6 +91,8 @@ const Numeros: React.FC<{ c: OverviewColumn; span: number; rows: number; isDark:
   );
 };
 
+/** Los colores de lo que se ve de entrada: el primero no repite el de Calidad, que le queda al lado. */
+const TONES: Tone[] = ['lav', 'violet', 'ink'];
 /** Cuántos valores se ven de entrada de cada categoría. */
 const FIRST_ROWS = 5;
 /** Y cuántos avisos: primero van los que pueden ser errores en los datos. */
@@ -104,7 +110,7 @@ const Categoria: React.FC<{ c: OverviewColumn; rows: number; main: { columna: st
   const shown = open ? sorted : sorted.slice(0, FIRST_ROWS);
   const max = Math.max(1e-9, ...sorted.map((r) => Math.abs(useMain ? r[2] ?? 0 : r[1])));
   return (
-    <div className="min-w-0">
+    <div data-ancho={4.5}>
       <p className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-[17px] font-extrabold tracking-[-0.015em]" title={c.nombre}>{pretty(c.nombre)}</span>
         <span className={`shrink-0 text-xs ${muted(isDark)}`}>{num(c.distintos)} {c.distintos === 1 ? 'valor' : 'valores'}</span>
@@ -159,7 +165,7 @@ const Principal: React.FC<{ main: NonNullable<Overview['principal']>; isDark: bo
   const weekTop = week ? week.indexOf(Math.max(...week)) : -1;
   return (
     <>
-      <Block span={week ? 8 : 12} tone="white" kicker={`Lo principal: ${pretty(main.columna)}`} isDark={isDark}>
+      <Block span={8} tone="white" kicker={`Lo principal: ${pretty(main.columna)}`} isDark={isDark}>
         <h3 className="text-4xl font-extrabold leading-none tracking-[-0.04em] text-pal-violet sm:text-5xl">{exact(main.total)}</h3>
         <p className={`mt-2 text-sm ${muted(isDark)}`}>de {pretty(main.columna)} en toda la planilla.</p>
         {stats && (
@@ -207,13 +213,15 @@ const Principal: React.FC<{ main: NonNullable<Overview['principal']>; isDark: bo
 
 /** Un grupo de categorías en listas, medidas en filas o en el número principal. */
 const CategoryList: React.FC<{ title: string; columns: OverviewColumn[]; o: Overview; by: 'filas' | 'principal'; setBy: (b: 'filas' | 'principal') => void; isDark: boolean; onFilter?: (column: string, value: string) => void }> = ({ title, columns, o, by, setBy, isDark, onFilter }) => (
-  <Block span={12} tone="white" kicker="Categorías" isDark={isDark}>
+  <Block span={12} wide tone="white" kicker="Categorías" isDark={isDark}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h3 className={H2}>{title}</h3>
       {o.principal && <Segmented label="Medir por" group={`por-${title}`} value={by} isDark={isDark} onChange={setBy} options={[{ id: 'principal', label: o.principal.columna }, { id: 'filas', label: 'Filas' }]} />}
     </div>
-    <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2 xl:grid-cols-3">
+    <div className="mt-6">
+      <Bento className="gap-x-10 gap-y-7">
       {columns.map((c) => <Categoria key={c.nombre} c={c} rows={o.filas} main={o.principal ?? null} by={by} isDark={isDark} onFilter={onFilter} />)}
+      </Bento>
     </div>
   </Block>
 );
@@ -265,7 +273,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
   ].filter((d): d is { id: string; label: string } => !!d);
 
   return (
-    <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
+    <Bento>
       {/* 1. El panorama */}
       <Block span={8} tone="ink" kicker="Toda la planilla" isDark={isDark} sheet>
         <Sparkline values={months.map(([, k]) => k)} accent="text-pal-lime" />
@@ -288,13 +296,13 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
 
       {/* 2. Lo que se ve de entrada */}
       {findings.map((f, i) => (
-        <FindingBlock key={f.tag} finding={f} span={spans[i]} tone={FINDING_TONES[i]} isDark={isDark} />
+        <FindingBlock key={f.tag} finding={f} span={spans[i]} tone={TONES[i]} isDark={isDark} />
       ))}
 
       {/* 3. Qué revisar antes de analizar: lo más importante, el resto a pedido */}
       {o.avisos.length > 0 && (
-        <Block span={12} tone="mute" kicker="Antes de analizar" isDark={isDark}>
-          <ul className="grid gap-x-10 gap-y-2 text-[15px] lg:grid-cols-2">
+        <Block span={8} tone="mute" kicker="Antes de analizar" isDark={isDark}>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-x-10 gap-y-2 text-[15px]">
             {(allWarnings ? o.avisos : o.avisos.slice(0, FIRST_WARNINGS)).map((a) => (
               <li key={a} className="flex gap-3"><span aria-hidden className="font-mono font-bold text-pal-violet">!</span><span>{columnsIn(a)}</span></li>
             ))}
@@ -312,12 +320,12 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
 
       {/* 5. Lo que más dice */}
       {mainNumbers.map((c) => (
-        <Numeros key={c.nombre} c={c} span={mainNumbers.length === 1 ? 12 : 6} rows={o.filas} isDark={isDark} onAnalyze={onAnalyze} />
+        <Numeros key={c.nombre} c={c} span={7} rows={o.filas} isDark={isDark} onAnalyze={onAnalyze} />
       ))}
       {mainCategories.length > 0 && <CategoryList title="Dónde está cada cosa." columns={mainCategories} o={o} by={by} setBy={setBy} isDark={isDark} onFilter={onFilter} />}
 
       {/* 6. El detalle, de a una cosa por vez y solo si se pide */}
-      <Block span={12} tone="mute" kicker="Si querés ver más" isDark={isDark}>
+      <Block span={12} wide tone="mute" kicker="Si querés ver más" isDark={isDark}>
         <div className="flex flex-wrap gap-2">
           {details.map(({ id, label }) => (
             <button key={id} type="button" onClick={() => setMore(more === id ? null : id)} aria-expanded={more === id} className={`${soft(isDark)} min-h-[40px] px-4 ${more === id ? 'bg-pal-violet text-white hover:bg-pal-violet' : ''}`}>{label}</button>
@@ -326,8 +334,8 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
       </Block>
 
       {more === 'meses' && dates?.fechas && (
-        <Block span={12} tone="white" kicker="En el tiempo" isDark={isDark}>
-          <h3 className={H2}>Filas por mes, en «{dates.nombre}».</h3>
+        <Block span={8} tone="white" kicker="En el tiempo" isDark={isDark}>
+          <h3 className={H2}>Filas por mes, en &quot;{dates.nombre}&quot;.</h3>
           <Bars values={months.map(([, k]) => k)} tip={(i) => `${month(months[i][0])}: ${num(months[i][1])} filas (${pct(months[i][1], o.filas)})`} label={`Filas por mes en ${dates.nombre}`} isDark={isDark} className="mt-6 h-32" />
           <div className={`mt-2 flex justify-between font-mono text-[11px] ${muted(isDark)}`}>
             <span>{month(months[0][0])}</span>
@@ -340,14 +348,14 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
         </Block>
       )}
 
-      {more === 'numeros' && numbers.map((c, i) => (
-        <Numeros key={c.nombre} c={c} span={numbers.length % 2 === 1 && i === numbers.length - 1 ? 12 : 6} rows={o.filas} isDark={isDark} onAnalyze={onAnalyze} />
+      {more === 'numeros' && numbers.map((c) => (
+        <Numeros key={c.nombre} c={c} span={6} rows={o.filas} isDark={isDark} onAnalyze={onAnalyze} />
       ))}
 
       {more === 'categorias' && <CategoryList title="Todas las categorías." columns={categories} o={o} by={by} setBy={setBy} isDark={isDark} onFilter={onFilter} />}
 
       {more === 'relaciones' && related && (
-        <Block span={12} tone="white" kicker="Qué se mueve junto" isDark={isDark}>
+        <Block span={8} tone="white" kicker="Qué se mueve junto" isDark={isDark}>
           <h3 className={H2}>Cada número contra los demás.</h3>
           <p className={`mt-2 min-h-[1.25rem] text-sm ${pair ? 'font-bold' : muted(isDark)}`} aria-live="polite">{pair ?? 'Más color: más se mueven juntas. Rojo: cuando una sube, la otra baja. Pasá por una celda para leerla.'}</p>
           <div className="mt-5 overflow-x-auto">
@@ -376,7 +384,7 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
       )}
 
       {more === 'columnas' && (
-        <Block span={12} tone="white" kicker="Diccionario de la planilla" isDark={isDark}>
+        <Block span={9} tone="white" kicker="Diccionario de la planilla" isDark={isDark}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[36rem] text-left text-sm">
               <thead>
@@ -401,6 +409,6 @@ export const VistaGeneral: React.FC<{ isDark: boolean; onAnalyze?: (column: stri
           </div>
         </Block>
       )}
-    </div>
+    </Bento>
   );
 };

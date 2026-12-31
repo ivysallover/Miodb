@@ -18,11 +18,11 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
     : 'Ninguno se acercó más que repetir lo de antes, así que no te mostramos una estimación.';
 
   return (
-    <section className={`rounded-mio p-6 sm:p-8 lg:col-span-12 ${isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950'} ${className}`}>
-      <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+    <section data-ancho={6} className={`flex min-w-0 flex-col rounded-mio p-6 [container-type:inline-size] sm:p-8 ${isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950'} ${className}`}>
+      <div className="mio-dos flex-1 content-start gap-x-12 gap-y-6">
         <div>
           <p className={`mb-2 text-sm font-bold ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`}>MIO Predict</p>
-          <h3 className="text-2xl sm:text-3xl font-extrabold leading-[1.08] tracking-[-0.035em]">
+          <h3 className="text-[clamp(1.25rem,6cqi,1.875rem)] font-extrabold leading-[1.08] tracking-[-0.035em]">
             Compitieron {n} modelos por la estimación.
           </h3>
           <p className={`mt-3 max-w-xl text-[15px] leading-relaxed ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
@@ -30,12 +30,12 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
           </p>
         </div>
 
-        <ul className="mt-6 space-y-3 lg:mt-1" aria-label="Cuánto se equivocó cada modelo, en promedio">
+        <ul className="space-y-3" aria-label="Cuánto se equivocó cada modelo, en promedio">
           {c.entries.map((e) => (
             <li key={e.nombre}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className={e.winner ? 'font-bold' : ''}>{e.nombre}{e.winner && c.shown ? ' · ganó' : ''}</span>
-                <span className="tabular-nums font-semibold">{pct(e.error)} %</span>
+                <span className="whitespace-nowrap tabular-nums font-semibold">{pct(e.error)} %</span>
               </div>
               <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-piedra'}`} aria-hidden>
                 <div
@@ -49,7 +49,7 @@ export const CompetitionBlock: React.FC<{ c: Competition; isDark: boolean; class
             <li>
               <div className={`flex items-baseline justify-between gap-3 text-sm ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>
                 <span>Repetir lo de antes (la regla a superar)</span>
-                <span className="tabular-nums font-semibold">{pct(c.simple)} %</span>
+                <span className="whitespace-nowrap tabular-nums font-semibold">{pct(c.simple)} %</span>
               </div>
               <div className={`mt-1.5 h-2.5 overflow-hidden rounded-full ${isDark ? 'bg-white/[0.08]' : 'bg-piedra'}`} aria-hidden>
                 <div className={`h-full rounded-full ${isDark ? 'bg-pal-lime/70' : 'bg-pal-ink'}`} style={{ width: `${Math.max(3, (c.simple / max) * 100)}%` }} />

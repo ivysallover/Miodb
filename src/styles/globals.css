@@ -627,6 +627,33 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 /* El informe en PDF de la app de escritorio (Exportar → Informe PDF, con el diálogo de impresión): solo
    el resultado, sin el menú, el fondo ni los botones, y con los colores de los bloques. */
+/* Las tarjetas (`Bento.tsx`). Un gráfico y su nota van juntos: lado a lado si entran; si no, la nota abajo.
+   `--par` es cuánto toma cada uno. En tamaño chico, abajo del gráfico, la nota deja solo la frase y la cifra. */
+.mio-bento > * { min-width: 0; }
+.mio-dos, .mio-par { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* Un gráfico y su nota: una sola tarjeta, sin luz entre las dos. */
+.mio-par { grid-template-rows: 1fr auto; }
+.mio-par.mio-par > * { grid-column: auto; border-radius: 0; }
+.mio-par.mio-par > :first-child { border-radius: var(--mio-radius) var(--mio-radius) 0 0; }
+.mio-par.mio-par > :last-child { border-radius: 0 0 var(--mio-radius) var(--mio-radius); }
+/* Con un detalle abierto, los de al lado no se estiran para acompañarlo. */
+.mio-bento:has(.mio-nota details[open]) > :has(> .mio-par) { align-self: flex-start; }
+.mio-nota { display: flex; flex-direction: column; gap: 1rem; }
+@container (min-width: 700px) {
+  .mio-dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; }
+}
+/* Con la nota abajo, la cifra y su frase van en una línea. */
+@container (min-width: 480px) {
+  .mio-nota { flex-direction: row; align-items: flex-start; gap: 2rem; }
+}
+/* Sola en su fila, la nota va al lado. */
+@container (min-width: 760px) {
+  [data-sola] > .mio-par { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: auto; }
+  [data-sola] > .mio-par.mio-par > :first-child { border-radius: var(--mio-radius) 0 0 var(--mio-radius); }
+  [data-sola] > .mio-par.mio-par > :last-child { border-radius: 0 var(--mio-radius) var(--mio-radius) 0; }
+}
+@media print { .mio-bento > * { width: 100% !important; } }
+
 @media print {
   [data-no-print] { display: none !important; }
   .mio-app, .mio-app * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

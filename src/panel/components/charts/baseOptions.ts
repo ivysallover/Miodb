@@ -47,7 +47,8 @@ export function createBaseOptions(ctx: ChartBuildContext) {
     },
     grid: {
       containLabel: true,
-      left: 16,
+      // Con menos, el nombre del eje sale cortado.
+      left: 32,
       right: 28,
       top: 24,
       bottom: isLegendChart ? 48 : 28,

@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useRef, useState } from 'react';
-import type { Chart, Finding, Insight } from './insights';
+import { FOCUS } from '../escritorio/ui';
+import { cap, type Chart, type Finding, type Insight } from './insights';
 
 /**
  * The building blocks of the "Presentación" view and of the slides: solid colour blocks,
@@ -45,10 +46,17 @@ export const SPAN: Record<number, string> = {
   3: 'lg:col-span-3', 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6',
   7: 'lg:col-span-7', 8: 'lg:col-span-8', 9: 'lg:col-span-9', 12: 'lg:col-span-12',
 };
+/** La letra de una tarjeta sigue el ancho de la tarjeta: en una pantalla grande crecen juntas. */
+export const CIFRA = 'whitespace-nowrap font-extrabold leading-none tracking-[-0.045em] text-[clamp(3rem,17cqi,6.5rem)]';
+export const FRASE = 'font-bold leading-[1.15] tracking-[-0.025em] text-[clamp(1.35rem,5cqi,2.2rem)]';
+export const DETALLE = 'text-[clamp(0.875rem,2.6cqi,1.125rem)] leading-relaxed';
 export const H2 = 'font-extrabold tracking-[-0.035em] leading-[1.05] text-2xl sm:text-4xl';
 
 interface BlockProps {
+  /** Cuánto lugar pide, en doceavos: en un `Bento`, su ancho cómodo; en una diapositiva, sus columnas. */
   span: number;
+  /** En un `Bento`, va sola de lado a lado (tablas anchas, listas largas). */
+  wide?: boolean;
   tone: Tone;
   kicker?: string;
   isDark: boolean;
@@ -57,10 +65,12 @@ interface BlockProps {
   id?: string;
   /** The brand's sheet grid inside the block, fading towards the text. */
   sheet?: boolean;
+  /** Un nombre para que un recorrido lo pueda señalar. */
+  signal?: string;
   children: React.ReactNode;
 }
-export const Block: React.FC<BlockProps> = ({ span, tone, kicker, isDark, className = '', actions, id, sheet, children }) => (
-  <section id={id} className={`relative flex min-w-0 flex-col rounded-mio p-6 sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
+export const Block: React.FC<BlockProps> = ({ span, wide, tone, kicker, isDark, className = '', actions, id, sheet, signal, children }) => (
+  <section id={id} data-senal={signal} data-ancho={wide ? 'todo' : span} className={`relative flex min-w-0 flex-col rounded-mio p-6 [container-type:inline-size] sm:p-8 ${sheet ? 'isolate overflow-hidden' : ''} ${SPAN[span] || ''} ${tonesFor(isDark)[tone]} ${className}`}>
     {sheet && <div aria-hidden className="mio-sheet-bg mio-block-sheet pointer-events-none absolute inset-0 -z-10" />}
     {(kicker || actions) && (
       <div className="mb-3 flex min-h-[28px] items-start justify-between gap-3">
@@ -80,7 +90,7 @@ export const Sparkline: React.FC<{ values: number[]; accent: string }> = ({ valu
   const hi = Math.max(...values), lo = Math.min(...values);
   const y = (v: number) => (hi > lo ? 94 - ((v - lo) / (hi - lo)) * 88 : 50);
   return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={`pointer-events-none absolute right-6 top-6 h-16 w-[34%] sm:right-8 sm:top-8 ${accent}`}>
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className={`pointer-events-none absolute right-6 top-6 h-14 w-[26%] sm:right-8 sm:top-8 ${accent}`}>
       <polyline points={values.map((v, k) => `${(k / (values.length - 1)) * 100},${y(v)}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -96,9 +106,9 @@ export const FindingBlock: React.FC<{ finding: Finding; span: number; tone: Tone
     <Block span={span} tone={tone} kicker={f.tag} isDark={isDark} className={`mio-pop ${POP_DELAY[tone] ?? ''}`} sheet={strong}>
       {f.spark && span >= 5 && <Sparkline values={f.spark} accent={strong ? 'text-pal-lime' : 'text-pal-violet'} />}
       <div className="flex flex-1 flex-col gap-4">
-        {f.big && <p className={`font-extrabold leading-none tracking-[-0.045em] text-5xl sm:text-6xl ${strong ? 'text-pal-lime' : 'text-pal-violet'}`}>{f.big}</p>}
-        <p className={`font-bold leading-[1.15] tracking-[-0.025em] ${span <= 3 ? 'text-xl' : 'text-2xl sm:text-[1.7rem]'}`}>{f.text}</p>
-        {f.detail && <p className={`mt-auto pt-2 text-[13px] leading-relaxed ${strong ? 'text-white/90' : 'text-zinc-600'}`}>{f.detail}</p>}
+        {f.big && <p className={`${CIFRA} ${strong ? 'text-pal-lime' : 'text-pal-violet'}`}>{f.big}</p>}
+        <p className={FRASE}>{f.text}</p>
+        {f.detail && <p className={`mt-auto pt-2 ${DETALLE} ${strong ? 'text-white/90' : 'text-zinc-600'}`}>{f.detail}</p>}
         {children}
       </div>
     </Block>
@@ -107,7 +117,7 @@ export const FindingBlock: React.FC<{ finding: Finding; span: number; tone: Tone
 
 /** The finding tones and widths, in order, for one, two or three findings in a row. */
 export const FINDING_TONES: Tone[] = ['violet', 'lav', 'ink'];
-export const findingSpans = (n: number) => (n === 1 ? [12] : n === 2 ? [7, 5] : [5, 4, 3]);
+export const findingSpans = (n: number) => (n === 1 ? [16] : n === 2 ? [8, 8] : [5.5, 5.5, 5]);
 
 /** PNG and CSV of one chart. `host` is any element that contains the drawn chart. */
 export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.RefObject<HTMLElement>; isDark: boolean }> = ({ chart, name, host, isDark }) => {
@@ -137,15 +147,15 @@ export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.Re
   );
 };
 
-/** A chart block whose chart stretches to whatever height the row ends up with. */
+/** A chart block whose chart stretches to the height of the row, up to 1.4 times its own. With a minH in pixels it fills it all, as on a slide. */
 export const ChartBlock: React.FC<{
-  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number; className?: string; tone?: 'white' | 'paper';
-}> = ({ span, chart, id, kicker, title, isDark, minH = 400, className = '', tone = 'white' }) => {
+  span: number; chart: Chart; id: string; kicker: string; title: string; isDark: boolean; minH?: number | string; className?: string; tone?: 'white' | 'paper';
+}> = ({ span, chart, id, kicker, title, isDark, minH = 'var(--mio-alto, 400px)', className = '', tone = 'white' }) => {
   const host = useRef<HTMLDivElement>(null);
   return (
     <Block span={span} tone={tone} kicker={kicker} isDark={isDark} className={className} actions={<ChartActions chart={chart} name={title} host={host} isDark={isDark} />}>
       <h3 className="text-xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-2xl">{title}</h3>
-      <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH }}>
+      <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH, maxHeight: typeof minH === 'number' ? undefined : `calc(${minH} * 1.4)` }}>
         <div className="absolute inset-0">
           <Suspense fallback={<div className={`h-full w-full animate-pulse rounded-mio-sm ${tonesFor(isDark).mute}`} />}>
             <DynamicChartRenderer key={id} payload={chart as any} height="fill" />
@@ -168,7 +178,7 @@ export type NoteShape = 'figure' | 'ranking' | 'quote';
  */
 export const shapeOf = (i: Insight): NoteShape => ((i.weight ?? 0.5) < 0.25 ? 'quote' : i.rank.length ? 'ranking' : 'figure');
 
-export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean; size?: 'sm' | 'md' | 'lg'; hint?: string; fit?: boolean }> = ({ insight: i, tone, isDark, size = 'md', hint, fit }) => {
+export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean; size?: 'sm' | 'md' | 'lg'; hint?: string; fit?: boolean; plegado?: boolean; children?: React.ReactNode }> = ({ insight: i, tone, isDark, size = 'md', hint, fit, plegado, children }) => {
   const dark = darkTone(tone, isDark);
   const strong = strongTone(tone, isDark);
   const shape = shapeOf(i);
@@ -238,6 +248,32 @@ export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean;
     </dl>
   );
   const bare = !i.look && !i.rank.length && !i.facts.length;
+
+  // Al lado de su gráfico alcanza con la cifra y la frase; lo demás se abre al tocar.
+  if (plegado) {
+    return (
+      <div className="mio-nota flex-1">
+        {figure && <div className={`${CIFRA} ${spark} !text-[clamp(2.75rem,10cqi,4.5rem)]`}>{i.big}</div>}
+        <div>
+          <p className={`${FRASE} !text-[clamp(1.25rem,3.4cqi,1.75rem)]`}>{(figure && said && i.bigLabel ? cap(i.bigLabel) : i.text).replace(/ %/g, '\u00a0%')}</p>
+          {(look || ranking || facts || children) && (
+            <details className="group mt-3" data-no-print>
+              <summary className={`inline-flex min-h-[32px] cursor-pointer list-none items-center text-sm font-bold underline underline-offset-4 [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+                <span className="group-open:hidden">Ver el detalle</span>
+                <span className="hidden group-open:inline">Ocultar el detalle</span>
+              </summary>
+              <div className="mt-4 flex flex-col gap-3">
+                {look}
+                {ranking}
+                {facts}
+                {children}
+              </div>
+            </details>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   // Ranking leads: the sentence, then the ranking, then the figure small beside the advice.
   if (shape === 'ranking') {

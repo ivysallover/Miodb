@@ -11,7 +11,7 @@ export function buildTornado(baseOptions: any, ctx: ChartBuildContext) {
   const tcatD = tIsD0Num ? td1 : td0;
 
   const dec = smartDecimals(dataset.source.map((r: any) => r[tnumD]));
-  baseOptions.grid = { containLabel: true, left: 16, right: 52, top: 24, bottom: 28 };
+  baseOptions.grid = { containLabel: true, left: 32, right: 52, top: 24, bottom: 28 };
   // El largo de cada barra es cuánto empuja: el eje arranca en cero (si no, una barra de 31 mil parece corta).
   baseOptions.xAxis = { ...baseOptions.xAxis, scale: false };
   baseOptions.tooltip = {

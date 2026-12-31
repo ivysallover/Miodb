@@ -52,9 +52,9 @@ haga falta (como `well`) se suma a la receta sin mover los demás.
 La variedad sale de **qué tipo de bloque le toca a cada uno**, no de cambiar colores. Hay ocho (`Tone` en
 `src/components/dashboard/blocks.tsx`), todos con variables que la paleta ya tiene: `white` y `paper` para los
 gráficos; `violet`, `deep`, `lav`, `dusk`, `mute`, `ink`, `sage` y `shade` para notas y hallazgos. En Presentación
-(`ResultadoMejorado.tsx`) se reparten en orden y **ningún bloque tiene encima, en su mitad de la grilla, uno del
-mismo tipo** (`pick` saltea el de arriba). Un bloque nuevo en esa vista elige su tipo con `pick` y avisa con
-`row` qué quedó arriba.
+(`ResultadoMejorado.tsx`) se reparten en orden y **ningún bloque queda pegado a uno del mismo tipo** (`pick` saltea los
+últimos usados: cuántos entran por fila depende de la ventana). Un bloque nuevo en esa vista elige su tipo con `pick` y avisa con
+`row` cuál usó.
 
 Los papeles de cada color (los mismos en todas las paletas):
 
@@ -76,14 +76,27 @@ Los papeles de cada color (los mismos en todas las paletas):
   más el margen.
 - **Prohibido en la app:** `rounded-full` (píldoras), `border`/`border-2` en botones, tarjetas o etiquetas,
   `shadow-sm` y cualquier sombra dura (`4px 4px 0`). Las líneas finas solo separan celdas de una tabla.
-- Bloques **sólidos, de color, pegados y anchos** (gap 10–12 px). Nada de tarjetas blancas con borde ni de
+- Bloques **sólidos, de color y pegados** (gap 10–12 px). Nada de tarjetas blancas con borde ni de
   texto suelto separado por líneas.
 
 ## 3. Medidas
 
+- **Anchos, una sola regla:** las vistas de un resultado van en un `Bento` (`src/components/dashboard/Bento.tsx`): cada
+  tarjeta dice su ancho cómodo en doceavos (`data-ancho`, el `span` de `Block`) y las filas se arman solas con lo
+  que entra, en orden y sin huecos. En una pantalla más grande **no entran más cosas**: crecen parejo la tarjeta, su
+  letra (`CIFRA`, `FRASE`, en `cqi`) y su gráfico. Ni estiradas ni apretadas. Con − y + (`ElegirTamano`) la persona
+  elige: tres, dos o un gráfico por fila.
+  Las pantallas que se leen o se completan van centradas, con `LECTURA`. Lo que cambia con el ancho de la tarjeta (y no
+  de la ventana) va con `@container`, no con `lg:`.
+- **Una tarjeta, una idea:** en Presentación, arriba van tres o cuatro tarjetas de texto (una cifra, una frase, un
+  enlace) y abajo los gráficos de a dos, cada uno con su nota pegada (`mio-par`). El resto se abre al tocar
+  ("Ver el detalle", "Ver de dónde sale").
+- **Los controles, al lado de lo que controlan:** nada de `justify-between` en una franja de lado a lado.
 - **Alturas:** 40 px dentro de un riel o una barra (`tool`, `Segmented`); 44 px un botón suelto (`soft`,
   `DANGER`, `field`); 52 px el principal (`PRIMARY`, `action`) y un riel con sus botones de 40. En una misma
   fila, todo a la misma altura.
+- **Elegir adentro de una frase:** `Hueco` (`Selector.tsx`): se lee como texto y se toca para cambiarlo. Es como se arma la
+  Tabla dinámica y se eligen los dos lados de Comparar. Pocas opciones a la vista: `Segmented`.
 - **Rellenos de bloque:** `PAD.compact` (listas, barras), `PAD.normal`, `PAD.big` (la portada de una pantalla).
 - **Títulos:** `TITLE` uno por pantalla; `HEADING` el de un bloque. Plus Jakarta Sans 800. Climate Crisis solo
   como acento corto (una cifra protagonista, una palabra), nunca en párrafos ni tablas.

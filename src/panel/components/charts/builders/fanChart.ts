@@ -52,15 +52,6 @@ export function buildFanChart(baseOptions: any, ctx: ChartBuildContext) {
     },
   };
 
-  baseOptions.legend = {
-    show: true,
-    bottom: 6,
-    left: 'center',
-    itemGap: 20,
-    data: ['Histórico', 'Proyección', 'Rango esperado'],
-    textStyle: { fontWeight: 700, fontSize: 12, color: palette.text },
-  };
-
   baseOptions.series = [
     {
       name: 'Histórico', type: 'line', encode: { x: 'date', y: 'historical' },
