@@ -33,8 +33,8 @@ async function tab(browser = chrome, quieto = true) {
   return { page, errors };
 }
 
-/** Lo que se lee en la pantalla, sin lo que cambia solo (cuánto tardó). */
-const leer = async (page) => (await page.locator('main').innerText()).replace(/ · analizada en [\d,]+ m?s/, '');
+/** Lo que se lee en la pantalla, sin lo que cambia solo (cuánto tardó, o que se abrió de lo guardado). */
+const leer = async (page) => (await page.locator('main').innerText()).replace(/ · (analizada en [\d,]+ m?s|abierto de lo guardado)/, '');
 
 async function recorrer(paths) {
   const { page, errors } = await tab();
