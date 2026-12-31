@@ -1016,5 +1016,3 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
 
   return <div ref={hostRef} className={className} aria-hidden={variant === 'noche' ? undefined : true} />;
 };
-
-export default PaisajeCanvas;

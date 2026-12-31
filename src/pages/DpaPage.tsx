@@ -1,6 +1,6 @@
 import React from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
-import { Building2, Shield, Lock } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 
 const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-1', title: 'Partes Vinculadas' },
@@ -232,5 +232,3 @@ export const DpaPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default DpaPage;

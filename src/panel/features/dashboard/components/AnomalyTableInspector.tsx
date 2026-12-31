@@ -30,7 +30,7 @@ export interface AnomalyTableInspectorProps {
 
 type FilterMode = 'anomalies' | 'all' | 'normal';
 
-export type InspectorRecord = Record<string, any> & { _is_anomaly: boolean };
+type InspectorRecord = Record<string, any> & { _is_anomaly: boolean };
 
 interface AnomalyAttribution {
   isAnomaly: boolean;

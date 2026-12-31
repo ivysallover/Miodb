@@ -307,5 +307,3 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
     </>
   );
 };
-
-export default PaisajeDOM;

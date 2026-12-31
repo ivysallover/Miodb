@@ -1,6 +1,6 @@
 import React from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
-import { Cookie, Settings, ShieldCheck } from 'lucide-react';
+import { Settings, ShieldCheck } from 'lucide-react';
 
 const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-1', title: 'Qué son las Cookies' },
@@ -162,5 +162,3 @@ export const CookiesPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default CookiesPage;

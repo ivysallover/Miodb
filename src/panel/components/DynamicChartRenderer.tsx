@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import ReactECharts from 'echarts-for-react/lib/core';
 import { echarts } from '../lib/echartsCore';
 import { neoBrutalistTheme } from '../lib/echartsNeoBrutalistTheme';
@@ -14,7 +14,7 @@ import { ChartsOnDemand } from './charts/onDemand';
 echarts.registerTheme('neo-brutalist', neoBrutalistTheme);
 
 // Re-export normalizeChartPayload for backward compatibility with lib/api.ts and hooks
-export { normalizeChartPayload };
+;
 
 const WHEEL_EVENTS = ['wheel', 'mousewheel', 'DOMMouseScroll'] as const;
 

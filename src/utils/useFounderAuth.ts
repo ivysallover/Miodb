@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import { auth } from '@/lib/firebaseAuth';
 import { onAuthStateChanged } from 'firebase/auth';
 
-export const ADMIN_EMAILS = [
+const ADMIN_EMAILS = [
   'tadeomunozgarces@gmail.com',
   'milenapabraham@gmail.com',
 ];

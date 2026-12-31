@@ -256,5 +256,3 @@ export const ResultadoMejorado: React.FC<Props> = ({ result, isDark, onRows }) =
     </Bento>
   );
 };
-
-export default ResultadoMejorado;

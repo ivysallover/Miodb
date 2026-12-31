@@ -75,5 +75,3 @@ export const EscritorioGooglePage: React.FC = () => {
     </main>
   );
 };
-
-export default EscritorioGooglePage;

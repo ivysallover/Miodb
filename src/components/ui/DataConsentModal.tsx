@@ -242,5 +242,3 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
     </AnimatePresence>
   );
 };
-
-export default DataConsentModal;

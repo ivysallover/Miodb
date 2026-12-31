@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronsUpDown, Search } from 'lucide-react';
 import { compact, num, type Choosing, type Column, type Result } from './desktop';
 import { pretty } from '@panel/components/charts/plainText';
-import { FOCUS, PAD, PRIMARY, TITLE, field, glass, lilac, muted, slab, slabText, soft, surface } from './ui';
+import { FOCUS, PAD, PRIMARY, TITLE, field, glass, lilac, muted, slab, slabText, surface } from './ui';
 
 /** Desde cuántas columnas aparece el buscador. */
 const SEARCH_FROM = 10;

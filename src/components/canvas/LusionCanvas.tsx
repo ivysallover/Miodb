@@ -225,5 +225,3 @@ export const LusionCanvas: React.FC<LusionCanvasProps> = ({ className = '' }) =>
     </div>
   );
 };
-
-export default LusionCanvas;

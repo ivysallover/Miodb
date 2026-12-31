@@ -87,5 +87,3 @@ export const DecisionDOM: React.FC = () => {
     </section>
   );
 };
-
-export default DecisionDOM;

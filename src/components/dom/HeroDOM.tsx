@@ -7,7 +7,7 @@ import { DescargaBoton } from '@/components/dom/DescargaAppDOM';
 import { MioPet2D, type MioPetMood } from '@/components/pet/MioPet2D';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import { FlipText } from '@/components/ui/FlipText';
-import { gsap, ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
+import { gsap, createScrollTrigger } from '@/lib/gsap';
 import { isBootDone, onBootDone } from '@/lib/boot';
 import { playMioDevSound } from '@/lib/sound';
 import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
@@ -324,5 +324,3 @@ export const HeroDOM: React.FC = () => {
     </section>
   );
 };
-
-export default HeroDOM;

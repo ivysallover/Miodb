@@ -1,7 +1,7 @@
 import React from 'react';
 
-export type MioPetMood = 'reposo' | 'trabajando' | 'celebrando' | 'anomalia' | 'durmiendo';
-export type MioPetMaterial = 'violet' | 'titanium' | 'blackChrome';
+type MioPetMood = 'reposo' | 'trabajando' | 'celebrando' | 'anomalia' | 'durmiendo';
+type MioPetMaterial = 'violet' | 'titanium' | 'blackChrome';
 
 export interface MioPet2DProps {
   mood?: MioPetMood;
@@ -99,8 +99,6 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
   // y from 7.5u to 15.5u (CY + 1.5u to CY + 9.5u)
   const SX = CX + 2 * U;
   const SY = CY + 1.5 * U;
-  const SW = 11 * U;
-  const SH = 8 * U;
 
   // Eye baseline inside screen: y = SY + 5.5u
   const EYE_BASELINE = SY + 5.5 * U;

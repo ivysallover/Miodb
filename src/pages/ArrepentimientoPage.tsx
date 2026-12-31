@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
 import { CheckCircle2, ShieldAlert, Copy, Check, FileText } from 'lucide-react';
-import { useMioStore } from '@/utils/useMioStore';
 import { playMioDevSound } from '@/lib/sound';
 import { auth } from '@/lib/firebaseAuth';
 import { enviarSolicitud, problema, MAX } from '@/lib/solicitudes';
@@ -13,8 +12,6 @@ const SECTIONS: LegalSectionItem[] = [
 ];
 
 export const ArrepentimientoPage: React.FC = () => {
-  const theme = useMioStore((s) => s.theme);
-  const isDark = theme === 'dark';
 
   const getInitialMode = (): 'arrepentimiento' | 'baja' => {
     if (typeof window !== 'undefined') {
@@ -300,5 +297,3 @@ export const ArrepentimientoPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default ArrepentimientoPage;

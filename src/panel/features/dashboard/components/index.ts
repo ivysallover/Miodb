@@ -1,6 +1,3 @@
-export * from './DashboardHeader';
-export * from './DashboardUploader';
-export * from './ExecutiveSummary';
 export * from './ExploratoryCharts';
 export * from './ForecastSection';
 export * from './ForecastMetricsBar';

@@ -192,5 +192,3 @@ export const CtaBannerDOM: React.FC = () => {
     </section>
   );
 };
-
-export default CtaBannerDOM;

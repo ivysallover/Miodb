@@ -247,5 +247,3 @@ export const MetodoDOM: React.FC = () => {
     </section>
   );
 };
-
-export default MetodoDOM;

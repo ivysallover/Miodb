@@ -759,5 +759,3 @@ export const MioHeroStage: React.FC<MioHeroStageProps> = ({
     </div>
   );
 };
-
-export default MioHeroStage;

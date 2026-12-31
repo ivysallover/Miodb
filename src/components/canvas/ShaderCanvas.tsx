@@ -27,7 +27,7 @@ const toValue = (v: ShaderUniformValue) => (typeof v === 'string' ? new THREE.Co
  * ShaderCanvas: full-bleed fragment-shader backdrop. Fills its positioned parent, never
  * takes pointer events, pauses off-screen and renders one still frame under reduced motion.
  */
-export const ShaderCanvas: React.FC<ShaderCanvasProps> = ({
+const ShaderCanvas: React.FC<ShaderCanvasProps> = ({
   fragment,
   uniforms = {},
   fade,

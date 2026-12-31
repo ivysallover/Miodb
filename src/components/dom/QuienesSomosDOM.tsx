@@ -100,5 +100,3 @@ export const QuienesSomosDOM: React.FC = () => {
     </section>
   );
 };
-
-export default QuienesSomosDOM;

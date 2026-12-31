@@ -56,5 +56,3 @@ export const ManifiestoDOM: React.FC = () => {
     </section>
   );
 };
-
-export default ManifiestoDOM;

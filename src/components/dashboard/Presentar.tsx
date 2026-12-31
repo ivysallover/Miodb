@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { keepPref, readPref } from '@/utils/prefs';
-import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
+import { Block, ChartBlock, NoteBody, type Tone } from './blocks';
 import { glass } from '@/components/escritorio/ui';
 import { PorQue } from './PorQue';
 import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pct, pickFeatured, tidy, type Competition, type Insight } from './insights';
@@ -92,7 +92,7 @@ const PredictSlide: React.FC<{ c: Competition; isDark: boolean }> = ({ c, isDark
   );
 };
 
-export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
+const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [full, setFull] = useState(false);

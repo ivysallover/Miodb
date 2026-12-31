@@ -20,7 +20,7 @@ const capture = () => import('../../panel/components/charts/capture');
  *   ningún bloque tenga encima uno del mismo tipo.
  */
 export type Tone = 'white' | 'paper' | 'violet' | 'deep' | 'ink' | 'lav' | 'dusk' | 'mute' | 'sage' | 'shade';
-export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
+const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   white: isDark ? 'bg-pal-surface-dark text-white' : 'bg-white text-zinc-950',
   paper: isDark ? 'bg-pal-night-4 text-white' : 'bg-pal-soft-3 text-zinc-950',
   violet: 'bg-pal-violet text-white',
@@ -33,16 +33,16 @@ export const tonesFor = (isDark: boolean): Record<Tone, string> => ({
   shade: isDark ? 'bg-pal-shade-dark text-white' : 'bg-pal-shade text-white',
 });
 /** Saturated or black blocks: the only ones that get the spark (sol). */
-export const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade' || (isDark && (t === 'lav' || t === 'dusk' || t === 'sage'));
+const strongTone = (t: Tone, isDark: boolean) => t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade' || (isDark && (t === 'lav' || t === 'dusk' || t === 'sage'));
 /** Blocks with a dark background, where text is white. */
-export const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade';
+const darkTone = (t: Tone, isDark: boolean) => isDark || t === 'violet' || t === 'deep' || t === 'ink' || t === 'shade';
 const accentFor = (t: Tone, isDark: boolean) => (strongTone(t, isDark) ? 'text-pal-lime' : isDark ? 'text-pal-lavender' : 'text-pal-violet');
 /**
  * El rótulo chico (13 px) de un bloque: sol sobre verde da 3,8:1, debajo del 4,5:1 que pide un texto de ese
  * tamaño: crema sobre los bloques oscuros y verde profundo sobre los claros. El sol queda para las cifras grandes, que con 3:1 alcanzan.
  */
 const kickerFor = (t: Tone, isDark: boolean) => (darkTone(t, isDark) ? 'text-white' : 'text-pal-violet-deep');
-export const SPAN: Record<number, string> = {
+const SPAN: Record<number, string> = {
   3: 'lg:col-span-3', 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6',
   7: 'lg:col-span-7', 8: 'lg:col-span-8', 9: 'lg:col-span-9', 12: 'lg:col-span-12',
 };
@@ -120,7 +120,7 @@ export const FINDING_TONES: Tone[] = ['violet', 'lav', 'ink'];
 export const findingSpans = (n: number) => (n === 1 ? [16] : n === 2 ? [8, 8] : [5.5, 5.5, 5]);
 
 /** PNG and CSV of one chart. `host` is any element that contains the drawn chart. */
-export const ChartActions: React.FC<{ chart: Chart; name: string; host: React.RefObject<HTMLElement>; isDark: boolean }> = ({ chart, name, host, isDark }) => {
+const ChartActions: React.FC<{ chart: Chart; name: string; host: React.RefObject<HTMLElement>; isDark: boolean }> = ({ chart, name, host, isDark }) => {
   const [busy, setBusy] = useState(false);
   const btn = `min-h-[28px] rounded-mio-sm px-3 text-[12px] font-bold transition-colors duration-200 cursor-pointer disabled:opacity-40 ${
     isDark ? 'bg-white/[0.07] text-zinc-300 hover:bg-white/15 hover:text-white' : 'bg-piedra text-zinc-600 hover:bg-pal-soft hover:text-zinc-950'
@@ -170,13 +170,13 @@ export const ChartBlock: React.FC<{
  * What a chart says, filled top to bottom: the sentence, the headline figure, what to look at,
  * a short ranking and the supporting numbers. Nothing is shown that the data did not give.
  */
-export type NoteShape = 'figure' | 'ranking' | 'quote';
+type NoteShape = 'figure' | 'ranking' | 'quote';
 /**
  * Three ways to read a chart out loud, picked from what the data gave so a page of notes does
  * not read as one block repeated: the figure leads (a trend, a relation), the ranking leads
  * (groups, weights, shares), or only the sentence (a chart that found nothing to stress).
  */
-export const shapeOf = (i: Insight): NoteShape => ((i.weight ?? 0.5) < 0.25 ? 'quote' : i.rank.length ? 'ranking' : 'figure');
+const shapeOf = (i: Insight): NoteShape => ((i.weight ?? 0.5) < 0.25 ? 'quote' : i.rank.length ? 'ranking' : 'figure');
 
 export const NoteBody: React.FC<{ insight: Insight; tone: Tone; isDark: boolean; size?: 'sm' | 'md' | 'lg'; hint?: string; fit?: boolean; plegado?: boolean; children?: React.ReactNode }> = ({ insight: i, tone, isDark, size = 'md', hint, fit, plegado, children }) => {
   const dark = darkTone(tone, isDark);

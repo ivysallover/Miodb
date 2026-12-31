@@ -19,5 +19,3 @@ export const AnalogGrainOverlay: React.FC = () => {
     />
   );
 };
-
-export default AnalogGrainOverlay;

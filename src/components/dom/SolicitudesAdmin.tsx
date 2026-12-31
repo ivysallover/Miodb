@@ -88,5 +88,3 @@ export const SolicitudesAdmin: React.FC<{ onCount?: (n: number) => void }> = ({ 
     </div>
   );
 };
-
-export default SolicitudesAdmin;

@@ -65,5 +65,3 @@ export const ParaQuienDOM: React.FC = () => {
     </section>
   );
 };
-
-export default ParaQuienDOM;

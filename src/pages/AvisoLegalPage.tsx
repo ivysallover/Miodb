@@ -1,6 +1,6 @@
 import React from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
-import { Scale, Users, MapPin, Mail, Sparkles } from 'lucide-react';
+import { Users, MapPin, Mail, Sparkles } from 'lucide-react';
 
 const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-1', title: 'Titularidad del Sitio' },
@@ -167,5 +167,3 @@ export const AvisoLegalPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default AvisoLegalPage;

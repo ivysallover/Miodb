@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PET_STATE_META, getPetGlbPath, type PetState, type PetMaterial } from '../components/pet/petKit';
+import { PET_STATE_META, getPetGlbPath, type PetState } from '../components/pet/petKit';
 
 describe('petKit Telemetry and Models', () => {
   const states: PetState[] = ['reposo', 'trabajando', 'celebrando', 'anomalia', 'durmiendo'];

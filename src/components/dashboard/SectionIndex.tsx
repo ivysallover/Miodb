@@ -59,5 +59,3 @@ export const SectionIndex: React.FC<{ items: IndexItem[]; isDark: boolean; top?:
     </nav>
   );
 };
-
-export default SectionIndex;

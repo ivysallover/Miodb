@@ -71,7 +71,7 @@ const against = (name: string) => (name.startsWith('el ') ? `al ${name.slice(3)}
 const during = (name: string) => (name.startsWith('del ') ? name : `en ${name}`);
 
 /** Las comparaciones que se pueden elegir, con su nombre corto. */
-export const COMPARE_LABELS: Record<NonNullable<VariationSchema['comparacion']>, string> = {
+const COMPARE_LABELS: Record<NonNullable<VariationSchema['comparacion']>, string> = {
   mes: 'Mes anterior',
   mes_anio: 'Mismo mes del año pasado',
   trimestre: 'Trimestre anterior',
@@ -137,7 +137,7 @@ export const priceText = (v: VariationSchema): { title: string; text: string; by
 };
 
 /** De cuánto a cuánto pasó, y contra el mismo período del año anterior si está. */
-export const totals = (v: VariationSchema): string => {
+const totals = (v: VariationSchema): string => {
   const year = v.anio_anterior?.total ? (v.despues.total ?? 0) / v.anio_anterior.total - 1 : null;
   return `${fmt(v.antes.total ?? 0)} → ${fmt(v.despues.total ?? 0)} (${signed(v.diferencia)}).${year != null ? ` Contra el mismo período del año anterior: ${signedShare(year)}.` : ''}`;
 };

@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import quadVert from '@/shaders/mio/mio_quad.vert.glsl?raw';
 import sceneFrag from '@/shaders/mio/mio_scene.frag.glsl?raw';
 import blurFrag from '@/shaders/mio/mio_blur.frag.glsl?raw';
 import compFrag from '@/shaders/mio/mio_compose.frag.glsl?raw';
 
-export type RaymarcherMood = 'reposo' | 'trabajando' | 'celebrando' | 'anomalia' | 'durmiendo' | 'idle' | 'working' | 'celebrating' | 'anomaly' | 'sleeping';
-export type RaymarcherMaterial = 'violeta' | 'titanio' | 'cromo_negro' | 'violet' | 'titanium' | 'blackChrome' | 'obsidiana';
+type RaymarcherMood = 'reposo' | 'trabajando' | 'celebrando' | 'anomalia' | 'durmiendo' | 'idle' | 'working' | 'celebrating' | 'anomaly' | 'sleeping';
+type RaymarcherMaterial = 'violeta' | 'titanio' | 'cromo_negro' | 'violet' | 'titanium' | 'blackChrome' | 'obsidiana';
 
 export interface MioRaymarcherCanvasProps {
   mood?: RaymarcherMood;
@@ -416,7 +416,6 @@ export const MioRaymarcherCanvas: React.FC<MioRaymarcherCanvasProps> = ({
       const mats = makeMats(matKeyRef.current);
       const sc = buildScene(moodKeyRef.current.id, cur[0], cur[1]);
       const cv = camVecs(cam.yaw, cam.elev, cam.dist);
-      const t0 = performance.now();
 
       gl!.bindVertexArray(vao);
       gl!.disable(gl!.DEPTH_TEST);
@@ -614,5 +613,3 @@ export const MioRaymarcherCanvas: React.FC<MioRaymarcherCanvasProps> = ({
     </div>
   );
 };
-
-export default MioRaymarcherCanvas;

@@ -7,7 +7,7 @@
 import type { EngineLogsSchema, RawAnalysisResponse, ReportExportPayload } from '@panel/types/analysis';
 import type { ProfileData } from '@panel/components/ColumnRoleSelector';
 
-export class ApiError extends Error {
+class ApiError extends Error {
   public status: number;
   
   constructor(message: string, status: number) {

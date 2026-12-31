@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSmoothScroll } from '@/app/providers/SmoothScrollProvider';
 import { playMioDevSound } from '@/lib/sound';
-import { ShieldCheck, Cpu } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { LegalConsentModal, LegalTab } from '@/components/ui/LegalConsentModal';
 
 export const FooterDOM: React.FC = () => {
@@ -249,5 +249,3 @@ export const FooterDOM: React.FC = () => {
     </footer>
   );
 };
-
-export default FooterDOM;

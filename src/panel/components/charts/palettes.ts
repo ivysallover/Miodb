@@ -19,7 +19,7 @@ const LIGHT_ADAPTIVE = {
 
 // Ciudad verde. Los nombres son de la primera paleta y dicen el papel, no el tono. Las seis series se distinguen con
 // daltonismo (ΔE2000 de 10 o más entre sí en las tres simulaciones) y en gris (9 puntos de luz o más).
-export const DEFAULT_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
+const DEFAULT_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
   violet: '#2e6b3a', // verde: la primera serie y el dato que importa (6,4:1 con blanco)
   lime: '#f3c13a', // sol: un solo destacado
   black: '#1b1f1a', // tinta
@@ -34,7 +34,7 @@ export const DEFAULT_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine'
 /** Lo mismo sobre oscuro: los tonos profundos suben de luz para despegarse del bloque (3:1 o más). */
 const DEFAULT_DARK = { ...DEFAULT_PALETTE, violet: '#4d8f5a', emerald: '#9a8fe0', red: '#e8685c' };
 
-export const COLORBLIND_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
+const COLORBLIND_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
   violet: '#0033bb', // Pure Accessible Cobalt Blue (contrast > 7:1)
   lime: '#ffe500',   // Pure High-Luminance Accessible Yellow
   black: '#000000',
@@ -63,7 +63,7 @@ export const SOBRIAS = {
   ciruela: { label: 'Ciruela', acento: '#5e3a63', series: ['#5e3a63', '#b0905a', '#5f7d8c', '#7f8f6a', '#a07a96', '#2e2231'], rojo: '#a9533f' },
 } as const;
 export type Sobria = keyof typeof SOBRIAS;
-export const SOBRIA_DEFAULT: Sobria = 'acero';
+const SOBRIA_DEFAULT: Sobria = 'acero';
 
 /** Si la pantalla está con colores sobrios (`paleta-sobria` en <html>) y cuál (`data-sobria`). */
 export const isSober = () => typeof document !== 'undefined' && document.documentElement.classList.contains('paleta-sobria');
@@ -113,4 +113,3 @@ export function getSeriesColors(isColorblind: boolean, isDark = false): string[]
         return [p.violet, p.emerald, p.purple, p.teal, p.amber, isDark ? '#d6cfbf' : p.black];
       })();
 }
-

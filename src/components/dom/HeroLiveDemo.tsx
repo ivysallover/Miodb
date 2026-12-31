@@ -114,5 +114,3 @@ export const HeroLiveDemo: React.FC<{ className?: string }> = ({ className = '' 
     </div>
   );
 };
-
-export default HeroLiveDemo;

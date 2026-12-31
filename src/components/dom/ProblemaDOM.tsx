@@ -144,5 +144,3 @@ export const ProblemaDOM: React.FC = () => {
     </section>
   );
 };
-
-export default ProblemaDOM;

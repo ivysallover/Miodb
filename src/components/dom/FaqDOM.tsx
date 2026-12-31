@@ -130,5 +130,3 @@ export const FaqDOM: React.FC = () => {
     </section>
   );
 };
-
-export default FaqDOM;

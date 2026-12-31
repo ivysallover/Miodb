@@ -13,7 +13,7 @@ export type Account =
   | { kind: 'adentro'; user: User };
 
 /** Una cuenta de mail y contraseña tiene que probar que el mail es suyo (con Google ya viene probado). */
-export const needsVerifying = (user: User) => !user.emailVerified && user.providerData.some((p) => p.providerId === 'password');
+const needsVerifying = (user: User) => !user.emailVerified && user.providerData.some((p) => p.providerId === 'password');
 
 /**
  * La cuenta de MIO y sus términos (`src/lib/terms.ts`), igual en la web y en la app de escritorio:

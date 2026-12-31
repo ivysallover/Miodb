@@ -260,5 +260,3 @@ export const MioTravellerLayer: React.FC = () => {
     </div>
   );
 };
-
-export default MioTravellerLayer;

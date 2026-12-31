@@ -32,5 +32,3 @@ export const TestDitherPage: React.FC = () => (
     </div>
   </div>
 );
-
-export default TestDitherPage;

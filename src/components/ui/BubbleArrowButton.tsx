@@ -158,5 +158,3 @@ export const BubbleArrowButton: React.FC<BubbleArrowButtonProps> = ({
     </button>
   );
 };
-
-export default BubbleArrowButton;

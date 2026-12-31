@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, Trash2, ArrowRight, FileSpreadsheet, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, ArrowRight, Sun, Moon } from 'lucide-react';
 import { useMioStore } from '@/utils/useMioStore';
 import { playMioDevSound } from '@/lib/sound';
 import { auth, db } from '@/lib/firebase';
@@ -372,5 +372,3 @@ export const ProjectsPage: React.FC = () => {
     </div>
   );
 };
-
-export default ProjectsPage;

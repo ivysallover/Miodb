@@ -17,7 +17,7 @@ El proyecto utiliza una arquitectura modular dividida en dos áreas principales 
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
-   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
+   - `src/shims/` provee un shim para `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
 4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
@@ -46,9 +46,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | Necesidad / Tarea | Archivo(s) a modificar / consultar |
 | :--- | :--- |
 | **Cambiar texto o layout del Hero de la Landing** | [`src/components/dom/HeroDOM.tsx`](src/components/dom/HeroDOM.tsx) |
-| **Modificar el robot 3D / dither del Hero** | [`src/components/canvas/MioDitherBotHeroStage.tsx`](src/components/canvas/MioDitherBotHeroStage.tsx) |
 | **Modificar las partículas 3D de fondo (Lusion)** | [`src/components/canvas/LusionCanvas.tsx`](src/components/canvas/LusionCanvas.tsx) |
-| **Modificar la transición geométrica 3D** | [`src/components/canvas/DitherGeometricShape.tsx`](src/components/canvas/DitherGeometricShape.tsx) |
 | **Coreografía de MIO a lo largo del scroll (poses por sección, tamaño, giro, podio)** | [`src/lib/petStage.ts`](src/lib/petStage.ts) (poses y matemática, con tests) & [`src/components/dom/MioTravellerLayer.tsx`](src/components/dom/MioTravellerLayer.tsx). Para fijarlo a un elemento de una sección: `data-mio-anchor="<id de la parada>"` |
 | **Ajustar el companion flotante MIO (diálogos, mood, audio)** | [`src/components/pet/MioFloatingCompanion.tsx`](src/components/pet/MioFloatingCompanion.tsx) & [`src/components/pet/petKit.ts`](src/components/pet/petKit.ts) |
 | **Agregar o editar una ruta en la aplicación** | [`src/app/App.tsx`](src/app/App.tsx) |
@@ -113,7 +111,6 @@ MIo/
 │   │   │   ├── NavbarDOM.tsx      # Split Navigation flotante (islas despegadas)
 │   │   │   ├── HeroDOM.tsx        # Acto 1: Titular monumental, consola y bot dither
 │   │   │   ├── ProblemaDOM.tsx    # Acto 2: El problema ("Hoy vs Con MIO")
-│   │   │   ├── ComoFuncionaDOM.tsx# Acto 3: El método en 3 fases apiladas
 │   │   │   ├── FullBleedCaseStudyDOM.tsx # La prueba en bloques (móvil/tablet y movimiento reducido)
 │   │   │   ├── PaisajeDOM.tsx     # Desktop: Método + Prueba como un vuelo sobre el dial de 1.826 días
 │   │   │   ├── DecisionDOM.tsx    # Desktop: paso 3 del método (simulador), después del vuelo
@@ -128,18 +125,9 @@ MIo/
 │   │   │
 │   │   ├── canvas/                # Escenas 3D, WebGL y R3F (Regla: shaders separados)
 │   │   │   ├── LusionCanvas.tsx   # Partículas especulares 3D de fondo (dark/light)
-│   │   │   ├── MioDitherBotHeroStage.tsx # Robot MIO en el Hero con sombreado de semitonos
-│   │   │   ├── DitherGeometricShape.tsx # Malla dither 3D que responde al cursor y scroll
 │   │   │   ├── MioRaymarcherCanvas.tsx # Raymarcher volumétrico GLSL puro
 │   │   │   ├── MioHeroStage.tsx   # Escenario 3D alternativo para el hero
-│   │   │   ├── MioPipelineDitherCanvas.tsx # Visualizador de etapas del pipeline en dither
-│   │   │   ├── MioDitherPlanet.tsx# Esfera / planeta con shader dither
-│   │   │   ├── Fondo.tsx          # Fondo de la app de escritorio: cinco a elegir (WebGL2)
-│   │   │   ├── MioDeviceSchematic.tsx # Esquemático de hardware tipo blueprint
-│   │   │   ├── MioDevCanvas.tsx   # Canvas inspector de modelos 3D para desarrollo
-│   │   │   ├── PixelateRevealCanvas.tsx # Post-procesado de revelado por pixelación
-│   │   │   ├── DitherHeroStageCanvas.tsx # Variación de escenario hero dither
-│   │   │   └── DitherMatrixCanvas.tsx # Matriz dither de fondo
+│   │   │   └── Fondo.tsx          # Fondo de la app de escritorio: cinco a elegir (WebGL2)
 │   │   │
 │   │   ├── pet/                   # Sistema del Companion Virtual MIO
 │   │   │   ├── MioFloatingCompanion.tsx # Companion persistente flotante y arrastrable
@@ -149,20 +137,11 @@ MIo/
 │   │   │   └── petKit.ts          # Estados de ánimo, catálogo de frases, timers y audio
 │   │   │
 │   │   └── ui/                    # Componentes UI Táctiles & Neo-Brutalistas
-│   │       ├── TactileCard.tsx    # Tarjeta táctil con elevación suave y hairlines
-│   │       ├── SectionPlate.tsx   # Placa de sección estilo hardware
-│   │       ├── SectionRail.tsx    # Riel lateral con indicador de scroll de secciones
-│   │       ├── Badge.tsx          # Micro-etiquetas con indicadores LED de color
-│   │       ├── Button.tsx         # Botón estándar táctil con escala activa
 │   │       ├── BubbleArrowButton.tsx # Botón con indicador de flecha en burbuja
-│   │       ├── GlassCard.tsx      # Tarjeta translúcida con filtro backdrop-blur
 │   │       ├── BootSequence.tsx   # Pantalla de booteo cyber-industrial (MIO OS)
 │   │       ├── AnalogGrainOverlay.tsx # Capa de grano de película analógico
-│   │       ├── AsciiOverlay.tsx   # Capa con matriz de caracteres ASCII
 │   │       ├── FlipText.tsx       # Efecto de texto desencriptador / cypher scramble
-│   │       ├── ScrambleText.tsx   # Variante de scrambler para micro-interacciones
 │   │       ├── AnimatedCounter.tsx# Contador numérico con animación de entrada
-│   │       ├── KineticCounter.tsx # Contador kinético en eje YEAR
 │   │       ├── Reveal.tsx         # Efecto de revelado direccional con cortina
 │   │       ├── CookieBannerFloating.tsx # Banner flotante de consentimiento de cookies
 │   │       ├── LegalConsentModal.tsx # Modal con pestañas legales (Términos, Privacidad, Cookies)
@@ -174,13 +153,10 @@ MIo/
 │   │   │   ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
 │   │   │   ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
 │   │   │   ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
-│   │   │   ├── FileUploader.tsx         # Uploader drag-and-drop con validación de datasets
-│   │   │   ├── KPICards.tsx             # Tarjetas con métricas clave de la corrida
 │   │   │   ├── LoadingAnalysis.tsx      # Espera del análisis: pasos, demora y lugar en la fila
 │   │   │   ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
 │   │   │   ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
 │   │   │   ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
-│   │   │   ├── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
 │   │   │   └── charts/                  # Gráficos y nombres de columnas legibles
 │   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`) y admin (`admin/`)
 │   │   ├── lib/
@@ -207,8 +183,7 @@ MIo/
 │   │   ├── useMioStore.ts         # Tienda Zustand principal (tema, pet, audio, workspace)
 │   │   ├── projectAnalysisHydrator.ts # Hidratador y sanitizador de payloads del backend
 │   │   ├── clientDataProfiler.ts  # Perfilador en cliente de CSVs (tipos, nulos, z-scores)
-│   │   ├── useFounderAuth.ts      # Verificador de privilegios de fundador
-│   │   └── mathHelpers.ts         # Funciones matemáticas de interpolación y curvas
+│   │   └── useFounderAuth.ts      # Verificador de privilegios de fundador
 │   │
 │   ├── lib/                       # SERVICIOS, INTEGRACIONES Y CLIENTES
 │   │   ├── apiClient.ts           # El único cliente HTTP, con rotación automática (proxy y Render)
@@ -223,9 +198,6 @@ MIo/
 │   │   └── utils.ts               # Utilidad `cn` (clsx + tailwind-merge)
 │   │
 │   ├── shims/                     # ADAPTADORES NEXT.JS PARA VITE
-│   │   ├── next-link.tsx          # Shim de `<Link>` para SPA sin recarga
-│   │   ├── next-image.tsx         # Shim de `<Image>` optimizado para etiquetas `<img>`
-│   │   ├── next-navigation.ts     # Shim de `useRouter`, `usePathname`, `useSearchParams`
 │   │   └── next-dynamic.tsx       # Shim de `dynamic()` con `React.lazy` y `Suspense`
 │   │
 │   ├── hooks/
@@ -262,8 +234,7 @@ MIo/
 │   │   ├── mio_celebrando.glb     # Modelo MIO festejando hallazgos
 │   │   ├── mio_anomalia.glb       # Modelo MIO en alerta de anomalía
 │   │   ├── mio_durmiendo.glb      # Modelo MIO en bajo consumo
-│   │   ├── mio_env_three.hdr      # Mapa de iluminación ambiente de estudio Three.js
-│   │   └── mio_env_blender.hdr    # Mapa de iluminación de renderizado Blender
+│   │   └── mio_env_three.hdr      # Mapa de iluminación ambiente de estudio Three.js
 │   ├── renders/                   # Sprites 2D pre-renderizados en alta definición
 │   │   ├── mio_idle_jacaranda.png    # Sprite MIO reposo jacarandá
 │   │   ├── mio_working_jacaranda.png # Sprite MIO trabajando jacarandá

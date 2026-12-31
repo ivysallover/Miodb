@@ -360,5 +360,3 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
     </AnimatePresence>
   );
 };
-
-export default LegalConsentModal;

@@ -199,5 +199,3 @@ export const BootSequence: React.FC = () => {
     </div>
   );
 };
-
-export default BootSequence;

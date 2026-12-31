@@ -87,5 +87,3 @@ export const FullBleedCaseStudyDOM: React.FC = () => {
     </>
   );
 };
-
-export default FullBleedCaseStudyDOM;

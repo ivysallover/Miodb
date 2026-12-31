@@ -53,5 +53,3 @@ export const StickyCta: React.FC = () => {
     </button>
   );
 };
-
-export default StickyCta;

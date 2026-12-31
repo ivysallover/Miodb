@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mio, MioProps, MioState, MioMaterialVariant } from './Mio';
+import { Mio, MioState, MioMaterialVariant } from './Mio';
 import { MioPetMood, MioPetMaterial } from './MioPet2D';
 
 export interface MioPet3DProps {
@@ -72,5 +72,5 @@ export const MioPet3D: React.FC<MioPet3DProps> = ({
   );
 };
 
-export { Mio };
-export type { MioProps, MioState, MioMaterialVariant };
+;
+;

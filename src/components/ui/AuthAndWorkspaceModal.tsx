@@ -794,5 +794,3 @@ export const AuthAndWorkspaceModal: React.FC<AuthAndWorkspaceModalProps> = ({
     </AnimatePresence>
   );
 };
-
-export default AuthAndWorkspaceModal;

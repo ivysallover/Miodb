@@ -12,11 +12,9 @@ import { MetodoDOM } from '@/components/dom/MetodoDOM';
 import { EjemploDOM } from '@/components/dom/EjemploDOM';
 import { ProblemaDOM } from '@/components/dom/ProblemaDOM';
 import { FullBleedCaseStudyDOM } from '@/components/dom/FullBleedCaseStudyDOM';
-import { ComoFuncionaDOM } from '@/components/dom/ComoFuncionaDOM';
 import { QuienesSomosDOM } from '@/components/dom/QuienesSomosDOM';
 import { CtaBannerDOM } from '@/components/dom/CtaBannerDOM';
 import { FooterDOM } from '@/components/dom/FooterDOM';
-import { SectionRail } from '@/components/ui/SectionRail';
 import { BootSequence } from '@/components/ui/BootSequence';
 import { PixelDivider } from '@/components/ui/PixelDivider';
 import { MioTravellerLayer } from '@/components/dom/MioTravellerLayer';
@@ -143,7 +141,7 @@ const PageShell: React.FC<{
   </div>
 );
 
-export const App: React.FC = () => {
+const App: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
   const theme = useMioStore((s) => s.theme);
   // Un análisis compartido se ve con el tema de quien lo compartió (`CompartidoPage`), sin tocar la preferencia de quien lo abre.
