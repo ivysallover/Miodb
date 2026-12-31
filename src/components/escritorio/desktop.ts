@@ -174,7 +174,8 @@ const api = () => {
   const tauri = typeof window !== 'undefined' ? (window as any).__TAURI__ : undefined;
   // Los errores del motor se leen en pantalla: con las comillas de la app.
   const invoke = (cmd: string, args?: unknown) => tauri.core.invoke(cmd, args).catch((e: unknown) => Promise.reject(typeof e === 'string' ? comillas(e) : e));
-  return tauri && { ...tauri, core: { ...tauri.core, invoke } };
+  // Hereda en lugar de copiar: Tauri cuelga los plugins (dialog, updater) como no enumerables y `{ ...tauri }` los pierde.
+  return tauri && Object.create(tauri, { core: { value: { ...tauri.core, invoke } } });
 };
 
 /** Si la pantalla corre dentro de la app de escritorio. */
