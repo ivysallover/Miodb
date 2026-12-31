@@ -20,7 +20,7 @@ mod session;
 
 use bases::Bases;
 use projects::Projects;
-use session::{Open, Pending, Reading, Turn};
+use session::{Open, Pending, Reading, Turn, Untouched};
 use tauri::Manager;
 use tauri_plugin_log::{Target, TargetKind};
 
@@ -47,6 +47,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(Open::default())
         .manage(Pending::default())
+        .manage(Untouched::default())
         .manage(Reading::default())
         .manage(Turn::default())
         .setup(|app| {
@@ -70,6 +71,8 @@ fn main() {
             commands::abrir_varias,
             commands::abrir_base,
             commands::analizar,
+            commands::revisar_limpieza,
+            commands::limpiar,
             commands::filtrar,
             commands::filas,
             commands::vista_general,

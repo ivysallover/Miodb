@@ -79,7 +79,8 @@ export type Comparison = {
 /** Algo que se puede analizar (`Sheet::choices`): de las numéricas, el total y la suma de cada mes, si hay fecha. */
 export type Column = { nombre: string; tipo: 'numérica' | 'categórica'; distintos: number; sugerida: boolean; total?: number; meses?: number[] };
 /** La planilla leída y limpia, antes del primer análisis: para elegir qué analizar. */
-export type Choosing = Facts & { nombre: string; filas: number; n_columnas: number; calidad: number; columnas: Column[] };
+/** `para_revisar`: cuántos arreglos de la limpieza pueden mover un total. */
+export type Choosing = Facts & { nombre: string; filas: number; n_columnas: number; calidad: number; columnas: Column[]; para_revisar: number };
 /** Una columna en la vista general (`overview.rs`): según su tipo, sus números, sus fechas o sus valores más comunes. */
 export type OverviewColumn = {
   nombre: string; tipo: string; vacios: number; distintos: number;
@@ -120,6 +121,14 @@ export type UnionPlan = {
     candidatas: UnionKey[]; elegida: [string, string] | null;
   }[];
 };
+/** Un arreglo de la limpieza (`clean::Fix`); `al_reves`: cuánto daría el total con este arreglo al revés, si lo mueve. */
+export type CleaningFix = {
+  id: string; tipo: 'totales' | 'repetidas' | 'iguales' | 'deducir' | 'descuento' | 'ilegibles' | 'variantes' | 'marcas' | 'lejos' | 'dia';
+  columna: string | null; cuantas: number; hecho: boolean; texto: string; ejemplos: string[]; al_reves: CleaningTotal | null;
+};
+type CleaningTotal = { filas: number; total: number | null };
+/** La limpieza para revisar (`review.rs`): el total del archivo tal cual, el de ahora y cada arreglo. `cambios`: los que están al revés de lo que hace MIO. */
+export type CleaningReview = { columna: string | null; columnas: string[]; archivo: CleaningTotal; ahora: CleaningTotal; arreglos: CleaningFix[]; otros: string[]; cambios: string[] };
 /** Un paso de la unión de varias planillas (`combine::Step`). */
 export type CombineStep =
   | { tipo: 'apilado'; archivos: string[]; filas: number; renombradas?: { archivo: string; de: string; a: string }[] }
@@ -213,6 +222,11 @@ export const desktop = {
   overview: (): Promise<Overview> => api().core.invoke('vista_general').then((o: Overview) => (knowColumns(o.columnas.map((c) => c.nombre)), o)),
   /** Las filas de la planilla abierta donde `columna` vale alguno de `valores`, con la suma de `objetivo`. */
   rows: (columna: string, valores: string[], objetivo: string): Promise<Rows> => api().core.invoke('filas', { columna, valores, objetivo }),
+  /** Cada arreglo de la limpieza y cuánto mueve el total de `objetivo`, probando `cambios` (`null`: lo elegido hasta ahora). */
+  reviewCleaning: (cambios: string[] | null, objetivo: string | null): Promise<CleaningReview> =>
+    api().core.invoke('revisar_limpieza', { cambios, objetivo }).then((r: CleaningReview) => (knowColumns(r.columnas), r)),
+  /** Limpia lo abierto con `cambios` y lo analiza de nuevo; sin `columna`, vuelve a lo que se puede analizar. */
+  cleanAs: (cambios: string[], columna: string | null): Promise<Opening> => api().core.invoke('limpiar', { cambios, columna }),
   analyze: (columna: string): Promise<Opened> => api().core.invoke('analizar', { columna }),
   /** Se queda con las filas que cumplen `condiciones` (sin ninguna, toda la planilla) y analiza `columna`. */
   filter: (condiciones: Condition[], columna: string): Promise<Opened> => api().core.invoke('filtrar', { condiciones, columna }),

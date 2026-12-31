@@ -2,12 +2,13 @@
 //! anterior y guardarlo (`projects.rs`). Lo que recibe la pantalla sale de acá.
 
 use crate::projects::Projects;
-use crate::session::{in_background, load, logged, prepare, Current, Filtered, Loaded, Open};
+use crate::session::{in_background, load, logged, prepare, untouched, Current, Filtered, Loaded, Open, Untouched};
 use mio_engine::changes::{self, compare};
+use mio_engine::review::{review, worth_a_look};
 use mio_engine::sheet::{Sheet, Source};
 use serde_json::{json, Value};
 use std::time::Instant;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 /// Lo que sabe la app del archivo: su tamaño, las filas de título salteadas, en un Excel sus hojas y
 /// la que se leyó, con varias planillas qué se hizo con cada una (`combinado`) y, de una base, si se
@@ -37,7 +38,7 @@ fn opened(s: &Sheet, analysis: Value, secs: f64) -> Value {
 }
 
 /// La planilla leída y limpia, para elegir qué analizar: su nombre, filas, columnas y calidad, lo que
-/// se puede analizar (`Sheet::choices`) y lo que sabe la app del archivo.
+/// se puede analizar (`Sheet::choices`), cuántos arreglos conviene revisar y lo que sabe la app del archivo.
 fn choosing(s: &Sheet) -> Value {
     let mut out = facts(s);
     out["nombre"] = json!(s.file);
@@ -45,6 +46,7 @@ fn choosing(s: &Sheet) -> Value {
     out["n_columnas"] = json!(s.columns().count());
     out["calidad"] = json!(s.profile.quality_score);
     out["columnas"] = s.choices();
+    out["para_revisar"] = json!(worth_a_look(s));
     out
 }
 
@@ -116,6 +118,8 @@ pub async fn show(app: AppHandle, current: Current, column: String, open: &Open,
 /// analizado de nuevo, con lo que cambió; si es la primera vez, la lee y la limpia, y la pantalla pregunta
 /// qué analizar (`{elegir}`).
 pub async fn start(app: AppHandle, current: Current, open: &Open, store: &Projects) -> Result<Value, String> {
+    app.state::<Untouched>().forget();
+    let current = Current { origin: store.as_cleaned(current.origin), ..current };
     if let Some(v) = store.last(&current.origin) {
         open.set(current.clone());
         prepare(&app, &current);
@@ -138,6 +142,11 @@ pub async fn start(app: AppHandle, current: Current, open: &Open, store: &Projec
         }
         return Ok(json!({ "listo": show(app, current, column, open, store).await? }));
     }
+    ask(app, current, open).await
+}
+
+/// Lee y limpia la planilla y devuelve lo que se puede analizar, para que la pantalla lo pregunte (`{elegir}`).
+async fn ask(app: AppHandle, current: Current, open: &Open) -> Result<Value, String> {
     let reading = current.clone();
     let sheet = in_background(app.clone(), move |app, progress| load(app, &reading, progress)).await?;
     let out = json!({ "elegir": choosing(&sheet.sheet) });
@@ -145,6 +154,24 @@ pub async fn start(app: AppHandle, current: Current, open: &Open, store: &Projec
     open.set(current.clone());
     prepare(&app, &current);
     Ok(out)
+}
+
+/// Cada arreglo de la limpieza de lo abierto, con cuánto mueve el total de `target` (`review.rs`). `changed` es lo
+/// que se está probando; sin eso, lo elegido hasta ahora. No cambia nada hasta `clean_as`.
+pub async fn review_cleaning(app: AppHandle, changed: Option<Vec<String>>, target: Option<String>, open: &Open) -> Result<Value, String> {
+    let origin = open.current()?.origin;
+    let changed = changed.unwrap_or_else(|| origin.changed().to_vec());
+    in_background(app, move |app, progress| review(untouched(app, &origin, progress)?.as_ref(), &changed, target.as_deref(), progress)).await
+}
+
+/// Limpia lo abierto con lo elegido y lo analiza de nuevo (`{listo}`) o, si todavía no se analizó nada (`column`
+/// vacía), vuelve a preguntar qué analizar (`{elegir}`). Si había un filtro, se saca: era sobre la otra limpieza.
+pub async fn clean_as(app: AppHandle, changed: Vec<String>, column: Option<String>, open: &Open, store: &Projects) -> Result<Value, String> {
+    let current = Current::new(open.current()?.origin.cleaned_as(changed));
+    match column {
+        Some(column) => Ok(json!({ "listo": show(app, current, column, open, store).await? })),
+        None => ask(app, current, open).await,
+    }
 }
 
 /// Se queda con las filas que cumplen `conditions` (sin ninguna, con toda la planilla) y analiza `column` sobre ellas.

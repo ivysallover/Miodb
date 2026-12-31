@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 // Las fuentes van adentro de la app (la web las trae de Google Fonts): sin internet se ven igual y
 // abrir la app no le avisa a nadie. Climate Crisis y Wellfleet ya son locales (`public/fonts`).
 import '@fontsource/plus-jakarta-sans/latin-400.css';
@@ -27,6 +27,7 @@ import { Cambios } from '@/components/escritorio/Cambios';
 import { Combinado } from '@/components/escritorio/Combinado';
 import { Elegir } from '@/components/escritorio/Columnas';
 import { Filas } from '@/components/escritorio/Filas';
+import { Limpieza } from '@/components/escritorio/Limpieza';
 import { Union } from '@/components/escritorio/Union';
 import { AvisoConexion, Validacion } from '@/components/escritorio/Validacion';
 import { useValidation } from '@/components/escritorio/useValidation';
@@ -54,7 +55,7 @@ import { Compartir } from '@/components/escritorio/Compartir';
 import { useImpresion, type PrintKind } from '@/components/escritorio/useImpresion';
 import { summaryOf, summaryText } from '@/components/escritorio/resumen';
 import { SQLITE_EXTENSIONS, desktop, extension, inDesktop, macFrame } from '@/components/escritorio/desktop';
-import { LECTURA, PRIMARY, muted, surface } from '@/components/escritorio/ui';
+import { LECTURA, PRIMARY, muted, soft, surface } from '@/components/escritorio/ui';
 import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
 import { useSaving } from '@/components/escritorio/useSaving';
@@ -205,6 +206,13 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     setPivot(null);
     setComparison(null);
   }, [opened]);
+  // Si algún arreglo de la limpieza puede mover un total, al abrir se empieza por revisarlos (una vez por planilla).
+  const reviewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (phase.kind !== 'eligiendo' || reviewed.current === opened) return;
+    reviewed.current = opened;
+    if (phase.choosing.para_revisar) setView('limpieza');
+  }, [phase.kind]);
   const filter = phase.kind === 'listo' ? phase.opened.filtro ?? null : null;
   /** Cambia cuando cambia lo que se está mirando: lo que sale de la planilla se vuelve a pedir. */
   const looking = JSON.stringify(filter?.condiciones ?? null);
@@ -232,6 +240,11 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     d.filter(conditions).catch((e) => saving.fail(String(e?.message || e)));
   };
 
+  /** Usa la limpieza elegida; si no se puede, sigue lo de antes y lo dice. */
+  const applyCleaning = (changes: string[]) => {
+    d.cleanAs(changes).then(() => setView(phase.kind === 'listo' ? 'presentacion' : 'general')).catch((e) => saving.fail(String(e?.message || e)));
+  };
+
   /** Las vistas que cruzan datos, que no dependen de qué se analiza. */
   const explore = (target?: string | null) =>
     view === 'tabla' ? (
@@ -250,8 +263,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       return (
         <>
           <FileHeader choosing={phase.choosing} isDark={isDark} onBack={d.back} />
-          <Vistas views={['general', 'elegir', 'tabla', 'comparar']} value={view} onChange={changeView} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
-          {view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} /> : explore()}
+          <Vistas views={['limpieza', 'general', 'elegir', 'tabla', 'comparar']} value={view} onChange={changeView} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
+          {view === 'limpieza' ? <Limpieza busy={d.busy} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('general')} /> : view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} /> : explore()}
         </>
       );
     }
@@ -301,8 +314,16 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           {phase.opened.desactualizado && <Desactualizado busy={d.reanalyzing} isDark={isDark} onRecalculate={d.recalculate} />}
           {phase.opened.sin_guardar && <SinGuardar why={phase.opened.sin_guardar} isDark={isDark} />}
           {filter && <FiltroActivo filter={filter} busy={d.reanalyzing} isDark={isDark} onChange={() => setFiltering(true)} onClear={() => applyFilter([])} />}
-          <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar']} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
-          {view === 'general' ? (
+          <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar', ...(view === 'limpieza' ? (['limpieza'] as const) : [])]} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
+          {view === 'general' && !filter && (
+            <div className={`flex flex-wrap items-center justify-between gap-3 rounded-mio p-3 pl-5 ${surface(isDark)}`} data-no-print>
+              <p className="text-sm font-medium">¿El total no coincide con el de tu sistema? Mirá qué arregló MIO y deshacé lo que no va.</p>
+              <button type="button" onClick={() => changeView('limpieza')} className={soft(isDark)}>Revisar la limpieza</button>
+            </div>
+          )}
+          {view === 'limpieza' ? (
+            <Limpieza target={phase.result.targetCol} busy={d.reanalyzing} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('presentacion')} />
+          ) : view === 'general' ? (
             <VistaGeneral key={looking} isDark={isDark} onAnalyze={(column) => { d.reanalyze(column); changeView('presentacion'); }} onFilter={(columna, value) => applyFilter([...(filter?.condiciones ?? []).filter((c) => c.columna !== columna), { columna, valores: [value] }])} />
           ) : view === 'tabla' || view === 'comparar' ? (
             explore(phase.result.targetCol)

@@ -4,7 +4,7 @@
 
 use crate::charts::auto_charts;
 use crate::dates::{month_start, DAY_NS};
-use crate::clean::{clean, median, Col, Data, Frame, Report, CATEGORICAL, DATE, NUMERIC};
+use crate::clean::{clean_with, median, Col, Data, Frame, Report, CATEGORICAL, DATE, NUMERIC};
 use crate::anomalies::{anomalies, cell, cell_text};
 use crate::drivers::feature_importance;
 use crate::segments::segments;
@@ -181,6 +181,54 @@ fn size(path: &Path) -> Result<usize, String> {
     Ok(meta.len() as usize)
 }
 
+/// Una planilla leída tal cual, antes de limpiarla: con ella se puede limpiar de nuevo, deshaciendo algún arreglo,
+/// sin volver a leer el archivo.
+#[derive(Clone)]
+pub struct Raw {
+    pub file: String,
+    pub bytes: usize,
+    pub source: Source,
+    pub table: Table,
+}
+
+impl Raw {
+    /// Lee un archivo; en un Excel, `sheet` elige la hoja (sin elegir, la primera con datos).
+    pub fn open(path: &Path, sheet: Option<&str>, progress: &Progress) -> Result<Raw, String> {
+        let bytes = size(path)?;
+        let (source, table) = read(path, sheet, progress)?;
+        Ok(Raw { file: file_name(path), bytes, source, table })
+    }
+
+    /// Une las planillas leídas (`combine.rs`: apila las que tienen las mismas columnas y cruza las
+    /// demás con la principal, respetando `choices`).
+    pub fn from_parts(parts: Vec<Part>, bytes: usize, choices: &Choices) -> Raw {
+        let n = parts.len();
+        let c = combine_with(parts, choices);
+        let file = match n - 1 {
+            0 => c.main.clone(),
+            1 => format!("{} y 1 más", c.main),
+            n => format!("{} y {n} más", c.main),
+        };
+        Raw { file, bytes, source: Source::Combined(c.steps), table: c.table }
+    }
+
+    /// Lo traído de una base de datos (hasta `limit` filas).
+    pub fn from_base(name: String, read: Read, limit: usize) -> Raw {
+        Raw { file: name, bytes: 0, source: Source::Base { truncated: read.truncated, limit, notes: read.notes }, table: read.table }
+    }
+
+    /// Limpia y perfila. `changed` son los arreglos que la persona eligió al revés (`clean::Fix::id`).
+    pub fn into_sheet(self, changed: &[String], progress: &Progress) -> Result<Sheet, String> {
+        progress.report(Stage::Cleaning, None)?;
+        let (frame, report) = clean_with(self.table, changed, &mut |_, _| {});
+        if frame.rows() == 0 {
+            return Err("La planilla no tiene datos: todas las celdas están vacías.".into());
+        }
+        let profile = profile(&frame);
+        Ok(Sheet { file: self.file, bytes: self.bytes, source: self.source, frame, report, profile, overview: OnceLock::new(), fields: OnceLock::new(), problems: OnceLock::new() })
+    }
+}
+
 pub struct Sheet {
     pub file: String,
     pub bytes: usize,
@@ -199,9 +247,7 @@ impl Sheet {
     /// Lee, limpia y perfila la planilla igual que el motor de la web, avisando cada etapa. En un
     /// Excel, `sheet` elige la hoja (sin elegir, la primera); en un CSV no se usa.
     pub fn open(path: &Path, sheet: Option<&str>, progress: &Progress) -> Result<Sheet, String> {
-        let bytes = size(path)?;
-        let (source, table) = read(path, sheet, progress)?;
-        Sheet::from_table(file_name(path), bytes, source, table, progress)
+        Raw::open(path, sheet, progress)?.into_sheet(&[], progress)
     }
 
     /// Lee varias planillas tal cual (de cada Excel, la primera hoja), para unirlas; con lo que pesan juntas.
@@ -235,39 +281,10 @@ impl Sheet {
         Ok((parts, bytes))
     }
 
-    /// Une las planillas leídas (`combine.rs`: apila las que tienen las mismas columnas y cruza las
-    /// demás con la principal, respetando `choices`) y sigue como con una sola.
-    pub fn from_parts(parts: Vec<Part>, bytes: usize, choices: &Choices, progress: &Progress) -> Result<Sheet, String> {
-        let n = parts.len();
-        let c = combine_with(parts, choices);
-        let name = match n - 1 {
-            0 => c.main.clone(),
-            1 => format!("{} y 1 más", c.main),
-            n => format!("{} y {n} más", c.main),
-        };
-        Sheet::from_table(name, bytes, Source::Combined(c.steps), c.table, progress)
-    }
-
     /// Lee y une varias planillas con lo que MIO sugiere.
     pub fn open_many(paths: &[&Path], progress: &Progress) -> Result<Sheet, String> {
         let (parts, bytes) = Sheet::read_parts(paths, progress)?;
-        Sheet::from_parts(parts, bytes, &Choices::default(), progress)
-    }
-
-    /// Lo traído de una base de datos (hasta `limit` filas), limpio y perfilado como una planilla.
-    pub fn from_base(name: String, read: Read, limit: usize, progress: &Progress) -> Result<Sheet, String> {
-        Sheet::from_table(name, 0, Source::Base { truncated: read.truncated, limit, notes: read.notes }, read.table, progress)
-    }
-
-    /// Limpia y perfila una tabla ya leída.
-    fn from_table(file: String, bytes: usize, source: Source, table: Table, progress: &Progress) -> Result<Sheet, String> {
-        progress.report(Stage::Cleaning, None)?;
-        let (frame, report) = clean(table);
-        if frame.rows() == 0 {
-            return Err("La planilla no tiene datos: todas las celdas están vacías.".into());
-        }
-        let profile = profile(&frame);
-        Ok(Sheet { file, bytes, source, frame, report, profile, overview: OnceLock::new(), fields: OnceLock::new(), problems: OnceLock::new() })
+        Raw::from_parts(parts, bytes, &Choices::default()).into_sheet(&[], progress)
     }
 
     /// Las filas que cumplen `conditions`, como una planilla más: con su propio perfil, y el filtro en
