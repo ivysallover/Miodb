@@ -66,7 +66,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>{downloadingCleanData ? 'Exportando...' : 'Datos Limpios'}</span>
             </button>
-            <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 hidden group-hover:flex flex-col bg-white dark:bg-[#121024] border border-zinc-200 dark:border-white/10 rounded-mio shadow-xl z-50 min-w-[170px] overflow-hidden">
+            <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-1.5 hidden group-hover:flex flex-col bg-white dark:bg-noche-tarjeta border border-zinc-200 dark:border-white/10 rounded-mio shadow-xl z-50 min-w-[170px] overflow-hidden">
               <button
                 type="button"
                 onClick={() => onDownloadCleanData('csv')}
@@ -90,7 +90,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         <button
           onClick={onDownloadPptx}
           disabled={downloadingPptx}
-          className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-pal-lime hover:bg-[#a8e63a] text-zinc-950 text-xs font-mono font-bold transition-all cursor-pointer shadow-sm disabled:opacity-50"
+          className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-pal-lime hover:bg-sol-claro text-zinc-950 text-xs font-mono font-bold transition-all cursor-pointer shadow-sm disabled:opacity-50"
         >
           <Presentation className="w-3.5 h-3.5" />
           <span>{downloadingPptx ? 'Generando...' : 'Exportar PPTX'}</span>

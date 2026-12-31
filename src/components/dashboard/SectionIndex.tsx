@@ -45,7 +45,7 @@ export const SectionIndex: React.FC<{ items: IndexItem[]; isDark: boolean; top?:
                 setActive(it.id);
                 document.getElementById(it.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className={`min-h-[40px] whitespace-nowrap rounded-mio-sm px-4 text-sm font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${
+              className={`min-h-[40px] whitespace-nowrap rounded-mio-sm px-2.5 text-[13px] lg:px-4 lg:text-sm font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${
                 active === it.id
                   ? 'mio-alza bg-pal-violet text-white'
                   : isDark ? 'text-zinc-300 hover:bg-white/[0.08] hover:text-white' : 'text-zinc-600 hover:bg-[rgb(var(--pal-well))] hover:text-zinc-950'

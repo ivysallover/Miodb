@@ -35,7 +35,7 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
       <section className={`relative flex flex-col gap-6 overflow-hidden rounded-mio p-7 sm:p-10 ${slab(isDark)}`}>
         <h1 className={`max-w-[18ch] ${TITLE}`}>Tus planillas no salen de esta compu.</h1>
         <p className={`max-w-2xl text-lg leading-relaxed ${slabText(isDark)}`}>
-          MIO las lee y las analiza acá: no las sube a ningún servidor, no las modifica y no usa inteligencia artificial. Funciona sin internet una vez que ingresaste.
+          MIO las lee y las analiza acá: no las sube a ningún servidor, no las modifica y no usa inteligencia artificial. Funciona sin internet: solo necesita conectarse una vez por semana para validar tu cuenta.
         </p>
         <div aria-hidden className="pointer-events-none absolute -bottom-4 right-6 hidden lg:block">
           <MioPet2D mood="durmiendo" size={150} showShadow={false} animated />
@@ -63,8 +63,8 @@ export const TusDatos: React.FC<{ isDark: boolean }> = ({ isDark }) => {
           <ul className="mt-6 space-y-6">
             <Item title="Tu cuenta">Al ingresar, tu mail y que aceptaste los términos (con su versión y la fecha), en tu cuenta de MIO. Lo guarda Firebase, de Google.</Item>
             <Item title="Entrar con Google">Se hace en el navegador de tu compu, con la página de Google. La app recibe solo el permiso para entrar.</Item>
-            <Item title="Lo que compartís">Solo si tocás Compartir en un análisis: ese resultado (totales, gráficos y nombres de categorías; las filas de ejemplo, solo si lo elegís) se sube a tu cuenta para abrirlo con un enlace. Lo das de baja desde el mismo lugar.</Item>
-            <Item title="Nada más de tus planillas">Ni las planillas, ni nombres de archivos, ni otros resultados. Tampoco hay publicidad ni medición de uso.</Item>
+            <Item title="Lo que compartís">Solo si tocás Compartir en un análisis: ese resultado se sube a tu cuenta para abrirlo con un enlace. Van el nombre de la planilla, los totales, los gráficos (el de valores raros, con la fecha y el valor de sus puntos) y los nombres de categorías; las filas de ejemplo, solo si lo elegís. Lo das de baja desde el mismo lugar.</Item>
+            <Item title="Nada más de tus planillas">Ni las planillas ni los resultados que no compartas. Tampoco hay publicidad ni medición de uso.</Item>
           </ul>
         </section>
       </div>

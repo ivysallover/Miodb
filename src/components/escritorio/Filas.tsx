@@ -42,7 +42,7 @@ export const Filas: React.FC<{ column: string; values: string[]; target: string;
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-2xl font-extrabold tracking-[-0.03em]">De dónde sale</h2>
-            <p className={`mt-1 text-sm ${muted(isDark)}`}>Las filas de tu planilla, ya limpia, según «{column}».</p>
+            <p className={`mt-1 text-sm ${muted(isDark)}`}>Las filas de tu planilla, ya limpia, según &quot;{column}&quot;.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Cerrar" className={`rounded-mio-sm p-2 cursor-pointer ${FOCUS} ${isDark ? 'hover:bg-white/10' : 'hover:bg-[rgb(var(--pal-well))]'}`}>
             <X className="h-5 w-5" aria-hidden />

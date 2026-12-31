@@ -18,7 +18,7 @@ export function chartPng(el: Element | null, isDark = false): string | null {
   const inst = instanceIn(el);
   if (!inst) return null;
   try {
-    return inst.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: isDark ? '#0e0d16' : '#ffffff' });
+    return inst.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: isDark ? '#161c16' : '#ffffff' });
   } catch {
     return null;
   }

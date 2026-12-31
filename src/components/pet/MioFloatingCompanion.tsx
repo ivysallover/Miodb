@@ -16,7 +16,7 @@ interface PhraseData {
 const MOOD_DIALOGUES: Record<MioPetMood, PhraseData> = {
   reposo: {
     title: 'MIO Espécimen 01 • Reposo',
-    color: '#bdf559',
+    color: '#f3c13a',
     messages: [
       '¡Hola! Soy MIO, tu copiloto de Machine Learning. Haceme clic para verme en acción y cambiar mi estado.',
       'Sistemas de telemetría al 100%. Listo para cuando quieras cargar un dataset o consultar correlaciones.',
@@ -25,7 +25,7 @@ const MOOD_DIALOGUES: Record<MioPetMood, PhraseData> = {
   },
   trabajando: {
     title: 'MIO • Entrenando Modelos',
-    color: '#60a5fa',
+    color: '#6bc0e6',
     messages: [
       '¡Procesando filas por segundo! Optimizando hiperparámetros con XGBoost, Random Forest y Regresión.',
       'Calculando feature importances y valores SHAP... buscando la menor pérdida cuadrática media (RMSE).',
@@ -34,7 +34,7 @@ const MOOD_DIALOGUES: Record<MioPetMood, PhraseData> = {
   },
   celebrando: {
     title: 'MIO • ¡Insight Hallado!',
-    color: '#fbbf24',
+    color: '#f7cf62',
     messages: [
       '¡BOOM! Encontré una reducción de costos del 24% y precisión R² de 0.98. ¡Decime si no somos un equipazo!',
       '¡Modelo convergido con éxito rotundo! Sin overfitting y con predicciones hiper precisas. ¡A festejar!',
@@ -43,7 +43,7 @@ const MOOD_DIALOGUES: Record<MioPetMood, PhraseData> = {
   },
   anomalia: {
     title: 'MIO • Alerta de Desvío',
-    color: '#f43f5e',
+    color: '#db7192',
     messages: [
       '¡Ojo al piojo! Detecté 42 valores atípicos severos en el cuartil Q3. Vale la pena revisar la correlación.',
       '¡Spike imprevisto en la serie temporal! Puede ser una falla de sensor o un comportamiento de compra inusual.',
@@ -52,7 +52,7 @@ const MOOD_DIALOGUES: Record<MioPetMood, PhraseData> = {
   },
   durmiendo: {
     title: 'MIO • Modo Standby',
-    color: '#a78bfa',
+    color: '#bba4e8',
     messages: [
       'Zzz... modo ahorro de energía cuántico activado. Ahorrando ciclos de GPU para el próximo entrenamiento.',
       'Zzz... soñando con datasets limpios y sin valores nulos... Tocame para despertarme.',
@@ -232,7 +232,7 @@ export const MioFloatingCompanion: React.FC = () => {
           }}
           className={`relative w-[330px] max-w-[calc(100vw-2.5rem)] animate-in fade-in slide-in-from-bottom-3 duration-300 ${side === 'bottom' ? 'mb-4' : ''}`}
         >
-          <div className="relative rounded-mio bg-[#0b0914] border border-white/15 p-4 text-white">
+          <div className="relative rounded-mio bg-noche-bloque border border-white/15 p-4 text-white">
             <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-2.5 mb-2.5">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentDialogue.color }} />
@@ -244,7 +244,7 @@ export const MioFloatingCompanion: React.FC = () => {
                   onClick={cycleMaterial}
                   title="Cambiar acabado de material"
                   aria-label="Cambiar acabado de material"
-                  className="p-1 rounded-mio-sm border border-white/20 text-zinc-400 hover:text-black hover:bg-[#bdf559] hover:border-[#bdf559] transition-colors cursor-pointer"
+                  className="p-1 rounded-mio-sm border border-white/20 text-zinc-400 hover:text-black hover:bg-sol hover:border-sol transition-colors cursor-pointer"
                 >
                   <RotateCw className="w-3 h-3" />
                 </button>
@@ -256,7 +256,7 @@ export const MioFloatingCompanion: React.FC = () => {
                   }}
                   title="Cerrar mensaje"
                   aria-label="Cerrar mensaje"
-                  className="p-1 rounded-mio-sm border border-white/20 text-zinc-400 hover:text-black hover:bg-[#bdf559] hover:border-[#bdf559] transition-colors cursor-pointer"
+                  className="p-1 rounded-mio-sm border border-white/20 text-zinc-400 hover:text-black hover:bg-sol hover:border-sol transition-colors cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -269,7 +269,7 @@ export const MioFloatingCompanion: React.FC = () => {
               <button
                 type="button"
                 onClick={navigateToDashboard}
-                className="flex-1 justify-center py-2 px-3 rounded-mio-sm border border-black bg-[#bdf559] text-black text-[11px] font-mono font-bold uppercase tracking-wider active:shadow-none transition-[transform,box-shadow] duration-150 flex items-center gap-1 cursor-pointer"
+                className="flex-1 justify-center py-2 px-3 rounded-mio-sm border border-black bg-sol text-black text-[11px] font-mono font-bold uppercase tracking-wider active:shadow-none transition-[transform,box-shadow] duration-150 flex items-center gap-1 cursor-pointer"
               >
                 <span>Probar mi planilla</span>
                 <ArrowRight className="w-3 h-3" />
@@ -278,9 +278,9 @@ export const MioFloatingCompanion: React.FC = () => {
 
             {/* Tail: a square notch aligned above MIO's antenna */}
             {side === 'bottom' ? (
-              <div className="absolute -bottom-[7px] right-[62px] w-3 h-3 bg-[#0b0914] border-r border-b border-black dark:border-white/30 rotate-45" />
+              <div className="absolute -bottom-[7px] right-[62px] w-3 h-3 bg-noche-bloque border-r border-b border-black dark:border-white/30 rotate-45" />
             ) : (
-              <div className="absolute top-1/2 -right-[7px] -mt-1.5 w-3 h-3 bg-[#0b0914] border-t border-r border-white/15 rotate-45" />
+              <div className="absolute top-1/2 -right-[7px] -mt-1.5 w-3 h-3 bg-noche-bloque border-t border-r border-white/15 rotate-45" />
             )}
           </div>
         </div>
@@ -318,7 +318,7 @@ export const MioFloatingCompanion: React.FC = () => {
             setIsMinimized(false);
             setIsBubbleOpen(true);
           }}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-mio-sm border border-white/15 bg-[#bdf559] text-black text-xs font-mono font-bold uppercase tracking-wider transition-[transform,box-shadow] duration-150 cursor-pointer"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-mio-sm border border-white/15 bg-sol text-black text-xs font-mono font-bold uppercase tracking-wider transition-[transform,box-shadow] duration-150 cursor-pointer"
         >
           <span className="w-2 h-2 bg-black animate-pulse" />
           <span>Despertar a MIO</span>
@@ -359,7 +359,7 @@ export const MioFloatingCompanion: React.FC = () => {
 
 
         {!hasInteracted && (
-          <div className="mio-hint absolute -top-2 -left-2 px-2 py-0.5 rounded-none border border-black bg-[#bdf559] text-black text-[9px] font-mono font-bold uppercase tracking-wider whitespace-nowrap pointer-events-none">
+          <div className="mio-hint absolute -top-2 -left-2 px-2 py-0.5 rounded-none border border-black bg-sol text-black text-[9px] font-mono font-bold uppercase tracking-wider whitespace-nowrap pointer-events-none">
             ¡Tocame!
           </div>
         )}

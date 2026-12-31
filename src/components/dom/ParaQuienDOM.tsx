@@ -46,7 +46,7 @@ export const ParaQuienDOM: React.FC = () => {
                 isDark ? 'border-white/15 hover:bg-white/[0.03]' : 'border-zinc-900/80 hover:bg-white'
               }`}
             >
-              <span className="lg:col-span-2 font-mono text-xs font-bold tracking-wider text-[#7647eb] dark:text-[#a78bfa]">
+              <span className="lg:col-span-2 font-mono text-xs font-bold tracking-wider text-verde dark:text-jacaranda-claro">
                 0{i + 1} · {d.tag}
               </span>
               <h3

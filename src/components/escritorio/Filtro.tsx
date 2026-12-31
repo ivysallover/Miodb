@@ -18,7 +18,7 @@ const words = (c: Condition) => {
 /** Lo que se está mirando, cuando no es toda la planilla: qué condiciones, cuántas filas, y cambiarlo o volver a todo. */
 export const FiltroActivo: React.FC<{ filter: ActiveFilter; busy: boolean; isDark: boolean; onChange: () => void; onClear: () => void }> = ({ filter, busy, isDark, onChange, onClear }) => (
   <section className={`flex flex-wrap items-center gap-x-5 gap-y-3 rounded-mio px-5 py-4 sm:px-7 ${lilac(isDark)}`} data-no-print>
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 max-w-3xl">
       <p className="text-lg font-extrabold tracking-[-0.02em]">
         Mirando {num(filter.filas)} de {num(filter.filas_total)} filas.
       </p>
@@ -141,7 +141,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
           </button>
         </div>
 
-        {error && <p className="mt-5 text-sm font-bold text-[#c2283f]" role="alert">{error}</p>}
+        {error && <p className="mt-5 text-sm font-bold text-ceibo" role="alert">{error}</p>}
         {!fields && !error && (
           <p className={`mt-6 flex items-center gap-2 text-sm ${muted(isDark)}`}>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Leyendo las columnas…

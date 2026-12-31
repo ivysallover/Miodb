@@ -75,11 +75,11 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
   };
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#07070a] text-zinc-100' : 'bg-[#fbfbfd] text-zinc-950'}`}>
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-noche text-zinc-100' : 'bg-tarjeta text-zinc-950'}`}>
       {/* Precision 2px Reading Progress Bar */}
       <div className="fixed top-0 left-0 right-0 z-50 h-[2px] bg-black/5 dark:bg-white/5 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-[#7647eb] to-[#bdf559] transition-all duration-150 ease-out"
+          className="h-full bg-gradient-to-r from-verde to-sol transition-all duration-150 ease-out"
           style={{ width: `${readingProgress}%` }}
         />
       </div>
@@ -109,8 +109,8 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono tracking-wider uppercase border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-[#bdf559]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono tracking-wider uppercase border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-sol">
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
               <span>Texto Vigente 2026</span>
             </div>
 
@@ -139,7 +139,7 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
         {/* Document Header & Metadata Hero */}
         <div className="max-w-3xl mb-12 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono tracking-widest uppercase border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.03] text-zinc-600 dark:text-zinc-400">
-            <ShieldCheck className="w-3 h-3 text-[#7647eb] dark:text-[#bdf559]" />
+            <ShieldCheck className="w-3 h-3 text-verde dark:text-sol" />
             <span>{category}</span>
           </div>
 
@@ -158,7 +158,7 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
             <div>•</div>
             <div>Jurisdicción: <span className="text-zinc-800 dark:text-zinc-300 font-semibold">Rosario, Santa Fe, Argentina</span></div>
             <div>•</div>
-            <div>Validez: <span className="text-emerald-700 dark:text-[#bdf559] font-semibold">Activa</span></div>
+            <div>Validez: <span className="text-emerald-700 dark:text-sol font-semibold">Activa</span></div>
           </div>
         </div>
 
@@ -174,7 +174,7 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
             <aside className="hidden lg:block lg:col-span-4 sticky top-24 space-y-6 select-none">
               <div className="p-5 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-md">
                 <div className="flex items-center gap-2 mb-4">
-                  <FileText className="w-4 h-4 text-[#7647eb] dark:text-[#bdf559]" />
+                  <FileText className="w-4 h-4 text-verde dark:text-sol" />
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
                     Índice del Documento
                   </span>
@@ -190,7 +190,7 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
                         onClick={() => scrollToSection(sec.id)}
                         className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all duration-150 flex items-center justify-between cursor-pointer ${
                           isActive
-                            ? 'bg-black/[0.06] dark:bg-white/[0.08] font-semibold text-zinc-950 dark:text-[#bdf559]'
+                            ? 'bg-black/[0.06] dark:bg-white/[0.08] font-semibold text-zinc-950 dark:text-sol'
                             : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                         }`}
                       >
@@ -200,7 +200,7 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
                           </span>
                           {sec.title}
                         </span>
-                        {isActive && <ChevronRight className="w-3 h-3 text-[#bdf559] shrink-0" />}
+                        {isActive && <ChevronRight className="w-3 h-3 text-sol shrink-0" />}
                       </button>
                     );
                   })}
@@ -213,19 +213,19 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
                   Otros Documentos
                 </div>
                 <div className="flex flex-col gap-1.5 font-medium text-zinc-600 dark:text-zinc-400">
-                  <button onClick={() => navigateTo('/terminos')} className="text-left hover:text-[#7647eb] dark:hover:text-[#bdf559] transition-colors cursor-pointer">
+                  <button onClick={() => navigateTo('/terminos')} className="text-left hover:text-verde dark:hover:text-sol transition-colors cursor-pointer">
                     • Términos y Condiciones
                   </button>
-                  <button onClick={() => navigateTo('/privacidad')} className="text-left hover:text-[#7647eb] dark:hover:text-[#bdf559] transition-colors cursor-pointer">
+                  <button onClick={() => navigateTo('/privacidad')} className="text-left hover:text-verde dark:hover:text-sol transition-colors cursor-pointer">
                     • Política de Privacidad
                   </button>
-                  <button onClick={() => navigateTo('/cookies')} className="text-left hover:text-[#7647eb] dark:hover:text-[#bdf559] transition-colors cursor-pointer">
+                  <button onClick={() => navigateTo('/cookies')} className="text-left hover:text-verde dark:hover:text-sol transition-colors cursor-pointer">
                     • Política de Cookies
                   </button>
-                  <button onClick={() => navigateTo('/dpa')} className="text-left hover:text-[#7647eb] dark:hover:text-[#bdf559] transition-colors cursor-pointer">
+                  <button onClick={() => navigateTo('/dpa')} className="text-left hover:text-verde dark:hover:text-sol transition-colors cursor-pointer">
                     • Acuerdo DPA (B2B)
                   </button>
-                  <button onClick={() => navigateTo('/aviso-legal')} className="text-left hover:text-[#7647eb] dark:hover:text-[#bdf559] transition-colors cursor-pointer">
+                  <button onClick={() => navigateTo('/aviso-legal')} className="text-left hover:text-verde dark:hover:text-sol transition-colors cursor-pointer">
                     • Aviso Legal
                   </button>
                   <button onClick={() => navigateTo('/arrepentimiento')} className="text-left text-red-500 font-semibold hover:underline transition-colors cursor-pointer">
@@ -244,8 +244,8 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
             <span>•</span>
             <span>Tadeo Muñoz Garcés &amp; Milena Abraham</span>
             <span>•</span>
-            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-[#bdf559]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-sol">
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
               Rosario, Santa Fe, Argentina
             </span>
           </div>

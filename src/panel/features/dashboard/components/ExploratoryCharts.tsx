@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { LayoutGrid, Square, Maximize2, X } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 import { ChartSchema } from '@panel/types/analysis';
 import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { tidy } from '../../../components/charts/plainText';
+import { Bento, ElegirTamano } from '../../../../components/dashboard/Bento';
 import { Block } from '../../../../components/dashboard/blocks';
+import { inDesktop } from '../../../../components/escritorio/desktop';
 import { Velo } from '../../../../components/escritorio/Velo';
-import { FOCUS, HEADING, rail, soft, tool } from '../../../../components/escritorio/ui';
+import { FOCUS, HEADING, rail, tool } from '../../../../components/escritorio/ui';
 
 const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
@@ -225,15 +227,6 @@ function formatStatNumber(val: number): string {
   return val.toLocaleString('es-AR', { maximumFractionDigits: 2 });
 }
 
-// ---------------------------------------------------------------------------
-// Tarjeta complementaria para ocupar espacios vacíos con valor real
-// ---------------------------------------------------------------------------
-interface CompanionCardProps {
-  chart: ChartSchema;
-  onExpandChart: () => void;
-  isDark: boolean;
-}
-
 const FACT_CELL = 'min-w-0 rounded-mio-sm bg-[rgb(var(--pal-well))] dark:bg-white/[0.05] p-3.5';
 const FACT_LABEL = 'block text-xs font-bold text-zinc-600 dark:text-zinc-400';
 
@@ -273,26 +266,6 @@ const ChartFacts: React.FC<{ chart: ChartSchema; subtitle: string }> = ({ chart,
         </div>
       )}
     </div>
-  );
-};
-
-const ExploratoryCompanionCard: React.FC<CompanionCardProps> = ({ chart, onExpandChart, isDark }) => {
-  const chartTitle = tidy(chart.metadata?.title || 'Gráfico');
-  const subtitle = tidy(chart.metadata?.insightSubtitle || (chart as any).description || '');
-
-  return (
-    <Block span={6} tone="paper" kicker="En números" isDark={isDark} className="min-h-[440px] gap-5">
-      <h4 className={HEADING}>{chartTitle}</h4>
-      <ChartFacts chart={chart} subtitle={subtitle} />
-      <button
-        type="button"
-        onClick={onExpandChart}
-        className={`${soft(isDark)} mt-auto self-start`}
-      >
-        <Maximize2 className="h-4 w-4" aria-hidden />
-        <span>Ver en grande, con su tabla</span>
-      </button>
-    </Block>
   );
 };
 
@@ -516,7 +489,7 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative bg-[#f3f3f5] dark:bg-black rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
+        className="relative bg-piedra dark:bg-black rounded-mio w-full max-w-[98vw] flex flex-col overflow-hidden"
         style={{ height: '94vh', maxHeight: '94vh' }}
       >
         <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 flex-shrink-0">
@@ -559,13 +532,15 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
 // ---------------------------------------------------------------------------
 // Componente Principal
 // ---------------------------------------------------------------------------
+/** Los que piden más ancho: muchas fechas o muchas cajas. */
+const ROOMY = ['BoxPlot', 'CorrelationHeatmap', 'LineChart'];
+
 export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
   charts,
   filename,
   onChartReady,
   isDark = false,
 }) => {
-  const [layoutMode, setLayoutMode] = useState<'adaptive' | 'full'>('adaptive');
   const [modalChart, setModalChart] = useState<{ chart: ChartSchema; title: string } | null>(null);
 
   const openModal = useCallback((chart: ChartSchema, title: string) => {
@@ -576,117 +551,12 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
     setModalChart(null);
   }, []);
 
-  const isFullWidth = useCallback((c: ChartSchema) => {
-    if (layoutMode === 'full') return true;
-    const chartType = c.layoutDirectives?.chartType || (c as any).layout_directives?.chart_type || '';
-    if (chartType === 'BoxPlot' || chartType === 'CorrelationHeatmap' || chartType === 'LineChart') return true;
-    if (!charts || charts.length === 1) return true;
-    return false;
-  }, [layoutMode, charts]);
-
-  // Emparejamiento inteligente de gráficos para evitar huecos en modo adaptativo
-  const layoutItems = useMemo(() => {
-    if (!charts || charts.length === 0) return [];
-
-    const items: Array<
-      | { type: 'full'; chart: ChartSchema; index: number; key: string }
-      | {
-          type: 'pair';
-          left: { chart: ChartSchema; index: number; key: string };
-          right: { chart: ChartSchema; index: number; key: string };
-        }
-      | { type: 'orphan'; chart: ChartSchema; index: number; key: string }
-    > = [];
-
-    if (layoutMode === 'full') {
-      charts.forEach((c, i) => {
-        items.push({ type: 'full', chart: c, index: i, key: `${filename}-chart-${i}` });
-      });
-      return items;
-    }
-
-    const consumedIndices = new Set<number>();
-    let pendingHalf: { chart: ChartSchema; index: number; key: string } | null = null;
-
-    for (let i = 0; i < charts.length; i++) {
-      if (consumedIndices.has(i)) continue;
-
-      const c = charts[i];
-      const key = `${filename}-chart-${i}`;
-
-      if (isFullWidth(c)) {
-        if (pendingHalf) {
-          // Buscar en el resto del array el próximo gráfico de 6 columnas para emparejar
-          let foundPairIdx = -1;
-          for (let j = i + 1; j < charts.length; j++) {
-            if (consumedIndices.has(j)) continue;
-            if (!isFullWidth(charts[j])) {
-              foundPairIdx = j;
-              break;
-            }
-          }
-
-          if (foundPairIdx !== -1) {
-            consumedIndices.add(foundPairIdx);
-            items.push({
-              type: 'pair',
-              left: pendingHalf,
-              right: {
-                chart: charts[foundPairIdx],
-                index: foundPairIdx,
-                key: `${filename}-chart-${foundPairIdx}`,
-              },
-            });
-            pendingHalf = null;
-          } else {
-            items.push({
-              type: 'orphan',
-              chart: pendingHalf.chart,
-              index: pendingHalf.index,
-              key: pendingHalf.key,
-            });
-            pendingHalf = null;
-          }
-        }
-
-        consumedIndices.add(i);
-        items.push({ type: 'full', chart: c, index: i, key });
-      } else {
-        consumedIndices.add(i);
-        if (!pendingHalf) {
-          pendingHalf = { chart: c, index: i, key };
-        } else {
-          items.push({
-            type: 'pair',
-            left: pendingHalf,
-            right: { chart: c, index: i, key },
-          });
-          pendingHalf = null;
-        }
-      }
-    }
-
-    if (pendingHalf) {
-      items.push({
-        type: 'orphan',
-        chart: pendingHalf.chart,
-        index: pendingHalf.index,
-        key: pendingHalf.key,
-      });
-    }
-
-    return items;
-  }, [charts, layoutMode, filename, isFullWidth]);
-
   if (!charts || charts.length === 0) return null;
 
-  const renderChartCard = (
-    c: ChartSchema,
-    i: number,
-    chartKey: string,
-    span: 6 | 12,
-    chartHeight: number
-  ) => {
+  const renderChartCard = (c: ChartSchema, i: number) => {
+    const type = c.layoutDirectives?.chartType || (c as any).layout_directives?.chart_type || '';
+    const chartKey = `${filename}-${i}`;
+    const span = ROOMY.includes(type) ? 10 : 7;
     const guide = getExploratoryChartGuide(c);
     const chartTitle = tidy(c.metadata?.title || (c as any).title || `Gráfico ${i + 1}`);
     const subtitle = tidy(
@@ -695,8 +565,9 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
 
     return (
       <Block key={chartKey} span={span} tone="white" isDark={isDark}>
-        <div className="mb-2 flex items-start justify-between gap-4">
-          <div className="min-w-0">
+        {/* Si no entran juntos (celular, bloque angosto), los botones bajan abajo del título en vez de apretarlo. */}
+        <div className="mb-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-60">
             <h4 className={HEADING}>{chartTitle}</h4>
             {subtitle && <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{subtitle}</p>}
           </div>
@@ -714,14 +585,11 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
           </div>
         </div>
 
-        {/* Contenedor del gráfico */}
-        <div className="mt-4 relative w-full flex-1" style={{ height: `${chartHeight}px`, minHeight: `${chartHeight}px` }}>
-          <DynamicChartRenderer
-            key={`${filename}-${i}-${layoutMode}`}
-            payload={c}
-            height={chartHeight}
-            onChartReady={onChartReady ? (inst: any, cId: any) => onChartReady(inst, cId, chartTitle) : undefined}
-          />
+        {/* El gráfico, del alto que le quede a la fila */}
+        <div className="relative mt-4 w-full flex-1" style={{ minHeight: 'var(--mio-alto)' }}>
+          <div className="absolute inset-0">
+            <DynamicChartRenderer payload={c} height="fill" onChartReady={onChartReady ? (inst: any, cId: any) => onChartReady(inst, cId, chartTitle) : undefined} />
+          </div>
         </div>
 
         {/* Guía de interpretación */}
@@ -749,84 +617,20 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
         />
       )}
 
-      {/* Section header and layout choice */}
-      <Block span={12} tone="white" isDark={isDark} className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-2 pt-4">
         <div>
           <h3 className={HEADING}>
-            Gráficos <span className={`tabular-nums ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-500'}`}>{charts.length}</span>
+            Gráficos <span className={`tabular-nums ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>{charts.length}</span>
           </h3>
           <p className={`mt-1 text-sm ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>
             Tocá <Maximize2 className="w-3 h-3 inline-block mb-0.5" /> para ver un gráfico en grande, con su tabla de datos.
           </p>
         </div>
-
-        <div role="radiogroup" aria-label="Cómo acomodar los gráficos" className={`inline-flex gap-1 self-start sm:self-auto ${rail(isDark)}`}>
-          {([['adaptive', 'Dos columnas', LayoutGrid], ['full', 'Una columna', Square]] as const).map(([mode, label, Icon]) => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={layoutMode === mode}
-              onClick={() => setLayoutMode(mode)}
-              className={tool(isDark, layoutMode === mode)}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </Block>
-
-      {/* Grilla ordenada sin espacios vacíos */}
-      <div className="grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
-        {layoutItems.map((item) => {
-          if (item.type === 'full') {
-            return renderChartCard(item.chart, item.index, item.key, 12, 480);
-          }
-
-          if (item.type === 'pair') {
-            return (
-              <React.Fragment key={`pair-${item.left.key}-${item.right.key}`}>
-                {renderChartCard(
-                  item.left.chart,
-                  item.left.index,
-                  item.left.key,
-                  6,
-                  440
-                )}
-                {renderChartCard(
-                  item.right.chart,
-                  item.right.index,
-                  item.right.key,
-                  6,
-                  440
-                )}
-              </React.Fragment>
-            );
-          }
-
-          if (item.type === 'orphan') {
-            return (
-              <React.Fragment key={`orphan-${item.key}`}>
-                {renderChartCard(
-                  item.chart,
-                  item.index,
-                  item.key,
-                  6,
-                  440
-                )}
-                <ExploratoryCompanionCard
-                  chart={item.chart}
-                  isDark={isDark}
-                  onExpandChart={() => openModal(item.chart, tidy(item.chart.metadata?.title || `Gráfico ${item.index + 1}`))}
-                />
-              </React.Fragment>
-            );
-          }
-
-          return null;
-        })}
+        {/* En la app de escritorio el tamaño se elige en la barra de vistas. */}
+        {!inDesktop() && <ElegirTamano isDark={isDark} />}
       </div>
+
+      <Bento>{charts.map(renderChartCard)}</Bento>
     </div>
   );
 };

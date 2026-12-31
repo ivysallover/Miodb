@@ -201,7 +201,7 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
     {
       title: (
         <>
-          Marca <span className="tabular-nums text-[#bdf559]">{lit}</span> días que se salieron de lo normal.
+          Marca <span className="tabular-nums text-sol">{lit}</span> días que se salieron de lo normal.
         </>
       ),
       body: (
@@ -216,9 +216,9 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
       body: (
         <>
           Y le pedimos que los prediga. La columna blanca es lo que pasó. La varilla{' '}
-          <span className="inline-block h-2.5 w-2.5 translate-y-px bg-[#bdf559]" aria-hidden="true" /> lima es lo que
+          <span className="inline-block h-2.5 w-2.5 translate-y-px bg-sol" aria-hidden="true" /> amarilla es lo que
           predijo MIO; la{' '}
-          <span className="inline-block h-2.5 w-2.5 translate-y-px bg-[#56507f]" aria-hidden="true" /> gris, lo que haría cualquiera:
+          <span className="inline-block h-2.5 w-2.5 translate-y-px bg-noche-gris" aria-hidden="true" /> gris, lo que haría cualquiera:
           suponer que se repite la semana pasada. Acá MIO se acercó un {Math.round(f.closerLast)} % más a lo que pasó.
         </>
       ),
@@ -234,7 +234,7 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
         <div id="como-funciona" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0" style={{ height: `${PROOF_AT * SCREENS * 100 + 50}vh` }} />
         <div id="casos-estudio" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0" style={{ top: `${PROOF_AT * SCREENS * 100 + 50}vh` }} />
 
-        <div ref={pinRef} className={`mio-sheet-bg relative h-[100dvh] min-h-[620px] w-full overflow-hidden ${isDark ? 'bg-[#07070a]' : 'bg-[#f3f3f5]'}`}>
+        <div ref={pinRef} className={`mio-sheet-bg relative h-[100dvh] min-h-[620px] w-full overflow-hidden ${isDark ? 'bg-noche' : 'bg-piedra'}`}>
           <div ref={stageRef} className="absolute inset-0" style={{ opacity: 0 }}>
             {data && (
               <Suspense fallback={null}>
@@ -247,26 +247,26 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
             <>
               {/* The caption is a solid block (the page's own block style), so it reads over paper and sky alike. */}
               <div className={`absolute left-4 top-24 sm:left-8 lg:left-14 pointer-events-none ${proof ? 'w-[min(92vw,26rem)]' : 'w-[min(92vw,30rem)]'} ${caption ? '' : 'invisible'}`}>
-                <div key={`${beat}-${caption ? 1 : 0}`} className="mio-slide rounded-mio bg-[#0b0914] p-6 sm:p-7">
+                <div key={`${beat}-${caption ? 1 : 0}`} className="mio-slide rounded-mio bg-noche-bloque p-6 sm:p-7">
                   {proof ? (
                     <>
-                      <h2 className="text-[4.5rem] font-extrabold leading-[0.9] tracking-[-0.06em] text-[#bdf559] xl:text-[5.25rem]">
+                      <h2 className="text-[4.5rem] font-extrabold leading-[0.9] tracking-[-0.06em] text-sol xl:text-[5.25rem]">
                         {fmt(data.transactions)}
                       </h2>
                       <p className="mt-4 text-xl font-semibold leading-snug text-white">
                         ventas reales para ponerlo a prueba.
                       </p>
-                      <p className="mt-3 text-base leading-relaxed text-[#cfc8f5]">
+                      <p className="mt-3 text-base leading-relaxed text-noche-texto">
                         Le escondimos {f.horizon} días y le pedimos que los prediga, cuatro veces. Al lado pusimos lo
                         que haría cualquiera: suponer que se repite la semana pasada. MIO se acercó un{' '}
                         {Math.round(f.closer)} % más a lo que realmente se vendió.
                       </p>
                       <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/70">
                         <span className="flex items-center gap-2">
-                          <span className="h-2.5 w-2.5 bg-[#bdf559]" aria-hidden="true" /> MIO
+                          <span className="h-2.5 w-2.5 bg-sol" aria-hidden="true" /> MIO
                         </span>
                         <span className="flex items-center gap-2">
-                          <span className="h-2.5 w-2.5 bg-[#56507f]" aria-hidden="true" /> Suponer que se repite la semana pasada
+                          <span className="h-2.5 w-2.5 bg-noche-gris" aria-hidden="true" /> Suponer que se repite la semana pasada
                         </span>
                         <span>Barra más corta: más cerca de lo que pasó</span>
                       </p>
@@ -276,7 +276,7 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
                       <h2 className="text-3xl font-extrabold leading-[1.04] tracking-[-0.035em] text-white sm:text-4xl" style={{ textWrap: 'balance' }}>
                         {c.title}
                       </h2>
-                      <p className="mt-3 text-base leading-relaxed text-[#cfc8f5]">{c.body}</p>
+                      <p className="mt-3 text-base leading-relaxed text-noche-texto">{c.body}</p>
                     </>
                   )}
                 </div>
@@ -284,7 +284,7 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
 
               {caption && beat === 0 && (
                 <p className="pointer-events-none absolute inset-x-0 bottom-7 flex justify-center">
-                  <span className="flex items-center gap-2 rounded-full bg-[#0b0914] px-4 py-2 text-sm font-medium text-white">
+                  <span className="flex items-center gap-2 rounded-full bg-noche-bloque px-4 py-2 text-sm font-medium text-white">
                     <ChevronDown className="h-4 w-4" aria-hidden="true" />
                     Deslizá para ver cómo trabaja
                   </span>

@@ -45,7 +45,7 @@ vec3 over(vec3 c, float a) {
 
 /* La línea de la grilla de planilla de la marca (`.mio-sheet-bg`): tinta casi transparente sobre la página. */
 vec3 gridLine(vec3 col, float on) {
-  vec3 ink = mix(vec3(0.043, 0.035, 0.078), vec3(1.0), uDark);
+  vec3 ink = mix(vec3(0.106, 0.122, 0.102), vec3(1.0), uDark);
   return mix(col, ink, on * mix(0.045, 0.035, uDark));
 }
 

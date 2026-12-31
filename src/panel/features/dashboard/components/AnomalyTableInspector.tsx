@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { plain } from '../../../lib/csvText';
+import { columnsIn } from '../../../components/charts/plainText';
 import {
   Search,
   ArrowUpDown,
@@ -570,7 +571,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
       {/* Banner explicativo visual */}
       <div className={`flex items-center gap-2 px-4 py-2.5 ${isDark ? 'bg-pal-night text-white' : 'bg-pal-soft text-zinc-900'}`}>
         <span className="text-[13px] font-medium">
-          En <strong className={`font-bold ${isDark ? 'text-[#ff8a9b]' : 'text-[#7a1022]'}`}>rojo</strong>, el valor que hizo rara a cada fila; al lado, si es muy alto o muy bajo y cuántas veces se aleja de lo normal.
+          En <strong className={`font-bold ${isDark ? 'text-[#ff9c8a]' : 'text-ceibo-fuerte'}`}>rojo</strong>, el valor que hizo rara a cada fila; al lado, si es muy alto o muy bajo y cuántas veces se aleja de lo normal.
         </span>
       </div>
 
@@ -639,14 +640,14 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                     key={idx}
                     className={`transition-colors ${
                       isAnom
-                        ? isDark ? 'bg-[#c2283f]/15 hover:bg-[#c2283f]/20' : 'bg-[#c2283f]/[0.06] hover:bg-[#c2283f]/10'
+                        ? isDark ? 'bg-ceibo/15 hover:bg-ceibo/20' : 'bg-ceibo/[0.06] hover:bg-ceibo/10'
                         : isDark ? 'bg-pal-surface-dark-2 hover:bg-white/[0.03]' : 'bg-white hover:bg-[rgb(var(--pal-well))]'
                     }`}
                   >
                     {/* Columna Estado */}
                     <td className={`p-3 whitespace-nowrap border-r ${line}`}>
                       {isAnom ? (
-                        <span className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold bg-[#c2283f] text-white ${'text-xs'}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold bg-ceibo text-white ${'text-xs'}`}>
                           <ShieldAlert className="w-3 h-3" />
                           Raro
                         </span>
@@ -664,14 +665,14 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                         <div className="flex flex-col gap-0.5">
                           <span
                             className={`inline-flex items-center gap-1 rounded-mio-sm px-2 py-0.5 font-bold w-fit ${isDark ? 'text-xs bg-pal-night-2 text-white' : 'text-xs bg-pal-soft text-pal-violet-deep'}`}
-                            title={attr.reason || `Valor inusual detectado en ${attr.topFeature}`}
+                            title={(attr.reason && columnsIn(attr.reason)) || `Valor inusual detectado en ${attr.topFeature}`}
                           >
                             <AlertTriangle className={`w-3 h-3 shrink-0 ${isDark ? 'text-pal-lavender' : 'text-pal-violet'}`} />
                             <span className="truncate max-w-[130px]">{attr.topFeature}</span>
                           </span>
                           {attr.reason && (
                             <span className={`pl-0.5 text-xs leading-snug ${sub}`}>
-                              {attr.reason.replace(`${attr.topFeature}: `, '')}
+                              {columnsIn(attr.reason.replace(`${attr.topFeature}: `, ''))}
                             </span>
                           )}
                         </div>
@@ -700,14 +701,14 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                         return (
                           <td
                             key={col}
-                            className={`p-3 whitespace-nowrap border-r ${line} transition-colors ${isDark ? 'bg-[#c2283f]/30' : 'bg-[#c2283f]/[0.12]'}`}
+                            className={`p-3 whitespace-nowrap border-r ${line} transition-colors ${isDark ? 'bg-ceibo/30' : 'bg-ceibo/[0.12]'}`}
                           >
                             <div className="flex items-center justify-between gap-2.5">
-                              <span className={`font-bold ${isDark ? 'text-white' : 'text-[#7a1022]'}`}>
+                              <span className={`font-bold ${isDark ? 'text-white' : 'text-ceibo-fuerte'}`}>
                                 {formatCellValue(row[col], col, columnRoles[col])}
                               </span>
                               <span
-                                className={`inline-flex items-center gap-0.5 rounded-mio-sm px-1.5 py-0.5 font-bold bg-[#c2283f] text-white whitespace-nowrap shrink-0 cursor-help ${'text-xs'}`}
+                                className={`inline-flex items-center gap-0.5 rounded-mio-sm px-1.5 py-0.5 font-bold bg-ceibo text-white whitespace-nowrap shrink-0 cursor-help ${'text-xs'}`}
                                 title={tooltip}
                               >
                                 <AlertTriangle className="w-2.5 h-2.5" />

@@ -110,7 +110,7 @@ export const InformeImpreso: React.FC<{ result: Result; summary: Summary; brand:
             ))}
           </div>
           {s.changes && (
-            <div className="mt-2.5 rounded-mio bg-[#f3f3f5] p-4">
+            <div className="mt-2.5 rounded-mio bg-piedra p-4">
               <p className="text-[11px] font-bold text-zinc-600">Desde la última vez</p>
               <p className="mt-1 text-[14px] leading-snug">{s.changes}</p>
             </div>
@@ -195,7 +195,7 @@ export const InformeImpreso: React.FC<{ result: Result; summary: Summary; brand:
       )}
 
       {cleaning.length > 0 && (
-        <section className="mt-9 break-inside-avoid rounded-mio bg-[#f3f3f5] p-5">
+        <section className="mt-9 break-inside-avoid rounded-mio bg-piedra p-5">
           <p className="text-[11px] font-bold text-zinc-600">Qué hizo MIO con la planilla</p>
           <ul className="mt-2 space-y-1 text-[13px] leading-snug">
             {cleaning.slice(0, LIMITS.cleaning).map((a) => <li key={a}>{a}</li>)}

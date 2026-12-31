@@ -18,6 +18,8 @@ interface ForecastSectionProps {
   metrics?: ForecastMetricsSchema;
   filename: string;
   isDark?: boolean;
+  /** Para el índice. */
+  id?: string;
 }
 
 export const ForecastSection: React.FC<ForecastSectionProps> = ({
@@ -25,6 +27,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
   metrics,
   filename,
   isDark = false,
+  id,
 }) => {
   const [timeRange, setTimeRange] = useState<ForecastTimeRange>('ALL');
 
@@ -65,7 +68,7 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
   if (!chartData) return null;
 
   return (
-    <Block span={12} tone="paper" isDark={isDark} className="w-full">
+    <Block id={id} span={12} tone="paper" isDark={isDark} className="scroll-mt-36">
       {/* Qué es, cada cuánto y qué tan confiable (sin íconos ni píldoras: el título habla) */}
       <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
@@ -93,12 +96,12 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
       </div>
 
       {/* Chart Canvas */}
-      <div className="relative w-full h-[450px]">
+      <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
         <ChartErrorBoundary>
           <DynamicChartRenderer
             key={`forecast-${filename}-${timeRange}`}
             payload={filteredPayload!}
-            height={450}
+            height="fill"
           />
         </ChartErrorBoundary>
       </div>
@@ -108,10 +111,10 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
 
       <ChartLegendExplainer
         whatItDoes="Proyecta hacia adelante cómo evolucionará tu métrica en los próximos meses basándose en lo ocurrido en el pasado."
-        whatItShows="La línea continua muestra los datos reales que ya ocurrieron. La curva violeta es la proyección más probable, y la franja sombreada indica el rango esperado (escenarios optimista y pesimista)."
+        whatItShows="La línea continua muestra los datos reales que ya ocurrieron. La curva de color es la proyección más probable, y la franja sombreada indica el rango esperado (escenarios optimista y pesimista)."
         actionHint="Usá esta proyección para planificar tus presupuestos, compras o metas comerciales con anticipación y sin sorpresas."
         collapsible={true}
-        defaultOpen={true}
+        defaultOpen={false}
       />
     </Block>
   );

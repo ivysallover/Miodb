@@ -20,7 +20,7 @@ use tiny_http::{Header, Request, Response, Server};
 /// Cuánto se espera a que la persona elija su cuenta en el navegador.
 const WAIT: Duration = Duration::from_secs(180);
 /// Lo que ve en el navegador al volver.
-const DONE_PAGE: &str = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>MIO</title></head><body style=\"font-family:system-ui;background:#f3f3f5;display:grid;place-items:center;height:100vh;margin:0\"><p style=\"font-size:20px;font-weight:700\">Listo. Volvé a la app de MIO.</p></body></html>";
+const DONE_PAGE: &str = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>MIO</title></head><body style=\"font-family:system-ui;background:#f5eddf;color:#1b1f1a;display:grid;place-items:center;height:100vh;margin:0\"><p style=\"font-size:20px;font-weight:700\">Listo. Volvé a la app de MIO.</p></body></html>";
 
 /// El valor de `key` en una dirección.
 fn param(url: &Url, key: &str) -> Option<String> {

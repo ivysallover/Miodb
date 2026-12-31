@@ -5,7 +5,7 @@ Leé esto antes de seguir. Rama: `escritorio` (sale de `modelos-compiten`, que s
 ## La decisión (15/10/2026)
 - MIO como **programa que se descarga y se ejecuta**: sin Python, sin dependencias, sin servidor local ni puertos.
 - Formato final desde el día 1, sin etapa intermedia: **ventana Tauri (Rust) + las pantallas React de siempre + motor de análisis en Rust**.
-- La planilla nunca sale de la compu; usa la RAM del usuario. El servidor solo verifica cuenta y plan, hace de puente para el chat (la clave de Gemini no va en la app) y sirve actualizaciones firmadas ("Actualizar a la nueva versión").
+- La planilla nunca sale de la compu; usa la RAM del usuario. El servidor solo verifica cuenta y plan y sirve actualizaciones firmadas ("Actualizar a la nueva versión").
 - La web sigue con el motor de Python para uso liviano.
 
 ## Cómo se trabaja (no negociable)
@@ -68,7 +68,7 @@ Notas: LightGBM se usa por su interfaz en C (el envoltorio `lightgbm3` arma los 
 **C. Resultado y uso**
 9. Las frases de la limpieza en castellano de negocio, en los dos motores (decisión pendiente del usuario).
 10. ~~Exportar~~ hecho (27/10/2026): Exportar en el resultado → Informe PDF (diálogo de impresión, solo el resultado), Excel (números y fechas de verdad, encabezado fijo y filtros; `engine/src/export.rs` con `rust_xlsxwriter`) o CSV, de la planilla limpia y unida. Los botones Imagen y Datos de cada gráfico guardan con diálogo (`capture.ts → setSaver`), porque en la app una descarga no llega a ningún lado.
-11. Chat opcional y apagado de entrada: avisa qué se envía; solo resultados, nunca filas.
+11. ~~Chat~~ descartado (29/12/2026): MIO no usa IA, ni en la app ni en la web.
 12. ~~Por qué cambió~~ hecho (10/11/2026): `engine/src/variation.rs` (en el análisis, clave `variation`; `ENGINE_VERSION` 8) compara el último mes con el anterior (a medio cargar: los mismos días; sin dos meses enteros: la última semana completa contra la anterior; y el mismo período del año anterior, si está). Parte la diferencia por cada categoría (cada una suma exacto la diferencia; nuevos, perdidos y los que siguen), deja afuera las que son el período mismo y repite una sola vez dos que son la misma, y con cantidad y producto la parte en cantidad, precio, productos nuevos y perdidos. La pantalla (`src/components/dashboard/PorQue.tsx`, en Presentación) lo cuenta en palabras. También va en Presentar, el informe impreso y el mail (17/11/2026), y en la web al compartir.
 
 **La app, firme (27/10/2026)**
@@ -96,10 +96,9 @@ Regla: toda fuente termina en la misma `reader::Table` (nombres + columnas tipad
     - Conexión segura: TLS cuando el servidor lo ofrece y aviso si no; SSH túnel queda para después si lo piden.
 14. ~~Arquitectura~~ hecho (16/11/2026, ver G): `Source` pasa de `Csv | Excel` a `Archivo(formato) | Base(conexión, consulta)`; `projects::Meta` guarda de dónde salió; el lector de cada formato en su módulo (`reader/parquet.rs`, `reader/json.rs`, `db/…`). El tamaño grande ya está resuelto (columnas por diccionario, paralelo); para una base se trae por lotes con la misma barra de avance.
 
-**F. Modo sin IA (vale para todo lo anterior)**
-- La app de escritorio hoy no manda nada a ninguna IA: no tiene chat. Sigue así por defecto: "sin IA" es el modo de fábrica, no una opción escondida.
-- Si se suma el chat (punto 11), va apagado de entrada, con el mismo interruptor del modo confidencial de la web, y solo con resultados resumidos (`core/llm_context.py`: cantidades, porcentajes, columnas), nunca filas, nombres de tablas ni datos de conexión. La pantalla dice qué se manda antes de mandarlo.
-- Lo que sale de la compu, en una sola lista en Ajustes: la cuenta (ingreso y términos) y, si se prende, el chat. Las planillas, las bases y sus contraseñas, nunca.
+**F. Sin IA (vale para todo lo anterior)**
+- MIO no manda nada a ninguna IA, ni en la app ni en la web: no hay chat ni claves de API (decisión del 29/12/2026). Todo sale de cálculos que corren en la compu.
+- Lo que sale de la compu, en una sola lista en Ajustes: la cuenta (ingreso y términos) y lo que la persona comparte. Las planillas, las bases y sus contraseñas, nunca.
 
 **G. Deuda pagada (16/11/2026)**
 - `src-tauri/src/main.rs` quedó en armar la app; lo demás, por tema: `session.rs` (lo abierto y cómo se lee), `analysis.rs` (abrir, analizar, guardar, qué cambió), `commands.rs` (lo que pide la ventana) y `origin.rs`.
@@ -122,7 +121,7 @@ Regla: toda fuente termina en la misma `reader::Table` (nombres + columnas tipad
 1. Decidir (usuario): planes y precios (propuesta: Gratis con marca en lo exportado; Pro USD 12/mes o 99/año en pesos; Estudio USD 29/mes por 3 compus) y medio de pago (Mercado Pago para Argentina; Paddle o Lemon Squeezy afuera, que se ocupan de impuestos).
 2. Emisión: el pago avisa (webhook) a un Worker de Cloudflare, que guarda el plan en `users/{uid}.plan` de Firestore y firma una licencia `{uid, plan, hasta, compus}` con Ed25519. La clave privada vive solo en el Worker.
 3. En la app: al ingresar baja la licencia firmada y la verifica en Rust con la clave pública que lleva adentro (`ed25519-dalek`); la guarda para abrir sin conexión hasta `hasta` + 7 días de gracia. Lo que es de Pro se decide en un solo lugar (`plan.rs`) y la pantalla lo pregunta, no lo calcula.
-4. Límites reales: una licencia firmada no frena a quien modifique la app; lo que sí frena es que lo de Pro que dependa de un servicio (actualizaciones, futuro chat) pida la licencia del lado del servidor. Se acepta: el objetivo es cobrarle cómodo a quien paga, no pelear con quien no.
+4. Límites reales: una licencia firmada no frena a quien modifique la app; lo que sí frena es que lo de Pro que dependa de un servicio (actualizaciones) pida la licencia del lado del servidor. Se acepta: el objetivo es cobrarle cómodo a quien paga, no pelear con quien no.
 5. Antes de programarlo: probar precios con las 5 personas del punto de pruebas con gente real.
 
 ## Pendientes del lado web (fuera de esta rama)

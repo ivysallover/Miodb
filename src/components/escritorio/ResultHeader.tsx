@@ -8,7 +8,7 @@ import { STAGES, num, size, type Choosing, type Opened, type Progress, type Resu
 
 type Format = ExportFormat | 'pdf';
 const FORMATS: { id: Format; label: string; hint: string; icon: React.FC<{ className?: string }> }[] = [
-  { id: 'pdf', label: 'PDF', hint: 'El informe, para leer o imprimir', icon: FileText },
+  { id: 'pdf', label: 'PDF', hint: 'Una página con lo principal, para leer o imprimir', icon: FileText },
   { id: 'mail', label: 'Mail', hint: 'Un resumen para pegar en un mail', icon: Mail },
   { id: 'xlsx', label: 'Excel', hint: 'La planilla limpia, para seguir trabajando', icon: FileSpreadsheet },
   { id: 'csv', label: 'CSV', hint: 'La planilla limpia, en texto', icon: Sheet },
@@ -84,7 +84,7 @@ const Exportar: React.FC<{ isDark: boolean; busy: boolean; exporting: ExportForm
         <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {open && (
-        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
+        <div id={menuId} role="menu" aria-label="Exportar" onKeyDown={moveFocus} className={`absolute left-0 top-full z-40 sm:left-auto sm:right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-mio p-2 ${glass(isDark)}`}>
           {order.map(({ id, label, hint, icon: Icon }) => (
             <button key={id} type="button" role="menuitem" data-opcion onClick={() => pick(id)} className={`flex min-h-[52px] w-full items-center gap-3 rounded-mio-sm px-3 text-left transition-colors duration-150 cursor-pointer ${FOCUS} ${slabHover(isDark)}`}>
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -145,13 +145,15 @@ export const ResultHeader: React.FC<{
   ].filter(Boolean);
   return (
     <section className={`rounded-mio ${PAD.compact} ${surface(isDark)}`}>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
+      {/* Ancha: el nombre, lo que se analiza y los botones seguidos, en un renglón. Mediana: los botones abajo.
+          Angosta: el nombre más chico y lo demás en un renglón, para que la cabecera no se coma la ventana. */}
+      <div className="flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-5 lg:gap-y-6 2xl:flex 2xl:flex-nowrap 2xl:items-center 2xl:gap-x-8">
+        <div className="mb-3 w-full min-w-0 lg:mb-0 2xl:w-auto">
           {renaming ? (
             <Renombrar value={opened.titulo ?? ''} placeholder={file} onSave={onRename} onDone={() => setRenaming(false)} isDark={isDark} className={`${TITLE} -ml-2 py-0.5`} />
           ) : (
             <div className="group/nombre flex items-start gap-2">
-              <h1 className={`${TITLE} min-w-0 [overflow-wrap:anywhere]`}>{result.filename}</h1>
+              <h1 className={`${TITLE} min-w-0 [overflow-wrap:anywhere] max-lg:!text-[1.75rem]`}>{result.filename}</h1>
               {opened.proyecto && (
                 <button
                   type="button"
@@ -183,10 +185,10 @@ export const ResultHeader: React.FC<{
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-stretch gap-2.5" data-no-print>
+        <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5 2xl:shrink-0 2xl:flex-nowrap" data-senal="columna" data-no-print>
           {opened.hojas.length > 1 && (
             // El selector del sistema, invisible encima del bloque: se ve como el de la columna y se usa igual que siempre.
-            <label className={`relative flex min-h-[68px] min-w-[11rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-3 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>
+            <label className={`relative flex min-h-[52px] min-w-[9rem] items-center justify-between gap-4 rounded-mio-sm px-4 py-1 cursor-pointer lg:min-h-[68px] lg:min-w-[11rem] lg:py-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pal-violet ${lilac(isDark)} ${busy ? 'opacity-60' : ''}`}>
               <span className="min-w-0">
                 <span className={`block text-xs font-bold ${muted(isDark)}`}>{partLabel}</span>
                 <span className="block max-w-[12rem] truncate text-lg font-extrabold tracking-[-0.01em]">{opened.hoja}</span>
@@ -199,16 +201,16 @@ export const ResultHeader: React.FC<{
           )}
           <CambiarColumna result={result} isDark={isDark} busy={busy} onAnalyze={onAnalyze} />
         </div>
-      </div>
-      {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
-      <div className="mt-6 flex flex-wrap items-center gap-2" data-no-print>
-        <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
-          <Presentation className="h-4 w-4" aria-hidden /> Presentar
-        </button>
-        <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
-          <Link2 className="h-4 w-4" aria-hidden /> Compartir
-        </button>
-        <Exportar isDark={isDark} busy={busy} exporting={exporting} onPdf={onPdf} onExport={onExport} />
+        {/* Llevárselo: presentarlo, compartirlo, el informe y la planilla limpia (y unida) para seguir trabajando. */}
+        <div className="flex flex-wrap items-center gap-2 max-lg:[&_button]:px-3.5 lg:col-span-2 2xl:shrink-0 2xl:flex-nowrap" data-no-print>
+          <button type="button" onClick={onPresent} disabled={busy} className={action(isDark, true)} title="Una idea por pantalla, para una reunión (flechas para moverse, Esc para salir)">
+            <Presentation className="h-4 w-4" aria-hidden /> Presentar
+          </button>
+          <button type="button" onClick={onShare} disabled={busy} className={action(isDark)}>
+            <Link2 className="h-4 w-4" aria-hidden /> Compartir
+          </button>
+          <Exportar isDark={isDark} busy={busy} exporting={exporting} onPdf={onPdf} onExport={onExport} />
+        </div>
       </div>
     </section>
   );
@@ -228,7 +230,7 @@ export const FileHeader: React.FC<{ choosing: Choosing; isDark: boolean; onBack:
     choosing.hoja ? `hoja ${choosing.hoja}` : null,
   ].filter(Boolean);
   return (
-    <section className={`flex flex-col gap-5 rounded-mio ${PAD.compact} lg:flex-row lg:items-center lg:justify-between ${surface(isDark)}`}>
+    <section className={`flex flex-col gap-5 rounded-mio ${PAD.compact} lg:flex-row lg:items-center lg:gap-8 ${surface(isDark)}`}>
       <div className="min-w-0">
         <h1 className={`${TITLE} [overflow-wrap:anywhere]`}>{choosing.nombre}</h1>
         <p className={`mt-2 font-mono text-[12px] ${muted(isDark)}`}>{facts.join(' · ')}</p>

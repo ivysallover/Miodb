@@ -114,7 +114,7 @@ export const Compartir: React.FC<{
           </button>
         </div>
         <p className={`mt-3 text-[15px] leading-relaxed ${muted(isDark)}`}>
-          Se sube el resultado de «{columna}» a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
+          Se sube el resultado de &quot;{columna}&quot; a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
         </p>
 
         {made ? (
@@ -135,7 +135,7 @@ export const Compartir: React.FC<{
                 <div>
                   <p className="text-[15px] font-bold">Qué se sube</p>
                   <p className={`text-[13px] ${muted(isDark)}`}>
-                    {rows ? 'También hasta 300 filas de la planilla: los registros fuera de lo normal y otros para comparar.' : 'Totales, gráficos y nombres de categorías (clientes, productos). Ninguna fila entera.'}
+                    {rows ? 'Todo eso y hasta 300 filas de la planilla: los registros fuera de lo normal y otros para comparar.' : 'El nombre de la planilla, los totales, los gráficos y los nombres de categorías (clientes, productos). El gráfico de valores raros lleva la fecha y el valor de cada punto, sin las otras columnas de esa fila.'}
                   </p>
                 </div>
                 <div className="shrink-0">
@@ -154,7 +154,7 @@ export const Compartir: React.FC<{
             </button>
           </>
         )}
-        {error && <p role="alert" className="mt-3 text-sm font-bold text-[#c2283f]">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm font-bold text-ceibo">{error}</p>}
 
         {links && links.length > 0 && (
           <div className="mt-8">

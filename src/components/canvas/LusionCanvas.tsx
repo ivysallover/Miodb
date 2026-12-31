@@ -42,10 +42,10 @@ export const LusionCanvas: React.FC<LusionCanvasProps> = ({ className = '' }) =>
     // Dynamic Dual-Mode Palette
     // Dark: Luminous Violet & Neon Lime
     // Light: Deep Iris, Jewel Emerald, Rich MIO Violet & Indigo Pigment (WCAG AAA visibility)
-    const violet = isDark ? new THREE.Color('#7647eb') : new THREE.Color('#602cd1');
-    const limeOrTeal = isDark ? new THREE.Color('#bdf559') : new THREE.Color('#047857');
+    const violet = isDark ? new THREE.Color('#2e6b3a') : new THREE.Color('#245a2f');
+    const limeOrTeal = isDark ? new THREE.Color('#f3c13a') : new THREE.Color('#047857');
     const platinumOrIndigo = isDark ? new THREE.Color('#383552') : new THREE.Color('#312e81');
-    const emeraldOrIris = isDark ? new THREE.Color('#10b981') : new THREE.Color('#7c3aed');
+    const emeraldOrIris = isDark ? new THREE.Color('#10b981') : new THREE.Color('#6e46b8');
 
     for (let i = 0; i < count; i++) {
       // Flowing ribbon-like distribution spanning across the right side
@@ -91,8 +91,8 @@ export const LusionCanvas: React.FC<LusionCanvasProps> = ({ className = '' }) =>
           grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
         } else {
           // Light Mode: Pearlescent violet dot with clear visibility
-          grad.addColorStop(0, 'rgba(118, 71, 235, 0.78)');
-          grad.addColorStop(0.35, 'rgba(118, 71, 235, 0.32)');
+          grad.addColorStop(0, 'rgba(46, 107, 58, 0.78)');
+          grad.addColorStop(0.35, 'rgba(46, 107, 58, 0.32)');
           grad.addColorStop(0.7, 'rgba(124, 58, 237, 0.12)');
           grad.addColorStop(1, 'rgba(124, 58, 237, 0)');
         }
@@ -217,7 +217,7 @@ export const LusionCanvas: React.FC<LusionCanvasProps> = ({ className = '' }) =>
           className="absolute inset-0 pointer-events-none transition-opacity duration-700"
           style={{
             background:
-              'radial-gradient(ellipse 70% 50% at 75% 20%, rgba(118,71,235,0.025) 0%, rgba(189,245,89,0.015) 45%, transparent 70%), radial-gradient(ellipse 50% 40% at 20% 65%, rgba(99,102,241,0.02) 0%, transparent 60%)',
+              'radial-gradient(ellipse 70% 50% at 75% 20%, rgba(46, 107, 58,0.025) 0%, rgba(243, 193, 58,0.015) 45%, transparent 70%), radial-gradient(ellipse 50% 40% at 20% 65%, rgba(99,102,241,0.02) 0%, transparent 60%)',
           }}
         />
       )}

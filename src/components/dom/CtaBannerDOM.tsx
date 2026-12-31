@@ -42,7 +42,7 @@ function petLines(d: DailySeries): string[] {
     `Mi favorito es el ${bestDate.getUTCDate()} de ${MONTH_LONG[b.month]} de ${b.year}: ${fmt(d.values[best])} en un solo día.`,
     `${quiet.charAt(0).toUpperCase() + quiet.slice(1)} es tranquilo. Me gusta ${quiet}.`,
     `Las torres de ${busy} me dan un poco de vértigo.`,
-    '¿Ves la celda lima? Es mañana. Todavía no sé qué hay ahí.',
+    '¿Ves la celda amarilla? Es mañana. Todavía no sé qué hay ahí.',
     'Si me traés tu planilla, armo uno de estos para vos.',
   ];
 }
@@ -117,7 +117,7 @@ export const CtaBannerDOM: React.FC = () => {
         <Reveal from="left">
           <div
             ref={blockRef}
-            className={`relative overflow-hidden rounded-mio bg-[#0b0914] text-white ${scene ? 'flex min-h-[min(88vh,820px)] flex-col justify-between p-12 xl:p-16' : 'p-10 sm:p-16 lg:p-24'}`}
+            className={`relative overflow-hidden rounded-mio bg-noche-bloque text-white ${scene ? 'flex min-h-[min(88vh,820px)] flex-col justify-between p-12 xl:p-16' : 'p-10 sm:p-16 lg:p-24'}`}
           >
             {scene ? (
               <div className="absolute inset-0">
@@ -129,7 +129,7 @@ export const CtaBannerDOM: React.FC = () => {
                 {/* Anchored at MIO's head by the canvas (a zero-size point); the bubble hangs up and left from it. */}
                 <div ref={bubbleRef} className="pointer-events-none absolute left-0 top-0 z-20 h-0 w-0" style={{ transform: 'translate3d(-999px,0,0)' }}>
                   {data && line && (
-                    <p key={line} role="status" className="mio-bubble mio-pop absolute bottom-3 right-[-1.5rem] w-max max-w-[15rem] origin-bottom-right bg-[#f3f3f5] px-3.5 py-2.5 font-mono text-[13px] font-bold leading-snug text-[#0b0914]">
+                    <p key={line} role="status" className="mio-bubble mio-pop absolute bottom-3 right-[-1.5rem] w-max max-w-[15rem] origin-bottom-right bg-piedra px-3.5 py-2.5 font-mono text-[13px] font-bold leading-snug text-tinta">
                       {line}
                     </p>
                   )}
@@ -160,7 +160,7 @@ export const CtaBannerDOM: React.FC = () => {
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-5">
-                <BubbleArrowButton size="lg" variant="primary" onClick={go('/dashboard?new=1')}>
+                <BubbleArrowButton size="lg" variant="sol" onClick={go('/dashboard?new=1')}>
                   Probar con mi planilla
                 </BubbleArrowButton>
                 <button
@@ -175,13 +175,13 @@ export const CtaBannerDOM: React.FC = () => {
               <DescargaAppDOM />
             </div>
 
-            <div className={`relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-300 font-mono ${scene ? 'mt-12' : 'mt-10'}`}>
+            <div className={`relative z-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono ${scene ? 'mt-12 w-fit rounded-mio-sm bg-noche-bloque/80 px-4 py-2.5 text-white' : 'mt-10 text-zinc-300'}`}>
               <span className="flex items-center gap-1.5">
-                <FileSpreadsheet className="w-4 h-4 text-[#bdf559]" aria-hidden="true" />
+                <FileSpreadsheet className="w-4 h-4 text-sol" aria-hidden="true" />
                 Excel, CSV, JSON y más
               </span>
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#bdf559]" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-sol" aria-hidden="true" />
                 Se procesa en memoria, sin guardar tu archivo
               </span>
               <span>Sin instalar nada</span>

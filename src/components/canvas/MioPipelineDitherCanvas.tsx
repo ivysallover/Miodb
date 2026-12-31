@@ -139,8 +139,8 @@ export const MioPipelineDitherCanvas: React.FC<MioPipelineDitherCanvasProps> = (
       uMorph: { value: 1.0 }, // 0.0 = chaos, 1.0 = forecast fan chart
       uMouseX: { value: 0.0 },
       uColorBase: { value: new THREE.Color('#312e81') },
-      uColorViolet: { value: new THREE.Color('#7647eb') },
-      uColorLime: { value: new THREE.Color('#bdf559') },
+      uColorViolet: { value: new THREE.Color('#2e6b3a') },
+      uColorLime: { value: new THREE.Color('#f3c13a') },
       uColorAnomaly: { value: new THREE.Color('#f43f5e') },
     };
 
@@ -286,14 +286,14 @@ export const MioPipelineDitherCanvas: React.FC<MioPipelineDitherCanvasProps> = (
 
   if (!hasWebGL) {
     return (
-      <div className={`w-full py-16 flex items-center justify-center bg-[#07070a] border-y border-white/10 ${className}`}>
+      <div className={`w-full py-16 flex items-center justify-center bg-noche border-y border-white/10 ${className}`}>
         <div className="font-mono text-xs text-zinc-400">// Visualización esquemática: Pipeline AutoML en Memoria</div>
       </div>
     );
   }
 
   return (
-    <div className={`relative w-full h-[360px] sm:h-[440px] lg:h-[480px] bg-[#07070a] overflow-hidden select-none ${className}`}>
+    <div className={`relative w-full h-[360px] sm:h-[440px] lg:h-[480px] bg-noche overflow-hidden select-none ${className}`}>
       {/* 3D WebGL Canvas */}
       <div ref={containerRef} className="w-full h-full" />
 
@@ -305,7 +305,7 @@ export const MioPipelineDitherCanvas: React.FC<MioPipelineDitherCanvasProps> = (
         {[
           { id: 'chaos', label: '01 Datos Crudos', dot: 'bg-zinc-400' },
           { id: 'anomalies', label: '02 Isolation Forest', dot: 'bg-[#f43f5e]' },
-          { id: 'forecast', label: '03 Abanico P80/P95', dot: 'bg-[#bdf559]' },
+          { id: 'forecast', label: '03 Abanico P80/P95', dot: 'bg-sol' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -325,7 +325,7 @@ export const MioPipelineDitherCanvas: React.FC<MioPipelineDitherCanvasProps> = (
 
       {/* Real telemetry overlay stamp on bottom right */}
       <div className="absolute bottom-5 right-6 sm:right-12 z-20 hidden md:flex items-center gap-4 font-mono text-[11px] text-zinc-400 bg-black/60 px-4 py-2 rounded-xl border border-white/10 backdrop-blur-md">
-        <span>sMAPE: <strong className="text-[#bdf559]">13.5%</strong></span>
+        <span>sMAPE: <strong className="text-sol">13.5%</strong></span>
         <span className="text-zinc-600">•</span>
         <span>Anomalías: <strong className="text-[#f43f5e]">108</strong></span>
         <span className="text-zinc-600">•</span>
@@ -333,8 +333,8 @@ export const MioPipelineDitherCanvas: React.FC<MioPipelineDitherCanvasProps> = (
       </div>
 
       {/* Ambient vignettes */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#07070a] via-transparent to-[#07070a]/80" />
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#07070a] via-transparent to-[#07070a]" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-noche via-transparent to-noche/80" />
+      <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-noche via-transparent to-noche" />
     </div>
   );
 };

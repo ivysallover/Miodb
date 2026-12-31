@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export interface BubbleArrowButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
-  variant?: 'primary' | 'dark' | 'light' | 'outline';
+  variant?: 'primary' | 'sol' | 'dark' | 'light' | 'outline';
   size?: 'sm' | 'md' | 'lg';
   asLink?: boolean;
   href?: string;
@@ -24,10 +24,17 @@ export const BubbleArrowButton: React.FC<BubbleArrowButtonProps> = ({
 }) => {
   // Color configuration inspired by Legency Media & Apple design
   const variantStyles = {
+    // Verde sobre claro. En oscuro pasa a sol, que ahí se ve más que el verde.
     primary: {
-      btn: 'text-zinc-950',
-      content: 'bg-[#bdf559] text-zinc-950 group-hover:bg-[#cbff6e]',
-      arrow: 'bg-zinc-950 text-[#bdf559]',
+      btn: 'text-white dark:text-tinta',
+      content: 'bg-verde text-white group-hover:bg-verde-fuerte dark:bg-sol dark:text-tinta dark:group-hover:bg-sol-claro',
+      arrow: 'bg-sol text-tinta dark:bg-noche-alta dark:text-sol',
+    },
+    // Para bloques oscuros o de color, en los dos temas.
+    sol: {
+      btn: 'text-tinta',
+      content: 'bg-sol text-tinta group-hover:bg-sol-claro',
+      arrow: 'bg-white text-tinta',
     },
     dark: {
       btn: 'text-white',

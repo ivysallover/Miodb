@@ -163,9 +163,9 @@ export function getHighestWeightColumn(profileData: ProfileData): string {
 // ---------------------------------------------------------------------------
 
 const ROLES: { value: ColumnRole; label: string; icon: React.ReactNode; color: string }[] = [
-  { value: 'numeric', label: 'Número', icon: <Hash className="w-3 h-3" />, color: 'bg-violet-100 text-violet-800 border-violet-300' },
-  { value: 'categorical', label: 'Categoría', icon: <Tag className="w-3 h-3" />, color: 'bg-lime-100 text-lime-800 border-lime-300' },
-  { value: 'date', label: 'Fecha', icon: <Calendar className="w-3 h-3" />, color: 'bg-cyan-100 text-cyan-800 border-cyan-300' },
+  { value: 'numeric', label: 'Número', icon: <Hash className="w-3 h-3" />, color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+  { value: 'categorical', label: 'Categoría', icon: <Tag className="w-3 h-3" />, color: 'bg-violet-100 text-violet-800 border-violet-300' },
+  { value: 'date', label: 'Fecha', icon: <Calendar className="w-3 h-3" />, color: 'bg-amber-100 text-amber-800 border-amber-300' },
   { value: 'identifier', label: 'Ignorar', icon: <X className="w-3 h-3" />, color: 'bg-gray-100 text-gray-500 border-gray-300' },
 ];
 
@@ -263,8 +263,8 @@ export default function ColumnRoleSelector({
   return (
     <div className="max-w-5xl mx-auto my-6 space-y-2.5 sm:space-y-3">
       {/* The one decision that matters: what the analysis is about */}
-      <div className="rounded-mio bg-[#7647eb] p-6 sm:p-9 text-white">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#bdf559]">Un paso antes de analizar</p>
+      <div className="rounded-mio bg-verde p-6 sm:p-9 text-white">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-sol">Un paso antes de analizar</p>
         <h2 className="mt-2 text-3xl sm:text-5xl font-extrabold tracking-[-0.04em] leading-[1.02]">¿Qué querés entender?</h2>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/80">
           Elegí el dato que más te importa. MIO va a mostrarte qué lo mueve, qué se sale de lo normal y, si tu planilla tiene fechas, qué puede venir.
@@ -283,7 +283,7 @@ export default function ColumnRoleSelector({
                   aria-checked={isSelected}
                   onClick={() => setTargetCol(col.name)}
                   className={`min-h-[44px] px-4 text-sm font-bold rounded-full transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
-                    isSelected ? 'bg-[#bdf559] text-zinc-950' : 'bg-white/[0.12] text-white hover:bg-white/[0.22]'
+                    isSelected ? 'bg-sol text-zinc-950' : 'bg-white/[0.12] text-white hover:bg-white/[0.22]'
                   }`}
                 >
                   {isSelected && <CheckCircle className="w-4 h-4" />}
@@ -299,14 +299,14 @@ export default function ColumnRoleSelector({
         </div>
         {!hasValidTarget && (
           <p className="text-sm text-white/85 mt-3 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#bdf559]" />
+            <AlertCircle className="w-4 h-4 text-sol" />
             <span>Elegí una columna para seguir.</span>
           </p>
         )}
       </div>
 
       {/* How MIO read the sheet: a summary, and the detail for whoever wants to correct it */}
-      <div className="rounded-mio bg-white dark:bg-[#0e0d16] p-6 sm:p-8">
+      <div className="rounded-mio bg-white dark:bg-noche-tarjeta p-6 sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white">Así leyó MIO tu planilla</h3>
@@ -319,14 +319,14 @@ export default function ColumnRoleSelector({
             type="button"
             aria-expanded={showColumns}
             onClick={() => setShowColumns((v) => !v)}
-            className="min-h-[44px] shrink-0 self-start rounded-full bg-[#f3f3f5] px-5 text-sm font-bold text-zinc-900 transition-colors hover:bg-[#e4dcff] cursor-pointer dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16] sm:self-auto"
+            className="min-h-[44px] shrink-0 self-start rounded-full bg-piedra px-5 text-sm font-bold text-zinc-900 transition-colors hover:bg-jacaranda-suave cursor-pointer dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.16] sm:self-auto"
           >
             {showColumns ? 'Ocultar columnas' : 'Revisar columnas'}
           </button>
         </div>
 
         {showColumns && (
-      <div className="mt-5 overflow-hidden rounded-mio-sm bg-[#f3f3f5] dark:bg-white/[0.03]">
+      <div className="mt-5 overflow-hidden rounded-mio-sm bg-piedra dark:bg-white/[0.03]">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -350,11 +350,11 @@ export default function ColumnRoleSelector({
                     key={col.name}
                     className={`transition-colors ${
                       isTarget
-                        ? 'bg-violet-50/80 dark:bg-[#7647eb]/20'
+                        ? 'bg-violet-50/80 dark:bg-verde/20'
                         : isIgnored
                         ? 'bg-zinc-50/50 dark:bg-white/[0.01] opacity-50'
                         : idx % 2 === 0
-                        ? 'bg-white dark:bg-[#0e0c19]'
+                        ? 'bg-white dark:bg-noche-tarjeta'
                         : 'bg-zinc-50/40 dark:bg-white/[0.02]'
                     }`}
                   >
@@ -365,12 +365,12 @@ export default function ColumnRoleSelector({
                           {col.name}
                         </span>
                         {isTarget && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#7647eb] text-white">
+                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-verde text-white">
                             Se analiza
                           </span>
                         )}
                         {!isTarget && isDefaultWeight && (
-                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#bdf559]/20 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/30">
+                          <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-sol/20 text-emerald-800 dark:text-sol border border-sol/30">
                             Sugerida
                           </span>
                         )}
@@ -395,7 +395,7 @@ export default function ColumnRoleSelector({
 
                     {/* Null pct */}
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-mono font-bold ${col.null_pct > 20 ? 'text-red-600 dark:text-red-400' : col.null_pct > 5 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-[#bdf559]'}`}>
+                      <span className={`text-xs font-mono font-bold ${col.null_pct > 20 ? 'text-red-600 dark:text-red-400' : col.null_pct > 5 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-sol'}`}>
                         {col.null_pct}%
                       </span>
                     </td>
@@ -428,12 +428,12 @@ export default function ColumnRoleSelector({
                           onClick={() => setTargetCol(col.name)}
                           className={`w-5 h-5 rounded-full border flex items-center justify-center mx-auto transition-all cursor-pointer ${
                             isTarget
-                              ? 'border-[#7647eb] bg-[#7647eb] text-white shadow-sm'
+                              ? 'border-verde bg-verde text-white shadow-sm'
                               : 'border-zinc-300 dark:border-white/20 bg-white dark:bg-white/[0.05] hover:border-zinc-500'
                           }`}
                           title="Analizar esta columna"
                         >
-                          {isTarget && <div className="w-2 h-2 rounded-full bg-[#bdf559]" />}
+                          {isTarget && <div className="w-2 h-2 rounded-full bg-sol" />}
                         </button>
                       )}
                     </td>
@@ -451,7 +451,7 @@ export default function ColumnRoleSelector({
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={onCancel}
-          className="min-h-[44px] px-6 rounded-full bg-white dark:bg-white/[0.08] hover:bg-[#e4dcff] dark:hover:bg-white/[0.16] text-zinc-800 dark:text-zinc-200 font-bold text-sm transition-all cursor-pointer"
+          className="min-h-[44px] px-6 rounded-full bg-white dark:bg-white/[0.08] hover:bg-jacaranda-suave dark:hover:bg-white/[0.16] text-zinc-800 dark:text-zinc-200 font-bold text-sm transition-all cursor-pointer"
         >
           Cancelar
         </button>
@@ -459,7 +459,7 @@ export default function ColumnRoleSelector({
         <div className="flex items-center gap-3">
           {targetCol && (
             <span className="hidden text-sm text-zinc-600 dark:text-zinc-400 sm:inline">
-              Vas a analizar <span className="font-bold text-[#7647eb] dark:text-[#a78bfa]">{targetCol.replace(/_/g, ' ')}</span>
+              Vas a analizar <span className="font-bold text-verde dark:text-jacaranda-claro">{targetCol.replace(/_/g, ' ')}</span>
             </span>
           )}
           <button
@@ -467,11 +467,11 @@ export default function ColumnRoleSelector({
             disabled={!hasValidTarget}
             className={`inline-flex min-h-[48px] items-center gap-2 px-7 rounded-full text-sm font-bold transition-all cursor-pointer ${
               hasValidTarget
-                ? 'bg-[#7647eb] hover:bg-[#602cd1] text-white active:scale-[0.97]'
+                ? 'bg-verde hover:bg-verde-fuerte text-white active:scale-[0.97]'
                 : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed'
             }`}
           >
-            <ChevronRight className="w-4 h-4 text-[#bdf559]" />
+            <ChevronRight className="w-4 h-4 text-sol" />
             <span>Analizar mi planilla</span>
           </button>
         </div>

@@ -4,8 +4,8 @@ import { plainCleaning } from '@/components/dashboard/limpieza';
 describe('la limpieza en palabras de negocio', () => {
   it('cuenta las fechas descartadas y lo que unificó', () => {
     expect(plainCleaning(["Columna 'fecha': 1074 fechas muy lejos del resto (2027) quedaron vacías.", "Columna 'medio': 18 formas de escribir 6 valores se unificaron."])).toEqual([
-      '«fecha» tenía 1.074 fechas muy lejos del resto (2027): las dejé vacías para que no arruinen lo que pasa en el tiempo.',
-      'En «medio» unifiqué 18 formas de escribir 6 valores (mayúsculas, acentos, espacios).',
+      '"fecha" tenía 1.074 fechas muy lejos del resto (2027): las dejé vacías para que no arruinen lo que pasa en el tiempo.',
+      'En "medio" unifiqué 18 formas de escribir 6 valores (mayúsculas, acentos, espacios).',
     ]);
   });
 
@@ -23,10 +23,10 @@ describe('la limpieza en palabras de negocio', () => {
     ];
     expect(plainCleaning(actions)).toEqual([
       'En general leí los números con coma para los decimales y punto para los miles, y las fechas como día/mes/año; cada valor distinto se leyó con su propio formato.',
-      'En «monto» saqué el signo $ (o %) y los puntos de miles, para poder sumarla.',
-      '«fecha» se leyó como fecha (día/mes/año); 30 podían leerse de dos maneras y tomé el día primero.',
-      '«unidades» tenía 8 celdas vacías: las completé con el valor del medio (9).',
-      '«segmento» tenía 1 celda vacía: la completé con el valor más común («Mayorista»).',
+      'En "monto" saqué el signo $ (o %) y los puntos de miles, para poder sumarla.',
+      '"fecha" se leyó como fecha (día/mes/año); 30 podían leerse de dos maneras y tomé el día primero.',
+      '"unidades" tenía 8 celdas vacías: las completé con el valor del medio (9).',
+      '"segmento" tenía 1 celda vacía: la completé con el valor más común ("Mayorista").',
       'Saqué 12 filas repetidas (iguales en todo).',
       'Un paso nuevo que todavía no tiene traducción.',
     ]);
@@ -38,7 +38,7 @@ describe('la limpieza en palabras de negocio', () => {
       'Se conservaron 311 filas duplicadas exactas: ninguna columna identifica cada fila.',
       'Se conservaron 24 filas duplicadas exactas: su número está vacío o se repite en ventas distintas.',
     ])).toEqual([
-      '«total» tiene 200 celdas vacías: las dejé así, sin inventar un valor.',
+      '"total" tiene 200 celdas vacías: las dejé así, sin inventar un valor.',
       '311 filas son iguales a otra en todo: las dejé, porque ninguna columna identifica cada fila y pueden ser ventas iguales.',
       '24 filas son iguales a otra en todo: las dejé, porque su número está vacío o se repite en ventas distintas y pueden ser ventas iguales.',
     ]);
@@ -51,10 +51,10 @@ describe('la limpieza en palabras de negocio', () => {
       "Columna 'fecha': 1 fechas vacías tomaron el día de las filas de al lado, que es el mismo.",
       "Columna 'fecha': 2 fechas vacías quedaron vacías.",
     ])).toEqual([
-      '«zona» tiene 12 celdas vacías: aparecen como «Sin dato», así en los grupos se ve cuánto no tiene dato.',
-      '«descuento» tenía 300 celdas vacías: las puse en 0, porque la columna nunca tiene un 0 escrito y vacío quiere decir sin descuento.',
-      '«fecha» tenía 1 fecha vacía entre filas del mismo día: le puse ese día.',
-      '«fecha» tiene 2 fechas vacías: las dejé así, porque no hay cómo saber qué día eran.',
+      '"zona" tiene 12 celdas vacías: aparecen como "Sin dato", así en los grupos se ve cuánto no tiene dato.',
+      '"descuento" tenía 300 celdas vacías: las puse en 0, porque la columna nunca tiene un 0 escrito y vacío quiere decir sin descuento.',
+      '"fecha" tenía 1 fecha vacía entre filas del mismo día: le puse ese día.',
+      '"fecha" tiene 2 fechas vacías: las dejé así, porque no hay cómo saber qué día eran.',
     ]);
   });
 });

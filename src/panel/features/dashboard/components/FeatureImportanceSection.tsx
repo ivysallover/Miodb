@@ -13,6 +13,8 @@ interface FeatureImportanceSectionProps {
   chartShap?: ChartSchema;
   filename: string;
   isDark?: boolean;
+  /** Para el índice: va en la primera tarjeta. */
+  id?: string;
 }
 
 export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> = ({
@@ -20,25 +22,24 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
   chartShap,
   filename,
   isDark = false,
+  id,
 }) => {
   if (!chartImportance) return null;
 
-  const hasBoth = Boolean(chartImportance && chartShap);
-
   return (
-    <div className="grid w-full grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12">
-      <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
+    <>
+      <Block id={id} span={7} tone="white" isDark={isDark} className="justify-between scroll-mt-36">
         <div>
           <div className="mb-6">
             <h3 className={HEADING}>Qué pesa más en el resultado</h3>
             <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>Cuánto influye cada dato; la barra más larga es la que más mueve el resultado</p>
           </div>
-          <div className="relative w-full h-[420px]">
+          <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
             <ChartErrorBoundary>
               <DynamicChartRenderer
                 key={`feat-imp-${filename}`}
                 payload={chartImportance}
-                height={420}
+                height="fill"
               />
             </ChartErrorBoundary>
           </div>
@@ -54,18 +55,18 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
       </Block>
 
       {chartShap && (
-        <Block span={hasBoth ? 6 : 12} tone="white" isDark={isDark} className="justify-between">
+        <Block span={7} tone="white" isDark={isDark} className="justify-between scroll-mt-36">
           <div>
             <div className="mb-6">
               <h3 className={HEADING}>Hacia dónde empuja cada dato</h3>
               <p className={`mt-1.5 text-sm leading-relaxed ${isDark ? 'text-pal-on-dark-2' : 'text-zinc-600'}`}>Si ayuda a subir o a bajar el resultado, y cuánto</p>
             </div>
-            <div className="relative w-full h-[420px]">
+            <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
                 <DynamicChartRenderer
                   key={`feat-shap-${filename}`}
                   payload={chartShap}
-                  height={420}
+                  height="fill"
                 />
               </ChartErrorBoundary>
             </div>
@@ -80,6 +81,6 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
           />
         </Block>
       )}
-    </div>
+    </>
   );
 };

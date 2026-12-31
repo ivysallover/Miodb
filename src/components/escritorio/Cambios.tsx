@@ -49,7 +49,7 @@ const Exam: React.FC<{ periods: NonNullable<Changes['prediccion']>['periodos']; 
           <g key={p.fecha}>
             <rect x={x - 8} y={y(p.arriba)} width={16} height={Math.max(2, y(p.abajo) - y(p.arriba))} rx={8} className={isDark ? 'fill-white/10' : 'fill-pal-violet/15'} />
             <line x1={x - 8} x2={x + 8} y1={y(p.predicho)} y2={y(p.predicho)} strokeWidth={2} strokeLinecap="round" className={isDark ? 'stroke-white/50' : 'stroke-zinc-950/40'} />
-            <circle cx={x} cy={y(p.real)} r={4.5} className={inside ? 'fill-pal-violet' : isDark ? 'fill-[#ff8a9b]' : 'fill-[#c2283f]'} />
+            <circle cx={x} cy={y(p.real)} r={4.5} className={inside ? 'fill-pal-violet' : isDark ? 'fill-[#ff9c8a]' : 'fill-ceibo'} />
           </g>
         );
       })}
@@ -87,7 +87,7 @@ export const Cambios: React.FC<{ changes: Changes; target: string; isDark: boole
         <div className={`col-span-full flex min-w-0 flex-col gap-3 rounded-mio-sm p-5 ${surface(isDark)}`}>
           <span className={`text-xs font-bold ${muted(isDark)}`}>La predicción de entonces</span>
           {p ? (
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
               <span className="min-w-0">
                 <span className="block text-2xl font-extrabold tracking-[-0.03em]">
                   Acertó {p.dentro} de {p.periodos.length} {unit(p.frecuencia, p.periodos.length)}

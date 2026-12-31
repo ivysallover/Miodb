@@ -121,7 +121,7 @@ export const ArrepentimientoPage: React.FC = () => {
             }}
             className={`flex-1 py-2.5 text-xs font-mono font-bold rounded-mio-sm transition-all duration-200 cursor-pointer ${
               mode === 'baja'
-                ? 'bg-[#7647eb] text-white shadow-sm'
+                ? 'bg-verde text-white shadow-sm'
                 : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white'
             }`}
           >
@@ -133,7 +133,7 @@ export const ArrepentimientoPage: React.FC = () => {
       {/* Legal Framework Double-Bezel Card */}
       <section id="sec-marco" className="scroll-mt-24 space-y-4 pt-4">
         <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-          <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-[#0e0c19] text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-2">
+          <div className="p-6 rounded-[calc(1.5rem-2px)] bg-white dark:bg-noche-tarjeta text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-2">
             <div className="flex items-center gap-2 font-bold text-red-600 dark:text-red-400">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <span>Garantía de Derechos del Consumidor (Ley N° 24.240):</span>
@@ -155,8 +155,8 @@ export const ArrepentimientoPage: React.FC = () => {
       <section id="sec-formulario" className="scroll-mt-24 pt-4">
         {submitted ? (
           <div className="p-1 rounded-mio bg-emerald-500/15 ring-1 ring-emerald-500/30">
-            <div className="p-6 sm:p-8 rounded-[calc(1.5rem-2px)] bg-white dark:bg-[#0e0c19] text-center space-y-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 flex items-center justify-center mx-auto text-emerald-600 dark:text-[#bdf559]">
+            <div className="p-6 sm:p-8 rounded-[calc(1.5rem-2px)] bg-white dark:bg-noche-tarjeta text-center space-y-6">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 flex items-center justify-center mx-auto text-emerald-600 dark:text-sol">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
@@ -174,13 +174,13 @@ export const ArrepentimientoPage: React.FC = () => {
               <div className="p-4 sm:p-5 rounded-mio border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] max-w-md mx-auto text-left font-mono text-xs space-y-2.5">
                 <div className="text-[11px] text-zinc-500 uppercase tracking-wider">Código de Gestión Oficial:</div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-base sm:text-lg font-bold text-[#7647eb] dark:text-[#bdf559]">{codigoTramite}</span>
+                  <span className="text-base sm:text-lg font-bold text-verde dark:text-sol">{codigoTramite}</span>
                   <button
                     type="button"
                     onClick={handleCopyCode}
                     className="px-3 py-1.5 rounded-mio-sm bg-black/[0.05] dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-[#bdf559]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-sol" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copiado' : 'Copiar'}</span>
                   </button>
                 </div>
@@ -194,7 +194,7 @@ export const ArrepentimientoPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigateTo('/')}
-                className="px-6 py-3 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer shadow-md"
+                className="px-6 py-3 rounded-full bg-verde hover:bg-verde-fuerte text-white font-mono text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer shadow-md"
               >
                 Volver a MIO Workspace
               </button>
@@ -202,7 +202,7 @@ export const ArrepentimientoPage: React.FC = () => {
           </div>
         ) : (
           <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-            <form onSubmit={handleSubmit} className="p-6 sm:p-8 rounded-[calc(1.5rem-2px)] bg-white dark:bg-[#0e0c19] space-y-5">
+            <form onSubmit={handleSubmit} className="p-6 sm:p-8 rounded-[calc(1.5rem-2px)] bg-white dark:bg-noche-tarjeta space-y-5">
               <div>
                 <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2 text-zinc-700 dark:text-zinc-300">
                   Nombre y Apellido del Titular *
@@ -214,7 +214,7 @@ export const ArrepentimientoPage: React.FC = () => {
                   onChange={(e) => setNombre(e.target.value)}
                   maxLength={MAX.nombre}
                   placeholder="Ej. Martín García"
-                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
+                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-verde transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
               </div>
 
@@ -229,7 +229,7 @@ export const ArrepentimientoPage: React.FC = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   maxLength={MAX.email}
                   placeholder="tu@correo.com"
-                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
+                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-verde transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
               </div>
 
@@ -244,7 +244,7 @@ export const ArrepentimientoPage: React.FC = () => {
                     onChange={(e) => setTransaccionId(e.target.value)}
                     maxLength={MAX.transaccionId}
                     placeholder="Ej. #INV-9281 o ID Stripe"
-                    className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
+                    className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-verde transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                   />
                 </div>
 
@@ -256,7 +256,7 @@ export const ArrepentimientoPage: React.FC = () => {
                     type="date"
                     value={fecha}
                     onChange={(e) => setFecha(e.target.value)}
-                    className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white"
+                    className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-verde transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white"
                   />
                 </div>
               </div>
@@ -271,7 +271,7 @@ export const ArrepentimientoPage: React.FC = () => {
                   onChange={(e) => setMotivo(e.target.value)}
                   maxLength={MAX.motivo}
                   placeholder="Comentario adicional (no obligatorio para el ejercicio de tu derecho)."
-                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] resize-none transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
+                  className="w-full px-4 py-3 rounded-mio border text-sm focus:outline-none focus:ring-2 focus:ring-verde resize-none transition-all bg-zinc-50 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-950 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
                 />
               </div>
 
@@ -286,10 +286,10 @@ export const ArrepentimientoPage: React.FC = () => {
                   type="submit"
                   disabled={sending}
                   className={`w-full py-3.5 px-6 rounded-mio text-white font-mono text-xs font-bold uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 shadow-lg ${
-                    mode === 'baja' ? 'bg-[#7647eb] hover:bg-[#602cd1]' : 'bg-red-600 hover:bg-red-700'
+                    mode === 'baja' ? 'bg-verde hover:bg-verde-fuerte' : 'bg-red-600 hover:bg-red-700'
                   }`}
                 >
-                  <FileText className="w-4 h-4 text-[#bdf559]" />
+                  <FileText className="w-4 h-4 text-sol" />
                   <span>{sending ? 'Enviando…' : mode === 'baja' ? 'Confirmar Solicitud de Baja' : 'Confirmar Revocación de Servicio'}</span>
                 </button>
               </div>

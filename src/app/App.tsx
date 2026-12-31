@@ -80,11 +80,11 @@ const RouteFallback: React.FC<{ isDark: boolean }> = ({ isDark }) => (
   <div className="min-h-[60vh] flex items-center justify-center p-6" role="status" aria-live="polite">
     <div
       className={`px-4 py-3 border font-mono text-xs uppercase tracking-[0.14em] rounded-none ${
-        isDark ? 'bg-[#0e0c19] border-white/10 text-zinc-300' : 'bg-white border-black text-zinc-800'
+        isDark ? 'bg-noche-tarjeta border-white/10 text-zinc-300' : 'bg-white border-black text-zinc-800'
       }`}
       style={{ boxShadow: isDark ? 'none' : '3px 3px 0 #111111' }}
     >
-      <span className="inline-block w-1.5 h-1.5 mr-2 align-middle bg-[#bdf559] animate-pulse" />
+      <span className="inline-block w-1.5 h-1.5 mr-2 align-middle bg-sol animate-pulse" />
       Cargando módulo…
     </div>
   </div>
@@ -133,7 +133,7 @@ const PageShell: React.FC<{
 }> = ({ isDark, flex = false, ambient = false, grain = false, sheet = true, after, children }) => (
   <div
     className={`${sheet ? 'mio-sheet-bg ' : ''}relative min-h-screen ${flex ? 'flex flex-col ' : ''}overflow-x-clip transition-colors duration-500 ${
-      isDark ? 'bg-[#07070a] text-white' : 'bg-[#f3f3f5] text-zinc-950'
+      isDark ? 'bg-noche text-white' : 'bg-piedra text-zinc-950'
     }`}
   >
     {ambient && <AmbientCanvas className={`${isDark ? 'opacity-[0.32]' : 'opacity-[0.46]'} pointer-events-none`} />}
@@ -340,10 +340,10 @@ export const App: React.FC = () => {
   const landingPaths = ['/', '', '/index.html', '/hero-stage', '/nuevo-landing', '/landing-v2', '/stage'];
   if (!landingPaths.includes(currentPath)) {
     return (
-      <div className={`mio-sheet-bg relative min-h-screen flex flex-col ${isDark ? 'bg-[#07070a] text-white' : 'bg-[#f3f3f5] text-zinc-950'}`}>
+      <div className={`mio-sheet-bg relative min-h-screen flex flex-col ${isDark ? 'bg-noche text-white' : 'bg-piedra text-zinc-950'}`}>
         <main className="flex flex-1 items-center justify-center p-4 sm:p-8">
-          <div className="w-full max-w-xl rounded-mio bg-[#0b0914] p-8 sm:p-12 text-white">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#bdf559]">Error 404</p>
+          <div className="w-full max-w-xl rounded-mio bg-noche-bloque p-8 sm:p-12 text-white">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-sol">Error 404</p>
             <h1 className="mt-2 text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] leading-[1.02]">Esta página no existe.</h1>
             <p className="mt-4 text-base leading-relaxed text-white/75">
               Puede que el enlace esté mal escrito o que la página se haya movido. Tu planilla y tus análisis no se ven afectados.
@@ -352,7 +352,7 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigateTo('/')}
-                className="min-h-[48px] rounded-full bg-[#7647eb] px-6 text-sm font-bold text-white transition-all duration-200 hover:bg-[#602cd1] active:scale-[0.97] cursor-pointer"
+                className="min-h-[48px] rounded-full bg-verde px-6 text-sm font-bold text-white transition-all duration-200 hover:bg-verde-fuerte active:scale-[0.97] cursor-pointer"
               >
                 Volver al inicio
               </button>
@@ -375,8 +375,8 @@ export const App: React.FC = () => {
   return (
     <SmoothScrollProvider>
       <div
-        className={`mio-sheet-bg relative min-h-screen selection:bg-[#bdf559] selection:text-black overflow-x-clip transition-colors duration-500 ${
-          isDark ? 'bg-[#07070a] text-white' : 'bg-[#f3f3f5] text-zinc-950'
+        className={`mio-sheet-bg relative min-h-screen selection:bg-sol selection:text-black overflow-x-clip transition-colors duration-500 ${
+          isDark ? 'bg-noche text-white' : 'bg-piedra text-zinc-950'
         }`}
       >
         {/* MIO OS boot screen: once per session, covers font + pet loading */}
@@ -395,9 +395,9 @@ export const App: React.FC = () => {
         <main ref={mainRef} className="relative z-10">
           <HeroDOM />
           {/* Act 2: the problem, with the old capabilities folded in as Hoy / Con MIO */}
-          <PixelDivider from="page" to="#3d1f8a" accent="#bdf559" />
+          <PixelDivider from="page" to="#183d20" accent="#f3c13a" />
           <ManifiestoDOM />
-          <PixelDivider from="#3d1f8a" to="page" accent="#7647eb" />
+          <PixelDivider from="#183d20" to="page" accent="#2e6b3a" />
           <ProblemaDOM />
           <EjemploDOM />
           {/* Acts 3 and 4, the method and its proof. Desktop: one flight over five years of real
@@ -409,7 +409,7 @@ export const App: React.FC = () => {
               <>
                 <MetodoDOM />
                 <FullBleedCaseStudyDOM />
-                <PixelDivider from="#07070a" to="page" accent="#bdf559" />
+                <PixelDivider from="#0c100c" to="page" accent="#f3c13a" />
               </>
             }
           />

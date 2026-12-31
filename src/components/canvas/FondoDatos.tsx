@@ -7,7 +7,7 @@ const ShaderCanvas = lazy(() => import('./ShaderCanvas'));
 /** '#rrggbb' de una variable de color de la paleta ("118 71 235"). */
 const hexOf = (name: string) => {
   const rgb = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/).map(Number);
-  return rgb.length === 3 && rgb.every(Number.isFinite) ? `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}` : '#7647eb';
+  return rgb.length === 3 && rgb.every(Number.isFinite) ? `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}` : '#2e6b3a';
 };
 
 /** Los colores de la paleta en uso; en el tema claro, los claros pasan a los fuertes para que se vean. */

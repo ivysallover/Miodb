@@ -44,15 +44,15 @@ export const FullBleedCaseStudyDOM: React.FC = () => {
 
   return (
     <>
-      <section id="casos-estudio" className="relative w-full select-none bg-[#07070a] text-white">
+      <section id="casos-estudio" className="relative w-full select-none bg-noche text-white">
         <div ref={ref} className="mx-auto w-full max-w-[1440px] px-6 py-16 sm:px-10 sm:py-24 lg:px-16">
           <h2 className="max-w-3xl text-3xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-5xl" style={{ textWrap: 'balance' }}>
             Probado con 138.116 ventas reales.
           </h2>
 
           <div className="mt-10 grid grid-cols-1 gap-2.5 lg:grid-cols-12">
-            <div className="rounded-mio bg-[#16122b] p-7 sm:p-10 lg:col-span-6">
-              <p className="whitespace-nowrap font-extrabold leading-[0.84] tracking-[-0.06em] text-[#bdf559] text-[26vw] sm:text-[11rem]">
+            <div className="rounded-mio bg-noche-tarjeta p-7 sm:p-10 lg:col-span-6">
+              <p className="whitespace-nowrap font-extrabold leading-[0.84] tracking-[-0.06em] text-sol text-[26vw] sm:text-[11rem]">
                 {closer}<span className="text-[0.4em] tracking-normal"> %</span>
               </p>
               <p className="mt-6 text-lg font-semibold leading-snug sm:text-xl">
@@ -60,20 +60,20 @@ export const FullBleedCaseStudyDOM: React.FC = () => {
               </p>
             </div>
 
-            <div className="rounded-mio bg-[#16122b] p-7 sm:p-10 lg:col-span-6">
+            <div className="rounded-mio bg-noche-tarjeta p-7 sm:p-10 lg:col-span-6">
               <div className="space-y-5">
                 {rows.map((r) => (
                   <div key={r.label}>
                     <p className="mb-1.5 font-mono text-xs text-white/70">{r.label}</p>
                     <div className="space-y-1">
-                      <div data-bar className="h-2.5 rounded-full bg-[#bdf559]" style={{ width: `${(r.mio / worst) * 100}%` }} />
-                      <div data-bar className="h-2.5 rounded-full bg-[#56507f]" style={{ width: `${(r.naive / worst) * 100}%` }} />
+                      <div data-bar className="h-2.5 rounded-full bg-sol" style={{ width: `${(r.mio / worst) * 100}%` }} />
+                      <div data-bar className="h-2.5 rounded-full bg-noche-gris" style={{ width: `${(r.naive / worst) * 100}%` }} />
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="mt-6 text-sm leading-relaxed text-[#cfc8f5]">
-                Lima es MIO; gris, suponer que se repite la semana pasada. Barra más corta: más cerca de lo que pasó.
+              <p className="mt-6 text-sm leading-relaxed text-noche-texto">
+                Amarillo es MIO; gris, suponer que se repite la semana pasada. Barra más corta: más cerca de lo que pasó.
               </p>
             </div>
           </div>

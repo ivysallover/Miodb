@@ -98,7 +98,7 @@ export const Ajustes: React.FC<{
             options={[{ id: 'claro', label: 'Claro', icon: Sun }, { id: 'oscuro', label: 'Oscuro', icon: Moon }, { id: 'sistema', label: 'Como la compu', icon: Monitor }]}
           />
         </Setting>
-        <Setting title="Colores" text="Sobrios cambia toda la app, los gráficos y el PDF a la paleta de abajo, para mostrar en una reunión. En el resultado, «Colores sobrios» los prende y los apaga." isDark={isDark}>
+        <Setting title="Colores" text="Sobrios cambia toda la app, los gráficos y el PDF a la paleta de abajo, para mostrar en una reunión. En el resultado, &quot;Colores sobrios&quot; los prende y los apaga." isDark={isDark}>
           <Segmented label="Colores" group="paleta" value={p.palette} isDark={isDark} onChange={p.onPalette} options={[{ id: 'marca', label: 'MIO', icon: Sparkles }, { id: 'sobria', label: 'Sobrios', icon: Briefcase }]} />
         </Setting>
         <div>
@@ -169,7 +169,7 @@ export const Ajustes: React.FC<{
       </Group>
 
       <Group title="Privacidad" text="Tus planillas no salen de esta compu." isDark={isDark}>
-        <Setting title="Tus datos" text="Qué queda acá, lo único que sale (tu cuenta) y el registro de errores." isDark={isDark}>
+        <Setting title="Tus datos" text="Qué queda acá, lo único que sale (tu cuenta y los análisis que compartas) y el registro de errores." isDark={isDark}>
           <button type="button" onClick={p.onData} className={soft(isDark)}>
             <ShieldCheck className="h-4 w-4" aria-hidden /> Ver tus datos <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
@@ -177,7 +177,7 @@ export const Ajustes: React.FC<{
       </Group>
 
       <Group title="Ayuda" text={version ? `MIO para escritorio ${version}.` : 'MIO para escritorio.'} isDark={isDark}>
-        <Setting title="Recorrido" text="Los cinco pasos, de nuevo, uno por vez." isDark={isDark}>
+        <Setting title="Recorrido" text="Los cinco pasos, uno por vez. Con la próxima planilla que abras, también el de las vistas." isDark={isDark}>
           <span className="inline-flex flex-wrap items-center gap-2">
             <button type="button" onClick={p.onTour} className={soft(isDark)}>
               <Play className="h-4 w-4" aria-hidden /> Hacer el recorrido

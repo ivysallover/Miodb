@@ -9,7 +9,7 @@ These rules apply to all active agents in this workspace. Any deviation requires
 *   **Rendering:** Three.js / React Three Fiber (R3F)
 *   **Motion:** GSAP (ScrollTrigger) & Lenis (Smooth Scroll)
 *   **State:** Zustand (DOM-to-Canvas communication & global app state)
-*   **Styling:** Tailwind CSS with dual-theme v2 (página gris `#f3f3f5` + tarjetas blancas / Dark Obsidian `#0b0914`). En conflicto mandan `CLAUDE.md` y `BRANDING.md`
+*   **Styling:** Tailwind CSS with dual-theme v2 (página piedra `#F5EDDF` + tarjetas crema `#FDF8EF` / noche `#0C100C`). En conflicto mandan `CLAUDE.md` y `BRANDING.md`
 
 ### B. Strict Backend Immutability
 *   **EL BACKEND NO SE TOCA:** The FastAPI backend under `dashboard-ia/backend/` is strictly READ-ONLY. No agent may modify, refactor, or delete backend files. All integrations must adapt on the frontend side.

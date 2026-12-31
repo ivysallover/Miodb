@@ -34,11 +34,11 @@ export const SectionPlate: React.FC<SectionPlateProps> = ({
   className = '',
 }) => {
   const chip = onDark
-    ? 'bg-[#bdf559] text-black'
-    : 'bg-[#602cd1] text-white dark:bg-[#bdf559] dark:text-black';
+    ? 'bg-sol text-black'
+    : 'bg-verde-fuerte text-white dark:bg-sol dark:text-black';
   const text = onDark ? 'text-zinc-300' : 'text-zinc-800 dark:text-zinc-300';
-  const asideText = onDark ? 'text-[#a78bfa]' : 'text-[#602cd1] dark:text-[#a78bfa]';
-  const led = tone === 'lime' ? '#bdf559' : '#7647eb';
+  const asideText = onDark ? 'text-jacaranda-claro' : 'text-verde-fuerte dark:text-jacaranda-claro';
+  const led = tone === 'lime' ? '#f3c13a' : '#2e6b3a';
 
   return (
     <div

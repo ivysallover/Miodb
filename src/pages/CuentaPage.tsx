@@ -88,7 +88,7 @@ export const CuentaPage: React.FC = () => {
   return (
     <main className="mio-app flex min-h-screen w-full items-center justify-center p-4">
       <Fondo kind="planilla" isDark={isDark} sober={null} />
-      <section className={`flex w-full max-w-md flex-col items-center rounded-mio p-8 text-center sm:p-10 ${isDark ? 'bg-[#16122a] text-white' : 'bg-white text-zinc-950'}`}>
+      <section className={`flex w-full max-w-md flex-col items-center rounded-mio p-8 text-center sm:p-10 ${isDark ? 'bg-noche-tarjeta text-white' : 'bg-white text-zinc-950'}`}>
         <MioPet2D mood={step.kind === 'cargando' || busy ? 'trabajando' : step.kind === 'listo' ? 'celebrando' : step.kind === 'fallo' ? 'anomalia' : 'reposo'} size={120} showShadow={false} animated />
         {step.kind === 'cargando' && (
           <p className={`mt-6 inline-flex items-center gap-2 text-[15px] ${muted}`} aria-busy="true">
@@ -123,14 +123,14 @@ export const CuentaPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="6 o más, con mayúscula, minúscula y número"
-                className={`min-h-[48px] w-full rounded-mio-sm px-3 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[#f3f3f5] text-zinc-950 placeholder:text-zinc-500'}`}
+                className={`min-h-[48px] w-full rounded-mio-sm px-3 text-base font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-piedra text-zinc-950 placeholder:text-zinc-500'}`}
               />
             </label>
-            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm font-bold text-ceibo">{error}</p>}
             <button
               type="submit"
               disabled={busy}
-              className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#7647eb] px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-[#602cd1] active:scale-[0.98] cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7647eb]"
+              className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-verde px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-verde-fuerte active:scale-[0.98] cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde"
             >
               {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />}
               Guardar la contraseña

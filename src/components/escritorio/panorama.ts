@@ -82,12 +82,12 @@ export function edaFindings(o: Overview): Finding[] {
   const out: Finding[] = [];
 
   const heavy = heaviestGroup(o);
-  if (heavy) out.push({ tag: 'Dónde está', big: `${pct(heavy.share)} %`, text: `de ${heavy.target} está en ${heavy.value}, según «${heavy.column}».`, detail: `${num(heavy.groups)} valores distintos en esa columna` });
+  if (heavy) out.push({ tag: 'Dónde está', big: `${pct(heavy.share)} %`, text: `de ${heavy.target} está en ${heavy.value}, según "${heavy.column}".`, detail: `${num(heavy.groups)} valores distintos en esa columna` });
 
   const cat = heavy ? null : categoryColumns(o).find((c) => c.nombre !== FROM_FILE && c.distintos >= 2 && topShare(c, o.filas) >= CONCENTRATED);
   if (cat?.valores) {
     const [value] = cat.valores.comunes[0];
-    out.push({ tag: 'Dónde se concentra', big: `${pct(topShare(cat, o.filas))} %`, text: `de las filas tienen ${value} en «${cat.nombre}».`, detail: `${num(cat.distintos)} valores distintos en esa columna` });
+    out.push({ tag: 'Dónde se concentra', big: `${pct(topShare(cat, o.filas))} %`, text: `de las filas tienen ${value} en "${cat.nombre}".`, detail: `${num(cat.distintos)} valores distintos en esa columna` });
   }
 
   const pair = o.relaciones?.fuertes[0];
@@ -106,12 +106,12 @@ export function edaFindings(o: Overview): Finding[] {
   const problem = o.problemas?.[0];
   if (problem) {
     const total = o.problemas!.reduce((a, p) => a + p.filas, 0);
-    out.push({ tag: 'Para revisar', big: num(total), text: `valores fuera de lo normal en ${o.problemas!.length === 1 ? `«${pretty(problem.columna)}»` : `${num(new Set(o.problemas!.map((p) => p.columna)).size)} columnas`}.`, detail: columnsIn(problem.texto) });
+    out.push({ tag: 'Para revisar', big: num(total), text: `valores fuera de lo normal en ${o.problemas!.length === 1 ? `"${pretty(problem.columna)}"` : `${num(new Set(o.problemas!.map((p) => p.columna)).size)} columnas`}.`, detail: columnsIn(problem.texto) });
   } else if (far && far.n / Math.max(1, o.filas) >= NOTABLE_FAR) {
     out.push({
       tag: 'Para revisar',
       big: num(far.n),
-      text: `${far.n === 1 ? 'fila tiene' : 'filas tienen'} «${pretty(far.c.nombre)}» muy lejos del resto.`,
+      text: `${far.n === 1 ? 'fila tiene' : 'filas tienen'} "${pretty(far.c.nombre)}" muy lejos del resto.`,
       detail: `El ${pct(far.n / o.filas)} % de la planilla: puede ser un error de carga o algo extraordinario`,
     });
   }

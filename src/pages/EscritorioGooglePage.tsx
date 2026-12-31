@@ -48,7 +48,7 @@ export const EscritorioGooglePage: React.FC = () => {
   return (
     <main className="mio-app flex min-h-screen w-full items-center justify-center p-4">
       <Fondo kind="planilla" isDark={isDark} sober={null} />
-      <section className={`flex w-full max-w-md flex-col items-center rounded-mio p-8 text-center sm:p-10 ${isDark ? 'bg-[#16122a] text-white' : 'bg-white text-zinc-950'}`}>
+      <section className={`flex w-full max-w-md flex-col items-center rounded-mio p-8 text-center sm:p-10 ${isDark ? 'bg-noche-tarjeta text-white' : 'bg-white text-zinc-950'}`}>
         <MioPet2D mood={busy ? 'trabajando' : 'reposo'} size={120} showShadow={false} animated />
         {valid ? (
           <>
@@ -58,12 +58,12 @@ export const EscritorioGooglePage: React.FC = () => {
               type="button"
               onClick={go}
               disabled={busy}
-              className="mt-7 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[#7647eb] px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-[#602cd1] active:scale-[0.98] cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7647eb]"
+              className="mt-7 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-verde px-6 text-base font-bold text-white transition-colors duration-200 hover:bg-verde-fuerte active:scale-[0.98] cursor-pointer disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde"
             >
               {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <span className="rounded-full bg-white p-1"><GoogleMark /></span>}
               Continuar con Google
             </button>
-            {error && <p role="alert" className="mt-4 text-sm font-bold text-[#c2283f]">{error}</p>}
+            {error && <p role="alert" className="mt-4 text-sm font-bold text-ceibo">{error}</p>}
           </>
         ) : (
           <>

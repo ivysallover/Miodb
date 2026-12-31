@@ -74,8 +74,8 @@ const STATE_MOTION: Record<PetState, { orbit: number; wave: number }> = {
 
 // Dither ramps, darkest → lightest. On the light page the top stop is near-paper so
 // highlights open up; on dark the bottom stop sinks into obsidian.
-const RAMP_LIGHT = ['#150b33', '#3d1f8a', '#7647eb', '#b6a1ff', '#e9e3ff'];
-const RAMP_DARK = ['#1a0f3d', '#4a25b0', '#7647eb', '#b6a1ff', '#f1ecff'];
+const RAMP_LIGHT = ['#1a1424', '#43287a', '#6e46b8', '#9b7ad8', '#e8e0f7'];
+const RAMP_DARK = ['#241b33', '#5a3899', '#7a52c4', '#a88be0', '#f0eafa'];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const easeOutBack = (x: number) => {
@@ -473,8 +473,8 @@ export const MioHeroStage: React.FC<MioHeroStageProps> = ({
     const dummy = new THREE.Object3D();
     const stateColor = new THREE.Color(PET_STATE_META.reposo.color);
     const targetColor = new THREE.Color();
-    const baseLight = new THREE.Color('#602cd1');
-    const baseDark = new THREE.Color('#7647eb');
+    const baseLight = new THREE.Color('#6e46b8');
+    const baseDark = new THREE.Color('#8a63cf');
     const cellColor = new THREE.Color();
     let orbitMul = 1;
     let waveAmp = STATE_MOTION.reposo.wave;
@@ -743,7 +743,7 @@ export const MioHeroStage: React.FC<MioHeroStageProps> = ({
       <div
         className={`absolute left-1 bottom-1 sm:left-2 sm:bottom-2 px-2 py-1 border font-mono text-[9px] sm:text-[10px] leading-tight uppercase tracking-[0.12em] pointer-events-none select-none transition-colors duration-300 ${
           isDark
-            ? 'bg-[#0e0c19]/90 border-white/10 text-zinc-300'
+            ? 'bg-noche-tarjeta/90 border-white/10 text-zinc-300'
             : 'bg-white/90 border-black/10 text-zinc-800'
         }`}
               >

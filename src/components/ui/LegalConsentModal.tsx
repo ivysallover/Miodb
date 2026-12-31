@@ -96,7 +96,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
           transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           className={`relative w-full max-w-3xl rounded-mio border shadow-2xl z-10 flex flex-col max-h-[88vh] overflow-hidden ${
             isDark
-              ? 'bg-[#0c0a17] border-white/10 text-white'
+              ? 'bg-noche border-white/10 text-white'
               : 'bg-white border-zinc-200 text-zinc-950'
           }`}
           role="dialog"
@@ -105,7 +105,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
           {/* Header */}
           <div className="p-6 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-mio-sm bg-[#7647eb]/15 text-[#7647eb] dark:text-[#a78bfa] flex items-center justify-center font-mono font-bold text-xs">
+              <div className="w-8 h-8 rounded-mio-sm bg-verde/15 text-verde dark:text-jacaranda-claro flex items-center justify-center font-mono font-bold text-xs">
                 §
               </div>
               <div>
@@ -134,7 +134,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
               onClick={() => handleTabChange('cookies')}
               className={`pb-3 px-2 border-b-2 flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'cookies'
-                  ? 'border-[#7647eb] text-[#7647eb] dark:text-[#a78bfa]'
+                  ? 'border-verde text-verde dark:text-jacaranda-claro'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
@@ -146,7 +146,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
               onClick={() => handleTabChange('privacidad')}
               className={`pb-3 px-2 border-b-2 flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'privacidad'
-                  ? 'border-[#7647eb] text-[#7647eb] dark:text-[#a78bfa]'
+                  ? 'border-verde text-verde dark:text-jacaranda-claro'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
@@ -158,7 +158,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
               onClick={() => handleTabChange('terminos')}
               className={`pb-3 px-2 border-b-2 flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'terminos'
-                  ? 'border-[#7647eb] text-[#7647eb] dark:text-[#a78bfa]'
+                  ? 'border-verde text-verde dark:text-jacaranda-claro'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
@@ -170,7 +170,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
               onClick={() => handleTabChange('legal')}
               className={`pb-3 px-2 border-b-2 flex items-center gap-2 whitespace-nowrap cursor-pointer transition-colors ${
                 activeTab === 'legal'
-                  ? 'border-[#7647eb] text-[#7647eb] dark:text-[#a78bfa]'
+                  ? 'border-verde text-verde dark:text-jacaranda-claro'
                   : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
               }`}
             >
@@ -226,7 +226,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                       type="checkbox"
                       checked={preferencesCookies}
                       onChange={(e) => setPreferencesCookies(e.target.checked)}
-                      className="w-5 h-5 rounded text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
+                      className="w-5 h-5 rounded text-verde focus:ring-verde cursor-pointer"
                     />
                   </div>
 
@@ -244,7 +244,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                       type="checkbox"
                       checked={analyticsCookies}
                       onChange={(e) => setAnalyticsCookies(e.target.checked)}
-                      className="w-5 h-5 rounded text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
+                      className="w-5 h-5 rounded text-verde focus:ring-verde cursor-pointer"
                     />
                   </div>
                 </div>
@@ -263,14 +263,14 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                   <button
                     type="button"
                     onClick={() => saveCookieSettings(true, true)}
-                    className="px-4 py-2 rounded-full bg-[#bdf559] hover:bg-[#a6e63a] text-zinc-950 font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-sm"
+                    className="px-4 py-2 rounded-full bg-sol hover:bg-sol-claro text-zinc-950 font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-sm"
                   >
                     Aceptar Todas
                   </button>
                   <button
                     type="button"
                     onClick={() => saveCookieSettings(preferencesCookies, analyticsCookies)}
-                    className="px-5 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-md"
+                    className="px-5 py-2.5 rounded-full bg-verde hover:bg-verde-fuerte text-white font-mono text-xs font-bold transition-transform active:scale-95 cursor-pointer shadow-md"
                   >
                     {saveSuccess ? '✓ Guardado' : 'Guardar Preferencias'}
                   </button>
@@ -287,19 +287,19 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                 </p>
                 <div className="space-y-3 pt-2">
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">1. Tratamiento Efímero en Memoria</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-verde dark:text-jacaranda-claro">1. Tratamiento Efímero en Memoria</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                       Los datasets importados (.xlsx, .csv) son procesados por el backend analítico únicamente en memoria volátil para ejecutar el aislamiento Isolation Forest y el torneo AutoML.
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">2. No Uso en Reentrenamiento Público</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-verde dark:text-jacaranda-claro">2. No Uso en Reentrenamiento Público</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                       MIO garantiza que ningún registro comercial, financiero o confidencial provisto por el usuario se utiliza para alimentar o reentrenar modelos fundacionales públicos de terceros.
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">3. Derechos de Acceso y Supresión (ARCO)</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-verde dark:text-jacaranda-claro">3. Derechos de Acceso y Supresión (ARCO)</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                       El usuario tiene el derecho inalienable de solicitar la purga instantánea de cualquier archivo o registro de análisis de la plataforma en cualquier momento desde su panel de proyectos.
                     </p>
@@ -317,13 +317,13 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                 </p>
                 <div className="space-y-3 pt-2">
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">1. Naturaleza de los Pronósticos</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-verde dark:text-jacaranda-claro">1. Naturaleza de los Pronósticos</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                       Las predicciones, valores SHAP y bandas de incertidumbre provistas son herramientas de asistencia probabilística y modelado estadístico cuantitativo. No constituyen asesoramiento financiero o legal vinculante.
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <h5 className="font-bold text-xs uppercase font-mono text-[#7647eb] dark:text-[#a78bfa]">2. Propiedad de los Modelos y Reportes</h5>
+                    <h5 className="font-bold text-xs uppercase font-mono text-verde dark:text-jacaranda-claro">2. Propiedad de los Modelos y Reportes</h5>
                     <p className={`text-xs ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                       Los reportes ejecutivos exportados y los pesos de modelos entrenados sobre tus datasets son de tu exclusiva titularidad y propiedad.
                     </p>
@@ -339,7 +339,7 @@ export const LegalConsentModal: React.FC<LegalConsentModalProps> = ({
                 <div className={`p-4 rounded-mio border space-y-2 ${
                   isDark ? 'bg-white/[0.02] border-white/[0.08]' : 'bg-zinc-50 border-zinc-200'
                 }`}>
-                  <div className="font-mono text-xs font-bold text-[#7647eb] dark:text-[#a78bfa]">
+                  <div className="font-mono text-xs font-bold text-verde dark:text-jacaranda-claro">
                     MIO TECHNOLOGIES // OPERACIONES REGISTRADAS
                   </div>
                   <div className="text-sm font-bold">

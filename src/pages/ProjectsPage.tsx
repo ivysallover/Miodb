@@ -230,9 +230,9 @@ export const ProjectsPage: React.FC = () => {
   };
 
   return (
-    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#07070a] text-zinc-100' : 'bg-[#f3f3f5] text-zinc-950'}`}>
+    <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-noche text-zinc-100' : 'bg-piedra text-zinc-950'}`}>
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-[#f3f3f5] dark:bg-[#07070a] border-b border-black/[0.06] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
+      <header className="sticky top-0 z-40 bg-piedra dark:bg-noche border-b border-black/[0.06] dark:border-white/[0.08] h-16 flex items-center px-4 sm:px-8 justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -249,7 +249,7 @@ export const ProjectsPage: React.FC = () => {
 
           <div className="flex items-baseline gap-1.5 font-mono font-bold">
             <span className="text-sm tracking-tight text-zinc-950 dark:text-white">MIS ANÁLISIS</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-sol" />
           </div>
         </div>
 
@@ -273,9 +273,9 @@ export const ProjectsPage: React.FC = () => {
               try { localStorage.removeItem('mio_active_analysis'); } catch {}
               navigateTo('/dashboard?new=1');
             }}
-            className="text-xs font-mono font-bold px-4 py-2 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer flex items-center gap-1.5 shadow-sm"
+            className="text-xs font-mono font-bold px-4 py-2 rounded-full bg-verde hover:bg-verde-fuerte text-white transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer flex items-center gap-1.5 shadow-sm"
           >
-            <Plus className="w-3.5 h-3.5 text-[#bdf559]" />
+            <Plus className="w-3.5 h-3.5 text-sol" />
             <span>Nuevo Análisis</span>
           </button>
         </div>
@@ -284,7 +284,7 @@ export const ProjectsPage: React.FC = () => {
       {/* Main content */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">Mis proyectos</p>
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-verde dark:text-jacaranda-claro">Mis proyectos</p>
           <h1 className="mt-1 text-4xl sm:text-6xl font-extrabold font-sans tracking-[-0.045em] leading-[1.0] text-zinc-950 dark:text-white">Tus análisis guardados</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-2">
             Retomá cualquier análisis donde lo dejaste.
@@ -292,7 +292,7 @@ export const ProjectsPage: React.FC = () => {
         </div>
 
         {notice && (
-          <div role="status" className="mio-slide rounded-mio bg-[#0b0914] p-5 text-base leading-relaxed text-white sm:p-6">
+          <div role="status" className="mio-slide rounded-mio bg-noche-bloque p-5 text-base leading-relaxed text-white sm:p-6">
             {notice}
           </div>
         )}
@@ -304,7 +304,7 @@ export const ProjectsPage: React.FC = () => {
               return (
                 <div
                   key={p.id}
-                  className="rounded-mio bg-white dark:bg-[#0e0d16] p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5"
+                  className="rounded-mio bg-white dark:bg-noche-tarjeta p-5 sm:p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5"
                 >
                   <div className="min-w-0">
                     <h3 className="text-lg sm:text-xl font-extrabold tracking-[-0.03em] text-zinc-950 dark:text-white [overflow-wrap:anywhere]">
@@ -313,7 +313,7 @@ export const ProjectsPage: React.FC = () => {
                     {/* What MIO found in it, so the list reads as a list of results, not of files */}
                     {finding && (
                       <p className="mt-1.5 max-w-2xl text-sm leading-snug text-zinc-700 dark:text-zinc-300">
-                        <span className="font-bold text-[#7647eb] dark:text-[#a78bfa]">{finding.tag}:</span> {finding.big ? `${finding.big} ` : ''}{finding.text}
+                        <span className="font-bold text-verde dark:text-jacaranda-claro">{finding.tag}:</span> {finding.big ? `${finding.big} ` : ''}{finding.text}
                       </p>
                     )}
                     <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -334,10 +334,10 @@ export const ProjectsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenProject(p)}
-                      className="min-h-[44px] px-5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] flex items-center gap-2 cursor-pointer"
+                      className="min-h-[44px] px-5 rounded-full bg-verde hover:bg-verde-fuerte text-white text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] flex items-center gap-2 cursor-pointer"
                     >
                       <span>Abrir</span>
-                      <ArrowRight className="w-4 h-4 text-[#bdf559]" />
+                      <ArrowRight className="w-4 h-4 text-sol" />
                     </button>
                   </div>
                 </div>
@@ -345,9 +345,9 @@ export const ProjectsPage: React.FC = () => {
             })}
           </div>
         ) : (
-          <div className="rounded-mio bg-white dark:bg-[#0e0d16] p-8 sm:p-12">
+          <div className="rounded-mio bg-white dark:bg-noche-tarjeta p-8 sm:p-12">
             <div className="max-w-xl">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">Todavía vacío</p>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-verde dark:text-jacaranda-claro">Todavía vacío</p>
               <h3 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] leading-[1.05] text-zinc-950 dark:text-white">
                 Acá van a quedar tus análisis.
               </h3>
@@ -360,9 +360,9 @@ export const ProjectsPage: React.FC = () => {
                   try { localStorage.removeItem('mio_active_analysis'); } catch {}
                   navigateTo('/dashboard?new=1');
                 }}
-                className="mt-6 min-h-[48px] px-6 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] inline-flex items-center gap-2 cursor-pointer"
+                className="mt-6 min-h-[48px] px-6 rounded-full bg-verde hover:bg-verde-fuerte text-white text-sm font-bold transition-all duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] inline-flex items-center gap-2 cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#bdf559]" />
+                <Plus className="w-4 h-4 text-sol" />
                 <span>Subir mi primera planilla</span>
               </button>
             </div>

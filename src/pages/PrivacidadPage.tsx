@@ -33,7 +33,7 @@ export const PrivacidadPage: React.FC = () => {
       {/* Zero-Training Highlight Card */}
       <div className="p-1 rounded-mio bg-emerald-500/10 ring-1 ring-emerald-500/20">
         <div className="p-6 rounded-[calc(1.5rem-2px)] bg-emerald-500/[0.05] text-sm leading-relaxed text-emerald-950 dark:text-emerald-200 space-y-2">
-          <div className="font-bold flex items-center gap-2 text-emerald-900 dark:text-[#bdf559]">
+          <div className="font-bold flex items-center gap-2 text-emerald-900 dark:text-sol">
             <Shield className="w-4 h-4 shrink-0" />
             <span>Garantía de No-Entrenamiento Comercial:</span>
           </div>
@@ -45,7 +45,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 1 */}
       <section id="sec-1" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           01 // RESPONSABLE
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -53,7 +53,7 @@ export const PrivacidadPage: React.FC = () => {
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
           El responsable del tratamiento de los datos es MIO Technologies, con sede operativa en la Ciudad de Rosario, Santa Fe, República Argentina. Canal de contacto oficial de privacidad:{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
             privacidad@mio.app
           </a>.
         </p>
@@ -61,7 +61,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 2 */}
       <section id="sec-2" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           02 // RECOPILACIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -72,19 +72,19 @@ export const PrivacidadPage: React.FC = () => {
         </p>
         <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
           <li className="flex items-start gap-2">
-            <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
+            <span className="font-mono text-verde dark:text-sol">•</span>
             <span>Dirección de correo electrónico y credenciales de autenticación (vía Firebase Auth).</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
+            <span className="font-mono text-verde dark:text-sol">•</span>
             <span>Dirección IP y User Agent efímeros por motivos de seguridad, auditoría y trazabilidad.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
+            <span className="font-mono text-verde dark:text-sol">•</span>
             <span>Datos de facturación e identificación fiscal (en planes corporativos pagos).</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="font-mono text-[#7647eb] dark:text-[#bdf559]">•</span>
+            <span className="font-mono text-verde dark:text-sol">•</span>
             <span>Los datasets estructurados (.csv, .xlsx, .json) subidos voluntariamente para su diagnóstico.</span>
           </li>
         </ul>
@@ -92,7 +92,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 3 */}
       <section id="sec-3" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           03 // MINIMIZACIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -105,7 +105,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 4 */}
       <section id="sec-4" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           04 // BASES JURÍDICAS
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -129,7 +129,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 5 */}
       <section id="sec-5" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           05 // FINALIDADES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -142,14 +142,14 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 6 */}
       <section id="sec-6" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-600 dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-600 dark:text-sol font-semibold">
           06 // BLINDAJE B2B
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
           6. No-venta, Confidencialidad y Garantía "Zero-Training"
         </h2>
         <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-          <div className="p-5 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-2.5">
+          <div className="p-5 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta text-xs sm:text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-2.5">
             <p className="font-semibold text-zinc-950 dark:text-white">Compromiso inquebrantable de privacidad y blindaje B2B:</p>
             <ul className="list-disc list-inside space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300">
               <li><strong>No-Venta:</strong> MIO jamás vende, comercializa, cede ni arrienda tus datos a terceros con fines publicitarios ni de intermediación de datos.</li>
@@ -162,7 +162,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 7 — Sub-encargados Table with Double-Bezel Container */}
       <section id="sec-7" className="scroll-mt-24 space-y-4 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           07 // INFRAESTRUCTURA
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -206,7 +206,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 8 */}
       <section id="sec-8" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           08 // TRANSFRONTERIZO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -219,7 +219,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 9 */}
       <section id="sec-9" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           09 // ARQUITECTURA EFÍMERA
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -242,7 +242,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 10 */}
       <section id="sec-10" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           10 // DERECHOS ARCO
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -250,7 +250,7 @@ export const PrivacidadPage: React.FC = () => {
         </h2>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
           Como usuario, tienes el derecho en todo momento a Acceder, Rectificar, Cancelar u Oponerte al uso de tus datos. Puedes ejercer estos derechos enviando un correo a{' '}
-          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-[#7647eb] dark:text-[#a78bfa]">
+          <a href="mailto:privacidad@mio.app" className="underline font-semibold text-verde dark:text-jacaranda-claro">
             privacidad@mio.app
           </a>.
         </p>
@@ -258,7 +258,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 11 */}
       <section id="sec-11" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           11 // CCPA (CALIFORNIA)
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -271,7 +271,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 12 */}
       <section id="sec-12" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           12 // INCIDENTES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -284,14 +284,14 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 13 — AAIP Double-Bezel */}
       <section id="sec-13" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           13 // AAIP (ARGENTINA)
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
           13. Leyenda AAIP (República Argentina)
         </h2>
         <div className="p-1 rounded-mio bg-black/[0.04] dark:bg-white/[0.05] ring-1 ring-black/[0.06] dark:ring-white/10">
-          <div className="p-5 rounded-[calc(1rem-2px)] bg-white dark:bg-[#0e0c19] text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 italic">
+          <div className="p-5 rounded-[calc(1rem-2px)] bg-white dark:bg-noche-tarjeta text-xs sm:text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 italic">
             "El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales."
           </div>
         </div>
@@ -299,7 +299,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 14 */}
       <section id="sec-14" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           14 // MENORES
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -312,7 +312,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 15 */}
       <section id="sec-15" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           15 // CONSERVACIÓN
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
@@ -327,7 +327,7 @@ export const PrivacidadPage: React.FC = () => {
 
       {/* Section 16 */}
       <section id="sec-16" className="scroll-mt-24 space-y-3 pt-6 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#7647eb] dark:text-[#bdf559] font-semibold">
+        <div className="font-mono text-[10px] uppercase tracking-widest text-verde dark:text-sol font-semibold">
           16 // HISTORIAL
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">

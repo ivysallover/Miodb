@@ -1,9 +1,21 @@
 import { ChartSchema } from '@panel/types/analysis';
 
 /**
+ * Las partes que una torta deja leer de un vistazo. Datawrapper: "five max"; con más, barras. Pasado eso
+ * (lo pida el motor, el servidor o el chat) va en barras horizontales de mayor a menor, que comparan mejor.
+ */
+export const PIE_MAX = 5;
+
+/**
  * Multi-format adapter for ChartSchema payloads (modern and legacy backends).
  */
 export function normalizeChartPayload(raw: any): ChartSchema | null {
+  const c = normalizeAny(raw);
+  if (c?.layoutDirectives.chartType !== 'Donut' || c.dataset.source.length <= PIE_MAX) return c;
+  return { ...c, layoutDirectives: { ...c.layoutDirectives, chartType: 'HorizontalBar', xAxisType: 'value', yAxisType: 'category', highCardinality: true } };
+}
+
+function normalizeAny(raw: any): ChartSchema | null {
   if (!raw) return null;
 
   const actual = (raw.dataset || raw.chart_data || raw.chartData || raw.labels || raw.segments || raw.normal)

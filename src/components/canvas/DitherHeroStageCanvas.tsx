@@ -41,9 +41,9 @@ export const DitherHeroStageCanvas: React.FC<{ className?: string }> = ({ classN
 
     // Custom dither colors: Violet and Lime
     const colors = new Float32Array(particleCount * 3);
-    const violet = new THREE.Color('#7647eb');
-    const lime = new THREE.Color('#bdf559');
-    const cyan = new THREE.Color('#a78bfa');
+    const violet = new THREE.Color('#2e6b3a');
+    const lime = new THREE.Color('#f3c13a');
+    const cyan = new THREE.Color('#bba4e8');
 
     for (let i = 0; i < particleCount; i++) {
       const p = i / particleCount;

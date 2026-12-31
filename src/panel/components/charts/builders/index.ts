@@ -4,6 +4,7 @@ import { getPalette, getSeriesColors, isSober } from '../palettes';
 import { resolveAxisType, allValuesPositive } from '../helpers';
 import { columnName } from '../columnNames';
 import { createBaseOptions } from '../baseOptions';
+import { leyenda } from '../leyenda';
 
 import { buildHorizontalBar } from './horizontalBar';
 import { buildTornado } from './tornado';
@@ -48,7 +49,8 @@ function titleAxes(o: any, ctx: ChartBuildContext) {
   if (['Donut', 'Radar', 'CorrelationHeatmap'].includes(type)) return;
   const dims = ctx.dataset.dimensions || [];
   const title = String(ctx.payload.metadata?.title || '');
-  const metric = ctx.payload.metadata?.sourceMetric || dims[1] || '';
+  // Con varias series, la primera no es la medida: sin saber cuál es, el eje va sin nombre.
+  const metric = ctx.payload.metadata?.sourceMetric || (type === 'LineChart' && dims.length > 2 ? '' : dims[1]) || '';
   let category = dims[0] || '';
   let value = metric;
   const spread = /^distribuci[oó]n de (.+)$/i.exec(title);
@@ -89,8 +91,8 @@ function titleAxes(o: any, ctx: ChartBuildContext) {
  * soft lift on hover (the hovered mark rises and shows its exact value).
  */
 function soften(o: any, ctx: ChartBuildContext) {
-  const sep = ctx.isDark ? '#0e0d16' : '#ffffff';
-  const lift = { shadowBlur: 16, shadowColor: ctx.isDark ? 'rgba(0,0,0,0.55)' : 'rgba(11,9,20,0.24)', shadowOffsetX: 0, shadowOffsetY: 6 };
+  const sep = ctx.isDark ? '#161c16' : '#ffffff';
+  const lift = { shadowBlur: 16, shadowColor: ctx.isDark ? 'rgba(0,0,0,0.55)' : 'rgba(27,31,26,0.24)', shadowOffsetX: 0, shadowOffsetY: 6 };
   const hard = (c: any) => typeof c === 'string' && /^#(000|000000|111|111111|fff|ffffff)$/i.test(c);
 
   const style = (st: any, type: string, hover: boolean) => {
@@ -106,8 +108,8 @@ function soften(o: any, ctx: ChartBuildContext) {
       if (hover) { st.borderColor = sep; st.borderWidth = 2; }
     } else if (type === 'boxplot') {
       // Las cajas, del acento de la paleta: tenue de relleno y el borde entero (más claro sobre oscuro).
-      st.color = isSober() ? mix(ctx.palette.violet, ctx.isDark ? '#0e0d16' : '#ffffff', hover ? 0.72 : 0.8) : hover ? (ctx.isDark ? '#4b36a8' : '#d3c6ff') : ctx.isDark ? '#35257a' : '#e4dcff';
-      st.borderColor = ctx.isDark ? (isSober() ? mix(ctx.palette.violet, '#ffffff', 0.45) : '#a78bfa') : ctx.palette.violet;
+      st.color = isSober() ? mix(ctx.palette.violet, ctx.isDark ? '#161c16' : '#ffffff', hover ? 0.72 : 0.8) : hover ? (ctx.isDark ? '#2f5a39' : '#c3dabd') : ctx.isDark ? '#24482c' : '#dce9d6';
+      st.borderColor = ctx.isDark ? (isSober() ? mix(ctx.palette.violet, '#ffffff', 0.45) : '#7dbb86') : ctx.palette.violet;
       st.borderWidth = 1.5;
     } else if (hard(st.borderColor)) {
       st.borderColor = sep;
@@ -133,7 +135,7 @@ function soften(o: any, ctx: ChartBuildContext) {
       borderWidth: 0,
       borderRadius: 12,
       padding: [10, 14],
-      extraCssText: 'box-shadow:0 10px 30px rgba(11,9,20,0.22);',
+      extraCssText: 'box-shadow:0 10px 30px rgba(27,31,26,0.22);',
     });
   }
 }
@@ -142,14 +144,15 @@ export function buildChartOptions(
   payload: ChartSchema | null,
   dataset: { dimensions: string[]; source: Record<string, any>[] } | null,
   isColorblind: boolean,
-  isDark = false
+  isDark = false,
+  width = 0
 ): any {
   if (!payload || !dataset) return {};
 
   const { layoutDirectives } = payload;
   const isLogScale = layoutDirectives.isLogScale;
   const palette = getPalette(isColorblind, isDark);
-  const seriesColors = getSeriesColors(isColorblind);
+  const seriesColors = getSeriesColors(isColorblind, isDark);
 
   // --- Axis type resolution (log scale safety guard) ---
   const isHorizontal = layoutDirectives.chartType === 'HorizontalBar' || layoutDirectives.chartType === 'Tornado';
@@ -158,7 +161,11 @@ export function buildChartOptions(
   const numericDimForLog = isHorizontal
     ? (dataset.dimensions.find((d: string) => typeof dataset.source[0]?.[d] === 'number') || dataset.dimensions[1])
     : (dataset.dimensions[1] || '');
-  const canLog = !isScatter && isLogScale && allValuesPositive(dataset.source, numericDimForLog);
+  // Barras parecidas en escala logarítmica engañan (14 y 19 se ven casi iguales): el logaritmo queda para cuando
+  // la más chica no se vería al lado de la más grande.
+  const values = dataset.source.map((r: any) => Number(r[numericDimForLog])).filter((v: number) => v > 0);
+  const needsLog = values.length > 1 && Math.max(...values) / Math.min(...values) >= 30;
+  const canLog = !isScatter && isLogScale && needsLog && allValuesPositive(dataset.source, numericDimForLog);
 
   const resolvedXAxisType = resolveAxisType(
     layoutDirectives.xAxisType,
@@ -181,6 +188,7 @@ export function buildChartOptions(
     canLog,
     resolvedXAxisType,
     resolvedYAxisType,
+    width,
   };
 
   const baseOptions = createBaseOptions(ctx);
@@ -232,6 +240,7 @@ export function buildChartOptions(
   }
 
   titleAxes(baseOptions, ctx);
+  leyenda(baseOptions, ctx);
   soften(baseOptions, ctx);
 
   if (isColorblind) {

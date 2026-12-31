@@ -1,3 +1,4 @@
+import { comillas } from '@panel/components/charts/plainText';
 /**
  * Lo que hizo la limpieza, en palabras de negocio. Los motores (Python y Rust) escriben cada paso en
  * términos técnicos ("nulos imputados con la mediana", "downcasting") y tienen que seguir dando el mismo
@@ -66,5 +67,5 @@ export function plainCleaning(actions: string[]): string[] {
       }
     }
     return [a];
-  });
+  }).map(comillas);
 }

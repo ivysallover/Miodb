@@ -11,7 +11,7 @@ export const AsciiOverlay: React.FC<AsciiOverlayProps> = ({
   enabled = true,
   opacity = 0.22,
   className = '',
-  charColor = '#bdf559',
+  charColor = '#f3c13a',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

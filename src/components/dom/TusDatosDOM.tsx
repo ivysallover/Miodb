@@ -54,7 +54,7 @@ export const TusDatosDOM: React.FC = () => {
               <ul className="space-y-4">
                 {c.items.map((it) => (
                   <li key={it} className="flex gap-3">
-                    <span aria-hidden className="font-mono font-bold text-[#7647eb] dark:text-[#bdf559] shrink-0 w-4">{c.mark}</span>
+                    <span aria-hidden className="font-mono font-bold text-verde dark:text-sol shrink-0 w-4">{c.mark}</span>
                     <span className={`text-base sm:text-lg leading-snug ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{it}</span>
                   </li>
                 ))}
@@ -77,7 +77,7 @@ export const TusDatosDOM: React.FC = () => {
                   <button
                     type="button"
                     onClick={nav(path)}
-                    className={`mio-link min-h-[36px] text-left cursor-pointer transition-colors duration-200 ${isDark ? 'text-white hover:text-[#bdf559]' : 'text-zinc-950 hover:text-[#7647eb]'}`}
+                    className={`mio-link min-h-[36px] text-left cursor-pointer transition-colors duration-200 ${isDark ? 'text-white hover:text-sol' : 'text-zinc-950 hover:text-verde'}`}
                   >
                     {label}
                   </button>

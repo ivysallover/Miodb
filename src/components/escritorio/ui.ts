@@ -11,6 +11,8 @@
  *   flota: menús y avisos (`glass`), el fondo de una ventana (`Velo`) y el encabezado fijo de una tabla (`mio-cabezal`).
  * - Tres alturas: 40 px dentro de un riel o una barra (`tool`, `Segmented`), 44 px un botón suelto
  *   (`soft`, `DANGER`, `field`) y 52 px el principal (`PRIMARY`, `action`): un riel mide lo mismo que él.
+ * - Dos anchos: los resultados ocupan toda la ventana y suman tarjetas por fila (`Bento`); las pantallas que se
+ *   leen o se completan (`LECTURA`) van centradas y no pasan de un ancho cómodo.
  * - Tres rellenos de bloque: `PAD.compact`, `PAD.normal` y `PAD.big`; dos tamaños de título: `TITLE` y `HEADING`.
  */
 export const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet';
@@ -27,6 +29,9 @@ export const action = (isDark: boolean, on = false) =>
 /** El fondo de un riel (un grupo de opciones o botones de 40 px): con `rounded-mio p-1.5`. */
 export const rail = (isDark: boolean) => `mio-hundido rounded-mio p-1.5 ${isDark ? 'bg-white/[0.06]' : 'bg-[rgb(var(--pal-well))]'}`;
 
+/** El ancho de las pantallas que se leen o se completan: Inicio, Guía, Ajustes, etc. */
+export const LECTURA = 'mx-auto max-w-[1240px]';
+
 /** Los rellenos de un bloque: compacto (listas, barras), normal (casi todo) y destacado (la portada de una pantalla). */
 export const PAD = { compact: 'p-5 sm:p-7', normal: 'p-6 sm:p-8', big: 'p-8 sm:p-12' } as const;
 
@@ -35,7 +40,7 @@ export const TITLE = 'text-3xl font-extrabold leading-[1.05] tracking-[-0.035em]
 export const HEADING = 'text-xl font-extrabold leading-tight tracking-[-0.025em] sm:text-2xl';
 
 /** Un botón para algo que no se deshace (borrar), en rojo oscuro. */
-export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm bg-[#7a1022] px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#931530] active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
+export const DANGER = `inline-flex min-h-[44px] items-center gap-2 rounded-mio-sm bg-ceibo-fuerte px-5 text-sm font-bold text-white transition-colors duration-200 hover:bg-ceibo-medio active:scale-[0.97] cursor-pointer disabled:opacity-50 ${FOCUS}`;
 
 /** Un enlace de texto (ir a otra pantalla). */
 export const LINK = `inline-flex min-h-[44px] items-center gap-1.5 rounded-mio-sm px-1 text-sm font-bold underline-offset-4 hover:underline cursor-pointer ${FOCUS}`;

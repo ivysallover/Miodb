@@ -74,7 +74,7 @@ describe('Por qué cambió', () => {
 
   it('lo cuenta entero en frases, para el informe y el mail', () => {
     const lines = whyLines(base);
-    expect(lines[0]).toBe(headline(base));
+    expect(lines[0]).toBe('En diciembre, "monto" bajó 12 % frente a noviembre.');
     expect(lines[1]).toContain('1.000 → 880');
     expect(lines.some((l) => l.includes('Kiosco 24'))).toBe(true);
     expect(lines[lines.length - 1]).toContain('Pesó más la cantidad que el precio.');

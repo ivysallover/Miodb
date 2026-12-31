@@ -20,9 +20,9 @@
 
 ## 2. FILOSOFÍA VISUAL v3: "BLOQUES SÓLIDOS, DATOS CLAROS"
 
-Reemplaza a la v2 ("Editorial dither"). Lo que quedó de la v2: la página gris, el radio único y el lima como chispa.
+Reemplaza a la v2 ("Editorial dither"). Lo que quedó de la v2: el radio único y un solo color de chispa. Desde diciembre de 2026 los colores son los de "Ciudad verde" (§3).
 
-* **Superficies:** bloques llenos de color (violeta, lavanda, obsidiana, blanco), con esquinas redondeadas (`rounded-mio`, 16 px), **sin bordes**, pegados entre sí con muy poco aire (bento). Ocupan casi todo el ancho.
+* **Superficies:** bloques llenos de color (verde, jacarandá suave, tinta, tarjeta), con esquinas redondeadas (`rounded-mio`, 16 px), **sin bordes**, pegados entre sí con muy poco aire (bento). Ocupan casi todo el ancho.
 * **Lo que NO es MIO:**
   * No es brutalismo: nada de marcos negros, esquinas rectas en contenedores grandes ni sombras duras.
   * No son tarjetas blancas genéricas con borde y sombra.
@@ -37,37 +37,37 @@ Reemplaza a la v2 ("Editorial dither"). Lo que quedó de la v2: la página gris,
 
 ---
 
-## 3. PALETA CROMÁTICA OFICIAL (SISTEMA DUAL MKT & APP)
+## 3. PALETA OFICIAL: "CIUDAD VERDE"
 
-### A. Colores Primarios de Identidad (Brand Core)
+Sale de Rosario: la piedra del Monumento, el verde de los parques, el jacarandá en flor, el lapacho, el ceibo y el sol. Son colores inspirados en la ciudad, nunca literales: nada de escudos ni de combinaciones de bandera.
 
-| Token | Hex | Muestra | Descripción & Uso |
+Los valores están una sola vez en el código, en `src/styles/globals.css`. Tailwind los lee de ahí.
+
+### A. Marca
+
+| Color | Hex | Clase | Uso |
 | :--- | :--- | :--- | :--- |
-| **`mio-lime`** | `#bdf559` | 🟢 Lima Neón Eléctrico | **Color insignia de MIO**. Llamados a la acción primarios (CTA), Botón A físico, resaltados, proyecciones AutoML, métricas en alza, pulsos LED. |
-| **`mio-lime-hover`** | `#c8ff6a` | 🟢 Lima Neón Claro | Estado hover de botones y elementos interactivos lima. |
-| **`mio-violet`** | `#7647eb` | 🟣 Violeta Eléctrico | **Color corporativo secundario**. Chasis 3D del MIO Device, K-Means clustering, badges ejecutivos, acentos de marca. |
-| **`mio-violet-wcag`** | `#602cd1` | 🟣 Violeta Profundo | Variante WCAG 2.1 AA compliant (ratio $\ge$ 4.5:1 sobre fondo claro). |
-| **`mio-violet-light`** | `#8659f5` | 🟣 Violeta Claro | Hover de botones y reflejos de luz especular. |
+| Verde | `#2E6B3A` | `verde` | Acento principal: bloques, botón principal de la web, lo elegido |
+| Verde texto | `#245A2F` | `verde-fuerte` | Texto chico en verde sobre claro |
+| Jacarandá | `#6E46B8` | `jacaranda` | El bot MIO y la frase de acento |
+| Jacarandá suave | `#E8E0F7` | `jacaranda-suave` | Bloques claros de contraste |
+| Sol | `#F3C13A` | `sol` | La chispa: ojos del bot, una cifra sobre oscuro, el botón principal de la app. Nunca texto sobre claro |
+| Lapacho | `#DB7192` | `lapacho` | Acento puntual y gráficos |
 
-### B. Fondos y Superficies de la Suite
+### B. Superficies
 
-| Token | Hex | Aplicación & Comportamiento |
-| :--- | :--- | :--- |
-| **`mio-bg` (Light)** | `#f3f3f5` | Fondo global de la landing y vista light (gris frío neutro; las cards blancas se recortan sobre él). |
-| **`mio-surface`** | `#ffffff` | Fondo de tarjetas blancas (`.neo-card`), inputs y contenedores de datos en modo claro. |
-| **`mio-obsidian` (Dark)** | `#0e0c19` / `#0b0914` | Fondo de la aplicación/dashboard dark mode, pantalla OLED del MIO Device y terminal. |
-| **`mio-dark-card`** | `#141124` | Fondo de tarjetas analíticas en dark mode con borde `border-white/10`. |
-| **`mio-dark` / `mio-black`**| `#111111` | Bordes estructurales, botones oscuros, sombras neo-brutalistas. |
-| **`desk-grid`** | `rgba(0, 0, 0, 0.035)` | Retícula de ingeniería de fondo (cuadrícula 36px $\times$ 36px). |
+| Color | Hex | Clase | Uso |
+| :--- | :--- | :--- | :--- |
+| Piedra | `#F5EDDF` | `piedra` | La página en claro |
+| Tarjeta | `#FDF8EF` | `white` | Bloques claros |
+| Tinta | `#1B1F1A` | `tinta` | Texto y bloques oscuros |
+| Noche | `#0C100C`, `#161C16`, `#212A22` | `noche`, `noche-tarjeta`, `noche-alta` | Página, bloques y realces en oscuro |
 
-### C. Colores Semánticos & Telemetría Analítica
+### C. Datos
 
-| Token | Hex | Estado / Función |
-| :--- | :--- | :--- |
-| **Nominal / Safe** | `#10b981` | Integridad de datos 100%, modelos convergidos, servidores nominales. |
-| **Anomaly / Outlier** | `#ef4444` | Alerta crítica de anomalía (Isolation Forest), desvío z-score $\pm\sigma$, riesgo de fuga. |
-| **Standby / Caution** | `#f59e0b` | Valores atípicos moderados, campos faltantes imputados, pausas. |
-| **Telemetry Stream** | `#0ea5e9` | Conexión de API FastAPI, logs de red y streams de datos en tiempo real. |
+* **Gráficos:** `#2E6B3A`, `#7A6FBF`, `#DB7192`, `#6BC0E6`, `#F3D030`, en ese orden (`src/panel/components/charts/palettes.ts`).
+* **Ceibo `#C8372D`:** solo para lo que está mal: errores, borrar, valores fuera de lo normal.
+* **Paletas sobrias:** las seis de Ajustes no cambian con la marca.
 
 ---
 
@@ -101,7 +101,7 @@ Dos vistas del mismo resultado, con un selector en el encabezado: **Trabajo** y 
 * **Gráficos:** sin contornos negros, ejes finos, barras desde cero, números con coma decimal y los decimales justos para distinguir valores. Al pasar el mouse, el elemento se levanta y muestra su valor exacto.
 * **Scroll:** la rueda siempre mueve la página; el zoom de un gráfico pide Ctrl/Cmd.
 * **Lenguaje:** "valores fuera de lo normal" en vez de anomalías, "qué pesó más" en vez de SHAP, "¿qué querés predecir?" en vez de target. Los nombres de columna se muestran sin guiones bajos.
-* **Chat:** "Preguntale a MIO", en bloque obsidiana, con preguntas sugeridas. Pasa siempre por el backend; el navegador no maneja claves.
+* **Chat:** "Preguntale a MIO", en bloque tinta, con preguntas sugeridas. Pasa siempre por el backend; el navegador no maneja claves.
 * **Datos reales:** nunca mostrar valores de relleno (filas, modelo) cuando el registro no los trae.
 
 ---
@@ -110,10 +110,10 @@ Dos vistas del mismo resultado, con un selector en el encabezado: **Trabajo** y 
 
 El **MIO Device** es el corazón icónico de la marca: una consola de hardware portátil de ingeniería que ejecuta **MIO OS v2.6 // AUTOML**:
 
-* **Chasis:** Policarbonato violeta satinado (`#7647eb`) con línea de partición perimetral negra.
+* **Chasis:** Policarbonato jacarandá satinado (`#6E46B8`) con línea de partición perimetral negra.
 * **Perilla Jog Dial:** Cilindro de aluminio estriado CNC maquinado para rotar y explorar datasets.
-* **Pantalla OLED:** Pantalla curva obsidiana (`#0b0914`) con scanlines sutiles y animación de barrido durante inferencias.
-* **Controles Táctiles:** Cruceta D-PAD basculante en 3D, Botón A (Lima `#bdf559`, avanzar), Botón B (Violeta profundo, retroceder), SELECT (horizonte temporal) y START (ejecutar AutoML).
+* **Pantalla OLED:** Pantalla curva oscura (`#1A1424`) con scanlines sutiles y animación de barrido durante inferencias.
+* **Controles Táctiles:** Cruceta D-PAD basculante en 3D, Botón A (sol `#F3C13A`, avanzar), Botón B (jacarandá profundo, retroceder), SELECT (horizonte temporal) y START (ejecutar AutoML).
 * **Switch de Encendido (PWR):** Switch mecánico deslizable con LED esmeralda nominal (`#10b981`) o ámbar en standby.
 * **Identidad Sonora (Web Audio API):** Clics analógicos generados en tiempo real mediante osciladores Web Audio sin latencia ni dependencias de audio externas.
 
@@ -146,9 +146,9 @@ MIO procesa datos de negocio sensibles y exige una política de transparencia y 
 
 ## 9. LOGOTIPO & MARCAS GRÁFICAS
 
-* **Isotipo / Monograma:** Letra **`M`** mayúscula, geométrica, de trazo grueso e inclinación dinámica hacia adelante (cursiva arquitectónica), cortada con precisión en su vértice central.
-* **Logo en Barra de Navegación:** Cuadrado negro con borde de 2px, letra `M` en lima neón (`bg-black text-[#bdf559] border-2 border-black font-mono font-black`), seguido de la palabra **`MIO`** y un punto LED verde lima.
-* **Favicon & PWA:** Isotipo con contraste absoluto optimizado para visibilidad en pestañas oscuras y claras.
+* **Isotipo / Monograma:** Letra **`M`** mayúscula, geométrica, de trazo grueso e inclinación dinámica hacia adelante (cursiva arquitectónica), cortada con precisión en su vértice central. En sol sobre verde.
+* **Logo en la barra de navegación:** la palabra **`MIO`** en Climate Crisis con un punto sol.
+* **Favicon e ícono de la app:** la M en sol sobre verde (`public/favicon.svg`, `desktop/src-tauri/icons/`).
 
 ---
 

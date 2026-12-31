@@ -21,15 +21,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-sans select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mio-lime focus-visible:ring-offset-2 focus-visible:ring-offset-[#06050a] transition-all duration-200 active:scale-[0.98]';
+      'inline-flex items-center justify-center font-sans select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2 focus-visible:ring-offset-noche transition-all duration-200 active:scale-[0.98]';
 
     const variants = {
       primary:
-        'bg-mio-lime hover:bg-mio-lime-hover text-[#05040a] font-black rounded-mio-sm shadow-[0_0_24px_rgba(189,245,89,0.35)] hover:shadow-[0_0_35px_rgba(189,245,89,0.5)] border border-mio-lime/80',
+        'bg-sol hover:bg-sol-claro text-tinta font-black rounded-mio-sm shadow-[0_0_24px_rgba(243, 193, 58,0.35)] hover:shadow-[0_0_35px_rgba(243, 193, 58,0.5)] border border-sol/80',
       secondary:
         'bg-white/[0.05] hover:bg-white/[0.1] text-white font-bold rounded-mio-sm border border-white/[0.12] backdrop-blur-xl hover:border-white/[0.25] shadow-[0_4px_20px_rgba(0,0,0,0.3)]',
       violet:
-        'bg-mio-violet hover:bg-mio-violet-light text-white font-bold rounded-mio-sm shadow-[0_0_24px_rgba(118,71,235,0.4)] border border-mio-violet-light/50',
+        'bg-verde-fuerte hover:bg-verde text-white font-bold rounded-mio-sm shadow-[0_0_24px_rgba(46, 107, 58,0.4)] border border-verde/50',
       outline:
         'border border-white/20 text-white bg-transparent font-bold hover:bg-white/[0.06] rounded-mio-sm',
       ghost:

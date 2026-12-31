@@ -4,30 +4,35 @@ const DARK_ADAPTIVE = {
   text: '#f4f4f5',
   border: 'rgba(255,255,255,0.2)',
   splitLine: 'rgba(255,255,255,0.09)',
-  tooltipBg: '#241f40',
+  tooltipBg: '#212a22',
   tooltipText: '#ffffff',
 };
 
-// Lines stay quiet so the data carries the chart; the tooltip is a solid obsidian block.
+// Lines stay quiet so the data carries the chart; the tooltip is a solid ink block.
 const LIGHT_ADAPTIVE = {
-  text: '#27272a',
-  border: 'rgba(11,9,20,0.18)',
-  splitLine: 'rgba(11,9,20,0.07)',
-  tooltipBg: '#0b0914',
+  text: '#2f342d',
+  border: 'rgba(27,31,26,0.2)',
+  splitLine: 'rgba(27,31,26,0.08)',
+  tooltipBg: '#1b1f1a',
   tooltipText: '#ffffff',
 };
 
+// Ciudad verde. Los nombres son de la primera paleta y dicen el papel, no el tono. Las seis series se distinguen con
+// daltonismo (ΔE2000 de 10 o más entre sí en las tres simulaciones) y en gris (9 puntos de luz o más).
 export const DEFAULT_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
-  violet: '#602cd1', // WCAG AA compliant (> 4.5:1 on light backgrounds)
-  lime: '#bdf559',
-  black: '#111111',
-  red: '#ff6b6b', // Restored vibrant coral red
-  teal: '#0072b2', // Accessible blue (Okabe-Ito)
-  emerald: '#009e73', // Accessible bluish-green (Okabe-Ito)
-  amber: '#e69f00', // Accessible amber/orange (Okabe-Ito)
-  purple: '#cc79a7', // Accessible reddish purple (Okabe-Ito)
-  bg: '#fafafc',
+  violet: '#2e6b3a', // verde: la primera serie y el dato que importa (6,4:1 con blanco)
+  lime: '#f3c13a', // sol: un solo destacado
+  black: '#1b1f1a', // tinta
+  red: '#c8372d', // ceibo: solo lo que está mal
+  teal: '#6bc0e6', // cielo
+  emerald: '#7a6fbf', // jacarandá de gráficos
+  amber: '#f3d030', // sol de gráficos
+  purple: '#db7192', // lapacho
+  bg: '#fdf8ef',
 };
+
+/** Lo mismo sobre oscuro: los tonos profundos suben de luz para despegarse del bloque (3:1 o más). */
+const DEFAULT_DARK = { ...DEFAULT_PALETTE, violet: '#4d8f5a', emerald: '#9a8fe0', red: '#e8685c' };
 
 export const COLORBLIND_PALETTE: Omit<PaletteTheme, 'text' | 'border' | 'splitLine' | 'tooltipBg' | 'tooltipText'> = {
   violet: '#0033bb', // Pure Accessible Cobalt Blue (contrast > 7:1)
@@ -88,10 +93,10 @@ export function getPalette(isColorblind: boolean, isDark = false): PaletteTheme 
   const base = isDark ? DARK_ADAPTIVE : LIGHT_ADAPTIVE;
   const adaptive = { ...base, tooltipBg: isDark ? palVar('night-2', base.tooltipBg) : palVar('ink', base.tooltipBg) };
   if (isColorblind) return { ...COLORBLIND_PALETTE, ...adaptive };
-  return { ...(isSober() ? soberColors() : DEFAULT_PALETTE), ...adaptive };
+  return { ...(isSober() ? soberColors() : isDark ? DEFAULT_DARK : DEFAULT_PALETTE), ...adaptive };
 }
 
-export function getSeriesColors(isColorblind: boolean): string[] {
+export function getSeriesColors(isColorblind: boolean, isDark = false): string[] {
   return isColorblind
     ? [
         COLORBLIND_PALETTE.violet,
@@ -104,8 +109,8 @@ export function getSeriesColors(isColorblind: boolean): string[] {
       ]
     : (() => {
         if (isSober()) return [...SOBRIAS[currentSobria()].series];
-        const p = DEFAULT_PALETTE;
-        return [p.violet, p.teal, p.amber, p.emerald, p.purple, p.black];
+        const p = isDark ? DEFAULT_DARK : DEFAULT_PALETTE;
+        return [p.violet, p.emerald, p.purple, p.teal, p.amber, isDark ? '#d6cfbf' : p.black];
       })();
 }
 

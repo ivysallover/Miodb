@@ -27,7 +27,6 @@ El dominio publicado tiene que estar en Firebase → Authentication → Settings
 * **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
 * **Estado:** Zero-Disk Retention (cero persistencia en disco, solo memoria RAM volátil).
 * **Environment Variables:**
-  * `GEMINI_API_KEY`: API Key de Google Gemini
   * `CORS_ORIGINS`: `*` (o dominios autorizados de Cloudflare)
   * `REQUIRE_AUTH`: `true` por defecto. El motor solo atiende pedidos con el token de Firebase de alguien ingresado (`Authorization: Bearer ...`). **Orden de despliegue:** si el sitio publicado todavía es una versión que no manda el token, ponelo en `false` hasta publicar el frontend nuevo; si no, todos los análisis dan 401.
   * `FIREBASE_PROJECT_ID`: id del proyecto de Firebase con el que se valida el token (por defecto `analitica-dashboar-y-ml`).
@@ -46,7 +45,7 @@ Se descarga como cualquier programa (sin tiendas): un `.dmg` para Mac y un `.exe
 
 ### Una versión para todos (Mac y Windows)
 1. Una sola vez: en GitHub → Settings → Secrets and variables → Actions, crear `TAURI_SIGNING_PRIVATE_KEY` con el contenido de `~/.tauri/mio-escritorio.key`.
-2. Subir el número de versión en `desktop/src-tauri/tauri.conf.json` (`version`): **arreglos y cambios chicos suben el tercer número (1.3.1 → 1.3.2); el segundo (1.3 → 1.4) es solo para actualizaciones importantes.** Escribir en `desktop/novedades.md` qué trae, una línea por cosa empezando con "- ": va en la página de la versión y la app lo muestra al avisar que hay una nueva. Guardar y subir a `escritorio`.
+2. Subir el número de versión en `desktop/src-tauri/tauri.conf.json` (`version`): **arreglos y cambios chicos suben el tercer número (1.0.0 → 1.0.1); el segundo (1.0 → 1.1) es solo para actualizaciones importantes.** La numeración se reinició en 1.0.0: las versiones hasta la 1.5.0 fueron pruebas que no se anunciaron. Sus etiquetas (`escritorio-v1.3.1`, `v1.4.0`, `v1.5.0`) siguen en GitHub, así que al llegar a esos números hay que saltearlos. La app se actualiza sola solo hacia un número más alto: quien tenga una de prueba instala la 1.0.0 a mano una vez. Escribir en `desktop/novedades.md` qué trae, una línea por cosa empezando con "- ": va en la página de la versión y la app lo muestra al avisar que hay una nueva. Guardar y subir a `escritorio`.
 3. **Probar el armado sin gastar el número**: GitHub → Actions → "App de escritorio" → Run workflow, rama `escritorio`, sin marcar nada. Deja el instalador de Windows para bajar en Artifacts.
 4. **Armar la versión**: lo mismo, marcando "Publicar" (Windows; "Mac con Intel" si alguien la pidió), y en la Mac `npm run instalador:mac` (Mac con Apple Silicon). Los dos suman lo suyo al mismo borrador. La casilla "Mac con Apple Silicon" la arma en GitHub, pero casi nunca hay máquinas libres. Rust va fijo en 1.99.1 en el armado: la 1.100 rompe LightGBM en Windows.
 5. **Publicar**: `npm run publicar:escritorio`. Sube todo a las descargas de la landing (R2) y publica el borrador; desde ahí las apps instaladas avisan "Versión nueva" y se actualizan solas (comprueban la firma antes de instalar).
