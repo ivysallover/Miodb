@@ -20,7 +20,7 @@ export const TermsGate: React.FC = () => {
   if (account.kind !== 'terminos' && account.kind !== 'verificar') return null;
   const verifying = account.kind === 'verificar';
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={verifying ? 'verificar-titulo' : 'terminos-titulo'} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0b0914]/70 p-4 backdrop-blur-sm sm:p-8">
+    <div role="dialog" aria-modal="true" aria-labelledby={verifying ? 'verificar-titulo' : 'terminos-titulo'} className="fixed inset-0 z-[60] flex items-center justify-center bg-noche-bloque/70 p-4 backdrop-blur-sm sm:p-8">
       {verifying ? (
         <VerifyEmail isDark={isDark} user={account.user} onCheck={recheck} onLeave={leave} />
       ) : (

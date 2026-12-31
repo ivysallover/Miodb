@@ -51,11 +51,11 @@ export const MioDitherPlanet: React.FC<MioDitherPlanetProps> = ({ className = ''
     const phi = Math.PI * (Math.sqrt(5) - 1); // Golden ratio
 
     // Theme color palettes
-    // Dark: Electric violet #7647eb & Lime #bdf559
-    // Light: Deep violet #602cd1 & Vivid lime #84cc16
-    const primaryColor = isDark ? new THREE.Color('#7647eb') : new THREE.Color('#602cd1');
-    const secondaryColor = isDark ? new THREE.Color('#a78bfa') : new THREE.Color('#7c3aed');
-    const accentColor = isDark ? new THREE.Color('#bdf559') : new THREE.Color('#4ade80');
+    // Dark: Electric violet #2e6b3a & Lime #f3c13a
+    // Light: Deep violet #245a2f & Vivid lime #d9a51f
+    const primaryColor = isDark ? new THREE.Color('#2e6b3a') : new THREE.Color('#245a2f');
+    const secondaryColor = isDark ? new THREE.Color('#bba4e8') : new THREE.Color('#6e46b8');
+    const accentColor = isDark ? new THREE.Color('#f3c13a') : new THREE.Color('#6fae79');
     const darkEdgeColor = isDark ? new THREE.Color('#311075') : new THREE.Color('#431497');
 
     for (let i = 0; i < sphereCount; i++) {

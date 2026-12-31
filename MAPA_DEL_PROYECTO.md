@@ -35,7 +35,7 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **THROTTLING DE RENDERIZADO** | El pixel ratio de Three.js debe estar estrictamente limitado a `Math.min(window.devicePixelRatio, 1.5)`. | Degeneración de FPS en pantallas Retina/4K. |
 | **ANTI-BLOAT EN GIT** | `.gitignore` excluye `.csv`, `.mov`, `.zip`, `.tsbuildinfo`, `.antigravity/`, `artifacts/`, `archive-2/`. | Prohibido commitear archivos binarios pesados o temporales. |
 | **COMPRESIÓN DE ASSETS** | Modelos 3D deben ser `.glb` comprimidos con Draco. Texturas en `.webp` o `KTX2`. | Prohibido usar `.obj`, `.fbx` o texturas `.png` pesadas para 3D. |
-| **DUAL THEME PARITY** | Toda interfaz debe tener paridad perfecta entre modo claro (página `#f3f3f5`, tarjetas `#ffffff`) y modo oscuro (`#07070a` / `#0b0914`). | Inconsistencia visual. |
+| **DUAL THEME PARITY** | Toda interfaz debe tener paridad perfecta entre modo claro (página `#F5EDDF`, tarjetas `#FDF8EF`) y modo oscuro (`#0C100C` / `#161C16`). | Inconsistencia visual. |
 
 ---
 
@@ -96,7 +96,7 @@ MIo/
 │   │       └── SmoothScrollProvider.tsx  # Proveedor de scroll suave (Lenis)
 │   │
 │   ├── pages/                     # Vistas principales de página completa
-│   │   ├── DashboardPage.tsx      # Cockpit AutoML interactivo (ECharts, profiling, chat)
+│   │   ├── DashboardPage.tsx      # Cockpit AutoML interactivo (ECharts, profiling)
 │   │   ├── ProjectsPage.tsx       # Gestión de proyectos, selector de datasets
 │   │   ├── AdminPage.tsx          # Telemetría de servidor, gauges de latencia y logs
 │   │   ├── LoginPage.tsx          # Acceso Google SSO, selector de workspace
@@ -180,7 +180,6 @@ MIo/
 │   │   │   ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
 │   │   │   ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
 │   │   │   ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
-│   │   │   ├── DataChatbot.tsx          # Interfaz de chat analítico sobre datos
 │   │   │   ├── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
 │   │   │   └── charts/                  # Gráficos y nombres de columnas legibles
 │   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`) y admin (`admin/`)
@@ -216,7 +215,6 @@ MIo/
 │   │   ├── api.ts                 # normalizeAnalysisResponse: la respuesta del análisis a una sola forma
 │   │   ├── firebase.ts            # Inicialización de la app Firebase
 │   │   ├── firebaseAuth.ts        # Manejo de sesión con Google SSO
-│   │   ├── geminiChat.ts          # Integración directa con streaming de la API de Gemini
 │   │   ├── landingSections.ts     # Registro de secciones de landing para scroll y companion
 │   │   ├── renderGate.ts          # Comprobación de aceleración por hardware / WebGL
 │   │   ├── sound.ts               # Sintetizador procedural con Web Audio API pura
@@ -267,11 +265,11 @@ MIo/
 │   │   ├── mio_env_three.hdr      # Mapa de iluminación ambiente de estudio Three.js
 │   │   └── mio_env_blender.hdr    # Mapa de iluminación de renderizado Blender
 │   ├── renders/                   # Sprites 2D pre-renderizados en alta definición
-│   │   ├── mio_idle_violet.png    # Sprite MIO reposo violeta
-│   │   ├── mio_working_violet.png # Sprite MIO trabajando violeta
-│   │   ├── mio_celebrating_violet.png
-│   │   ├── mio_anomaly_violet.png
-│   │   └── mio_sleeping_violet.png
+│   │   ├── mio_idle_jacaranda.png    # Sprite MIO reposo jacarandá
+│   │   ├── mio_working_jacaranda.png # Sprite MIO trabajando jacarandá
+│   │   ├── mio_celebrating_jacaranda.png
+│   │   ├── mio_anomaly_jacaranda.png
+│   │   └── mio_sleeping_jacaranda.png
 │   ├── fonts/                     # Tipografías oficiales
 │   │   ├── ClimateCrisis-Regular-VariableFont_YEAR.ttf # Tipografía display monumental
 │   │   └── Wellfleet-Regular.ttf  # Tipografía mono-espaciada con serifa de hardware
@@ -325,8 +323,8 @@ npm run preview
 
 * **Regla 80 / 15 / 5**:
   - **80% Neutros:** Superficies limpias (`#f3f3f5` en light, `#07070a` en dark, tarjetas `#ffffff` y `#0e0d16`).
-  - **15% Violeta:** Elementos estructurales, chasis de dispositivos, sombras profundas (`#602cd1` / `#7647eb` / `#3d1f8a`).
-  - **5% Lima:** Exclusivamente para acciones primarias, pulsos de servidor y picos de tendencia (`#bdf559`). **Nunca más del 5% del campo visual.**
+  - **15% Verde y jacarandá:** Elementos estructurales, chasis de dispositivos, sombras profundas (`#2E6B3A` / `#6E46B8` / `#E8E0F7`).
+  - **5% Sol:** Exclusivamente para acciones primarias, pulsos de servidor y picos de tendencia (`#F3C13A`). **Nunca más del 5% del campo visual.**
 * **Tipografía**:
   - **Monumental Display:** `Climate Crisis` con variación de eje `YEAR` según el scroll.
   - **Títulos y Cuerpo:** `Plus Jakarta Sans`.

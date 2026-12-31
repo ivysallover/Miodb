@@ -17,7 +17,7 @@ export default function KPICards({ kpis }: KPICardsProps) {
       return <DollarSign className="w-5 h-5 text-emerald-600" />;
     }
     if (k.includes('promedio') || k.includes('mean')) {
-      return <TrendingUp className="w-5 h-5 text-mio-violet" />;
+      return <TrendingUp className="w-5 h-5 text-verde-fuerte" />;
     }
     if (k.includes('registros') || k.includes('filas')) {
       return <Database className="w-5 h-5 text-purple-600" />;
@@ -33,7 +33,7 @@ export default function KPICards({ kpis }: KPICardsProps) {
       {entries.slice(0, 4).map(([key, value], idx) => (
         <div
           key={idx}
-          className="bg-white/95 dark:bg-[#0e0c19] backdrop-blur-xl p-5 rounded-none border border-zinc-200 dark:border-white/10 shadow-sm hover:shadow-md hover:border-[#7647eb]/30 transition-all flex items-start justify-between"
+          className="bg-white/95 dark:bg-noche-tarjeta backdrop-blur-xl p-5 rounded-none border border-zinc-200 dark:border-white/10 shadow-sm hover:shadow-md hover:border-verde/30 transition-all flex items-start justify-between"
         >
           <div>
             <p className="text-xs font-mono font-medium text-gray-500 dark:text-zinc-400 uppercase tracking-wider mb-1">

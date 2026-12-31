@@ -42,7 +42,7 @@ export const ResumenImpreso: React.FC<{ summary: Summary; brand: Brand }> = ({ s
     </div>
 
     {s.changes && (
-      <section className="mt-2.5 rounded-mio bg-[#f3f3f5] p-5">
+      <section className="mt-2.5 rounded-mio bg-piedra p-5">
         <p className="text-xs font-bold text-zinc-600">Desde la última vez</p>
         <p className="mt-1 text-[15px] leading-snug">{s.changes}</p>
       </section>

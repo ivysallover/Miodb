@@ -56,7 +56,7 @@ const CLUSTER_SEGMENTS = [
     ticket: '$840 USD',
     churn: '0.8%',
     ltv: '$9,200',
-    color: '#bdf559',
+    color: '#f3c13a',
     note: 'Máxima retención y recurrencia',
   },
   {
@@ -336,7 +336,7 @@ export function MioDevCanvas() {
       <div
         className="relative w-full max-w-[340px] sm:max-w-[420px] md:max-w-[460px] lg:max-w-[490px] xl:max-w-[520px] rounded-[38px] sm:rounded-[48px] p-4 sm:p-7 lg:p-8 overflow-hidden transition-transform duration-300"
         style={{
-          background: 'linear-gradient(155deg, #8152f2 0%, #7647eb 35%, #6335dc 75%, #5227c7 100%)',
+          background: 'linear-gradient(155deg, #8a63cf 0%, #6e46b8 35%, #5a3899 75%, #4b2e8a 100%)',
           boxShadow: `
             /* Biseles internos de iluminación del plástico */
             inset 0 2px 2px rgba(255, 255, 255, 0.38),
@@ -373,20 +373,20 @@ export function MioDevCanvas() {
           <div className="flex items-center gap-2.5">
             <div
               onClick={handleTogglePower}
-              className="w-14 sm:w-16 h-6 sm:h-7 rounded-full bg-[#1b152b] p-0.5 border border-black/40 flex items-center shadow-inner cursor-pointer"
+              className="w-14 sm:w-16 h-6 sm:h-7 rounded-full bg-noche-tarjeta p-0.5 border border-black/40 flex items-center shadow-inner cursor-pointer"
               title={`Hardware Switch: ${isPoweredOn ? 'ON' : 'OFF'}`}
             >
               <div
-                className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-[#352d4e] border border-white/20 shadow-md transform flex items-center justify-center transition-transform ${
+                className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full bg-noche-alta border border-white/20 shadow-md transform flex items-center justify-center transition-transform ${
                   isPoweredOn ? 'translate-x-8 sm:translate-x-9' : 'translate-x-0.5'
                 }`}
               >
                 <div
                   className={`w-2 h-2 rounded-full transition-colors ${
                     isComputing
-                      ? 'bg-mio-lime shadow-[0_0_8px_#bdf559] animate-ping'
+                      ? 'bg-sol shadow-[0_0_8px_#f3c13a] animate-ping'
                       : isPoweredOn
-                      ? 'bg-mio-lime shadow-[0_0_8px_#bdf559]'
+                      ? 'bg-sol shadow-[0_0_8px_#f3c13a]'
                       : 'bg-gray-600'
                   }`}
                 />
@@ -399,7 +399,7 @@ export function MioDevCanvas() {
 
           {/* Ranura y tornillo de latón/grafito maquinado */}
           <div className="flex items-center gap-3">
-            <div className="w-3 h-3 rounded-full bg-[#2a223e] border border-black/50 shadow-inner flex items-center justify-center">
+            <div className="w-3 h-3 rounded-full bg-noche-alta border border-black/50 shadow-inner flex items-center justify-center">
               <div className="w-2 h-0.5 bg-black/40 rotate-45" />
             </div>
             <span className="text-[10px] sm:text-[11px] font-mono font-black tracking-widest text-white/50 uppercase">
@@ -412,31 +412,31 @@ export function MioDevCanvas() {
         {/* PANTALLA OLED OBSIDIANA CON BISEL SATINADO                       */}
         {/* ================================================================ */}
         <div
-          className="relative bg-[#0b0914] rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border-2 border-black/60 shadow-[inset_0_3px_6px_rgba(0,0,0,0.85)] mb-6 sm:mb-8 overflow-hidden"
+          className="relative bg-noche-bloque rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border-2 border-black/60 shadow-[inset_0_3px_6px_rgba(0,0,0,0.85)] mb-6 sm:mb-8 overflow-hidden"
         >
           {/* Franja de acento MIO Lima superior con pulso en cómputo */}
           <div
-            className={`h-1.5 w-full bg-gradient-to-r from-transparent via-mio-lime to-transparent opacity-85 mb-3 rounded-full shadow-[0_0_10px_#bdf559] ${
+            className={`h-1.5 w-full bg-gradient-to-r from-transparent via-sol to-transparent opacity-85 mb-3 rounded-full shadow-[0_0_10px_#f3c13a] ${
               isComputing ? 'animate-pulse scale-y-125' : ''
             }`}
           />
 
           {/* Filtro ASCII sutil superpuesto sobre la pantalla */}
-          <AsciiOverlay opacity={0.16} charColor="#bdf559" />
+          <AsciiOverlay opacity={0.16} charColor="#f3c13a" />
 
           {/* Header de la Pantalla OLED */}
           <div className="flex items-center justify-between border-b border-gray-800/80 pb-2.5 mb-3 relative z-10">
             <div className="flex items-center gap-2.5">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-mio-lime opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-mio-lime shadow-[0_0_8px_#bdf559]" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sol opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sol shadow-[0_0_8px_#f3c13a]" />
               </span>
-              <span className="text-xs sm:text-sm font-mono font-black tracking-wider text-mio-lime">
+              <span className="text-xs sm:text-sm font-mono font-black tracking-wider text-sol">
                 MIO OS v2.6
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[9px] sm:text-[10px] font-mono bg-mio-violet/40 px-2 py-0.5 rounded text-violet-200 border border-mio-violet/60 font-bold">
+              <span className="text-[9px] sm:text-[10px] font-mono bg-verde-fuerte/40 px-2 py-0.5 rounded text-violet-200 border border-verde-fuerte/60 font-bold">
                 {timeHorizon} {timeHorizon === '2026' ? 'PREDICTIVO' : 'HISTÓRICO'}
               </span>
               <span className="text-[10px] sm:text-xs font-mono bg-white/10 px-2.5 py-0.5 rounded text-gray-200 font-bold tracking-wider">
@@ -470,8 +470,8 @@ export function MioDevCanvas() {
               transition={{ repeat: Infinity, duration: 0.7, ease: 'linear' }}
               className="absolute left-0 right-0 h-16 pointer-events-none z-30"
               style={{
-                background: 'linear-gradient(180deg, transparent 0%, rgba(189,245,89,0.35) 50%, #bdf559 90%, transparent 100%)',
-                boxShadow: '0 0 15px #bdf559',
+                background: 'linear-gradient(180deg, transparent 0%, rgba(243, 193, 58,0.35) 50%, #f3c13a 90%, transparent 100%)',
+                boxShadow: '0 0 15px #f3c13a',
               }}
             />
           )}
@@ -484,10 +484,10 @@ export function MioDevCanvas() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.95 }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
-                className="absolute top-14 left-4 right-4 z-40 bg-[#160e2c]/95 border-2 border-mio-lime px-3 py-2 rounded-xl shadow-[0_0_20px_rgba(189,245,89,0.4)] flex items-center justify-center gap-2 backdrop-blur-md"
+                className="absolute top-14 left-4 right-4 z-40 bg-noche-tarjeta/95 border-2 border-sol px-3 py-2 rounded-xl shadow-[0_0_20px_rgba(243, 193, 58,0.4)] flex items-center justify-center gap-2 backdrop-blur-md"
               >
-                <div className="w-2 h-2 rounded-full bg-mio-lime animate-ping" />
-                <span className="text-[10px] sm:text-xs font-mono font-black text-mio-lime tracking-wide text-center">
+                <div className="w-2 h-2 rounded-full bg-sol animate-ping" />
+                <span className="text-[10px] sm:text-xs font-mono font-black text-sol tracking-wide text-center">
                   {selectToast}
                 </span>
               </motion.div>
@@ -501,10 +501,10 @@ export function MioDevCanvas() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-[#0b0914]/85 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center p-4 text-center"
+                className="absolute inset-0 bg-noche-bloque/85 backdrop-blur-[2px] z-20 flex flex-col items-center justify-center p-4 text-center"
               >
-                <div className="w-10 h-10 rounded-full border-2 border-mio-lime border-t-transparent animate-spin mb-3 shadow-[0_0_12px_#bdf559]" />
-                <div className="text-xs sm:text-sm font-mono font-black text-mio-lime tracking-widest animate-pulse">
+                <div className="w-10 h-10 rounded-full border-2 border-sol border-t-transparent animate-spin mb-3 shadow-[0_0_12px_#f3c13a]" />
+                <div className="text-xs sm:text-sm font-mono font-black text-sol tracking-widest animate-pulse">
                   {computeText}
                 </div>
                 <div className="text-[10px] font-mono text-gray-400 mt-1">
@@ -558,8 +558,8 @@ export function MioDevCanvas() {
                                 transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                                 className={`text-[10px] font-black leading-none ${
                                   timeHorizon === '2026'
-                                    ? 'text-mio-lime drop-shadow-[0_0_6px_#bdf559]'
-                                    : 'text-violet-300 drop-shadow-[0_0_6px_#a78bfa]'
+                                    ? 'text-sol drop-shadow-[0_0_6px_#f3c13a]'
+                                    : 'text-violet-300 drop-shadow-[0_0_6px_#bba4e8]'
                                 }`}
                               >
                                 ▼
@@ -574,7 +574,7 @@ export function MioDevCanvas() {
                               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                               className={`absolute -inset-x-0.5 top-3.5 bottom-4 rounded border pointer-events-none ${
                                 timeHorizon === '2026'
-                                  ? 'bg-mio-lime/10 border-mio-lime/30'
+                                  ? 'bg-sol/10 border-sol/30'
                                   : 'bg-violet-400/10 border-violet-400/30'
                               }`}
                             />
@@ -589,11 +589,11 @@ export function MioDevCanvas() {
                             className={`w-full rounded-t relative z-10 ${
                               isSelected
                                 ? timeHorizon === '2026'
-                                  ? 'bg-mio-lime shadow-[0_0_14px_#bdf559] border-t-2 border-white'
-                                  : 'bg-violet-400 shadow-[0_0_14px_rgba(167,139,250,0.8)] border-t-2 border-white'
+                                  ? 'bg-sol shadow-[0_0_14px_#f3c13a] border-t-2 border-white'
+                                  : 'bg-violet-400 shadow-[0_0_14px_rgba(187, 164, 232,0.8)] border-t-2 border-white'
                                 : timeHorizon === '2026'
-                                ? 'bg-gradient-to-t from-mio-violet/70 to-mio-lime/60 opacity-45 group-hover:opacity-85'
-                                : 'bg-gradient-to-t from-[#432094] to-violet-500/50 opacity-40 group-hover:opacity-80'
+                                ? 'bg-gradient-to-t from-verde-fuerte/70 to-sol/60 opacity-45 group-hover:opacity-85'
+                                : 'bg-gradient-to-t from-verde-profundo to-violet-500/50 opacity-40 group-hover:opacity-80'
                             }`}
                           />
 
@@ -602,7 +602,7 @@ export function MioDevCanvas() {
                             className={`text-[8px] sm:text-[9px] font-mono mt-1 transition-colors duration-200 relative z-10 ${
                               isSelected
                                 ? timeHorizon === '2026'
-                                  ? 'text-mio-lime font-black'
+                                  ? 'text-sol font-black'
                                   : 'text-violet-300 font-black'
                                 : 'text-gray-500 font-medium group-hover:text-gray-300'
                             }`}
@@ -636,14 +636,14 @@ export function MioDevCanvas() {
                             <motion.div
                               layoutId="cluster-focus-frame"
                               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                              className="absolute inset-0 rounded-xl bg-white/[0.04] border border-mio-lime/50 shadow-[0_0_16px_rgba(189,245,89,0.18)] pointer-events-none"
+                              className="absolute inset-0 rounded-xl bg-white/[0.04] border border-sol/50 shadow-[0_0_16px_rgba(243, 193, 58,0.18)] pointer-events-none"
                             />
                           )}
 
                           {/* Porcentaje / Tag superior */}
                           <span
                             className={`text-xs sm:text-sm font-mono font-bold mb-1.5 transition-all duration-200 relative z-10 ${
-                              isSelected ? 'text-mio-lime font-black scale-110' : 'text-gray-400 group-hover:text-gray-200'
+                              isSelected ? 'text-sol font-black scale-110' : 'text-gray-400 group-hover:text-gray-200'
                             }`}
                           >
                             {cluster.share}
@@ -658,7 +658,7 @@ export function MioDevCanvas() {
                             }}
                             className={`w-full rounded-t relative z-10 ${
                               isSelected
-                                ? 'shadow-[0_0_18px_rgba(189,245,89,0.55)] ring-2 ring-white/60'
+                                ? 'shadow-[0_0_18px_rgba(243, 193, 58,0.55)] ring-2 ring-white/60'
                                 : 'opacity-55 group-hover:opacity-85'
                             }`}
                           />
@@ -667,7 +667,7 @@ export function MioDevCanvas() {
                           <div className="flex flex-col items-center mt-2 relative z-10">
                             <span
                               className={`text-[10px] sm:text-xs font-mono font-black tracking-wider transition-colors duration-200 ${
-                                isSelected ? 'text-mio-lime' : 'text-gray-400'
+                                isSelected ? 'text-sol' : 'text-gray-400'
                               }`}
                             >
                               {cluster.id.toUpperCase()}
@@ -677,7 +677,7 @@ export function MioDevCanvas() {
                                 <motion.span
                                   layoutId="cluster-dot"
                                   transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                                  className="w-1.5 h-1.5 rounded-full bg-mio-lime shadow-[0_0_6px_#bdf559]"
+                                  className="w-1.5 h-1.5 rounded-full bg-sol shadow-[0_0_6px_#f3c13a]"
                                 />
                               )}
                             </div>
@@ -712,7 +712,7 @@ export function MioDevCanvas() {
                     >
                       <div className="relative w-8 h-8 flex items-center justify-center">
                         {/* Anillo de radar pulsante */}
-                        <div className="absolute inset-0 rounded-full border border-mio-lime/70 shadow-[0_0_10px_#bdf559] animate-pulse" />
+                        <div className="absolute inset-0 rounded-full border border-sol/70 shadow-[0_0_10px_#f3c13a] animate-pulse" />
                         {/* Anillo exterior punteado rotatorio */}
                         <div
                           className="absolute -inset-1 rounded-full border border-dashed border-white/50 animate-spin"
@@ -740,7 +740,7 @@ export function MioDevCanvas() {
                             className={`rounded-full transition-all duration-200 ${
                               pt.isAnomaly
                                 ? 'w-3.5 h-3.5 bg-red-500 shadow-[0_0_10px_#ef4444]'
-                                : 'w-2.5 h-2.5 bg-mio-lime shadow-[0_0_8px_#bdf559]'
+                                : 'w-2.5 h-2.5 bg-sol shadow-[0_0_8px_#f3c13a]'
                             } ${isSelected ? 'scale-125 ring-2 ring-white/80 opacity-100' : 'opacity-65 group-hover:opacity-100 group-hover:scale-110'}`}
                           />
 
@@ -778,7 +778,7 @@ export function MioDevCanvas() {
                         </div>
                         <div
                           className={`text-lg sm:text-xl lg:text-2xl font-black font-mono tracking-tight leading-none mt-0.5 ${
-                            timeHorizon === '2026' ? 'text-mio-lime' : 'text-violet-300'
+                            timeHorizon === '2026' ? 'text-sol' : 'text-violet-300'
                           }`}
                         >
                           {selectedForecast.amount}{' '}
@@ -788,7 +788,7 @@ export function MioDevCanvas() {
                       <div
                         className={`text-[9px] sm:text-[10px] font-mono font-bold px-2.5 py-1 border rounded shrink-0 ${
                           timeHorizon === '2026'
-                            ? 'bg-mio-violet/30 text-mio-lime border-mio-violet/50'
+                            ? 'bg-verde-fuerte/30 text-sol border-verde-fuerte/50'
                             : 'bg-violet-900/40 text-violet-200 border-violet-700/60'
                         }`}
                       >
@@ -803,12 +803,12 @@ export function MioDevCanvas() {
                         <div className="text-[10px] sm:text-xs font-mono text-gray-400 truncate">
                           {selectedCluster.label} ({selectedCluster.count})
                         </div>
-                        <div className="text-lg sm:text-xl lg:text-2xl font-black font-mono text-mio-lime tracking-tight leading-none mt-0.5">
+                        <div className="text-lg sm:text-xl lg:text-2xl font-black font-mono text-sol tracking-tight leading-none mt-0.5">
                           {selectedCluster.ticket}{' '}
                           <span className="text-xs sm:text-sm font-bold text-gray-300">TICKET PROM</span>
                         </div>
                       </div>
-                      <div className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 py-1 bg-mio-violet/30 text-mio-lime border border-mio-violet/50 rounded shrink-0">
+                      <div className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 py-1 bg-verde-fuerte/30 text-sol border border-verde-fuerte/50 rounded shrink-0">
                         CHURN: {selectedCluster.churn}
                       </div>
                     </>
@@ -822,7 +822,7 @@ export function MioDevCanvas() {
                         </div>
                         <div
                           className={`text-base sm:text-lg lg:text-xl font-black font-mono tracking-tight leading-none mt-0.5 ${
-                            selectedAnomaly.isAnomaly ? 'text-red-400' : 'text-mio-lime'
+                            selectedAnomaly.isAnomaly ? 'text-red-400' : 'text-sol'
                           }`}
                         >
                           {selectedAnomaly.title}
@@ -832,7 +832,7 @@ export function MioDevCanvas() {
                         className={`text-[9px] sm:text-[10px] font-mono font-bold px-2.5 py-1 border rounded shrink-0 ${
                           selectedAnomaly.isAnomaly
                             ? 'bg-red-950/40 text-red-400 border-red-800/60'
-                            : 'bg-mio-violet/30 text-mio-lime border-mio-violet/50'
+                            : 'bg-verde-fuerte/30 text-sol border-verde-fuerte/50'
                         }`}
                       >
                         {selectedAnomaly.badge}
@@ -845,7 +845,7 @@ export function MioDevCanvas() {
 
             {/* Overlay de Standby cuando el switch de hardware está en OFF */}
             {!isPoweredOn && (
-              <div className="absolute inset-0 z-40 bg-[#06040b]/96 flex flex-col items-center justify-center font-mono backdrop-blur-sm transition-all duration-300">
+              <div className="absolute inset-0 z-40 bg-noche/96 flex flex-col items-center justify-center font-mono backdrop-blur-sm transition-all duration-300">
                 <div className="w-2.5 h-2.5 rounded-full bg-gray-600 mb-2 shadow-inner" />
                 <span className="text-[10px] text-gray-500 font-bold tracking-widest uppercase">
                   [ MIO OS EN STANDBY ]
@@ -909,7 +909,7 @@ export function MioDevCanvas() {
                 />
 
                 {/* Núcleo central de fusión: oculta cualquier costura interna */}
-                <div className="absolute w-8 sm:w-9 lg:w-10 h-8 sm:h-9 lg:h-10 bg-[#241c38]" />
+                <div className="absolute w-8 sm:w-9 lg:w-10 h-8 sm:h-9 lg:h-10 bg-noche-alta" />
 
                 {/* Hendidura cóncava esférica central (Thumb Rest / Pivot) */}
                 <div
@@ -924,7 +924,7 @@ export function MioDevCanvas() {
                 {/* Flecha ARRIBA */}
                 <div
                   className={`absolute top-1.5 sm:top-2 text-xs sm:text-sm font-black pointer-events-none z-20 transition-colors duration-150 ${
-                    btnPressed === 'up' ? 'text-mio-lime drop-shadow-[0_0_8px_#bdf559]' : 'text-gray-400'
+                    btnPressed === 'up' ? 'text-sol drop-shadow-[0_0_8px_#f3c13a]' : 'text-gray-400'
                   }`}
                 >
                   ▲
@@ -932,7 +932,7 @@ export function MioDevCanvas() {
                 {/* Flecha ABAJO */}
                 <div
                   className={`absolute bottom-1.5 sm:bottom-2 text-xs sm:text-sm font-black pointer-events-none z-20 transition-colors duration-150 ${
-                    btnPressed === 'down' ? 'text-mio-lime drop-shadow-[0_0_8px_#bdf559]' : 'text-gray-400'
+                    btnPressed === 'down' ? 'text-sol drop-shadow-[0_0_8px_#f3c13a]' : 'text-gray-400'
                   }`}
                 >
                   ▼
@@ -940,7 +940,7 @@ export function MioDevCanvas() {
                 {/* Flecha IZQUIERDA */}
                 <div
                   className={`absolute left-1.5 sm:left-2 text-xs sm:text-sm font-black pointer-events-none z-20 transition-colors duration-150 ${
-                    btnPressed === 'left' ? 'text-mio-lime drop-shadow-[0_0_8px_#bdf559]' : 'text-gray-400'
+                    btnPressed === 'left' ? 'text-sol drop-shadow-[0_0_8px_#f3c13a]' : 'text-gray-400'
                   }`}
                 >
                   ◀
@@ -948,7 +948,7 @@ export function MioDevCanvas() {
                 {/* Flecha DERECHA */}
                 <div
                   className={`absolute right-1.5 sm:right-2 text-xs sm:text-sm font-black pointer-events-none z-20 transition-colors duration-150 ${
-                    btnPressed === 'right' ? 'text-mio-lime drop-shadow-[0_0_8px_#bdf559]' : 'text-gray-400'
+                    btnPressed === 'right' ? 'text-sol drop-shadow-[0_0_8px_#f3c13a]' : 'text-gray-400'
                   }`}
                 >
                   ▶
@@ -1017,7 +1017,7 @@ export function MioDevCanvas() {
                   btnPressed === 'a' ? 'translate-y-1 shadow-none' : 'shadow-[0_5px_0_#181224]'
                 }`}
                 style={{
-                  background: 'linear-gradient(145deg, #d3ff75 0%, #bdf559 100%)',
+                  background: 'linear-gradient(145deg, #f7cf62 0%, #f3c13a 100%)',
                   border: '2px solid #181224',
                 }}
                 title="Siguiente Gráfico"
@@ -1042,8 +1042,8 @@ export function MioDevCanvas() {
               onClick={handleSelect}
               className={`px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-black/40 text-[8px] sm:text-[9px] font-mono font-bold tracking-wider shadow-sm transition-all ${
                 btnPressed === 'select'
-                  ? 'bg-mio-violet text-white'
-                  : 'bg-[#201832] text-gray-400 hover:text-white'
+                  ? 'bg-verde-fuerte text-white'
+                  : 'bg-noche-alta text-gray-400 hover:text-white'
               }`}
               title="Alternar Horizonte de Tiempo"
             >
@@ -1057,8 +1057,8 @@ export function MioDevCanvas() {
               onClick={handleStart}
               className={`px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-black/40 text-[8px] sm:text-[9px] font-mono font-black tracking-wider shadow-sm transition-all ${
                 btnPressed === 'start' || isComputing
-                  ? 'bg-mio-lime text-black shadow-[0_0_10px_#bdf559]'
-                  : 'bg-[#201832] text-mio-lime/90 hover:text-mio-lime'
+                  ? 'bg-sol text-black shadow-[0_0_10px_#f3c13a]'
+                  : 'bg-noche-alta text-sol/90 hover:text-sol'
               }`}
               title="Ejecutar AutoML / Reentrenar Modelo"
             >
@@ -1072,7 +1072,7 @@ export function MioDevCanvas() {
               <div
                 key={idx}
                 className={`w-1.5 rounded-full shadow-inner transition-colors duration-200 ${
-                  isComputing ? 'bg-mio-lime/70 animate-pulse' : 'bg-[#181126]'
+                  isComputing ? 'bg-sol/70 animate-pulse' : 'bg-noche-tarjeta'
                 }`}
                 style={{ height: `${height}px` }}
               />

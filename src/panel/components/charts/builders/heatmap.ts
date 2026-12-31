@@ -1,9 +1,24 @@
 import { ChartBuildContext } from '../types';
 import { fmtNum, truncate } from '../helpers';
 import { pretty } from '../plainText';
+import { isSober } from '../palettes';
+
+/**
+ * De −1 a +1, con el cero en el color del bloque. En MIO, jacarandá a verde; con colores para daltonismo o una
+ * paleta sobria, azul a naranja, que se distingue siempre.
+ */
+const SCALES = {
+  claro: ['#6e46b8', '#b7a2dc', '#e8e0f1', '#fdf8ef', '#dee3d4', '#96b495', '#2e6b3a'],
+  oscuro: ['#9b7ad8', '#6b56a0', '#3a3452', '#212a22', '#2c4a33', '#3f7a4b', '#6fb37c'],
+  seguro: ['#3b82f6', '#93c5fd', '#e0f2fe', '#ffffff', '#fed7aa', '#fb923c', '#ea580c'],
+};
 
 export function buildCorrelationHeatmap(baseOptions: any, ctx: ChartBuildContext) {
   const { dataset, palette } = ctx;
+  const own = !ctx.isColorblind && !isSober();
+  const scale = own ? SCALES[ctx.isDark ? 'oscuro' : 'claro'] : SCALES.seguro;
+  // Sobre el cartel, que siempre es oscuro.
+  const sign = own ? { up: '#a3cda6', down: '#bba4e8', none: '#d6cfbf' } : { up: '#ea580c', down: '#3b82f6', none: '#6b7280' };
 
   // source format: [{x: 'Col A', y: 'Col B', value: 0.85}, ...]
   const xs = Array.from(new Set(dataset.source.map((r: any) => r.x))) as string[];
@@ -79,10 +94,7 @@ export function buildCorrelationHeatmap(baseOptions: any, ctx: ChartBuildContext
     itemHeight: 130,
     text: [isCorrelation ? '+1.0' : fmtNum(vmMax), isCorrelation ? '-1.0' : fmtNum(vmMin)],
     textStyle: { fontWeight: 700, fontSize: 11, color: palette.text },
-    // Blue (negative) → White (zero) → Orange (positive) — visually distinct, accessible
-    inRange: {
-      color: ['#3b82f6', '#93c5fd', '#e0f2fe', '#ffffff', '#fed7aa', '#fb923c', '#ea580c'],
-    },
+    inRange: { color: scale },
   };
   baseOptions.tooltip = {
     trigger: 'item',
@@ -104,7 +116,7 @@ export function buildCorrelationHeatmap(baseOptions: any, ctx: ChartBuildContext
       else if (absVal >= 0.5) strength = '▪ Relación fuerte';
       else if (absVal >= 0.3) strength = '▫ Relación moderada';
       const direction = numVal >= 0 ? 'positiva' : 'negativa';
-      const valColor = numVal > 0 ? '#ea580c' : numVal < 0 ? '#3b82f6' : '#6b7280';
+      const valColor = numVal > 0 ? sign.up : numVal < 0 ? sign.down : sign.none;
       return `
         <div style="font-weight:900;margin-bottom:5px;padding-bottom:2px;max-width:220px;color:${palette.tooltipText};">${xLabel} × ${yLabel}</div>
         <div style="margin-bottom:4px;color:${palette.tooltipText};">${strength} <b>${direction}</b></div>

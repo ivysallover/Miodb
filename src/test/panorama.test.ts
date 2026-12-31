@@ -11,10 +11,10 @@ describe('la vista general de toda la planilla', () => {
     const f = edaFindings(o);
     expect(f.map((x) => x.tag)).toEqual(['Dónde se concentra', 'Qué se mueve junto', 'Para revisar']);
     // Minorista: 1.711 de 3.534 filas.
-    expect(f[0].text).toBe('de las filas tienen Minorista en «segmento».');
+    expect(f[0].text).toBe('de las filas tienen Minorista en "segmento".');
     expect(f[0].big).toBe('48 %');
     expect(f[1].text).toBe('unidades y monto suben y bajan juntas.');
-    expect(f[2].text).toMatch(/^filas tienen «(monto|unidades)» muy lejos del resto\.$/);
+    expect(f[2].text).toMatch(/^filas tienen "(monto|unidades)" muy lejos del resto\.$/);
   });
 
   it('sin categorías concentradas ni relaciones, dice qué período cubre', () => {
@@ -25,7 +25,7 @@ describe('la vista general de toda la planilla', () => {
   it('con un número principal, dice en qué valor está la mayor parte, no solo las filas', () => {
     const columnas = [{ nombre: 'zona', tipo: 'categórica', vacios: 0, distintos: 2, valores: { comunes: [['Sur', 8], ['Norte', 2]], resto: 0, lista: [['Sur', 8, 100], ['Norte', 2, 300]] } }];
     const conMonto = { ...o, relaciones: null, columnas, principal: { columna: 'monto', total: 400 } } as unknown as Overview;
-    expect(edaFindings(conMonto)[0]).toMatchObject({ tag: 'Dónde está', big: '75 %', text: 'de monto está en Norte, según «zona».' });
+    expect(edaFindings(conMonto)[0]).toMatchObject({ tag: 'Dónde está', big: '75 %', text: 'de monto está en Norte, según "zona".' });
     expect(heaviestGroup({ ...conMonto, principal: { columna: 'monto', total: 0 } })).toBeNull();
     const cuotas = [{ nombre: 'cuotas', tipo: 'categórica', vacios: 0, distintos: 3, valores: { comunes: [['1', 8]], resto: 0, lista: [['1', 8, 300], ['3', 2, 100]] } }];
     expect(heaviestGroup({ ...conMonto, columnas: cuotas } as unknown as Overview)).toBeNull();

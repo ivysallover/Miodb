@@ -43,22 +43,22 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
   // Palettes exactly from LÁMINA IV
   const PALETTES = {
     violet: {
-      chassis: '#7647EB',
+      chassis: '#6E46B8',
       chassisDark: '#5E34CC',
       feet: '#4623A8',
-      screen: '#0E0C19',
+      screen: '#1A1424',
       border: '#07050E',
       shadow: '#07050E',
-      arm: '#BDF559', // Lime green articulation tabs as in LÁMINA I & II
+      arm: '#F3C13A', // Sol articulation tabs as in LÁMINA I & II
     },
     titanium: {
       chassis: '#8E8E9C',
       chassisDark: '#757582',
       feet: '#545460',
-      screen: '#0E0C19',
+      screen: '#1A1424',
       border: '#07050E',
       shadow: '#07050E',
-      arm: '#BDF559',
+      arm: '#F3C13A',
     },
     blackChrome: {
       chassis: '#1E1C27',
@@ -67,14 +67,14 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
       screen: '#07060B',
       border: '#040306',
       shadow: '#040306',
-      arm: '#BDF559',
+      arm: '#F3C13A',
     },
   };
 
   const p = PALETTES[material] || PALETTES.violet;
-  const LIMA = '#BDF559';
+  const SOL = '#F3C13A';
   const ANOMALY_WHITE = '#FFFFFF';
-  const SLEEP_DIM = '#556B2F';
+  const SLEEP_DIM = '#8A6E2A';
 
   // Eye histogram bar heights [bar1, bar2, bar3] in units (max 4u)
   const eyeStates: Record<MioPetMood, { left: number[]; right: number[] }> = {
@@ -91,8 +91,8 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
   const isAnomaly = mood === 'anomalia';
   const isCelebrating = mood === 'celebrando';
 
-  // Antenna color (white for anomaly as in Lámina II, otherwise lime #BDF559)
-  const antennaColor = isAnomaly ? ANOMALY_WHITE : isSleeping ? '#6e8f32' : LIMA;
+  // Antenna color (white for anomaly as in Lámina II, si no, sol #F3C13A)
+  const antennaColor = isAnomaly ? ANOMALY_WHITE : isSleeping ? '#A0853F' : SOL;
 
   // Screen bounds (11u x 8u):
   // x from 5u to 16u (CX + 2u to CX + 13u)
@@ -230,7 +230,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
         }
         @keyframes mio-reposo-glow {
           0%, 100% { filter: drop-shadow(0 0 0px transparent); }
-          50% { filter: drop-shadow(0 0 5px rgba(189, 245, 89, 0.85)); }
+          50% { filter: drop-shadow(0 0 5px rgba(243, 193, 58, 0.85)); }
         }
 
         /* ========================================================
@@ -509,7 +509,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
           50% { opacity: 0.3; filter: none; }
         }
         @keyframes mio-anom-pip {
-          0%, 100% { fill: #E879F9; }
+          0%, 100% { fill: #DB7192; }
           50% { fill: #FFFFFF; }
         }
         @keyframes mio-anom-mouth {
@@ -519,7 +519,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
         }
         @keyframes mio-anom-spike {
           0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(1.15); filter: drop-shadow(0 0 3px #BDF559); }
+          50% { transform: scaleY(1.15); filter: drop-shadow(0 0 3px #F3C13A); }
         }
 
         /* ========================================================
@@ -643,7 +643,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
           />
         </g>
 
-        {/* B. METALLIC CHASSIS BODY (Violet #7647EB) */}
+        {/* B. METALLIC CHASSIS BODY (Violet #6E46B8) */}
         <rect
           x={CX + 0.6 * U}
           y={CY + 0.6 * U}
@@ -656,7 +656,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
         <rect x={CX + 3.4 * U} y={CY + 11 * U} width={2.2 * U} height={1.6 * U} fill={p.feet} />
         <rect x={CX + 9.4 * U} y={CY + 11 * U} width={2.2 * U} height={1.6 * U} fill={p.feet} />
 
-        {/* Arms fills (1u x 3u - Lime green tabs matching concept) */}
+        {/* Arms fills (1u x 3u - Sol tabs matching concept) */}
         <rect
           className="mio-arm-left"
           style={{ transformOrigin: isCelebrating ? '100% 100%' : '100% 0%' }}
@@ -690,7 +690,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
           fill={antennaColor}
         />
 
-        {/* D. RECESSED OBSIDIAN SCREEN (11u x 8u - #0E0C19) */}
+        {/* D. RECESSED OBSIDIAN SCREEN (11u x 8u - #1A1424) */}
         <path d={getScreenPath()} fill={p.screen} />
 
         {/* E. EYES: HISTOGRAM BARS IN HIGH RELIEF */}
@@ -710,7 +710,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
                 y={barY}
                 width={barW}
                 height={barH}
-                fill={LIMA}
+                fill={SOL}
               />
             );
           })}
@@ -733,7 +733,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
                 y={barY}
                 width={barW}
                 height={barH}
-                fill={LIMA}
+                fill={SOL}
               />
             );
           })}
@@ -748,18 +748,18 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
             y={SY + 6.4 * U}
             width={3 * U}
             height={0.3 * U}
-            fill={LIMA}
+            fill={SOL}
             opacity={0.4}
           />
         ) : isAnomaly ? (
-          <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={LIMA}>
+          <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={SOL}>
             <rect x={SX + 3.6 * U} y={SY + 6.2 * U} width={0.9 * U} height={0.6 * U} />
             <rect x={SX + 4.5 * U} y={SY + 6.7 * U} width={0.9 * U} height={0.6 * U} />
             <rect x={SX + 5.4 * U} y={SY + 6.2 * U} width={0.9 * U} height={0.6 * U} />
             <rect x={SX + 6.3 * U} y={SY + 6.7 * U} width={0.9 * U} height={0.6 * U} />
           </g>
         ) : isCelebrating ? (
-          <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={LIMA}>
+          <g className="mio-mouth" style={{ transformOrigin: '50% 50%' }} fill={SOL}>
             <rect x={SX + 3.8 * U} y={SY + 6.1 * U} width={0.7 * U} height={0.7 * U} />
             <rect x={SX + 4.5 * U} y={SY + 6.5 * U} width={2.0 * U} height={0.7 * U} />
             <rect x={SX + 6.5 * U} y={SY + 6.1 * U} width={0.7 * U} height={0.7 * U} />
@@ -772,7 +772,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
             y={SY + 6.3 * U}
             width={3 * U}
             height={0.9 * U}
-            fill={LIMA}
+            fill={SOL}
           />
         )}
 
@@ -793,14 +793,14 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
 
         {/* I. SLEEP "Z z" INDICATOR (Durmiendo) */}
         {isSleeping && (
-          <g fill="#A78BFA" style={{ fontFamily: 'monospace', fontWeight: 900 }}>
+          <g fill="#BBA4E8" style={{ fontFamily: 'monospace', fontWeight: 900 }}>
             <text
               className="mio-z-big"
               style={{ transformOrigin: `${CX + 16 * U}px ${CY - 1.5 * U}px` }}
               x={CX + 15.5 * U}
               y={CY - 1 * U}
               fontSize="17"
-              fill="#A78BFA"
+              fill="#BBA4E8"
             >
               Z
             </text>
@@ -810,7 +810,7 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
               x={CX + 17.2 * U}
               y={CY - 3 * U}
               fontSize="12"
-              fill="#A78BFA"
+              fill="#BBA4E8"
             >
               z
             </text>
@@ -822,15 +822,15 @@ export const MioPet2D: React.FC<MioPet2DProps> = ({
       {isCelebrating && (
         <g className="mio-confetti-group pointer-events-none">
           {/* Particle 1: Lime pixel, bursts top-left */}
-          <rect className="mio-confetti c-1" x={CX + 2 * U} y={CY - 2 * U} width={1.2 * U} height={1.2 * U} fill="#BDF559" />
+          <rect className="mio-confetti c-1" x={CX + 2 * U} y={CY - 2 * U} width={1.2 * U} height={1.2 * U} fill="#F3C13A" />
           {/* Particle 2: Purple pixel, bursts top-right */}
-          <rect className="mio-confetti c-2" x={CX + 13 * U} y={CY - 2.5 * U} width={1.0 * U} height={1.0 * U} fill="#A78BFA" />
+          <rect className="mio-confetti c-2" x={CX + 13 * U} y={CY - 2.5 * U} width={1.0 * U} height={1.0 * U} fill="#BBA4E8" />
           {/* Particle 3: White spark, shoots straight up above antenna */}
           <rect className="mio-confetti c-3" x={CX + 7.0 * U} y={CY - 6 * U} width={1.2 * U} height={1.2 * U} fill="#FFFFFF" />
           {/* Particle 4: Fuchsia pixel, bursts mid-left */}
-          <rect className="mio-confetti c-4" x={CX - 2 * U} y={CY + 1 * U} width={1.0 * U} height={1.0 * U} fill="#E879F9" />
+          <rect className="mio-confetti c-4" x={CX - 2 * U} y={CY + 1 * U} width={1.0 * U} height={1.0 * U} fill="#DB7192" />
           {/* Particle 5: Lime pixel, bursts mid-right */}
-          <rect className="mio-confetti c-5" x={CX + 16.5 * U} y={CY + 1.5 * U} width={1.2 * U} height={1.2 * U} fill="#BDF559" />
+          <rect className="mio-confetti c-5" x={CX + 16.5 * U} y={CY + 1.5 * U} width={1.2 * U} height={1.2 * U} fill="#F3C13A" />
           {/* Particle 6: Cyan data pixel, arcs upper-left */}
           <rect className="mio-confetti c-6" x={CX + 3.5 * U} y={CY - 4.5 * U} width={0.8 * U} height={0.8 * U} fill="#38BDF8" />
           {/* Particle 7: Yellow spark, arcs upper-right */}

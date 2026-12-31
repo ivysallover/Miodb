@@ -133,12 +133,12 @@ export const EjemploDOM: React.FC = () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
-  const card = isDark ? 'bg-[#0e0d16] border-white/[0.08]' : 'bg-white border-zinc-200/80';
+  const card = isDark ? 'bg-noche-tarjeta border-white/[0.08]' : 'bg-white border-zinc-200/80';
   const muted = isDark ? 'text-zinc-400' : 'text-zinc-600';
 
   return (
     <section id="ejemplo" className="relative z-10 w-full select-none">
-      <div ref={secRef} className={`w-full ${pinned ? `mio-sheet-bg h-[100dvh] flex items-start pt-[5.5rem] pb-4 overflow-hidden ${isDark ? 'bg-[#07070a]' : 'bg-[#f3f3f5]'}` : 'py-24 sm:py-32'}`}>
+      <div ref={secRef} className={`w-full ${pinned ? `mio-sheet-bg h-[100dvh] flex items-start pt-[5.5rem] pb-4 overflow-hidden ${isDark ? 'bg-noche' : 'bg-piedra'}` : 'py-24 sm:py-32'}`}>
       <div className="w-full">
       <div className="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         <div className={pinned ? 'max-w-5xl mb-5' : 'max-w-3xl mb-10 sm:mb-14'}>
@@ -160,7 +160,7 @@ export const EjemploDOM: React.FC = () => {
               onClick={() => setActive(i)}
               className={`min-h-[44px] px-5 rounded-full text-sm font-medium border transition-colors duration-200 cursor-pointer active:scale-[0.97] ${
                 i === active
-                  ? 'bg-[#7647eb] border-[#7647eb] text-white'
+                  ? 'bg-verde border-verde text-white'
                   : isDark
                   ? 'border-white/15 text-zinc-300 hover:border-white/30'
                   : 'border-zinc-300 text-zinc-700 hover:border-zinc-500'
@@ -190,7 +190,7 @@ export const EjemploDOM: React.FC = () => {
                 </thead>
                 <tbody>
                   {rubro.rows.map((row, ri) => (
-                    <tr key={ri} className={`transition-colors duration-200 ${ri === rubro.flag && flagOn ? 'bg-[#bdf559]/40' : scanning && pinned && ri === scanRow ? (isDark ? 'bg-[#7647eb]/30' : 'bg-[#7647eb]/15') : ''}`}>
+                    <tr key={ri} className={`transition-colors duration-200 ${ri === rubro.flag && flagOn ? 'bg-sol/40' : scanning && pinned && ri === scanRow ? (isDark ? 'bg-verde/30' : 'bg-verde/15') : ''}`}>
                       {row.map((cell, ci) => (
                         <td key={ci} className={`px-3 py-2 border-b ${isDark ? 'border-white/[0.08] text-zinc-200' : 'border-zinc-200 text-zinc-800'} ${cell === '—' ? 'text-zinc-400' : ''} ${ri === rubro.flag && flagOn ? 'font-bold' : ''}`}>
                           {cell}
@@ -201,7 +201,7 @@ export const EjemploDOM: React.FC = () => {
                 </tbody>
               </table>
               <p className="mt-3 px-1 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
-                <span className="inline-block w-2.5 h-2.5 bg-[#bdf559] align-middle mr-1.5" />
+                <span className="inline-block w-2.5 h-2.5 bg-sol align-middle mr-1.5" />
                 MIO recorre la planilla y marca la fila fuera de lo normal.
               </p>
             </div>
@@ -216,10 +216,10 @@ export const EjemploDOM: React.FC = () => {
             {rubro.findings.map((f, i) => (
               <article key={`${rubro.id}-${i}`} className={`rounded-mio border p-4 sm:p-5 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${card} ${!pinned || shown(i) ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
                 <div className="flex items-center gap-3 mb-2.5">
-                  <span className={`inline-flex w-7 h-7 items-center justify-center bg-[#7647eb] text-white font-mono text-xs font-bold ${!pinned || shown(i) ? 'mio-pop' : ''}`}>
+                  <span className={`inline-flex w-7 h-7 items-center justify-center bg-verde text-white font-mono text-xs font-bold ${!pinned || shown(i) ? 'mio-pop' : ''}`}>
                     {i + 1}
                   </span>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#7647eb] dark:text-[#a78bfa]">{f.tag}</span>
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-verde dark:text-jacaranda-claro">{f.tag}</span>
                 </div>
                 <p className={`text-lg sm:text-xl leading-snug font-medium ${isDark ? 'text-white' : 'text-zinc-950'}`}>{f.text}</p>
               </article>

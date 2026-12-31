@@ -32,7 +32,7 @@ function hash(x: number, y: number, seed: number): number {
 export const PixelDivider: React.FC<PixelDividerProps> = ({
   from,
   to,
-  accent = '#bdf559',
+  accent = '#f3c13a',
   height = 112,
   cell = 16,
 }) => {
@@ -40,7 +40,7 @@ export const PixelDivider: React.FC<PixelDividerProps> = ({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const page = isDark ? '#07070a' : '#f3f3f5';
+  const page = isDark ? '#0c100c' : '#f5eddf';
   const fromColor = from === 'page' ? page : from;
   const toColor = to === 'page' ? page : to;
 

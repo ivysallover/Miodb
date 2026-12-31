@@ -38,6 +38,7 @@ import { Ingreso } from '@/components/escritorio/Ingreso';
 import { Menu } from '@/components/escritorio/Menu';
 import { Proyectos } from '@/components/escritorio/Proyectos';
 import { Recorrido } from '@/components/escritorio/Recorrido';
+import { RecorridoProyecto } from '@/components/escritorio/RecorridoProyecto';
 import { TusDatos } from '@/components/escritorio/TusDatos';
 import { VistaGeneral } from '@/components/escritorio/VistaGeneral';
 import { Vistas, type View } from '@/components/escritorio/Vistas';
@@ -53,7 +54,7 @@ import { Compartir } from '@/components/escritorio/Compartir';
 import { useImpresion, type PrintKind } from '@/components/escritorio/useImpresion';
 import { summaryOf, summaryText } from '@/components/escritorio/resumen';
 import { SQLITE_EXTENSIONS, desktop, extension, inDesktop, macFrame } from '@/components/escritorio/desktop';
-import { PRIMARY, muted, surface } from '@/components/escritorio/ui';
+import { LECTURA, PRIMARY, muted, surface } from '@/components/escritorio/ui';
 import { useDesktop } from '@/components/escritorio/useDesktop';
 import { usePreferences } from '@/components/escritorio/usePreferences';
 import { useSaving } from '@/components/escritorio/useSaving';
@@ -126,7 +127,7 @@ export const EscritorioPage: React.FC = () => {
       {/* En Mac, la franja donde estaba la barra de título: los tres botones de la ventana y de donde se la arrastra. */}
       {macFrame() && <div data-tauri-drag-region aria-hidden className="fixed inset-x-0 top-0 z-[60] h-10" />}
         <div className="mio-app contents">
-          <Adentro user={{ uid: 'puente', email: 'desarrollo@localhost', displayName: 'Desarrollo' } as User} theme={theme} prefs={prefs} onLeave={() => undefined} daysLeft={null} />
+          <Adentro user={{ uid: 'puente', email: 'desarrollo@localhost', displayName: 'Desarrollo', metadata: {} } as User} theme={theme} prefs={prefs} onLeave={() => undefined} daysLeft={null} />
         </div>
       </MotionConfig>
     );
@@ -191,7 +192,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const [pdfKind, setPdfKind] = useState<PrintKind>('resumen');
   useEffect(() => {
     if (phase.kind === 'eligiendo') setView('general');
-    else if (phase.kind === 'listo') setView('presentacion');
+    // Con el recorrido del primer proyecto, las vistas las va abriendo él.
+    else if (phase.kind === 'listo' && !d.showProject) setView('presentacion');
   }, [phase.kind]);
   // Lo elegido en la tabla dinámica, en la comparación y el filtro: siguen al cambiar de vista, hasta abrir otra planilla.
   const [pivot, setPivot] = useState<PivotRequest | null>(null);
@@ -256,7 +258,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     if (phase.kind === 'consultar') return <Consultar asking={phase.asking} isDark={isDark} onQuery={d.queryAgain} onBack={d.back} />;
     if (phase.kind === 'error') {
       return (
-        <section role="alert" className={`flex flex-col items-start gap-6 rounded-mio p-7 sm:flex-row sm:items-center sm:p-10 ${isDark ? 'bg-[#3a1220] text-[#ffd5dc]' : 'bg-[#ffe3e6] text-[#7a1022]'}`}>
+        <section role="alert" className={`flex flex-col items-start gap-6 rounded-mio p-7 sm:flex-row sm:items-center sm:p-10 ${isDark ? 'bg-[#3a1512] text-[#ffdcd4]' : 'bg-[#fbe1da] text-ceibo-fuerte'}`}>
           <MioPet2D mood="anomalia" size={120} showShadow={false} animated />
           <div className="min-w-0">
             <h1 className="text-3xl font-extrabold tracking-[-0.035em]">{phase.base ? 'No pude traer los datos de la base.' : 'No pude abrir esta planilla.'}</h1>
@@ -307,19 +309,17 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           ) : (
             <>
               {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
-              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, en Trabajo va al final, como una sección más del índice, para que los datos aparezcan antes que las barras. */}
-              {joined && (view !== 'trabajo' || leftOut) && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
+              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, al final (en Trabajo, como una sección más del índice), para que los datos aparezcan antes que las barras. */}
+              {leftOut && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
               {view === 'trabajo' ? (
-                <>
-                  <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
-                  {joined && !leftOut && (
-                    <div id="t-union" className="scroll-mt-36">
-                      <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
-                    </div>
-                  )}
-                </>
+                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
               ) : (
                 <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
+              )}
+              {joined && !leftOut && (
+                <div id="t-union" className="scroll-mt-36">
+                  <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
+                </div>
               )}
             </>
           )}
@@ -388,7 +388,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         <Menu section={section} phase={phase} busy={d.busy} progress={d.progress} unseen={d.unseen} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
           {/* Cada pantalla entra apenas desde abajo; el menú queda quieto. */}
-          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className="space-y-2.5 sm:space-y-3">
+          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className={`space-y-2.5 sm:space-y-3 ${section === 'analisis' && opened ? '' : LECTURA}`}>
             {daysLeft != null && <AvisoConexion daysLeft={daysLeft} isDark={isDark} />}
             {content()}
           </motion.div>
@@ -408,6 +408,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         <Actualizacion isDark={isDark} />
         {saving.notice && <Aviso notice={saving.notice} isDark={isDark} onClose={saving.dismiss} />}
         {d.touring && <Recorrido isDark={isDark} onEnd={d.endTour} onExample={d.tryExample} />}
+        {/* La primera planilla analizada: qué hay en cada vista, sobre los datos propios. */}
+        {d.showProject && !d.touring && phase.kind === 'listo' && section === 'analisis' && !d.reanalyzing && !presenting && !filtering && <RecorridoProyecto onView={changeView} onEnd={d.endProjectTour} isDark={isDark} />}
       </div>
       {/* Afuera de #escritorio: al imprimir el resumen, la pantalla se esconde y queda él solo. */}
       {summary && <ResumenImpreso summary={summary} brand={prefs.brand} />}
@@ -431,7 +433,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         />
       )}
       {printing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#f3f3f5]" data-no-print role="status">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-piedra" data-no-print role="status">
           <p className="text-2xl font-extrabold tracking-[-0.03em] text-zinc-950">Preparando el PDF…</p>
         </div>
       )}

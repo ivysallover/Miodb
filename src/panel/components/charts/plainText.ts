@@ -14,6 +14,9 @@ export const pretty = (s: any): string => columnName(String(s ?? '')) ?? String(
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The known columns inside a sentence, with their readable names (lower case unless they start it). */
+/** Las comillas de la app son las comunes; el motor escribe las angulares. */
+export const comillas = (s: string): string => s.replace(/[«»]/g, '"');
+
 export const columnsIn = (s: string): string => {
   let out = s;
   for (const [raw, nice] of knownColumns()) {
@@ -21,7 +24,7 @@ export const columnsIn = (s: string): string => {
     const re = new RegExp(`(?<![\\p{L}\\p{N}_])${escape(raw)}(?![\\p{L}\\p{N}_])`, 'gu');
     out = out.replace(re, (_m, at: number) => (at === 0 || /^[A-ZÁÉÍÓÚ]{2}/.test(nice) ? nice : nice.charAt(0).toLowerCase() + nice.slice(1)));
   }
-  return out;
+  return comillas(out);
 };
 
 // Unaccented word → the way it is written. Matched as whole words, case kept.

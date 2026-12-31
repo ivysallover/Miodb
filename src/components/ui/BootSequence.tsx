@@ -137,10 +137,10 @@ export const BootSequence: React.FC = () => {
 
   const line = (label: string, ok: boolean) => (
     <div className="flex items-center gap-3">
-      <span className="text-[#bdf559]">&gt;</span>
+      <span className="text-sol">&gt;</span>
       <span className="text-white/80">{label}</span>
       <span className="flex-1 border-b border-dashed border-white/20 translate-y-[-3px]" />
-      <span className={ok ? 'text-[#bdf559] font-bold' : 'text-white/30'}>{ok ? 'OK' : '..'}</span>
+      <span className={ok ? 'text-sol font-bold' : 'text-white/30'}>{ok ? 'OK' : '..'}</span>
     </div>
   );
 
@@ -150,7 +150,7 @@ export const BootSequence: React.FC = () => {
       role="status"
       aria-live="polite"
       aria-label="Cargando MIO"
-      className="fixed inset-0 z-[200] bg-[#0b0914] text-white flex items-center justify-center px-6 select-none"
+      className="fixed inset-0 z-[200] bg-noche-bloque text-white flex items-center justify-center px-6 select-none"
       style={{ clipPath: 'inset(0% 0% 0% 0%)' }}
     >
       {/* square grid backdrop */}
@@ -164,8 +164,8 @@ export const BootSequence: React.FC = () => {
         }}
       />
 
-      <div className="relative w-full max-w-md rounded-mio overflow-hidden border border-white/15 bg-[#0b0914]">
-        <div className="flex items-center justify-between bg-[#bdf559] text-black border-b border-black/20 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider">
+      <div className="relative w-full max-w-md rounded-mio overflow-hidden border border-white/15 bg-noche-bloque">
+        <div className="flex items-center justify-between bg-sol text-black border-b border-black/20 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider">
           <span>MIO OS v2.6</span>
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 bg-black animate-pulse" />
@@ -184,7 +184,7 @@ export const BootSequence: React.FC = () => {
                 <span
                   key={i}
                   className={`h-3 flex-1 border ${
-                    i < filled ? 'bg-[#bdf559] border-[#bdf559]' : 'bg-transparent border-white/25'
+                    i < filled ? 'bg-sol border-sol' : 'bg-transparent border-white/25'
                   }`}
                 />
               ))}

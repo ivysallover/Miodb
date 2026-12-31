@@ -137,14 +137,14 @@ export const MetodoDOM: React.FC = () => {
   const margin = 24.2 + (m - 1) * 18;
 
   const panel = [
-    { block: 'bg-[#7647eb] text-white', sub: 'text-white/80', chip: 'bg-white/15 text-white', num: 'text-[#bdf559]', tag: 'text-white/70', art: 'bg-[#0b0914]', tone: 'dark' as const },
-    { block: isDark ? 'bg-[#17142a] text-white' : 'bg-[#0b0914] text-white', sub: 'text-white/75', chip: 'bg-white/10 text-white', num: 'text-[#bdf559]', tag: 'text-white/60', art: 'bg-[#1d1933]', tone: 'dark' as const },
-    { block: isDark ? 'bg-[#2a1766] text-white' : 'bg-[#e4dcff] text-zinc-950', sub: isDark ? 'text-white/80' : 'text-zinc-700', chip: isDark ? 'bg-white/12 text-white' : 'bg-white/75 text-zinc-900', num: isDark ? 'text-[#bdf559]' : 'text-[#7647eb]', tag: isDark ? 'text-white/65' : 'text-zinc-600', art: isDark ? 'bg-[#0e0d16]' : 'bg-white', tone: (isDark ? 'dark' : 'light') as 'dark' | 'light' },
+    { block: 'bg-verde text-white', sub: 'text-white/80', chip: 'bg-white/15 text-white', num: 'text-sol', tag: 'text-white/70', art: 'bg-noche-bloque', tone: 'dark' as const },
+    { block: isDark ? 'bg-noche-tarjeta text-white' : 'bg-noche-bloque text-white', sub: 'text-white/75', chip: 'bg-white/10 text-white', num: 'text-sol', tag: 'text-white/60', art: 'bg-noche-alta', tone: 'dark' as const },
+    { block: isDark ? 'bg-verde-noche text-white' : 'bg-jacaranda-suave text-zinc-950', sub: isDark ? 'text-white/80' : 'text-zinc-700', chip: isDark ? 'bg-white/12 text-white' : 'bg-white/75 text-zinc-900', num: isDark ? 'text-sol' : 'text-verde', tag: isDark ? 'text-white/65' : 'text-zinc-600', art: isDark ? 'bg-noche-tarjeta' : 'bg-white', tone: (isDark ? 'dark' : 'light') as 'dark' | 'light' },
   ];
 
   return (
     <section id="como-funciona" className="relative w-full select-none">
-      <div ref={pinRef} className={`mio-sheet-bg relative w-full overflow-hidden ${wide ? 'h-[100dvh] min-h-[640px]' : 'py-16 sm:py-20'} ${isDark ? 'bg-[#07070a]' : 'bg-[#f3f3f5]'}`}>
+      <div ref={pinRef} className={`mio-sheet-bg relative w-full overflow-hidden ${wide ? 'h-[100dvh] min-h-[640px]' : 'py-16 sm:py-20'} ${isDark ? 'bg-noche' : 'bg-piedra'}`}>
         <div className={`flex w-full flex-col ${wide ? 'h-full pt-24 pb-6' : ''}`}>
           <div className="mx-auto flex w-full max-w-[1440px] items-center justify-end px-6 sm:px-10 lg:px-16">
             {wide && (
@@ -157,7 +157,7 @@ export const MetodoDOM: React.FC = () => {
                     aria-current={i === active ? 'step' : undefined}
                     className={`rounded-full px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider transition-[background-color,color] duration-200 cursor-pointer ${
                       i === active
-                        ? 'bg-[#7647eb] text-white'
+                        ? 'bg-verde text-white'
                         : isDark ? 'bg-white/[0.07] text-zinc-400 hover:text-white' : 'bg-white text-zinc-600 hover:text-zinc-950'
                     }`}
                   >
@@ -210,10 +210,10 @@ export const MetodoDOM: React.FC = () => {
                     </div>
 
                     {i === 2 && (
-                      <div className="absolute inset-x-3 bottom-3 rounded-mio bg-[#0b0914] p-4 text-white sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22rem]">
+                      <div className="absolute inset-x-3 bottom-3 rounded-mio bg-noche-bloque p-4 text-white sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[22rem]">
                         <label htmlFor="price" className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider">
                           <span>¿Y si subo el precio?</span>
-                          <span className="text-[#bdf559]">+{price} %</span>
+                          <span className="text-sol">+{price} %</span>
                         </label>
                         <input
                           id="price"

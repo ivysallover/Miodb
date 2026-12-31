@@ -1,5 +1,7 @@
 # MIO — Handoff completo (landing + repo + rediseño "Editorial dither")
 
+> **Colores:** este documento cuenta la etapa violeta y lima. Desde diciembre de 2026 la paleta es "Ciudad verde" (`BRANDING.md` §3).
+
 > Documento para retomar el trabajo en **Claude Code** sin perder contexto. Escrito el 6 oct 2026, al cierre de la Fase A y antes de empezar la Fase B.
 > Usuario: **Tata (Noel)**, estudiante de Ciencias de Datos (UCA Rosario), cofundador de MIO con **Milena Abraham**. Habla español rioplatense.
 > Complementos cortos: `CLAUDE.md` (reglas, se carga solo), `BRANDING.md` (marca v2), `Agents.md` (legado de Antigravity, ver §3).

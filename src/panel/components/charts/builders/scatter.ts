@@ -31,7 +31,7 @@ export function buildScatter(baseOptions: any, ctx: ChartBuildContext) {
 
   if (dataset.dimensions.includes('_segment')) {
     const segments = Array.from(new Set(dataset.source.map((s: any) => s._segment)));
-    const segColors = [palette.violet, palette.teal, palette.amber, palette.emerald, palette.red, palette.black];
+    const segColors = [palette.violet, palette.teal, palette.amber, palette.emerald, palette.purple, palette.black];
     baseOptions.dataset = undefined;
     baseOptions.tooltip = {
       trigger: 'item',

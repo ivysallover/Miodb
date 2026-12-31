@@ -603,11 +603,11 @@ export const MioRaymarcherCanvas: React.FC<MioRaymarcherCanvasProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full relative cursor-grab active:cursor-grabbing select-none overflow-hidden touch-none bg-[#F6F6F2] ${className}`}
+      className={`w-full h-full relative cursor-grab active:cursor-grabbing select-none overflow-hidden touch-none bg-piedra ${className}`}
     >
       <canvas ref={canvasRef} className="block w-full h-full" />
       {errorMsg && (
-        <div className="absolute inset-0 flex items-center justify-center p-6 bg-[#F6F6F2] text-[#0E0C19] font-mono text-xs text-center uppercase tracking-wider">
+        <div className="absolute inset-0 flex items-center justify-center p-6 bg-piedra text-noche-tarjeta font-mono text-xs text-center uppercase tracking-wider">
           {errorMsg}
         </div>
       )}

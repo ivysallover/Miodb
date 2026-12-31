@@ -203,7 +203,7 @@ export function useAdminState() {
         {
           label: 'Eventos (Últimos 300)',
           data: Object.values(counts),
-          backgroundColor: ['#bdf559', '#815ae1', '#ef4444', '#3b82f6'],
+          backgroundColor: ['#f3c13a', '#6e46b8', '#ef4444', '#3b82f6'],
           borderColor: '#111',
           borderWidth: 2,
         },

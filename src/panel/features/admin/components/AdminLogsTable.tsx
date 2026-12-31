@@ -46,7 +46,7 @@ export const AdminLogsTable: React.FC<AdminLogsTableProps> = ({
   return (
     <div className="space-y-6">
       {/* Right Column: Interactive Table */}
-      <div className="bg-white/95 dark:bg-[#0e0c19] backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 rounded-mio shadow-sm flex flex-col h-[650px] overflow-hidden">
+      <div className="bg-white/95 dark:bg-noche-tarjeta backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 rounded-mio shadow-sm flex flex-col h-[650px] overflow-hidden">
         {/* Toolbar */}
         <div className="p-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02] flex flex-col sm:flex-row gap-4 justify-between items-center">
           <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ export const AdminLogsTable: React.FC<AdminLogsTableProps> = ({
             <input
               type="text"
               placeholder="Buscar UID, error..."
-              className="w-full pl-9 pr-4 py-2 text-xs font-mono border border-zinc-200 dark:border-white/10 rounded-mio-sm focus:outline-none focus:ring-2 focus:ring-[#7647eb] bg-white dark:bg-white/[0.05] text-gray-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
+              className="w-full pl-9 pr-4 py-2 text-xs font-mono border border-zinc-200 dark:border-white/10 rounded-mio-sm focus:outline-none focus:ring-2 focus:ring-verde bg-white dark:bg-white/[0.05] text-gray-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -78,7 +78,7 @@ export const AdminLogsTable: React.FC<AdminLogsTableProps> = ({
         {/* Table */}
         <div className="flex-1 overflow-auto p-0">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-zinc-50/80 dark:bg-[#121024] sticky top-0 border-b border-zinc-200 dark:border-white/10 shadow-sm backdrop-blur-sm">
+            <thead className="bg-zinc-50/80 dark:bg-noche-tarjeta sticky top-0 border-b border-zinc-200 dark:border-white/10 shadow-sm backdrop-blur-sm">
               <tr>
                 <th className="p-3.5 text-xs font-mono font-bold text-gray-500 dark:text-zinc-400 uppercase">Hora</th>
                 <th className="p-3.5 text-xs font-mono font-bold text-gray-500 dark:text-zinc-400 uppercase">Evento</th>
@@ -104,10 +104,10 @@ export const AdminLogsTable: React.FC<AdminLogsTableProps> = ({
                           log.type.includes('error')
                             ? 'bg-red-50 dark:bg-red-500/20 text-red-600 dark:text-red-400 border-red-200 dark:border-red-500/30'
                             : log.type.includes('auth')
-                            ? 'bg-[#bdf559]/20 text-zinc-950 dark:text-[#bdf559] border-[#bdf559]/50'
+                            ? 'bg-sol/20 text-zinc-950 dark:text-sol border-sol/50'
                             : log.type.includes('chat')
                             ? 'bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-500/30'
-                            : 'bg-[#7647eb]/10 dark:bg-[#7647eb]/20 text-[#7647eb] dark:text-[#a78bfa] border-[#7647eb]/30'
+                            : 'bg-verde/10 dark:bg-verde/20 text-verde dark:text-jacaranda-claro border-verde/30'
                         }`}
                       >
                         {log.type.replace('_', ' ')}
@@ -125,16 +125,16 @@ export const AdminLogsTable: React.FC<AdminLogsTableProps> = ({
       </div>
 
       {/* Model Metrics Section */}
-      <div className="bg-white/95 dark:bg-[#0e0c19] backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 rounded-mio shadow-sm flex flex-col max-h-[400px] overflow-hidden">
+      <div className="bg-white/95 dark:bg-noche-tarjeta backdrop-blur-xl border border-zinc-200/90 dark:border-white/10 rounded-mio shadow-sm flex flex-col max-h-[400px] overflow-hidden">
         <div className="p-4 border-b border-zinc-200 dark:border-white/10 bg-zinc-50/50 dark:bg-white/[0.02]">
           <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 font-sans text-sm">
-            <Database className="w-4 h-4 text-[#7647eb] dark:text-[#a78bfa]" />
+            <Database className="w-4 h-4 text-verde dark:text-jacaranda-claro" />
             <span>Métricas de Rendimiento de Modelos</span>
           </h3>
         </div>
         <div className="flex-1 overflow-auto p-0">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-zinc-50/80 dark:bg-[#121024] sticky top-0 border-b border-zinc-200 dark:border-white/10 shadow-sm backdrop-blur-sm">
+            <thead className="bg-zinc-50/80 dark:bg-noche-tarjeta sticky top-0 border-b border-zinc-200 dark:border-white/10 shadow-sm backdrop-blur-sm">
               <tr>
                 <th className="p-3.5 text-xs font-mono font-bold text-gray-500 dark:text-zinc-400 uppercase">Dataset</th>
                 <th className="p-3.5 text-xs font-mono font-bold text-gray-500 dark:text-zinc-400 uppercase">Prophet (Predicción)</th>

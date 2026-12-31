@@ -24,7 +24,7 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
       interactive:
         'bg-white border border-[#111] shadow-neo-md hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-neo-sm active:translate-x-1 active:translate-y-1 transition-all duration-150 p-6 sm:p-8 cursor-pointer relative',
       hardware:
-        'bg-[#0b0914] border border-[#111] shadow-neo-lg text-white p-6 sm:p-8 relative',
+        'bg-noche-bloque border border-[#111] shadow-neo-lg text-white p-6 sm:p-8 relative',
     };
 
     return (

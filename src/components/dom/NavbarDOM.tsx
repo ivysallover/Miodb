@@ -172,7 +172,7 @@ export const NavbarDOM: React.FC = () => {
           <div
             className={`pointer-events-auto flex items-center gap-6 px-3.5 sm:px-4 py-2 rounded-mio border transition-colors duration-300 ${
               isDark
-                ? 'bg-[#0e0d16] border-white/[0.08] text-white'
+                ? 'bg-noche-tarjeta border-white/[0.08] text-white'
                 : 'bg-white border-zinc-200/80 text-zinc-950'
             }`}
           >
@@ -186,7 +186,7 @@ export const NavbarDOM: React.FC = () => {
                   <div
                     key={i}
                     className={`w-1.5 h-1.5 rounded-[1px] ${
-                      val ? 'bg-[#bdf559]' : 'bg-transparent'
+                      val ? 'bg-sol' : 'bg-transparent'
                     }`}
                   />
                 ))}
@@ -199,7 +199,7 @@ export const NavbarDOM: React.FC = () => {
                 >
                   MIO
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sol" />
               </div>
             </button>
 
@@ -240,7 +240,7 @@ export const NavbarDOM: React.FC = () => {
           <div
             className={`pointer-events-auto flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-mio border transition-colors duration-300 ${
               isDark
-                ? 'bg-[#0e0d16] border-white/[0.08] text-white'
+                ? 'bg-noche-tarjeta border-white/[0.08] text-white'
                 : 'bg-white border-zinc-200/80 text-zinc-950'
             }`}
           >
@@ -252,8 +252,8 @@ export const NavbarDOM: React.FC = () => {
                 onClick={() => navigateTo('/admin')}
                 className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-mio-sm text-xs font-mono font-bold transition-all border cursor-pointer ${
                   isDark
-                    ? 'bg-[#bdf559]/10 text-[#bdf559] border-[#bdf559]/30 hover:bg-[#bdf559]/20'
-                    : 'bg-[#bdf559]/20 text-zinc-950 border-[#bdf559] hover:bg-[#bdf559]/30'
+                    ? 'bg-sol/10 text-sol border-sol/30 hover:bg-sol/20'
+                    : 'bg-sol/20 text-zinc-950 border-sol hover:bg-sol/30'
                 }`}
                 title="Panel Administrativo y Telemetría FastAPI"
               >
@@ -269,12 +269,12 @@ export const NavbarDOM: React.FC = () => {
                 onClick={() => navigateTo('/test-pet')}
                 className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-mio-sm text-xs font-mono font-bold transition-all border cursor-pointer ${
                   isDark
-                    ? 'bg-[#7647eb]/20 text-[#a78bfa] border-[#7647eb]/40 hover:bg-[#7647eb]/30'
-                    : 'bg-[#7647eb]/10 text-[#602cd1] border-[#7647eb]/30 hover:bg-[#7647eb]/20'
+                    ? 'bg-verde/20 text-jacaranda-claro border-verde/40 hover:bg-verde/30'
+                    : 'bg-verde/10 text-verde-fuerte border-verde/30 hover:bg-verde/20'
                 }`}
                 title="Laboratorio MIO-PET (2D & 3D)"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sol" />
                 <span>TEST-PET</span>
               </button>
             )}
@@ -290,7 +290,7 @@ export const NavbarDOM: React.FC = () => {
               }`}
               title="Ver análisis y proyectos guardados"
             >
-              <Layers className="w-3.5 h-3.5 text-[#7647eb] dark:text-[#a78bfa]" />
+              <Layers className="w-3.5 h-3.5 text-verde dark:text-jacaranda-claro" />
               <span>Mis Proyectos</span>
             </button>
 
@@ -310,7 +310,7 @@ export const NavbarDOM: React.FC = () => {
                   }`}
                   title={`Usuario: ${effectiveName}`}
                 >
-                  <div className="w-5 h-5 rounded-md bg-[#7647eb] text-white flex items-center justify-center text-[11px] font-bold font-mono shrink-0">
+                  <div className="w-5 h-5 rounded-md bg-verde text-white flex items-center justify-center text-[11px] font-bold font-mono shrink-0">
                     {userInitial}
                   </div>
                   <span className="max-w-[110px] truncate font-medium">{effectiveName}</span>
@@ -326,7 +326,7 @@ export const NavbarDOM: React.FC = () => {
                       transition={{ duration: 0.15 }}
                       className={`absolute right-0 mt-2 w-56 rounded-mio-sm p-2 shadow-xl border backdrop-blur-2xl z-50 ${
                         isDark
-                          ? 'bg-[#0e0d16]/95 border-white/10 text-white shadow-black/80'
+                          ? 'bg-noche-tarjeta/95 border-white/10 text-white shadow-black/80'
                           : 'bg-white/95 border-zinc-200 text-zinc-900 shadow-zinc-950/10'
                       }`}
                     >
@@ -347,7 +347,7 @@ export const NavbarDOM: React.FC = () => {
                           isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-zinc-100'
                         }`}
                       >
-                        <Activity className="w-3.5 h-3.5 text-[#7647eb]" />
+                        <Activity className="w-3.5 h-3.5 text-verde" />
                         <span>Workspace AutoML</span>
                       </button>
 
@@ -361,7 +361,7 @@ export const NavbarDOM: React.FC = () => {
                           isDark ? 'hover:bg-white/[0.06]' : 'hover:bg-zinc-100'
                         }`}
                       >
-                        <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-[#bdf559]" />
+                        <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-sol" />
                         <span>Mis Proyectos</span>
                       </button>
 
@@ -425,7 +425,7 @@ export const NavbarDOM: React.FC = () => {
                 }`}
                 aria-label="Activar modo oscuro"
               >
-                <Moon className="w-3.5 h-3.5 text-[#bdf559]" />
+                <Moon className="w-3.5 h-3.5 text-sol" />
                 <span className="hidden xl:inline">Oscuro</span>
               </button>
             </div>
@@ -498,7 +498,7 @@ export const NavbarDOM: React.FC = () => {
               transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
               className={`fixed inset-x-4 top-20 z-50 p-6 rounded-mio border shadow-2xl backdrop-blur-2xl xl:hidden max-h-[85vh] overflow-y-auto ${
                 isDark
-                  ? 'bg-[#0e0d16] border-white/[0.1] text-white shadow-black/80'
+                  ? 'bg-noche-tarjeta border-white/[0.1] text-white shadow-black/80'
                   : 'bg-white border-zinc-200 text-zinc-950 shadow-zinc-900/10'
               }`}
             >
@@ -510,7 +510,7 @@ export const NavbarDOM: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleOpenWorkspace('admin')}
-                      className="p-2.5 rounded-mio-sm border border-[#bdf559]/30 bg-[#bdf559]/10 text-xs font-mono font-bold flex flex-col items-center gap-1.5 cursor-pointer text-[#bdf559]"
+                      className="p-2.5 rounded-mio-sm border border-sol/30 bg-sol/10 text-xs font-mono font-bold flex flex-col items-center gap-1.5 cursor-pointer text-sol"
                     >
                       <Activity className="w-4 h-4" />
                       <span>Admin</span>
@@ -524,7 +524,7 @@ export const NavbarDOM: React.FC = () => {
                       isDark ? 'border-white/10 bg-white/[0.04]' : 'border-zinc-200 bg-zinc-50'
                     }`}
                   >
-                    <Layers className="w-4 h-4 text-[#7647eb]" />
+                    <Layers className="w-4 h-4 text-verde" />
                     <span>Proyectos</span>
                   </button>
 
@@ -539,7 +539,7 @@ export const NavbarDOM: React.FC = () => {
                         isDark ? 'border-white/10 bg-white/[0.04]' : 'border-zinc-200 bg-zinc-50'
                       }`}
                     >
-                      <div className="w-5 h-5 rounded-md bg-[#7647eb] text-white flex items-center justify-center text-[11px] font-bold">
+                      <div className="w-5 h-5 rounded-md bg-verde text-white flex items-center justify-center text-[11px] font-bold">
                         {userInitial}
                       </div>
                       <span className="truncate max-w-[65px]">{effectiveName}</span>
@@ -562,7 +562,7 @@ export const NavbarDOM: React.FC = () => {
                 {isLoggedIn && (
                   <div className="p-3 rounded-mio-sm border border-black/[0.06] dark:border-white/[0.08] bg-zinc-100/70 dark:bg-white/[0.03] flex items-center justify-between">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-mio-sm bg-[#7647eb] text-white flex items-center justify-center text-xs font-bold font-mono shrink-0">
+                      <div className="w-8 h-8 rounded-mio-sm bg-verde text-white flex items-center justify-center text-xs font-bold font-mono shrink-0">
                         {userInitial}
                       </div>
                       <div className="min-w-0">
@@ -624,12 +624,12 @@ export const NavbarDOM: React.FC = () => {
                       }}
                       className={`w-full text-left p-3 rounded-mio-sm text-sm font-mono font-bold flex items-center justify-between transition-colors cursor-pointer border ${
                         isDark
-                          ? 'border-[#7647eb]/40 bg-[#7647eb]/15 text-[#a78bfa]'
-                          : 'border-[#7647eb]/30 bg-[#7647eb]/10 text-[#602cd1]'
+                          ? 'border-verde/40 bg-verde/15 text-jacaranda-claro'
+                          : 'border-verde/30 bg-verde/10 text-verde-fuerte'
                       }`}
                     >
                       <span className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#bdf559]" />
+                        <span className="w-2 h-2 rounded-full bg-sol" />
                         <span>Laboratorio MIO-PET</span>
                       </span>
                       <span className="text-xs opacity-70">2D + 3D →</span>
@@ -671,10 +671,10 @@ export const NavbarDOM: React.FC = () => {
                       setMobileMenuOpen(false);
                       scrollTo('#estudio-analisis');
                     }}
-                    className="w-full py-3.5 px-4 min-h-[48px] rounded-mio-sm bg-[#7647eb] hover:bg-[#602cd1] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3.5 px-4 min-h-[48px] rounded-mio-sm bg-verde hover:bg-verde-fuerte text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>Cargar una planilla</span>
-                    <ArrowRight className="w-4 h-4 text-[#bdf559]" />
+                    <ArrowRight className="w-4 h-4 text-sol" />
                   </button>
                 </div>
               </div>

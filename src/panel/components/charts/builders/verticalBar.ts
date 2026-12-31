@@ -9,7 +9,7 @@ export function buildVerticalBar(baseOptions: any, ctx: ChartBuildContext) {
   // A bar's height is its value: the axis starts at zero unless the scale is logarithmic.
   if (ctx.resolvedYAxisType !== 'log') baseOptions.yAxis = { ...baseOptions.yAxis, scale: false };
   const dec = smartDecimals(dataset.source.map((r: any) => r[yDim]));
-  baseOptions.grid = { containLabel: true, left: 16, right: 28, top: 28, bottom: 28 };
+  baseOptions.grid = { containLabel: true, left: 32, right: 28, top: 28, bottom: 28 };
   baseOptions.tooltip = {
     trigger: 'axis',
     axisPointer: { type: 'shadow' },

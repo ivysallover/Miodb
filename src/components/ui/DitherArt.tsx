@@ -20,10 +20,10 @@ interface DitherArtProps {
 
 // Ink ramps, faintest → strongest. Same violet gamma as the hero specimen.
 const RAMPS = {
-  light: ['#e9e3ff', '#b6a1ff', '#7647eb', '#3d1f8a', '#150b33'],
-  dark: ['#1a0f3d', '#4a25b0', '#7647eb', '#b6a1ff', '#f1ecff'],
+  light: ['#e8e0f7', '#9b7ad8', '#6e46b8', '#43287a', '#1a1424'],
+  dark: ['#241b33', '#5a3899', '#7a52c4', '#a88be0', '#f0eafa'],
 };
-const SPARK = '#bdf559';
+const SPARK = '#f3c13a';
 
 const hexToRgb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);

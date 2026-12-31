@@ -1,7 +1,7 @@
 // Ordered-dither post pass for the hero specimen.
 // Input: the lit 3D scene rendered small (one texel = one "pixel" on the page).
-// Output: a 5-stop brand ramp (obsidian → lavender) dithered with a Bayer 8x8 matrix.
-// Saturated non-violet pixels (the lime eyes, mood-coloured data cubes) pass through
+// Output: a 5-stop ramp of the bot's jacarandá (night → pale) dithered with a Bayer 8x8 matrix.
+// Saturated non-violet pixels (the sun-yellow eyes, mood-coloured data cubes) pass through
 // flat, so they read as the one spark of colour on a monochrome figure.
 precision highp float;
 
@@ -40,7 +40,9 @@ void main() {
   float sat = (hi - lo) / max(hi, 0.001);
   bool violetFamily = raw.b >= hi - 0.001 && raw.r > raw.g;
   if (sat > 0.42 && hi > 0.45 && !violetFamily) {
-    gl_FragColor = vec4(raw / hi, 1.0);
+    // El sol de los ojos se satura con la luz y vira a limón: va siempre con el tono de la marca.
+    bool sun = hi > 0.7 && raw.r >= raw.g && raw.g > raw.r * 0.6;
+    gl_FragColor = vec4(sun ? vec3(0.953, 0.757, 0.227) : raw / hi, 1.0);
     return;
   }
 

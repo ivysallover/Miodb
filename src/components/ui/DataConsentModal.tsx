@@ -63,7 +63,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           className={`relative w-full max-w-xl rounded-mio border p-6 sm:p-8 shadow-2xl z-10 select-none overflow-hidden ${
             isDark
-              ? 'bg-[#0e0c19]/95 border-white/10 text-white shadow-[0_25px_50px_-12px_rgba(0,0,0,0.85)]'
+              ? 'bg-noche-tarjeta/95 border-white/10 text-white shadow-[0_25px_50px_-12px_rgba(0,0,0,0.85)]'
               : 'bg-white/95 border-black/10 text-zinc-950 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.15)]'
           }`}
           role="dialog"
@@ -89,12 +89,12 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
 
           {/* Header */}
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-12 h-12 rounded-mio bg-[#7647eb]/15 text-[#7647eb] dark:text-[#a78bfa] flex items-center justify-center shrink-0 border border-[#7647eb]/20 shadow-inner">
+            <div className="w-12 h-12 rounded-mio bg-verde/15 text-verde dark:text-jacaranda-claro flex items-center justify-center shrink-0 border border-verde/20 shadow-inner">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase mb-1.5 bg-[#bdf559]/15 text-emerald-800 dark:text-[#bdf559] border border-[#bdf559]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase mb-1.5 bg-sol/15 text-emerald-800 dark:text-sol border border-sol/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-sol" />
                 <span>Protocolo de Confidencialidad & Cumplimiento</span>
               </div>
               <h3 id="consent-title" className="text-xl sm:text-2xl font-bold tracking-tight">
@@ -115,7 +115,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                   isDark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-zinc-50 border-zinc-200'
                 }`}
               >
-                <Cpu className="w-4 h-4 text-[#7647eb] dark:text-[#a78bfa] shrink-0 mt-0.5" />
+                <Cpu className="w-4 h-4 text-verde dark:text-jacaranda-claro shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-bold text-xs">Aislamiento en Memoria Volátil (RAM)</h4>
                   <p className={`text-[11px] leading-relaxed mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
@@ -129,7 +129,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                   isDark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-zinc-50 border-zinc-200'
                 }`}
               >
-                <Lock className="w-4 h-4 text-[#bdf559] shrink-0 mt-0.5" />
+                <Lock className="w-4 h-4 text-sol shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-bold text-xs">Cero Reentrenamiento de Modelos Públicos</h4>
                   <p className={`text-[11px] leading-relaxed mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
@@ -143,7 +143,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                   isDark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-zinc-50 border-zinc-200'
                 }`}
               >
-                <FileCheck className="w-4 h-4 text-[#7647eb] dark:text-[#a78bfa] shrink-0 mt-0.5" />
+                <FileCheck className="w-4 h-4 text-verde dark:text-jacaranda-claro shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-bold text-xs">Cumplimiento Normativo (Ley 25.326 &amp; RGPD)</h4>
                   <p className={`text-[11px] leading-relaxed mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
@@ -164,7 +164,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                   playMioDevSound('tick');
                   setAgreed(e.target.checked);
                 }}
-                className="mt-1 w-4 h-4 rounded border-zinc-400 text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
+                className="mt-1 w-4 h-4 rounded border-zinc-400 text-verde focus:ring-verde cursor-pointer"
               />
               <span className={`text-xs leading-snug font-medium ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                 Declaro contar con autorización para procesar este conjunto de datos y acepto los{' '}
@@ -174,7 +174,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                     e.stopPropagation();
                     window.dispatchEvent(new CustomEvent('mio:open-legal-modal', { detail: { tab: 'terminos' } }));
                   }}
-                  className="underline text-[#7647eb] dark:text-[#a78bfa] font-bold hover:opacity-80"
+                  className="underline text-verde dark:text-jacaranda-claro font-bold hover:opacity-80"
                 >
                   Términos de Servicio
                 </button>{' '}
@@ -185,7 +185,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                     e.stopPropagation();
                     window.dispatchEvent(new CustomEvent('mio:open-legal-modal', { detail: { tab: 'privacidad' } }));
                   }}
-                  className="underline text-[#7647eb] dark:text-[#a78bfa] font-bold hover:opacity-80"
+                  className="underline text-verde dark:text-jacaranda-claro font-bold hover:opacity-80"
                 >
                   Política de Privacidad
                 </button>
@@ -201,7 +201,7 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
                   playMioDevSound('tick');
                   setRememberPreference(e.target.checked);
                 }}
-                className="w-3.5 h-3.5 rounded border-zinc-400 text-[#7647eb] focus:ring-[#7647eb] cursor-pointer"
+                className="w-3.5 h-3.5 rounded border-zinc-400 text-verde focus:ring-verde cursor-pointer"
               />
               <span className={`text-[11px] ${isDark ? 'text-zinc-400' : 'text-zinc-600 dark:text-zinc-400'}`}>
                 Recordar mi consentimiento en este navegador durante 30 días
@@ -229,12 +229,12 @@ export const DataConsentModal: React.FC<DataConsentModalProps> = ({
               onClick={handleConfirm}
               className={`w-full sm:w-auto px-6 py-3 rounded-full text-xs font-mono font-bold tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 agreed
-                  ? 'bg-[#7647eb] hover:bg-[#6335d8] text-white shadow-[0_4px_20px_rgba(118,71,235,0.4)] active:scale-95'
+                  ? 'bg-verde hover:bg-verde-fuerte text-white shadow-[0_4px_20px_rgba(46, 107, 58,0.4)] active:scale-95'
                   : 'bg-zinc-300 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 cursor-not-allowed opacity-60'
               }`}
             >
               <span>ACEPTAR Y SELECCIONAR PLANILLA</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#bdf559]" />
+              <ArrowRight className="w-3.5 h-3.5 text-sol" />
             </button>
           </div>
         </motion.div>

@@ -86,6 +86,22 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
     },
   };
 
+  // Contra un borde, la etiqueta del pico o del mínimo se corre hacia adentro: centrada pisa los números del eje.
+  const first = yDims[0];
+  const edge = (pick: (a: number, b: number) => boolean): 'left' | 'center' | 'right' => {
+    let at = -1;
+    sourceRows.forEach((row: any, i: number) => {
+      if (typeof row[first] === 'number' && (at < 0 || pick(row[first], sourceRows[at][first]))) at = i;
+    });
+    const share = at / Math.max(1, sourceRows.length - 1);
+    return share < 0.12 ? 'left' : share > 0.9 ? 'right' : 'center';
+  };
+
+  // El pico y el mínimo se marcan con una sola línea: con varias, la etiqueta de una pisa a las otras.
+  const marked = yDims.length <= 1 && sourceRows.length >= 6;
+  // El mínimo queda cerca del piso y su etiqueta, sobre el eje: se bajan las fechas para que no se pisen.
+  if (marked) baseOptions.xAxis = { ...baseOptions.xAxis, axisLabel: { ...baseOptions.xAxis?.axisLabel, margin: 22 } };
+
   baseOptions.series = (yDims.length > 0 ? yDims : [dataset.dimensions[1]]).map((yCol: string, idx: number) => ({
     name: yCol,
     type: 'line',
@@ -104,11 +120,11 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
     },
     // Show symbols on all points up to 150; beyond that only on hover
     // La historia de la serie, en el gráfico mismo: el pico y el piso de la primera línea, con su valor.
-    ...(idx === 0 && sourceRows.length >= 6 ? {
+    ...(marked ? {
       markPoint: {
         symbol: 'circle',
         symbolSize: 11,
-        itemStyle: { color: palette.violet, borderColor: ctx.isDark ? '#0b0914' : '#ffffff', borderWidth: 2.5 },
+        itemStyle: { color: palette.violet, borderColor: ctx.isDark ? '#161c16' : '#ffffff', borderWidth: 2.5 },
         label: {
           show: true,
           position: 'top',
@@ -119,8 +135,8 @@ export function buildLineChart(baseOptions: any, ctx: ChartBuildContext): boolea
           formatter: (p: any) => `${p.name === 'min' ? 'Mínimo' : 'Pico'} · ${fmtNum(p.value, 1)}`,
         },
         data: [
-          { type: 'max', name: 'max' },
-          { type: 'min', name: 'min', label: { position: 'bottom' } },
+          { type: 'max', name: 'max', label: { align: edge((a, b) => a > b) } },
+          { type: 'min', name: 'min', label: { position: 'bottom', align: edge((a, b) => a < b) } },
         ],
       },
     } : {}),

@@ -89,8 +89,8 @@ export const CookieBannerFloating: React.FC = () => {
           <div
             className={`flex flex-col gap-3 rounded-mio p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-4 ${
               isDark
-                ? 'bg-[#17142a] text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]'
-                : 'bg-white text-zinc-950 shadow-[0_18px_40px_-12px_rgba(11,9,20,0.25)]'
+                ? 'bg-noche-tarjeta text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]'
+                : 'bg-white text-zinc-950 shadow-[0_18px_40px_-12px_rgba(27,31,26,0.25)]'
             }`}
           >
             <p className={`min-w-0 flex-1 text-xs leading-snug ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>
@@ -99,13 +99,13 @@ export const CookieBannerFloating: React.FC = () => {
               <button type="button" onClick={() => go('/cookies')} className="underline underline-offset-2 hover:no-underline cursor-pointer">Más info</button>
             </p>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={handleAcceptAll} className={`${btn} flex-1 bg-[#7647eb] text-white hover:bg-[#602cd1] sm:flex-none`}>
+              <button type="button" onClick={handleAcceptAll} className={`${btn} flex-1 bg-verde text-white hover:bg-verde-fuerte sm:flex-none`}>
                 Aceptar
               </button>
               <button
                 type="button"
                 onClick={handleRejectNonEssential}
-                className={`${btn} flex-1 sm:flex-none ${isDark ? 'bg-white/[0.1] text-white hover:bg-white/[0.18]' : 'bg-[#0b0914] text-white hover:bg-[#1d1933]'}`}
+                className={`${btn} flex-1 sm:flex-none ${isDark ? 'bg-white/[0.1] text-white hover:bg-white/[0.18]' : 'bg-noche-bloque text-white hover:bg-noche-alta'}`}
               >
                 Solo esenciales
               </button>
@@ -113,7 +113,7 @@ export const CookieBannerFloating: React.FC = () => {
                 type="button"
                 onClick={handleConfigure}
                 aria-label="Configurar cookies"
-                className={`${btn} flex items-center justify-center gap-1.5 ${isDark ? 'bg-white/[0.06] text-zinc-300 hover:text-white hover:bg-white/[0.12]' : 'bg-[#f3f3f5] text-zinc-700 hover:bg-[#e4dcff] hover:text-zinc-950'}`}
+                className={`${btn} flex items-center justify-center gap-1.5 ${isDark ? 'bg-white/[0.06] text-zinc-300 hover:text-white hover:bg-white/[0.12]' : 'bg-piedra text-zinc-700 hover:bg-jacaranda-suave hover:text-zinc-950'}`}
               >
                 <Settings className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Configurar</span>

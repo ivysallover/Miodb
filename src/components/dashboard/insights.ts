@@ -729,19 +729,6 @@ export const noForecastReason = (err: any): string => {
   return 'MIO no pudo calcular una estimación confiable con estos datos, y prefiere decírtelo antes que inventar un número.';
 };
 
-/** Questions worth asking the chat about this result: each one points at something MIO found. */
-export const suggestedQuestions = (m: Model): string[] => {
-  const q: string[] = [];
-  if (m.oddCount > 0) q.push(`¿Cuáles son los ${m.oddCount.toLocaleString('es-AR')} registros fuera de lo normal?`);
-  if (m.trend && Math.abs(m.trend.change) >= 2) q.push(`¿Por qué ${m.trend.name} ${m.trend.change < 0 ? 'bajó' : 'subió'} en el período?`);
-  if (m.feats.length) q.push(`¿Cómo influye ${m.feats[0].label}${m.target ? ` en ${m.target}` : ''}?`);
-  if (m.segs.length >= 2) q.push(`¿En qué se diferencia ${m.segs[0].label} del resto?`);
-  if (m.forecast?.v != null) q.push('¿Qué tan confiable es la estimación?');
-  if (q.length < 3) q.push('¿Qué debería revisar primero?');
-  if (q.length < 3) q.push('¿Qué columnas tienen más datos faltantes?');
-  return q.slice(0, 3);
-};
-
 /** The forecast as a note: the estimate, its range, and how far to trust it. */
 export const forecastInsight = (m: Model): Insight | null => {
   const f = m.forecast;

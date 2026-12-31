@@ -97,7 +97,7 @@ export const HeroDOM: React.FC = () => {
         tlEntrance.from(badgeRef.current, { y: 20, opacity: 0, duration: 0.7 }, 0.1);
       }
       if (subtitleRef.current) {
-        tlEntrance.from(subtitleRef.current, { y: 25, opacity: 0, duration: 0.8 }, 0.35);
+        tlEntrance.fromTo(subtitleRef.current, { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, 0.35);
       }
       if (actionsRef.current) {
         tlEntrance.from(actionsRef.current, { y: 20, opacity: 0, duration: 0.8 }, 0.45);
@@ -175,7 +175,7 @@ export const HeroDOM: React.FC = () => {
               style={{ fontVariationSettings: "'YEAR' var(--mio-year, 1979)", textWrap: 'balance' }}
             >
               <FlipText delayOffset={0}>Tus planillas ya saben</FlipText>{' '}
-              <span className="font-climate font-normal tracking-normal text-[0.8em] leading-[1.15] text-[#7647eb] dark:text-[#a78bfa] inline-block">
+              <span className="font-climate font-normal tracking-normal text-[0.8em] leading-[1.15] text-jacaranda dark:text-jacaranda-claro inline-block">
                 <FlipText delayOffset={0.16}>qué va a pasar.</FlipText>
               </span>
             </h1>
@@ -275,14 +275,14 @@ export const HeroDOM: React.FC = () => {
           ref={statsRef}
           className={`relative z-10 mt-14 sm:mt-20 w-full rounded-mio overflow-hidden border transition-all duration-300 ${
             isDark
-              ? 'border-white/[0.08] bg-[#0e0d16]'
+              ? 'border-white/[0.08] bg-noche-tarjeta'
               : 'border-zinc-200/80 bg-white'
           }`}
         >
           <div
             className={`flex flex-wrap items-center justify-between gap-x-4 px-4 sm:px-6 py-2.5 border-b font-mono text-[11px] ${
               isDark
-                ? 'border-white/[0.06] bg-[#09080e] text-zinc-300'
+                ? 'border-white/[0.06] bg-noche text-zinc-300'
                 : 'border-zinc-100 bg-zinc-50/80 text-zinc-700'
             }`}
           >
@@ -298,7 +298,7 @@ export const HeroDOM: React.FC = () => {
             </div>
             <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 dark:text-zinc-400 font-mono">
               <span className="hidden sm:inline">138.116 ventas, 2021-2025</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
             </div>
           </div>
           <dl className={`grid grid-cols-2 md:grid-cols-4 gap-px ${isDark ? 'bg-white/[0.04]' : 'bg-zinc-100'}`}>
@@ -308,7 +308,7 @@ export const HeroDOM: React.FC = () => {
               { k: 'Predice hasta', v: <span>14 días</span> },
               { k: 'Más cerca de lo real que repetir la semana pasada', v: <span>21 %</span> },
             ].map((cell) => (
-              <div key={cell.k} className={`p-5 sm:p-6 ${isDark ? 'bg-[#0e0d16]' : 'bg-white'}`}>
+              <div key={cell.k} className={`p-5 sm:p-6 ${isDark ? 'bg-noche-tarjeta' : 'bg-white'}`}>
                 <dt className={`font-mono text-[11px] font-bold tracking-wide ${isDark ? 'text-zinc-400' : 'text-zinc-600 dark:text-zinc-400'}`}>
                   {cell.k}
                 </dt>

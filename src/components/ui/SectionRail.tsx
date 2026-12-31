@@ -40,8 +40,8 @@ export const SectionRail: React.FC = () => {
             <span
               className={`font-mono text-[11px] font-bold uppercase tracking-wider border rounded-md px-1.5 py-0.5 transition-[opacity,transform] duration-150 ${
                 isActive
-                  ? 'opacity-100 translate-x-0 bg-[#bdf559] text-black border-black/20'
-                  : 'opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 bg-white dark:bg-[#0b0914] text-black dark:text-white border-black/15 dark:border-white/25'
+                  ? 'opacity-100 translate-x-0 bg-sol text-black border-black/20'
+                  : 'opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 bg-white dark:bg-noche-bloque text-black dark:text-white border-black/15 dark:border-white/25'
               }`}
             >
               {s.index} {s.label}
@@ -49,8 +49,8 @@ export const SectionRail: React.FC = () => {
             <span
               className={`relative block w-[11px] h-[11px] rounded-full border transition-colors duration-150 ${
                 isActive
-                  ? 'bg-[#bdf559] border-black/40'
-                  : 'bg-white dark:bg-[#0b0914] border-black/60 dark:border-white/50 group-hover:bg-[#bdf559]'
+                  ? 'bg-sol border-black/40'
+                  : 'bg-white dark:bg-noche-bloque border-black/60 dark:border-white/50 group-hover:bg-sol'
               }`}
             />
           </button>

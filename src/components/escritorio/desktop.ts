@@ -1,5 +1,6 @@
 import { normalizeAnalysisResponse } from '@/lib/api';
 import { knowColumns } from '@panel/components/charts/columnNames';
+import { comillas } from '@panel/components/charts/plainText';
 import type { AnalysisResponseSchema, RawAnalysisResponse, VariationCompare, VariationSchema } from '@panel/types/analysis';
 
 /**
@@ -171,7 +172,13 @@ export const isBase = (path: string) => path.startsWith('base://');
 /** Dónde está publicada la web de MIO. */
 export const WEB = 'https://miodb.pages.dev';
 
-const api = () => (typeof window !== 'undefined' ? (window as any).__TAURI__ : undefined);
+const api = () => {
+  const tauri = typeof window !== 'undefined' ? (window as any).__TAURI__ : undefined;
+  // Los errores del motor se leen en pantalla: con las comillas de la app.
+  const invoke = (cmd: string, args?: unknown) => tauri.core.invoke(cmd, args).catch((e: unknown) => Promise.reject(typeof e === 'string' ? comillas(e) : e));
+  // Hereda en lugar de copiar: Tauri cuelga los plugins (dialog, updater) como no enumerables y `{ ...tauri }` los pierde.
+  return tauri && Object.create(tauri, { core: { value: { ...tauri.core, invoke } } });
+};
 
 /** Si la pantalla corre dentro de la app de escritorio. */
 export const inDesktop = () => !!api();

@@ -29,7 +29,7 @@ export const DecisionDOM: React.FC = () => {
       <div className="mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16">
         <Reveal>
           <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
-            <div className={`flex flex-col justify-end gap-10 rounded-mio p-8 sm:p-10 lg:col-span-5 xl:p-12 ${isDark ? 'bg-[#2a1766] text-white' : 'bg-[#e4dcff] text-zinc-950'}`}>
+            <div className={`flex flex-col justify-end gap-10 rounded-mio p-8 sm:p-10 lg:col-span-5 xl:p-12 ${isDark ? 'bg-verde-noche text-white' : 'bg-jacaranda-suave text-zinc-950'}`}>
               <div>
                 <h2 className="text-4xl font-extrabold leading-[1.0] tracking-[-0.045em] sm:text-5xl xl:text-6xl" style={{ textWrap: 'balance' }}>
                   Después decidís vos.
@@ -41,10 +41,10 @@ export const DecisionDOM: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-mio bg-[#0b0914] p-8 text-white sm:p-10 lg:col-span-7 xl:p-12">
+            <div className="rounded-mio bg-noche-bloque p-8 text-white sm:p-10 lg:col-span-7 xl:p-12">
               <label htmlFor="decision-price" className="flex items-end justify-between gap-6">
                 <span className="text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-3xl">¿Y si subo el precio?</span>
-                <span className="font-extrabold leading-none tracking-[-0.05em] text-[#bdf559] text-6xl tabular-nums sm:text-7xl">
+                <span className="font-extrabold leading-none tracking-[-0.05em] text-sol text-6xl tabular-nums sm:text-7xl">
                   +{price}
                   <span className="text-[0.42em] tracking-normal"> %</span>
                 </span>
@@ -68,7 +68,7 @@ export const DecisionDOM: React.FC = () => {
                     </div>
                     <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full origin-left rounded-full bg-[#7647eb] transition-transform duration-200 ease-out"
+                        className="h-full origin-left rounded-full bg-verde transition-transform duration-200 ease-out"
                         style={{ transform: `scaleX(${Math.min(1, Math.max(0.02, r.fill)).toFixed(3)})` }}
                       />
                     </div>

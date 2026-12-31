@@ -62,13 +62,13 @@ export const HeroLiveDemo: React.FC<{ className?: string }> = ({ className = '' 
     <div
       ref={ref}
       className={`w-full max-w-[360px] rounded-mio border overflow-hidden ${
-        isDark ? 'bg-[#0e0d16] border-white/10 text-white' : 'bg-white border-zinc-200 text-zinc-950'
+        isDark ? 'bg-noche-tarjeta border-white/10 text-white' : 'bg-white border-zinc-200 text-zinc-950'
       } ${className}`}
     >
       <div className={`flex items-center justify-between px-3.5 py-2 border-b font-mono text-[11px] font-bold uppercase tracking-wider ${isDark ? 'border-white/10 text-zinc-300' : 'border-zinc-200 text-zinc-600'}`}>
         <span>ventas_marzo.xlsx</span>
         <span className="flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 ${scanning ? 'bg-[#7647eb] animate-pulse' : 'bg-[#bdf559]'}`} />
+          <span className={`w-1.5 h-1.5 ${scanning ? 'bg-verde animate-pulse' : 'bg-sol'}`} />
           <span key={scanning ? 'a' : 'b'} className="mio-swap">{scanning ? 'Leyendo' : 'Listo'}</span>
         </span>
       </div>
@@ -81,7 +81,7 @@ export const HeroLiveDemo: React.FC<{ className?: string }> = ({ className = '' 
             return (
               <tr
                 key={i}
-                className={`transition-colors duration-200 ${isFlag ? 'bg-[#bdf559]/45 mio-cell-on font-bold' : isScan ? (isDark ? 'bg-[#7647eb]/35' : 'bg-[#7647eb]/15') : ''}`}
+                className={`transition-colors duration-200 ${isFlag ? 'bg-sol/45 mio-cell-on font-bold' : isScan ? (isDark ? 'bg-verde/35' : 'bg-verde/15') : ''}`}
               >
                 {r.map((c, j) => (
                   <td key={j} className={`px-3.5 py-1.5 border-b ${isDark ? 'border-white/[0.07]' : 'border-zinc-100'} ${j === 2 ? 'text-right tabular-nums' : ''}`}>
@@ -97,13 +97,13 @@ export const HeroLiveDemo: React.FC<{ className?: string }> = ({ className = '' 
       <div className="min-h-[92px] p-3 space-y-2">
         {step >= 6 && (
           <p className="mio-pop flex items-start gap-2 text-[13px] leading-snug font-medium">
-            <span className="mt-0.5 shrink-0 px-1.5 py-0.5 bg-[#bdf559] text-black font-mono text-[11px] font-bold">RARO</span>
+            <span className="mt-0.5 shrink-0 px-1.5 py-0.5 bg-sol text-black font-mono text-[11px] font-bold">RARO</span>
             El viernes vendiste 3,1 veces un día normal. Revisalo.
           </p>
         )}
         {step >= 7 && (
           <p className="mio-pop flex items-start gap-2 text-[13px] leading-snug font-medium">
-            <span className="mt-0.5 shrink-0 px-1.5 py-0.5 bg-[#7647eb] text-white font-mono text-[11px] font-bold">VIENE</span>
+            <span className="mt-0.5 shrink-0 px-1.5 py-0.5 bg-verde text-white font-mono text-[11px] font-bold">VIENE</span>
             Sin contar ese día, la semana próxima ronda entre $238.000 y $272.000.
           </p>
         )}

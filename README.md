@@ -23,7 +23,7 @@ Si eres un **agente de IA** o **desarrollador nuevo**, consulta estos documentos
 * **Renderizado 3D & WebGL:** Three.js / React Three Fiber (R3F) + Shaders GLSL puros
 * **Movimiento & Animación:** GSAP (ScrollTrigger) + Lenis (Smooth Scroll)
 * **Estado Global:** Zustand 5
-* **Estilos:** Tailwind CSS con paridad dual-theme (página gris `#f3f3f5` / Obsidiana `#0b0914`)
+* **Estilos:** Tailwind CSS con paridad dual-theme (piedra `#F5EDDF` / noche `#0C100C`)
 * **Gráficos Analíticos:** Apache ECharts 6 + echarts-for-react
 * **Autenticación:** Firebase Auth (Google SSO)
 * **Backend:** FastAPI Python (Directorio `dashboard-ia/backend/` — *Strictly Read-Only*)
@@ -57,7 +57,7 @@ npm run preview
 ## 🧭 Superficies y Enrutamiento de la Aplicación
 
 * `/` — **Landing Page Editorial:** Hardware console, Lusion particles, dither bot 3D, narrativa de 5 actos y telemetría.
-* `/dashboard` — **AutoML Analytics Engine:** ECharts exploratorios, pronóstico de series temporales, segmentación K-Means, detección de anomalías Isolation Forest (con inspector $\pm\sigma$), perfilado de datos y asistente Gemini.
+* `/dashboard` — **AutoML Analytics Engine:** ECharts exploratorios, pronóstico de series temporales, segmentación K-Means, detección de anomalías Isolation Forest (con inspector $\pm\sigma$), y perfilado de datos.
 * `/projects` — **Workspace & Datasets:** Gestión multi-dataset e inspector de esquemas.
 * `/admin` — **Telemetría de Sistema:** Estado de servidores, consumo de memoria y logs de auditoría.
 * `/login` — **Autenticación:** Acceso mediante Google SSO vía Firebase y selector de espacio de trabajo.

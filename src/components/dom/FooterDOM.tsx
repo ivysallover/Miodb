@@ -40,10 +40,10 @@ export const FooterDOM: React.FC = () => {
   }, []);
 
   return (
-    <footer className="w-full bg-[#07070a] text-white select-none relative overflow-hidden border-t border-white/10">
+    <footer className="w-full bg-noche text-white select-none relative overflow-hidden border-t border-white/10">
       
       {/* Top Precision Hairline with quiet violet glow */}
-      <div className="w-full h-px bg-gradient-to-r from-transparent via-[#7647eb]/40 to-transparent" aria-hidden="true" />
+      <div className="w-full h-px bg-gradient-to-r from-transparent via-verde/40 to-transparent" aria-hidden="true" />
 
       {/* Main Full-Bleed Content Container */}
       <div className="w-full px-6 sm:px-12 lg:px-20 pt-16 sm:pt-24 pb-20">
@@ -63,7 +63,7 @@ export const FooterDOM: React.FC = () => {
                   <div
                     key={i}
                     className={`w-1.5 h-1.5 rounded-[1px] ${
-                      val ? 'bg-[#bdf559]' : 'bg-transparent'
+                      val ? 'bg-sol' : 'bg-transparent'
                     }`}
                   />
                 ))}
@@ -71,7 +71,7 @@ export const FooterDOM: React.FC = () => {
             </div>
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-mio-sm bg-white/[0.05] border border-white/10 text-zinc-200 font-mono text-xs">
-              <ShieldCheck className="w-4 h-4 text-[#bdf559]" />
+              <ShieldCheck className="w-4 h-4 text-sol" />
               <span>Tus datos no se guardan</span>
             </div>
 
@@ -158,7 +158,7 @@ export const FooterDOM: React.FC = () => {
             <span>Fundado por Tadeo Muñoz Garcés &amp; Milena Abraham</span>
             <span className="text-zinc-600">•</span>
             <span className="inline-flex items-center gap-1.5 text-zinc-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
               Rosario, Santa Fe, Argentina
             </span>
           </div>
@@ -210,10 +210,10 @@ export const FooterDOM: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenLegal('cookies')}
-              className="hover:text-[#bdf559] text-zinc-300 font-medium cursor-pointer transition-colors focus:outline-none flex items-center gap-1.5"
+              className="hover:text-sol text-zinc-300 font-medium cursor-pointer transition-colors focus:outline-none flex items-center gap-1.5"
             >
               <span>Elección de Cookies</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#bdf559]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-sol" />
             </button>
           </div>
         </div>
@@ -227,8 +227,8 @@ export const FooterDOM: React.FC = () => {
         onClose={() => setLegalModalOpen(false)}
       />
       {/* Closing field: the wordmark at full size, with the one action inside it */}
-      <div className="relative overflow-hidden bg-[#3d1f8a]">
-        <div aria-hidden="true" className="pointer-events-none select-none text-center font-climate leading-[0.8] text-[#bdf559] text-[30vw] sm:text-[27vw] pt-[5vw] pb-[13vw] sm:pb-[9vw]">
+      <div className="relative overflow-hidden bg-verde-profundo">
+        <div aria-hidden="true" className="pointer-events-none select-none text-center font-climate leading-[0.8] text-sol text-[30vw] sm:text-[27vw] pt-[5vw] pb-[13vw] sm:pb-[9vw]">
           MIO
         </div>
         <div className="absolute inset-x-0 bottom-[4vw] sm:bottom-[2.6vw] flex justify-center px-6">
@@ -239,7 +239,7 @@ export const FooterDOM: React.FC = () => {
               window.history.pushState({}, '', '/dashboard?new=1');
               window.dispatchEvent(new PopStateEvent('popstate'));
             }}
-            className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#0b0914] px-7 text-base font-semibold text-white transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer"
+            className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-noche-bloque px-7 text-base font-semibold text-white transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer"
           >
             Probar con mi planilla
             <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>

@@ -200,8 +200,8 @@ export const ComoFuncionaDOM: React.FC = () => {
             }`}>
               <div className="flex items-center gap-2.5">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7647eb] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#7647eb]" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-verde opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-verde" />
                 </span>
                 <span className={`text-xs font-mono font-bold tracking-wider ${
                   isDark ? 'text-white' : 'text-zinc-950'
@@ -209,7 +209,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                   FASE EN PANTALLA // 0{activeStep + 1} DE 03
                 </span>
               </div>
-              <span className="text-xs font-mono font-bold text-[#7647eb] dark:text-[#a78bfa]">
+              <span className="text-xs font-mono font-bold text-verde dark:text-jacaranda-claro">
                 {currentPhase.tag}
               </span>
             </div>
@@ -226,8 +226,8 @@ export const ComoFuncionaDOM: React.FC = () => {
                     className={`w-full text-left p-4 sm:p-5 rounded-mio-sm border transition-all duration-300 cursor-pointer flex items-center justify-between group ${
                       isSelected
                         ? isDark
-                          ? 'bg-zinc-900 border-[#7647eb]/80 ring-1 ring-[#7647eb]/40'
-                          : 'bg-white border-[#7647eb]/60 ring-1 ring-[#7647eb]/30'
+                          ? 'bg-zinc-900 border-verde/80 ring-1 ring-verde/40'
+                          : 'bg-white border-verde/60 ring-1 ring-verde/30'
                         : isDark
                         ? 'bg-zinc-950/40 border-white/[0.06] hover:border-white/10 text-zinc-400'
                         : 'bg-zinc-50/70 border-zinc-200/80 hover:border-zinc-300 text-zinc-600'
@@ -237,7 +237,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                       <div
                         className={`w-8 h-8 rounded-mio-sm flex items-center justify-center font-mono text-xs font-bold transition-colors ${
                           isSelected
-                            ? 'bg-[#7647eb] text-white'
+                            ? 'bg-verde text-white'
                             : isDark
                             ? 'bg-white/10 text-zinc-400 group-hover:text-white'
                             : 'bg-zinc-200/80 text-zinc-700 group-hover:text-zinc-950'
@@ -267,7 +267,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     <ArrowRight
                       className={`w-4 h-4 shrink-0 transition-transform ${
                         isSelected
-                          ? 'text-[#7647eb] dark:text-[#bdf559] translate-x-1'
+                          ? 'text-verde dark:text-sol translate-x-1'
                           : 'text-zinc-400 opacity-50 group-hover:opacity-100'
                       }`}
                     />
@@ -291,7 +291,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                 <div key={i} className={`flex items-start gap-2.5 text-xs leading-normal ${
                   isDark ? 'text-zinc-300' : 'text-zinc-700'
                 }`}>
-                  <span className="w-4 h-4 rounded-mio-sm flex items-center justify-center shrink-0 mt-0.5 bg-[#7647eb]/15 text-[#7647eb] dark:text-[#a78bfa]">
+                  <span className="w-4 h-4 rounded-mio-sm flex items-center justify-center shrink-0 mt-0.5 bg-verde/15 text-verde dark:text-jacaranda-claro">
                     <Check className="w-2.5 h-2.5 stroke-[2.5]" />
                   </span>
                   <span>{bullet}</span>
@@ -324,7 +324,7 @@ export const ComoFuncionaDOM: React.FC = () => {
               id="stack-card-0"
               className={`relative lg:sticky lg:top-36 xl:top-40 z-10 rounded-mio p-6 sm:p-8 lg:p-10 border transition-all duration-300 ${
                 isDark
-                  ? 'bg-[#0e0d16] border-white/[0.08]'
+                  ? 'bg-noche-tarjeta border-white/[0.08]'
                   : 'bg-white border-zinc-200/80'
               }`}
               style={{
@@ -338,11 +338,11 @@ export const ComoFuncionaDOM: React.FC = () => {
                 isDark ? 'border-white/[0.08]' : 'border-zinc-200'
               }`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-mio-sm bg-[#7647eb]/10 text-[#7647eb] dark:text-[#a78bfa] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-mio-sm bg-verde/10 text-verde dark:text-jacaranda-claro flex items-center justify-center">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-mono font-bold text-[#7647eb] dark:text-[#a78bfa] block">
+                    <span className="text-xs font-mono font-bold text-verde dark:text-jacaranda-claro block">
                       FASE 01 // LIMPIEZA
                     </span>
                     <h3 className={`text-xl sm:text-2xl font-bold ${
@@ -354,7 +354,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                 </div>
                 <span className={`px-3 py-1 rounded-mio-sm text-xs font-mono font-bold border ${
                   isDark
-                    ? 'bg-white/10 text-[#bdf559] border-white/15'
+                    ? 'bg-white/10 text-sol border-white/15'
                     : 'bg-zinc-100 text-zinc-900 border-zinc-200'
                 }`}>
                   SIN PREPARAR
@@ -369,8 +369,8 @@ export const ComoFuncionaDOM: React.FC = () => {
                 }}
                 className={`rounded-mio-sm p-4 sm:p-5 border border-dashed mb-6 cursor-pointer group transition-all ${
                   isDark
-                    ? 'border-white/15 bg-white/[0.02] hover:border-[#bdf559]/50 hover:bg-white/[0.04]'
-                    : 'border-zinc-300 bg-zinc-50 hover:border-[#7647eb]/50 hover:bg-white'
+                    ? 'border-white/15 bg-white/[0.02] hover:border-sol/50 hover:bg-white/[0.04]'
+                    : 'border-zinc-300 bg-zinc-50 hover:border-verde/50 hover:bg-white'
                 }`}
                 title="Hacé click para cargar tu propia planilla"
                 role="button"
@@ -390,7 +390,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                       <div className={`text-xs font-mono ${
                         isDark ? 'text-zinc-400' : 'text-zinc-600'
                       }`}>
-                        14.200 filas · 18 columnas • <span className="underline text-[#7647eb] dark:text-[#a78bfa] font-bold">Cargá la tuya</span>
+                        14.200 filas · 18 columnas • <span className="underline text-verde dark:text-jacaranda-claro font-bold">Cargá la tuya</span>
                       </div>
                     </div>
                   </div>
@@ -411,7 +411,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     : 'bg-zinc-100 border-zinc-200 text-zinc-700 font-semibold'
                 }`}>
                   <span>PREVIEW DE FILAS (MUESTRA 3/14,200)</span>
-                  <span className="text-[#7647eb] dark:text-[#a78bfa] font-bold">MIO DETECTÓ 2 VENTAS RARAS</span>
+                  <span className="text-verde dark:text-jacaranda-claro font-bold">MIO DETECTÓ 2 VENTAS RARAS</span>
                 </div>
                 <div className={`divide-y font-mono text-xs ${
                   isDark ? 'divide-white/[0.04]' : 'divide-zinc-200'
@@ -469,7 +469,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     ? 'bg-white/[0.02] border-white/[0.06]'
                     : 'bg-zinc-50 border-zinc-200'
                 }`}>
-                  <div className="text-base font-bold font-mono text-emerald-700 dark:text-[#bdf559]">
+                  <div className="text-base font-bold font-mono text-emerald-700 dark:text-sol">
                     100%
                   </div>
                   <div className={`text-[11px] font-normal ${
@@ -483,7 +483,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     ? 'bg-white/[0.02] border-white/[0.06]'
                     : 'bg-zinc-50 border-zinc-200'
                 }`}>
-                  <div className="text-base font-bold font-mono text-[#7647eb] dark:text-[#a78bfa]">
+                  <div className="text-base font-bold font-mono text-verde dark:text-jacaranda-claro">
                     3.5σ
                   </div>
                   <div className={`text-[11px] font-normal ${
@@ -502,7 +502,7 @@ export const ComoFuncionaDOM: React.FC = () => {
               id="stack-card-1"
               className={`relative lg:sticky lg:top-44 xl:top-48 z-20 rounded-mio p-6 sm:p-8 lg:p-10 border transition-all duration-300 ${
                 isDark
-                  ? 'bg-[#0e0d16] border-white/[0.08]'
+                  ? 'bg-noche-tarjeta border-white/[0.08]'
                   : 'bg-white border-zinc-200/80'
               }`}
               style={{
@@ -516,11 +516,11 @@ export const ComoFuncionaDOM: React.FC = () => {
                 isDark ? 'border-white/[0.08]' : 'border-zinc-200'
               }`}>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-mio-sm bg-indigo-500/10 text-[#7647eb] dark:text-[#a78bfa] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-mio-sm bg-indigo-500/10 text-verde dark:text-jacaranda-claro flex items-center justify-center">
                     <Cpu className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-mono font-bold text-[#7647eb] dark:text-[#a78bfa] block">
+                    <span className="text-xs font-mono font-bold text-verde dark:text-jacaranda-claro block">
                       FASE 02 // MIO PREDICT
                     </span>
                     <h3 className={`text-xl sm:text-2xl font-bold ${
@@ -530,7 +530,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     </h3>
                   </div>
                 </div>
-                <span className="px-3 py-1 rounded-mio-sm text-xs font-mono font-bold bg-[#7647eb] text-white">
+                <span className="px-3 py-1 rounded-mio-sm text-xs font-mono font-bold bg-verde text-white">
                   MEJOR MODELO
                 </span>
               </div>
@@ -558,7 +558,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-mono font-bold text-emerald-700 dark:text-[#bdf559]">
+                    <div className="text-sm font-mono font-bold text-emerald-700 dark:text-sol">
                       Error 13,5 %
                     </div>
                     <div className={`text-[11px] font-mono ${
@@ -636,7 +636,7 @@ export const ComoFuncionaDOM: React.FC = () => {
               <div className="p-4 rounded-mio-sm bg-zinc-950 text-white flex items-center justify-between border border-zinc-800">
                 <div>
                   <div className="text-[11px] font-mono text-zinc-400">PROYECCIÓN DEL PRÓXIMO MES</div>
-                  <div className="text-2xl font-mono font-bold text-[#bdf559] mt-0.5">$104.800</div>
+                  <div className="text-2xl font-mono font-bold text-sol mt-0.5">$104.800</div>
                 </div>
                 <div className="text-right">
                   <div className="text-[11px] font-mono text-zinc-400">MARGEN PROBABLE</div>
@@ -652,7 +652,7 @@ export const ComoFuncionaDOM: React.FC = () => {
               id="stack-card-2"
               className={`relative lg:sticky lg:top-52 xl:top-56 z-30 rounded-mio p-6 sm:p-8 lg:p-10 border transition-all duration-300 ${
                 isDark
-                  ? 'bg-[#0e0d16] border-white/[0.08]'
+                  ? 'bg-noche-tarjeta border-white/[0.08]'
                   : 'bg-white border-zinc-200/80'
               }`}
               style={{
@@ -699,7 +699,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                   <span className={`font-bold ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>
                     SENSIBILIDAD DE PRECIO (CETERIS PARIBUS)
                   </span>
-                  <span className="text-[#7647eb] dark:text-[#bdf559] font-bold text-sm">
+                  <span className="text-verde dark:text-sol font-bold text-sm">
                     {Math.round((whatIfMultiplier - 1) * 100) >= 0 ? '+' : ''}
                     {Math.round((whatIfMultiplier - 1) * 100)}%
                   </span>
@@ -716,7 +716,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     setWhatIfMultiplier(val);
                     playMioDevSound('tick');
                   }}
-                  className="w-full accent-[#7647eb] cursor-pointer"
+                  className="w-full accent-verde cursor-pointer"
                 />
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
@@ -746,7 +746,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                     }`}>
                       MARGEN ESTIMADO
                     </div>
-                    <div className="text-lg font-mono font-bold text-emerald-700 dark:text-[#bdf559]">
+                    <div className="text-lg font-mono font-bold text-emerald-700 dark:text-sol">
                       +{animatedMargin}% EBITDA
                     </div>
                   </div>
@@ -766,7 +766,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className={isDark ? 'text-zinc-300' : 'text-zinc-800'}>Precio promedio por unidad</span>
-                  <span className="font-bold text-emerald-700 dark:text-[#bdf559]">+42.8%</span>
+                  <span className="font-bold text-emerald-700 dark:text-sol">+42.8%</span>
                 </div>
                 <div className={`w-full h-1.5 rounded-mio-sm overflow-hidden ${
                   isDark ? 'bg-white/[0.08]' : 'bg-zinc-200'
@@ -776,12 +776,12 @@ export const ComoFuncionaDOM: React.FC = () => {
 
                 <div className="flex items-center justify-between text-xs font-mono pt-1">
                   <span className={isDark ? 'text-zinc-300' : 'text-zinc-800'}>Estacionalidad Q4 / Black Week</span>
-                  <span className="font-bold text-[#7647eb] dark:text-[#a78bfa]">+31.2%</span>
+                  <span className="font-bold text-verde dark:text-jacaranda-claro">+31.2%</span>
                 </div>
                 <div className={`w-full h-1.5 rounded-mio-sm overflow-hidden ${
                   isDark ? 'bg-white/[0.08]' : 'bg-zinc-200'
                 }`}>
-                  <div className="h-full bg-[#7647eb] rounded-mio-sm w-[62%]" />
+                  <div className="h-full bg-verde rounded-mio-sm w-[62%]" />
                 </div>
               </div>
 
@@ -793,7 +793,7 @@ export const ComoFuncionaDOM: React.FC = () => {
                   className="w-full py-3.5 px-4 rounded-mio-sm bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 font-medium text-xs font-mono tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>CARGAR PLANILLA Y OBTENER DIAGNÓSTICO</span>
-                  <ArrowRight className="w-4 h-4 text-[#bdf559] dark:text-[#7647eb]" />
+                  <ArrowRight className="w-4 h-4 text-sol dark:text-verde" />
                 </button>
               </div>
             </div>

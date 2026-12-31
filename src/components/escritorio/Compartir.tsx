@@ -114,7 +114,7 @@ export const Compartir: React.FC<{
           </button>
         </div>
         <p className={`mt-3 text-[15px] leading-relaxed ${muted(isDark)}`}>
-          Se sube el resultado de «{columna}» a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
+          Se sube el resultado de &quot;{columna}&quot; a tu cuenta de MIO y queda un enlace para abrirlo en el navegador, solo para mirar. La planilla no se sube. Lo abre cualquiera que tenga el enlace, sin cuenta, y lo ve con tu tema y tus colores de ahora.
         </p>
 
         {made ? (
@@ -154,7 +154,7 @@ export const Compartir: React.FC<{
             </button>
           </>
         )}
-        {error && <p role="alert" className="mt-3 text-sm font-bold text-[#c2283f]">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm font-bold text-ceibo">{error}</p>}
 
         {links && links.length > 0 && (
           <div className="mt-8">

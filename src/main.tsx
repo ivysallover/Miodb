@@ -53,7 +53,7 @@ class RootErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState
   render() {
     if (this.state.hasError && this.state.error) {
       return (
-        <div className="min-h-screen bg-[#06050a] text-rose-400 p-8 font-mono flex flex-col items-center justify-center">
+        <div className="min-h-screen bg-noche text-rose-400 p-8 font-mono flex flex-col items-center justify-center">
           <div className="max-w-2xl bg-black/80 border border-rose-500/40 p-6 rounded-2xl shadow-[0_0_40px_rgba(244,63,94,0.3)]">
             <h1 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-rose-500 animate-ping" />
