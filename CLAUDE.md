@@ -4,7 +4,7 @@ Contexto completo: `docs/HANDOFF.md` (leelo solo si la tarea lo pide). Dónde es
 
 ## Comandos
 - `npm run dev` → localhost:3000 · `npm run build` (debe pasar) · `npx tsc --noEmit` (**0 errores**) · `npm test` (vitest)
-- Para verificar usá `npm run check` (tsc + tests + build, salida de 3 líneas). Para ubicar archivos, mirá `MAPA_DEL_PROYECTO.md` antes de buscar.
+- Para verificar usá `npm run check` (tsc + tests + build + peso de la primera carga, una línea por paso). `npm run sobra` busca código, librerías y exportaciones sin uso (knip) y descuidos (oxlint); la CI lo corre siempre, y también que el mismo archivo dé lo mismo (`mismos_resultados.rs`), que el motor no se vuelva lento (`rendimiento.rs`, con `--profile ci`) y un recorrido entero de la app en Chrome (`scripts/recorrido.mjs`). Para ubicar archivos, mirá `MAPA_DEL_PROYECTO.md` antes de buscar.
 - Deploy: Cloudflare Pages (`miodb`), ver `DEPLOY.md`.
 - Backend FastAPI en `dashboard-ia/backend/`: **solo lectura, no se toca**.
 

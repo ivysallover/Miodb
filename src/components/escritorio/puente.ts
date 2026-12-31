@@ -33,15 +33,18 @@ const stored = (key: string) => {
 /** Pone en la ventana lo que pondría la app de escritorio, hablando por el puente. */
 export function installBridge() {
   if (!viaBridge() || (window as any).__TAURI__) return;
-  (window as any).__TAURI__ = {
-    core: { invoke: call },
-    event: { listen: async () => () => undefined },
+  const plugins = {
     dialog: {
       open: async () => stored('mio_puente_abrir'),
       save: async ({ defaultPath }: { defaultPath?: string }) => stored('mio_puente_guardar') ?? (defaultPath ? `/tmp/${defaultPath}` : null),
     },
-    webview: { getCurrentWebview: () => ({ setZoom: async () => undefined }) },
     opener: { revealItemInDir: async () => undefined, openUrl: async (url: string) => void window.open(url) },
-    app: { getVersion: async () => '0.0.0-puente' },
   };
+  // Los plugins van sin enumerar, como los cuelga Tauri: así lo que los pierda al copiar también falla acá.
+  (window as any).__TAURI__ = Object.defineProperties({
+    core: { invoke: call },
+    event: { listen: async () => () => undefined },
+    webview: { getCurrentWebview: () => ({ setZoom: async () => undefined }) },
+    app: { getVersion: async () => '0.0.0-puente' },
+  }, Object.fromEntries(Object.entries(plugins).map(([name, value]) => [name, { value }])));
 }
