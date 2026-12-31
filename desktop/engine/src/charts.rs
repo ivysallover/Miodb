@@ -12,7 +12,7 @@ use crate::dates::{month_start, timestamp, week_end, ymd, DAY_NS};
 use crate::forecaster::{adds_up, aggregate};
 use crate::profile::Profile;
 use crate::prophet::Freq;
-use crate::pynum::{cast, count_label, label, mean, np_round, pearson, py_round, std, Kahan};
+use crate::pynum::{count_label, label, mean, np_round, pearson, py_round, std, Kahan};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -29,11 +29,6 @@ fn numbers<'a>(f: &'a Frame, name: &str) -> Option<Cow<'a, [f64]>> {
 
 fn is_int(f: &Frame, name: &str) -> bool {
     matches!(f.col(name).map(|c| &c.data), Some(Data::Int(_)))
-}
-
-/// Si la columna quedó en `float32`: pandas la promedia y la redondea en precisión simple.
-fn is_f32(f: &Frame, name: &str) -> bool {
-    f.col(name).is_some_and(|c| c.dtype == "float32")
 }
 
 /// Cada fila con el número de su grupo (`None` = vacío), el valor de cada grupo como lo escribe
@@ -147,32 +142,31 @@ fn value_counts(f: &Frame, name: &str) -> Vec<Stat> {
 }
 
 /// `df.groupby(by)[col].mean()` de mayor a menor (los grupos sin datos al final) y después
-/// `.round(decimals)`, en la precisión de la columna.
+/// `.round(decimals)`.
 fn mean_by(f: &Frame, by: &str, col: &str, decimals: i32) -> Vec<Stat> {
     let g = groups(f, by);
     let vals = numbers(f, col).unwrap_or_default();
     let vals: &[f64] = &vals;
-    let single = is_f32(f, col);
     let mut acc = vec![Kahan::default(); g.labels.len()];
     let mut present = vec![false; g.labels.len()];
     for (row, k) in g.rows().enumerate() {
         if let Some(k) = k {
             present[k] = true;
             if !vals[row].is_nan() {
-                acc[k].add(vals[row], single);
+                acc[k].add(vals[row]);
             }
         }
     }
     let mut out: Vec<Stat> = g.labels.into_iter().zip(g.names).enumerate()
         .filter(|(k, _)| present[*k])
-        .map(|(k, (label, name))| Stat { label, name, value: acc[k].mean(single) })
+        .map(|(k, (label, name))| Stat { label, name, value: acc[k].mean() })
         .collect();
     out.sort_by(|a, b| key_cmp(&a.label, &b.label)); // groupby ordena por grupo...
     out.sort_by(|a, b| match (a.value.is_nan(), b.value.is_nan()) {
         (false, false) => b.value.total_cmp(&a.value), // ...y después por el promedio, de mayor a menor
         (x, y) => x.cmp(&y),
     });
-    out.iter_mut().for_each(|s| s.value = np_round(s.value, decimals, single));
+    out.iter_mut().for_each(|s| s.value = np_round(s.value, decimals));
     out
 }
 
@@ -311,14 +305,13 @@ fn spec<'a>(id: impl Into<String>, title: String, insight: String, kind: &'a str
     Spec { id: id.into(), title, insight, kind, log_from, gaps_from: None, is_time: false, trendline: None }
 }
 
-/// `_build_histogram`: 8 rangos iguales entre el mínimo y el máximo, como `np.histogram` (los bordes
-/// y las cuentas, en la precisión de la columna).
+/// `_build_histogram`: 8 rangos iguales entre el mínimo y el máximo, como `np.histogram`.
 fn histogram(f: &Frame, col: &str, id: &str) -> Option<Value> {
     let s: Vec<f64> = numbers(f, col)?.iter().copied().filter(|x| !x.is_nan()).collect();
     if s.len() < 10 {
         return None;
     }
-    let (mut edges, mut counts) = bins(&s, is_f32(f, col));
+    let (mut edges, mut counts) = bins(&s);
     if counts.iter().max().is_some_and(|&top| top as f64 > 0.95 * s.len() as f64) {
         if let Some(tails) = tail_bins(&s) {
             (edges, counts) = tails;
@@ -375,22 +368,20 @@ fn tail_bins(s: &[f64]) -> Option<(Vec<f64>, [usize; BINS])> {
     Some((edges, counts))
 }
 
-/// Los bordes y las cuentas de `np.histogram(s, bins=8)`, en la precisión de la columna: cada valor
+/// Los bordes y las cuentas de `np.histogram(s, bins=8)`: cada valor
 /// va al rango que da la cuenta, corregido si quedó justo sobre un borde.
-fn bins(s: &[f64], single: bool) -> (Vec<f64>, [usize; BINS]) {
-    let c = |x: f64| cast(x, single);
+fn bins(s: &[f64]) -> (Vec<f64>, [usize; BINS]) {
     let (mut lo, mut hi) = s.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), x| (a.min(*x), b.max(*x)));
     if lo == hi {
-        (lo, hi) = (c(lo - 0.5), c(hi + 0.5));
+        (lo, hi) = (lo - 0.5, hi + 0.5);
     }
-    // `np.linspace` calcula en f64 y pasa los bordes a la precisión de la columna.
     let step = (hi - lo) / BINS as f64;
-    let mut edges: Vec<f64> = (0..=BINS).map(|i| c(lo + i as f64 * step)).collect();
+    let mut edges: Vec<f64> = (0..=BINS).map(|i| lo + i as f64 * step).collect();
     edges[BINS] = hi;
-    let norm = c(BINS as f64 / c(hi - lo));
+    let norm = BINS as f64 / (hi - lo);
     let mut counts = [0usize; BINS];
     for x in s {
-        let mut k = (c(c(x - lo) * norm) as usize).min(BINS - 1);
+        let mut k = (((x - lo) * norm) as usize).min(BINS - 1);
         if *x < edges[k] {
             k -= 1;
         } else if k + 1 < BINS && *x >= edges[k + 1] {
@@ -570,15 +561,13 @@ fn time_series(f: &Frame, date: &str, target: &str) -> Option<Value> {
     };
     let rows: Vec<Vec<Value>> = if total {
         let (ds, ys, _, _) = aggregate(&pts, freq, true);
-        ds.iter().zip(ys).map(|(d, y)| vec![json!(ymd(*d as i64)), json!(np_round(y, 2, false))]).collect()
+        ds.iter().zip(ys).map(|(d, y)| vec![json!(ymd(*d as i64)), json!(np_round(y, 2))]).collect()
     } else {
-        let single = is_f32(f, target);
         let mut by: BTreeMap<i64, Kahan> = BTreeMap::new();
         for (d, v) in &pts {
-            by.entry(period(*d)).or_default().add(*v, single);
+            by.entry(period(*d)).or_default().add(*v);
         }
-        // El promedio por período sale en la precisión de la columna y el resultado ya es float64.
-        by.iter().map(|(d, k)| vec![json!(ymd(*d)), json!(np_round(k.mean(single), 2, false))]).collect()
+        by.iter().map(|(d, k)| vec![json!(ymd(*d)), json!(np_round(k.mean(), 2))]).collect()
     };
     if rows.len() < 3 {
         return None;
@@ -735,7 +724,7 @@ mod tests {
     #[test]
     fn el_histograma_cuenta_como_numpy() {
         let s = [7.7, 2.0, 3.0, 6.0, 3.6, 7.4, 5.9, 2.1, 6.1, 0.1, 1.1, 1.6];
-        assert_eq!(bins(&s, false).1, [1, 2, 2, 2, 0, 0, 3, 2]);
+        assert_eq!(bins(&s).1, [1, 2, 2, 2, 0, 0, 3, 2]);
     }
 
     #[test]
@@ -743,7 +732,7 @@ mod tests {
         // 200 montos entre 100 y 299 y tres gigantes: con rangos iguales, 200 de 203 caen en el primero.
         let mut s: Vec<f64> = (0..200).map(|i| 100.0 + i as f64).collect();
         s.extend([50_000.0, 80_000.0, 120_000.0]);
-        assert!(bins(&s, false).1[0] > 195);
+        assert!(bins(&s).1[0] > 195);
         let (edges, counts) = tail_bins(&s).unwrap();
         assert_eq!(counts.iter().sum::<usize>(), s.len());
         assert_eq!((edges[0], edges[BINS]), (100.0, 120_000.0));

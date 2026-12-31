@@ -27,7 +27,7 @@ pub enum Obj {
 pub enum Data {
     /// int64 (y los enteros achicados: int8/16/32). Sin vacíos.
     Int(Vec<i64>),
-    /// float64 o float32; `NaN` = vacío
+    /// float64; `NaN` = vacío
     Float(Vec<f64>),
     Bool(Vec<bool>),
     /// object: valores mezclados, como diccionario (cada valor distinto una vez)
@@ -39,7 +39,7 @@ pub enum Data {
 #[derive(Debug, Clone)]
 pub struct Col {
     pub name: String,
-    /// El tipo como lo escribe pandas ("int64", "float32", "object", "datetime64[ns]"...).
+    /// El tipo como lo escribe pandas ("int64", "float64", "object", "datetime64[ns]"...).
     pub dtype: String,
     pub data: Data,
 }
@@ -232,6 +232,11 @@ const NULL_TOKENS: [&str; 22] = [
     "#n/a", "#na", "undefined", "desconocido", "vacio", "vacío", "",
 ];
 
+/// Si un texto quiere decir que no hay dato ("s/d", "-", "N/A").
+pub(crate) fn is_null_text(s: &str) -> bool {
+    NULL_TOKENS.contains(&s.trim().to_lowercase().as_str())
+}
+
 /// Lo que la limpieza informa además de la tabla.
 #[derive(Debug, Clone, Default)]
 pub struct Report {
@@ -260,6 +265,8 @@ pub struct Report {
     pub cuentas: Vec<crate::fill::Cuenta>,
     /// Fechas muy lejos del resto que dejaron de usarse: cuántas y de qué años.
     pub far_dates: BTreeMap<String, (usize, String)>,
+    /// Lo que hubo que decidir al leer el archivo (`Table::notes`).
+    pub notes: Vec<String>,
     /// Lo que hizo cada paso, con las mismas frases que el motor de la web (`actions`).
     pub actions: Vec<String>,
 }
@@ -301,9 +308,10 @@ pub fn clean(table: Table) -> (Frame, Report) {
 
 /// La limpieza, avisando después de cada paso que cambia la tabla (nombre del paso como en las
 /// fotos de Python: "1_nulos", "2_vacias", "4_textos"...). Sirve para encontrar dónde difiere.
-pub fn clean_with(table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
+pub fn clean_with(mut table: Table, snap: &mut dyn FnMut(&str, &Frame)) -> (Frame, Report) {
+    let notes = std::mem::take(&mut table.notes);
     let mut f = Frame::from_table(table);
-    let mut r = Report { original_rows: f.rows(), ..Default::default() };
+    let mut r = Report { original_rows: f.rows(), actions: notes.clone(), notes, ..Default::default() };
     step01_nulls(&mut f, &mut r);
     snap("1_nulos", &f);
     step02_empty(&mut f, &mut r);
@@ -351,9 +359,7 @@ fn step01_nulls(f: &mut Frame, r: &mut Report) {
         }
         let Data::Obj(d) = &mut c.data else { continue };
         let null_like = |o: &Obj| {
-            let s = obj_str(o);
-            let t = s.trim();
-            t.is_empty() || NULL_TOKENS.contains(&t.to_lowercase().as_str())
+            is_null_text(&obj_str(o))
         };
         let new_nulls: usize = d.values().iter().zip(d.counts()).filter(|(o, _)| **o != Obj::Null && null_like(o)).map(|(_, n)| n).sum();
         if new_nulls > 0 {
@@ -444,6 +450,10 @@ fn step03_locale(f: &Frame, r: &mut Report) {
         let Data::Obj(d) = &c.data else { continue };
         for o in d.iter().take(sample).filter(|o| **o != Obj::Null).take(30) {
             let v = obj_str(o).trim().to_string();
+            // "4.590" y "$ 4,590" no dicen nada: pueden ser miles o tres decimales.
+            if doubtful(&bare_number(&v)) {
+                continue;
+            }
             if latam_re.is_match(&v) {
                 latam += 1;
             } else if us_re.is_match(&v) {
@@ -567,6 +577,10 @@ const ROW_KEYS: [&str; 19] = ["id", "ticket", "factura", "comprobante", "nro", "
 const SALE_KEYS: [&str; 13] = ["ticket", "factura", "comprobante", "pedido", "orden", "order", "invoice", "transaccion", "transacción", "operacion",
     "operación", "remito", "boleta"];
 const LINE_KEYS: [&str; 5] = ["linea", "línea", "line", "renglon", "renglón"];
+/// Lo que nombra a la fila misma y no a otra cosa: `id_venta` dice cuál venta es; `cliente_id` o `producto_id` dicen
+/// de quién es o qué es, y con casi todos distintos no prueban que dos filas iguales sean la misma.
+const ROW_WORDS: [&str; 16] = ["id", "nro", "numero", "número", "de", "venta", "ventas", "sale", "fila", "row", "registro", "record", "movimiento", "pago",
+    "cobro", "recibo"];
 /// Una clave identifica cada fila si es distinta en al menos esta parte de las filas distintas: un ticket mal
 /// tipeado no quita que los demás digan cuál es cada venta.
 const KEY_UNIQUE: f64 = 0.99;
@@ -587,7 +601,12 @@ fn identified_rows(f: &Frame, rows: &[usize]) -> Option<Vec<bool>> {
         }),
         _ => false,
     };
-    let singles = named(&ROW_KEYS).map(|c| vec![c]);
+    let of_the_row = |c: &&Col| {
+        let words = name_words(&c.name);
+        let has = |keys: &[&str]| words.iter().any(|w| keys.contains(&w.as_str()));
+        has(&SALE_KEYS) || has(&["folio", "uuid"]) || words.iter().all(|w| ROW_WORDS.contains(&w.as_str()))
+    };
+    let singles = named(&ROW_KEYS).filter(of_the_row).map(|c| vec![c]);
     let lines: Vec<&Col> = named(&LINE_KEYS).filter(numbered).collect();
     let pairs = named(&SALE_KEYS).flat_map(|c| lines.iter().map(move |&l| vec![c, l]));
     let mut identified: Option<Vec<bool>> = None;
@@ -677,6 +696,12 @@ fn bare_number(s: &str) -> String {
     out
 }
 
+/// "4.590" o "12,345": una sola marca y tres cifras después, que pueden ser miles o decimales.
+fn doubtful(t: &str) -> bool {
+    let t = t.trim_start_matches(['-', '+']);
+    t.split_once(['.', ',']).is_some_and(|(whole, rest)| (1..=3).contains(&whole.len()) && !whole.starts_with('0') && rest.len() == 3 && (whole.to_owned() + rest).bytes().all(|b| b.is_ascii_digit()))
+}
+
 /// Cómo leer los números de una columna. Cada columna (y cada valor) puede venir distinta aunque sea la
 /// misma planilla: `1685,57` tiene coma decimal, `10876.19` punto, `$ 1.234,56` los dos. Solo `1.234` o
 /// `1,234` son dudosos: se resuelven con lo que muestran los demás valores de la columna y, si ninguno
@@ -697,8 +722,11 @@ impl NumberReader {
             let t = bare_number(&obj_str(o));
             match (t.rfind('.'), t.rfind(',')) {
                 (Some(d), Some(c)) => if d > c { dot_decimal = true } else { comma_decimal = true },
-                (Some(d), None) => dot_decimal |= t.matches('.').count() == 1 && t.len() - d - 1 != 3,
-                (None, Some(c)) => comma_decimal |= t.matches(',').count() == 1 && t.len() - c - 1 != 3,
+                // Una marca repetida ("1.234.567") separa miles: el decimal es la otra.
+                (Some(_), None) if t.matches('.').count() > 1 => comma_decimal = true,
+                (None, Some(_)) if t.matches(',').count() > 1 => dot_decimal = true,
+                (Some(d), None) => dot_decimal |= t.len() - d - 1 != 3,
+                (None, Some(c)) => comma_decimal |= t.len() - c - 1 != 3,
                 (None, None) => {}
             }
         }
@@ -744,7 +772,8 @@ fn step06_currency(f: &mut Frame, r: &mut Report) {
         if !(has_symbol || has_pct || matches > 0.6) {
             continue;
         }
-        let reader = NumberReader::new(d.values().iter(), r.dec_sep);
+        // Ninguna plata lleva tres decimales: en "$ 4.590" (o "$ 4,590") la marca es de miles.
+        let reader = NumberReader::new(d.values().iter(), if has_symbol { ' ' } else { r.dec_sep });
         let converted: Vec<f64> = d.per_row(|o| if *o == Obj::Null { f64::NAN } else { py_float(&reader.normalize(&obj_str(o))).unwrap_or(f64::NAN) });
         let present = (c.len() - c.null_count()).max(1);
         let valid = converted.iter().filter(|x| !x.is_nan()).count();
@@ -1541,35 +1570,25 @@ fn filled(r: &mut Report, name: &str, rows: &[usize], n: usize) {
 
 // 12. Achicar memoria ----------------------------------------------------------------------------
 
+/// Solo los enteros: pasar un decimal a 32 bits le cambia el valor (un precio de 4330,14 se veía 4330.14013671875).
 fn step12_downcast(f: &mut Frame, r: &mut Report) {
     let mut shrunk = 0;
     for c in &mut f.cols {
         if r.monetary.contains(&c.name) || r.type_of(&c.name) == Some(ID) {
             continue;
         }
-        match &mut c.data {
-            Data::Float(v) => {
-                // `to_numeric(downcast="float")`: a float32 solo si ningún valor cambia más de 5e-4.
-                if v.iter().all(|x| x.is_nan() || (*x as f32 as f64 - x).abs() <= 5e-4 || (*x as f32 as f64) == *x) {
-                    v.iter_mut().for_each(|x| *x = (*x as f32) as f64);
-                    c.dtype = "float32".into();
-                }
-                shrunk += 1;
-            }
-            Data::Int(v) => {
-                let (lo, hi) = (v.iter().min().copied().unwrap_or(0), v.iter().max().copied().unwrap_or(0));
-                c.dtype = if lo >= i8::MIN as i64 && hi <= i8::MAX as i64 {
-                    "int8"
-                } else if lo >= i16::MIN as i64 && hi <= i16::MAX as i64 {
-                    "int16"
-                } else if lo >= i32::MIN as i64 && hi <= i32::MAX as i64 {
-                    "int32"
-                } else {
-                    "int64"
-                }.into();
-                shrunk += 1;
-            }
-            _ => {}
+        if let Data::Int(v) = &c.data {
+            let (lo, hi) = (v.iter().min().copied().unwrap_or(0), v.iter().max().copied().unwrap_or(0));
+            c.dtype = if lo >= i8::MIN as i64 && hi <= i8::MAX as i64 {
+                "int8"
+            } else if lo >= i16::MIN as i64 && hi <= i16::MAX as i64 {
+                "int16"
+            } else if lo >= i32::MIN as i64 && hi <= i32::MAX as i64 {
+                "int32"
+            } else {
+                "int64"
+            }.into();
+            shrunk += 1;
         }
     }
     if shrunk > 0 {
@@ -1650,7 +1669,7 @@ mod tests {
     }
 
     fn unify(values: &[&str]) -> (Vec<String>, Report) {
-        let mut f = Frame::from_table(Table { names: vec!["x".into()], columns: vec![Column::Text(Dict::build(values.iter().map(|s| Some(s.to_string())), |s| s.clone()))], index: None });
+        let mut f = Frame::from_table(Table { names: vec!["x".into()], columns: vec![Column::Text(Dict::build(values.iter().map(|s| Some(s.to_string())), |s| s.clone()))], ..Default::default() });
         let mut r = Report::default();
         step08_variants(&mut f, &mut r);
         let Data::Obj(d) = &f.cols[0].data else { panic!() };

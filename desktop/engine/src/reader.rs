@@ -56,6 +56,9 @@ pub struct Table {
     pub columns: Vec<Column>,
     /// Rótulos de fila cuando pandas toma la primera columna como índice (filas con coma final).
     pub index: Option<Vec<String>>,
+    /// Lo que hubo que decidir al leer y la persona tiene que saber (dos columnas con el mismo nombre, filas que
+    /// quedaron afuera): va con lo que informa la limpieza.
+    pub notes: Vec<String>,
 }
 
 impl Table {
@@ -203,7 +206,65 @@ fn title_rows(rows: &[Vec<String>]) -> usize {
     let first = widths.iter().position(|&n| n == dominant).unwrap();
     let header = &rows[first];
     let numeric = header.iter().filter(|f| !f.trim().is_empty() && f.trim().replace(',', ".").parse::<f64>().is_ok()).count();
-    if (numeric as f64) < header.len() as f64 / 2.0 { first } else { 0 }
+    if (numeric as f64) >= header.len() as f64 / 2.0 {
+        return 0;
+    }
+    // La fila de grupos de un doble encabezado ("Ventas" y "Costos" arriba de dos "importe") no es un título.
+    let groups = rows[first - 1].iter().filter(|f| !f.trim().is_empty()).count() > 1;
+    if groups && has_repeats(header) { first - 1 } else { first }
+}
+
+/// Si dos celdas con texto dicen lo mismo.
+fn has_repeats(cells: &[String]) -> bool {
+    let named: Vec<&str> = cells.iter().map(|c| c.trim()).filter(|c| !c.is_empty()).collect();
+    named.iter().enumerate().any(|(i, c)| named[..i].contains(c))
+}
+
+/// Si una celda es una cifra: un número, una plata, un porcentaje o una fecha escrita con números.
+fn is_figure(s: &str) -> bool {
+    s.bytes().any(|b| b.is_ascii_digit()) && !s.chars().any(char::is_alphabetic)
+}
+
+/// Cuántas filas de datos se miran para saber si el encabezado es doble.
+const BELOW: usize = 10;
+
+/// Doble encabezado: arriba los grupos ("Ventas", "Ventas"), con nombres repetidos o vacíos, y abajo los nombres de
+/// verdad. La segunda fila es de nombres si es todo texto y debajo de alguno de ellos hay cifras.
+fn is_double_header(rows: &[Vec<String>]) -> bool {
+    let [top, second, below @ ..] = rows else { return false };
+    let cell = |r: &[String], j: usize| r.get(j).map_or("", |c| c.trim()).to_string();
+    let named = |j: usize| !cell(second, j).is_empty();
+    let width = top.len().max(second.len());
+    let no_name = |j: usize| cell(top, j).is_empty() && !named(j) && below.iter().any(|r| !cell(r, j).is_empty());
+    let groups = has_repeats(top) || (0..width).any(|j| cell(top, j).is_empty() && named(j));
+    let texts = (0..width).filter(|&j| named(j)).all(|j| !is_figure(&cell(second, j)) && !crate::clean::is_null_text(&cell(second, j)));
+    let figures = (0..width).filter(|&j| named(j)).any(|j| {
+        let values: Vec<String> = below.iter().take(BELOW).map(|r| cell(r, j)).filter(|v| !v.is_empty()).collect();
+        values.len() > 1 && values.iter().filter(|v| is_figure(v)).count() * 10 >= values.len() * 8
+    });
+    groups && texts && figures && !(0..width).any(no_name)
+}
+
+/// Los nombres de un doble encabezado: el de abajo, con su grupo adelante si hay más de uno ("Ventas importe",
+/// "Costos importe"). Un grupo de celdas combinadas está escrito solo en la primera.
+fn joined_header(top: &[String], second: &[String]) -> Vec<String> {
+    let cell = |r: &[String], j: usize| r.get(j).map_or("", |c| c.trim()).to_string();
+    let mut group = String::new();
+    let columns: Vec<(String, String)> = (0..top.len().max(second.len())).map(|j| {
+        let (above, name) = (cell(top, j), cell(second, j));
+        if !above.is_empty() || name.is_empty() {
+            group = above;
+        }
+        (group.clone(), name)
+    }).collect();
+    let mut groups: Vec<&String> = columns.iter().filter(|(g, n)| !g.is_empty() && !n.is_empty()).map(|(g, _)| g).collect();
+    groups.dedup();
+    let several = groups.len() > 1;
+    columns.iter().map(|(g, n)| match (g.is_empty(), n.is_empty()) {
+        (false, false) if several => format!("{g} {n}"),
+        (_, false) => n.clone(),
+        _ => g.clone(),
+    }).collect()
 }
 
 fn parse_int(s: &str) -> Option<i64> {
@@ -348,20 +409,31 @@ fn unreadable(e: impl std::fmt::Display) -> String {
     format!("No pude leer el archivo ({e}).")
 }
 
-/// Nombres de columna como pandas: vacíos -> "Unnamed: i"; repetidos -> "x.1", "x.2".
-fn pandas_names<'a>(header: impl Iterator<Item = &'a str>) -> Vec<String> {
-    let mut names: Vec<String> = Vec::new();
-    for (i, h) in header.enumerate() {
-        let base = if h.is_empty() { format!("Unnamed: {i}") } else { h.to_string() };
+const DOUBLE: &str = "La planilla tenía dos filas de encabezado: los nombres salen de la segunda.";
+
+/// Los nombres de las columnas y lo que hay que avisar de ellos: una sin nombre es "Columna 4" y una repetida,
+/// "total (2)" (pandas les pone "Unnamed: 3", que también llega escrito en lo que exporta, y "total.1").
+fn column_names(header: &[String]) -> (Vec<String>, Vec<String>) {
+    let (mut names, mut repeated): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    for (i, h) in header.iter().enumerate() {
+        let blank = h.trim().is_empty() || h.strip_prefix("Unnamed: ").is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()));
+        let base = if blank { format!("Columna {}", i + 1) } else { h.clone() };
         let mut name = base.clone();
-        let mut k = 1;
+        let mut k = 2;
         while names.contains(&name) {
-            name = format!("{base}.{k}");
+            name = format!("{base} ({k})");
             k += 1;
+        }
+        if name != base && !repeated.contains(&base) {
+            repeated.push(base);
         }
         names.push(name);
     }
-    names
+    let notes = repeated.iter().map(|base| {
+        let again: Vec<String> = names.iter().filter(|n| n.strip_prefix(base.as_str()).is_some_and(|x| x.starts_with(" ("))).map(|n| format!("\"{n}\"")).collect();
+        format!("Hay más de una columna que se llama \"{base}\": a {} le puse {}.", if again.len() == 1 { "la segunda" } else { "las otras" }, again.join(", "))
+    }).collect();
+    (names, notes)
 }
 
 /// Bytes que mira `detect` (los mismos que lee `detect_csv_format`).
@@ -409,20 +481,22 @@ fn next_record(rdr: &mut CsvReader, rec: &mut csv::ByteRecord) -> Result<bool, S
 /// Filas que se procesan juntas: cada tanda se reparte entre los núcleos, una columna por tarea.
 const BATCH: usize = 50_000;
 
-/// Recorre el resto de las filas de a tandas; después de cada una avisa por qué byte va (y corta si
-/// `at` dice que hay que cortar: la persona canceló).
-fn each_batch(rdr: &mut CsvReader, mut f: impl FnMut(&[csv::ByteRecord]), mut at: impl FnMut(u64) -> Result<(), String>) -> Result<(), String> {
+/// Recorre el resto de las filas de a tandas, sin las que `keep` deja afuera; después de cada una avisa por qué byte
+/// va (y corta si `at` dice que hay que cortar: la persona canceló).
+fn each_batch(rdr: &mut CsvReader, mut keep: impl FnMut(&mut csv::ByteRecord) -> bool, mut f: impl FnMut(&[csv::ByteRecord]), mut at: impl FnMut(u64) -> Result<(), String>) -> Result<(), String> {
     let mut batch = vec![csv::ByteRecord::new(); BATCH];
     loop {
         let mut n = 0;
-        while n < BATCH && next_record(rdr, &mut batch[n])? {
-            n += 1;
+        let mut more = true;
+        while n < BATCH && more {
+            more = next_record(rdr, &mut batch[n])?;
+            n += usize::from(more && keep(&mut batch[n]));
         }
         if n > 0 {
             f(&batch[..n]);
             at(rdr.position().byte())?;
         }
-        if n < BATCH {
+        if !more {
             return Ok(());
         }
     }
@@ -443,6 +517,102 @@ fn cell<'a>(r: &'a csv::ByteRecord, j: usize) -> Option<Cow<'a, str>> {
     field(r, j).filter(|s| !NA.contains(&s.as_ref()))
 }
 
+/// Cuántas filas se miran antes de leer para saber cómo viene la planilla.
+const PEEK: usize = 200;
+
+/// Cómo vienen las filas de un CSV: cuántas son de encabezado, cuántos campos tiene cada una y qué hacer con las
+/// que traen de más.
+struct Shape {
+    header: Vec<String>,
+    /// Filas de encabezado: 1, o 2 si es doble.
+    header_rows: usize,
+    /// 1 si la primera columna son los rótulos de fila, sin nombre en el encabezado (así exporta R).
+    offset: usize,
+    /// En un archivo separado por comas, la columna de un monto con coma decimal sin comillas (`1234,50`).
+    decimal: Option<usize>,
+    commas: bool,
+}
+
+/// `1` y `500.00` son las dos partes de un `1,500.00` escrito sin comillas.
+fn is_thousands(a: &str, b: &str) -> bool {
+    let head = a.trim_start_matches(['-', '$', ' ']);
+    let (group, cents) = b.split_once('.').unwrap_or((b, "0"));
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    digits(head) && head.len() <= 3 && digits(group) && group.len() == 3 && digits(cents)
+}
+
+/// `1234` y `50` pueden ser las dos partes de un `1234,50` escrito sin comillas.
+fn is_decimal(a: &str, b: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    digits(a.trim_start_matches(['-', '$', ' '])) && digits(b) && b.len() <= 2
+}
+
+impl Shape {
+    fn of(rows: &[Vec<String>], commas: bool) -> Shape {
+        let double = is_double_header(rows);
+        let header_rows = if double { 2 } else { 1 };
+        let header = if double { joined_header(&rows[0], &rows[1]) } else { rows[0].clone() };
+        let width = header.len();
+        let data = &rows[header_rows.min(rows.len())..];
+        let long: Vec<&Vec<String>> = data.iter().filter(|r| width_of(r) > width).collect();
+        let mut shape = Shape { header, header_rows, offset: 0, decimal: None, commas };
+        if long.is_empty() {
+            return shape;
+        }
+        let one_more = long.iter().all(|r| width_of(r) == width + 1);
+        // Los rótulos de fila: todas las filas con un campo más, y el primero las numera o es distinto en cada una.
+        let labels: Vec<&str> = data.iter().map(|r| r.first().map_or("", |s| s.trim())).collect();
+        let numbers: Vec<i64> = labels.iter().filter_map(|l| parse_int(l)).collect();
+        let counted = numbers.len() == labels.len() && numbers.windows(2).all(|w| w[1] == w[0] + 1);
+        let distinct = labels.iter().collect::<std::collections::HashSet<_>>().len() == labels.len() && !labels.iter().any(|l| is_figure(l));
+        let labelled = one_more && long.len() == data.len();
+        if commas && one_more && long.len() > 1 && !(labelled && counted) {
+            let at: Vec<usize> = (0..width).filter(|&j| long.iter().all(|r| is_decimal(r[j].trim(), r[j + 1].trim()))).collect();
+            shape.decimal = match at[..] {
+                [j] => Some(j),
+                _ => None,
+            };
+        }
+        if labelled && shape.decimal.is_none() && (counted || distinct) {
+            shape.offset = 1;
+        }
+        shape
+    }
+
+    /// Si la fila entra en las columnas del encabezado, tal cual o volviendo a juntar un monto que la coma partió.
+    fn tidy(&self, r: &mut csv::ByteRecord, rejoined: &mut usize) -> bool {
+        let width = self.header.len();
+        if fits(r, width + self.offset) {
+            return true;
+        }
+        if !self.commas || self.offset > 0 {
+            return false;
+        }
+        let fields: Vec<String> = (0..r.len()).map(|j| field(r, j).unwrap_or_default().trim().to_string()).collect();
+        let fields = &fields[..width_of(&fields)];
+        let mut whole: Vec<String> = Vec::with_capacity(width);
+        for (j, f) in fields.iter().enumerate() {
+            match whole.last_mut() {
+                Some(amount) if is_thousands(&fields[j - 1], f) => amount.push_str(f),
+                _ => whole.push(f.clone()),
+            }
+        }
+        if whole.len() != width {
+            whole = fields.to_vec();
+            match self.decimal {
+                Some(j) if fields.len() == width + 1 && is_decimal(&fields[j], &fields[j + 1]) => {
+                    whole[j] = format!("{}.{}", fields[j], fields[j + 1]);
+                    whole.remove(j + 1);
+                }
+                _ => return false,
+            }
+        }
+        *r = whole.into();
+        *rejoined += 1;
+        true
+    }
+}
+
 /// Lee un CSV en dos pasadas: la primera decide el tipo de cada columna sin guardar nada y la
 /// segunda llena cada columna con su tipo. Así la memoria es la de la tabla, no la del texto.
 pub fn read_csv(path: &Path, progress: &Progress) -> Result<(Format, Table), String> {
@@ -452,39 +622,63 @@ pub fn read_csv(path: &Path, progress: &Progress) -> Result<(Format, Table), Str
     let mut sample = Vec::new();
     File::open(path).map_err(unreadable)?.take(SAMPLE).read_to_end(&mut sample).map_err(unreadable)?;
     let fmt = detect(&sample);
-    let mut header = csv::ByteRecord::new();
+    let mut rec = csv::ByteRecord::new();
     let mut rdr = csv_reader(path, &fmt)?;
-    if !next_record(&mut rdr, &mut header)? {
+    let mut first: Vec<Vec<String>> = Vec::new();
+    while first.len() < PEEK && next_record(&mut rdr, &mut rec)? {
+        first.push((0..rec.len()).map(|j| field(&rec, j).unwrap_or_default().into_owned()).collect());
+    }
+    if first.is_empty() {
         return Err(EMPTY.into());
     }
-    let width = header.len();
-    let names = pandas_names((0..width).map(|j| field(&header, j).unwrap_or_default()).collect::<Vec<_>>().iter().map(|s| s.as_ref()));
-    // Si la primera fila de datos tiene un campo más que el encabezado, pandas toma la primera
-    // columna como índice (no es un dato) y corre el resto: pasa con filas que terminan en coma.
-    let mut offset = None;
+    let shape = Shape::of(&first, fmt.sep == b',');
+    let (offset, width) = (shape.offset, shape.header.len());
+    let (names, mut notes) = column_names(&shape.header);
+    notes.extend((shape.header_rows > 1).then(|| DOUBLE.to_string()));
+    let start = || -> Result<CsvReader, String> {
+        let mut rdr = csv_reader(path, &fmt)?;
+        for _ in 0..shape.header_rows {
+            next_record(&mut rdr, &mut csv::ByteRecord::new())?;
+        }
+        Ok(rdr)
+    };
+
+    let (mut kept, mut rejoined, mut dropped, mut example) = (0usize, 0usize, 0usize, None);
     let mut scans: Vec<Scan> = (0..width).map(|_| Scan::default()).collect();
-    each_batch(&mut rdr, |batch| {
-        let off = *offset.get_or_insert(usize::from(batch[0].len() == width + 1 && !fits(&batch[0], width)));
-        // pandas saltea las filas con campos de más (on_bad_lines="skip"); acá solo si lo de más tiene algo:
-        // un separador de más al final no hace mala a la fila.
-        scans.par_iter_mut().enumerate().for_each(|(j, s)| {
-            batch.iter().filter(|r| fits(r, width + off)).for_each(|r| s.see(cell(r, j + off).as_deref()));
-        });
+    let count = |r: &mut csv::ByteRecord| {
+        let fits = shape.tidy(r, &mut rejoined);
+        kept += usize::from(fits);
+        dropped += usize::from(!fits);
+        if !fits && example.is_none() {
+            example = Some((r.position().map_or(0, |p| p.line()) + fmt.skiprows as u64, r.iter().map(String::from_utf8_lossy).collect::<Vec<_>>().join(", ")));
+        }
+        fits
+    };
+    each_batch(&mut start()?, count, |batch| {
+        scans.par_iter_mut().enumerate().for_each(|(j, s)| batch.iter().for_each(|r| s.see(cell(r, j + offset).as_deref())));
     }, read(0.0))?;
-    let offset = offset.unwrap_or(0);
+    if dropped > kept {
+        return Err("Casi todas las filas tienen más columnas que el encabezado, así que no se sabe qué dato va en cada una. Suele pasar cuando los montos llevan coma y el archivo también separa con comas: guardalo de nuevo separado por punto y coma, o como Excel.".into());
+    }
+    if rejoined > 0 {
+        let rows = if rejoined == 1 { "una fila".into() } else { format!("{rejoined} filas") };
+        notes.push(format!("En {rows} la coma de un monto lo partía en dos columnas: lo volví a juntar."));
+    }
+    if let Some((line, text)) = example {
+        let rows = if dropped == 1 { "Quedó afuera una fila".into() } else { format!("Quedaron afuera {dropped} filas") };
+        notes.push(format!("{rows} con más columnas que el encabezado: no se sabe qué dato va en cada una. {} la {line} del archivo ({text}).", if dropped == 1 { "Es" } else { "La primera es" }));
+    }
+
     let mut cols: Vec<Fill> = scans.iter().map(Scan::fill).collect();
     let mut labels: Vec<String> = Vec::new();
-    let mut rdr = csv_reader(path, &fmt)?;
-    next_record(&mut rdr, &mut header)?;
-    each_batch(&mut rdr, |batch| {
-        let rows = || batch.iter().filter(|r| fits(r, width + offset));
+    each_batch(&mut start()?, |r| shape.tidy(r, &mut 0), |batch| {
         if offset == 1 {
-            labels.extend(rows().map(|r| field(r, 0).unwrap_or_default().into_owned()));
+            labels.extend(batch.iter().map(|r| field(r, 0).unwrap_or_default().into_owned()));
         }
-        cols.par_iter_mut().enumerate().for_each(|(j, c)| rows().for_each(|r| c.push(cell(r, j + offset).as_deref())));
+        cols.par_iter_mut().enumerate().for_each(|(j, c)| batch.iter().for_each(|r| c.push(cell(r, j + offset).as_deref())));
     }, read(1.0))?;
     let index = (offset == 1).then_some(labels);
-    Ok((fmt, Table { names, columns: cols.into_iter().map(Fill::finish).collect(), index }))
+    Ok((fmt, Table { names, columns: cols.into_iter().map(Fill::finish).collect(), index, notes }))
 }
 
 /// Una celda de Excel con datos (lo que pandas no toma como vacío).
@@ -563,14 +757,22 @@ pub fn read_excel(path: &Path, sheet: Option<&str>) -> Result<ExcelTable, String
         let end = (0..width).rposition(|j| excel_filled(cell(i, j))).map_or(0, |e| e + 1);
         (0..end).map(|j| excel_cell(cell(i, j)).unwrap_or_default().into_owned()).collect()
     }).collect();
-    let head = *filled.get(title_rows(&fields)).ok_or(EMPTY)?;
-    let header: Vec<String> = (0..width).map(|j| excel_cell(cell(head, j)).unwrap_or_default().into_owned()).collect();
-    let names = pandas_names(header.iter().map(String::as_str));
+    let titles = title_rows(&fields);
+    let top = *filled.get(titles).ok_or(EMPTY)?;
+    let row = |i: usize| -> Vec<String> { (0..width).map(|j| excel_cell(cell(i, j)).unwrap_or_default().into_owned()).collect() };
+    let first: Vec<Vec<String>> = filled[titles..].iter().take(BELOW + 2).map(|&i| row(i)).collect();
+    // Con doble encabezado, los datos empiezan después de la segunda fila.
+    let (head, header) = if is_double_header(&first) { (filled[titles + 1], joined_header(&first[0], &first[1])) } else { (top, row(top)) };
+    let (names, mut notes) = column_names(&header);
+    notes.extend((head != top).then(|| DOUBLE.to_string()));
     // pandas no cuenta las filas vacías del final de la hoja.
     let end = filled.last().map_or(head, |&i| i).max(head) + 1;
-    let mut table = Table { columns: (0..width).map(|j| excel_column((head + 1..end).map(|i| cell(i, j)))).collect(), names, index: None };
+    let mut table = Table { columns: (0..width).map(|j| excel_column((head + 1..end).map(|i| cell(i, j)))).collect(), names, index: None, notes };
     // Columnas vacías a la izquierda (sin encabezado ni datos debajo): no son parte de la tabla.
-    while table.names.first().is_some_and(|n| n.starts_with("Unnamed: ")) && all_empty(&table.columns[0]) {
+    for _ in header.iter().take_while(|h| h.is_empty()) {
+        if !all_empty(&table.columns[0]) {
+            break;
+        }
         table.names.remove(0);
         table.columns.remove(0);
     }

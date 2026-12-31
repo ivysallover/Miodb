@@ -82,7 +82,7 @@
     },
     "cleaning_report": {
       "actions": [
-        "Se eliminaron 1 columna(s) completamente vacías: ['Unnamed: 4'].",
+        "Se eliminaron 1 columna(s) completamente vacías: ['Columna 5'].",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Se optimizó memoria mediante downcasting selectivo en 1 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],

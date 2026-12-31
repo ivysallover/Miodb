@@ -203,68 +203,68 @@
       },
       {
         "nombre": "monto",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
-          91.9800033569336,
-          86.76000213623047,
-          97.5199966430664,
-          104.19999694824219,
-          111.36000061035156,
-          101.0999984741211,
-          94.47000122070312,
-          92.1500015258789,
-          107.48999786376953,
-          116.3499984741211,
-          102.7300033569336,
-          87.66999816894531,
-          90.41999816894531,
+          91.98,
+          86.76,
+          97.52,
+          104.2,
+          111.36,
+          101.1,
+          94.47,
+          92.15,
+          107.49,
+          116.35,
+          102.73,
+          87.67,
+          90.42,
           116.0,
-          102.02999877929688,
-          82.68000030517578,
-          99.16000366210938,
-          88.37000274658203,
-          93.70999908447266,
-          95.12000274658203,
-          92.87000274658203,
-          105.52999877929688,
-          99.37000274658203,
-          94.11000061035156,
-          104.0999984741211,
-          108.30000305175781,
-          83.56999969482422,
-          97.43000030517578,
-          90.19000244140625,
-          98.2699966430664,
-          87.11000061035156,
-          100.20999908447266,
-          99.62000274658203,
-          96.95999908447266,
-          89.5199966430664,
-          96.04000091552734,
-          89.08999633789062,
-          86.44999694824219,
+          102.03,
+          82.68,
+          99.16,
+          88.37,
+          93.71,
+          95.12,
+          92.87,
+          105.53,
+          99.37,
+          94.11,
+          104.1,
+          108.3,
+          83.57,
+          97.43,
+          90.19,
+          98.27,
+          87.11,
+          100.21,
+          99.62,
+          96.96,
+          89.52,
+          96.04,
+          89.09,
+          86.45,
           102.25,
-          88.91000366210938,
-          111.69999694824219,
-          107.16999816894531,
-          80.0199966430664,
-          102.72000122070312,
-          88.9800033569336,
-          100.33000183105469,
-          100.44000244140625,
-          80.12000274658203,
-          97.66999816894531,
-          97.44000244140625,
-          109.62000274658203,
-          88.19000244140625,
-          107.37999725341797,
-          89.01000213623047,
-          96.69000244140625,
-          91.5999984741211,
-          114.48999786376953,
-          105.68000030517578,
-          124.31999969482422,
-          106.41999816894531,
+          88.91,
+          111.7,
+          107.17,
+          80.02,
+          102.72,
+          88.98,
+          100.33,
+          100.44,
+          80.12,
+          97.67,
+          97.44,
+          109.62,
+          88.19,
+          107.38,
+          89.01,
+          96.69,
+          91.6,
+          114.49,
+          105.68,
+          124.32,
+          106.42,
           480.0,
           -200.0
         ]
@@ -430,7 +430,7 @@
     "cleaning_report": {
       "actions": [
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
-        "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Se optimizó memoria mediante downcasting selectivo en 2 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {}
@@ -468,15 +468,15 @@
           "source": [
             {
               "estado": 2,
-              "monto": 97.33599853515625
+              "monto": 97.336
             },
             {
               "estado": 1,
-              "monto": 86.32949829101562
+              "monto": 86.3295
             },
             {
               "estado": 0,
-              "monto": 113.88189697265625
+              "monto": 113.8819
             }
           ]
         }
@@ -666,23 +666,23 @@
             },
             {
               "cp": 5058,
-              "monto": 124.31999969482422
+              "monto": 124.32
             },
             {
               "cp": 5056,
-              "monto": 114.48999786376953
+              "monto": 114.49
             },
             {
               "cp": 5050,
-              "monto": 109.62000274658203
+              "monto": 109.62
             },
             {
               "cp": 5040,
-              "monto": 111.69999694824219
+              "monto": 111.7
             },
             {
               "cp": 5025,
-              "monto": 108.30000305175781
+              "monto": 108.3
             },
             {
               "cp": 5013,
@@ -690,15 +690,15 @@
             },
             {
               "cp": 5009,
-              "monto": 116.3499984741211
+              "monto": 116.35
             },
             {
               "cp": 5008,
-              "monto": 107.48999786376953
+              "monto": 107.49
             },
             {
               "cp": 5004,
-              "monto": 111.36000061035156
+              "monto": 111.36
             }
           ]
         }
@@ -770,7 +770,7 @@
           {
             "id_cliente": "C000",
             "estado": 0,
-            "monto": 91.9800033569336,
+            "monto": 91.98,
             "cp": 5000,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -781,7 +781,7 @@
           {
             "id_cliente": "C001",
             "estado": 1,
-            "monto": 86.76000213623047,
+            "monto": 86.76,
             "cp": 5001,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -792,7 +792,7 @@
           {
             "id_cliente": "C002",
             "estado": 2,
-            "monto": 97.5199966430664,
+            "monto": 97.52,
             "cp": 5002,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -803,7 +803,7 @@
           {
             "id_cliente": "C003",
             "estado": 0,
-            "monto": 104.19999694824219,
+            "monto": 104.2,
             "cp": 5003,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -814,7 +814,7 @@
           {
             "id_cliente": "C004",
             "estado": 1,
-            "monto": 111.36000061035156,
+            "monto": 111.36,
             "cp": 5004,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -825,7 +825,7 @@
           {
             "id_cliente": "C005",
             "estado": 2,
-            "monto": 101.0999984741211,
+            "monto": 101.1,
             "cp": 5005,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -836,7 +836,7 @@
           {
             "id_cliente": "C006",
             "estado": 0,
-            "monto": 94.47000122070312,
+            "monto": 94.47,
             "cp": 5006,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -847,7 +847,7 @@
           {
             "id_cliente": "C007",
             "estado": 1,
-            "monto": 92.1500015258789,
+            "monto": 92.15,
             "cp": 5007,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -858,7 +858,7 @@
           {
             "id_cliente": "C008",
             "estado": 2,
-            "monto": 107.48999786376953,
+            "monto": 107.49,
             "cp": 5008,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -869,7 +869,7 @@
           {
             "id_cliente": "C009",
             "estado": 0,
-            "monto": 116.3499984741211,
+            "monto": 116.35,
             "cp": 5009,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -880,7 +880,7 @@
           {
             "id_cliente": "C010",
             "estado": 1,
-            "monto": 102.7300033569336,
+            "monto": 102.73,
             "cp": 5010,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -891,7 +891,7 @@
           {
             "id_cliente": "C011",
             "estado": 2,
-            "monto": 87.66999816894531,
+            "monto": 87.67,
             "cp": 5011,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -902,7 +902,7 @@
           {
             "id_cliente": "C012",
             "estado": 0,
-            "monto": 90.41999816894531,
+            "monto": 90.42,
             "cp": 5012,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -924,7 +924,7 @@
           {
             "id_cliente": "C014",
             "estado": 2,
-            "monto": 102.02999877929688,
+            "monto": 102.03,
             "cp": 5014,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -935,7 +935,7 @@
           {
             "id_cliente": "C015",
             "estado": 0,
-            "monto": 82.68000030517578,
+            "monto": 82.68,
             "cp": 5015,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -946,7 +946,7 @@
           {
             "id_cliente": "C016",
             "estado": 1,
-            "monto": 99.16000366210938,
+            "monto": 99.16,
             "cp": 5016,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -957,7 +957,7 @@
           {
             "id_cliente": "C017",
             "estado": 2,
-            "monto": 88.37000274658203,
+            "monto": 88.37,
             "cp": 5017,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -968,7 +968,7 @@
           {
             "id_cliente": "C018",
             "estado": 0,
-            "monto": 93.70999908447266,
+            "monto": 93.71,
             "cp": 5018,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -979,7 +979,7 @@
           {
             "id_cliente": "C019",
             "estado": 1,
-            "monto": 95.12000274658203,
+            "monto": 95.12,
             "cp": 5019,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -990,7 +990,7 @@
           {
             "id_cliente": "C020",
             "estado": 2,
-            "monto": 92.87000274658203,
+            "monto": 92.87,
             "cp": 5020,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1001,7 +1001,7 @@
           {
             "id_cliente": "C021",
             "estado": 0,
-            "monto": 105.52999877929688,
+            "monto": 105.53,
             "cp": 5021,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1012,7 +1012,7 @@
           {
             "id_cliente": "C022",
             "estado": 1,
-            "monto": 99.37000274658203,
+            "monto": 99.37,
             "cp": 5022,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1023,7 +1023,7 @@
           {
             "id_cliente": "C023",
             "estado": 2,
-            "monto": 94.11000061035156,
+            "monto": 94.11,
             "cp": 5023,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1034,7 +1034,7 @@
           {
             "id_cliente": "C024",
             "estado": 0,
-            "monto": 104.0999984741211,
+            "monto": 104.1,
             "cp": 5024,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1045,7 +1045,7 @@
           {
             "id_cliente": "C025",
             "estado": 1,
-            "monto": 108.30000305175781,
+            "monto": 108.3,
             "cp": 5025,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1056,7 +1056,7 @@
           {
             "id_cliente": "C026",
             "estado": 2,
-            "monto": 83.56999969482422,
+            "monto": 83.57,
             "cp": 5026,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1067,7 +1067,7 @@
           {
             "id_cliente": "C027",
             "estado": 0,
-            "monto": 97.43000030517578,
+            "monto": 97.43,
             "cp": 5027,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1078,7 +1078,7 @@
           {
             "id_cliente": "C028",
             "estado": 1,
-            "monto": 90.19000244140625,
+            "monto": 90.19,
             "cp": 5028,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1089,7 +1089,7 @@
           {
             "id_cliente": "C029",
             "estado": 2,
-            "monto": 98.2699966430664,
+            "monto": 98.27,
             "cp": 5029,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1100,7 +1100,7 @@
           {
             "id_cliente": "C030",
             "estado": 0,
-            "monto": 87.11000061035156,
+            "monto": 87.11,
             "cp": 5030,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1111,7 +1111,7 @@
           {
             "id_cliente": "C031",
             "estado": 1,
-            "monto": 100.20999908447266,
+            "monto": 100.21,
             "cp": 5031,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1122,7 +1122,7 @@
           {
             "id_cliente": "C032",
             "estado": 2,
-            "monto": 99.62000274658203,
+            "monto": 99.62,
             "cp": 5032,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1133,7 +1133,7 @@
           {
             "id_cliente": "C033",
             "estado": 0,
-            "monto": 96.95999908447266,
+            "monto": 96.96,
             "cp": 5033,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1144,7 +1144,7 @@
           {
             "id_cliente": "C034",
             "estado": 1,
-            "monto": 89.5199966430664,
+            "monto": 89.52,
             "cp": 5034,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1155,7 +1155,7 @@
           {
             "id_cliente": "C035",
             "estado": 2,
-            "monto": 96.04000091552734,
+            "monto": 96.04,
             "cp": 5035,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1166,7 +1166,7 @@
           {
             "id_cliente": "C036",
             "estado": 0,
-            "monto": 89.08999633789062,
+            "monto": 89.09,
             "cp": 5036,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1177,7 +1177,7 @@
           {
             "id_cliente": "C037",
             "estado": 1,
-            "monto": 86.44999694824219,
+            "monto": 86.45,
             "cp": 5037,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1199,7 +1199,7 @@
           {
             "id_cliente": "C039",
             "estado": 0,
-            "monto": 88.91000366210938,
+            "monto": 88.91,
             "cp": 5039,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1210,7 +1210,7 @@
           {
             "id_cliente": "C040",
             "estado": 1,
-            "monto": 111.69999694824219,
+            "monto": 111.7,
             "cp": 5040,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1221,7 +1221,7 @@
           {
             "id_cliente": "C041",
             "estado": 2,
-            "monto": 107.16999816894531,
+            "monto": 107.17,
             "cp": 5041,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1232,7 +1232,7 @@
           {
             "id_cliente": "C042",
             "estado": 0,
-            "monto": 80.0199966430664,
+            "monto": 80.02,
             "cp": 5042,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1243,7 +1243,7 @@
           {
             "id_cliente": "C043",
             "estado": 1,
-            "monto": 102.72000122070312,
+            "monto": 102.72,
             "cp": 5043,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1254,7 +1254,7 @@
           {
             "id_cliente": "C044",
             "estado": 2,
-            "monto": 88.9800033569336,
+            "monto": 88.98,
             "cp": 5044,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1265,7 +1265,7 @@
           {
             "id_cliente": "C045",
             "estado": 0,
-            "monto": 100.33000183105469,
+            "monto": 100.33,
             "cp": 5045,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1276,7 +1276,7 @@
           {
             "id_cliente": "C046",
             "estado": 1,
-            "monto": 100.44000244140625,
+            "monto": 100.44,
             "cp": 5046,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1287,7 +1287,7 @@
           {
             "id_cliente": "C047",
             "estado": 2,
-            "monto": 80.12000274658203,
+            "monto": 80.12,
             "cp": 5047,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1298,7 +1298,7 @@
           {
             "id_cliente": "C048",
             "estado": 0,
-            "monto": 97.66999816894531,
+            "monto": 97.67,
             "cp": 5048,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1309,7 +1309,7 @@
           {
             "id_cliente": "C049",
             "estado": 1,
-            "monto": 97.44000244140625,
+            "monto": 97.44,
             "cp": 5049,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1320,7 +1320,7 @@
           {
             "id_cliente": "C050",
             "estado": 2,
-            "monto": 109.62000274658203,
+            "monto": 109.62,
             "cp": 5050,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1331,7 +1331,7 @@
           {
             "id_cliente": "C051",
             "estado": 0,
-            "monto": 88.19000244140625,
+            "monto": 88.19,
             "cp": 5051,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1342,7 +1342,7 @@
           {
             "id_cliente": "C052",
             "estado": 1,
-            "monto": 107.37999725341797,
+            "monto": 107.38,
             "cp": 5052,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1353,7 +1353,7 @@
           {
             "id_cliente": "C053",
             "estado": 2,
-            "monto": 89.01000213623047,
+            "monto": 89.01,
             "cp": 5053,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1364,7 +1364,7 @@
           {
             "id_cliente": "C054",
             "estado": 0,
-            "monto": 96.69000244140625,
+            "monto": 96.69,
             "cp": 5054,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1375,7 +1375,7 @@
           {
             "id_cliente": "C055",
             "estado": 1,
-            "monto": 91.5999984741211,
+            "monto": 91.6,
             "cp": 5055,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1386,7 +1386,7 @@
           {
             "id_cliente": "C056",
             "estado": 2,
-            "monto": 114.48999786376953,
+            "monto": 114.49,
             "cp": 5056,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1397,7 +1397,7 @@
           {
             "id_cliente": "C057",
             "estado": 0,
-            "monto": 105.68000030517578,
+            "monto": 105.68,
             "cp": 5057,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1408,7 +1408,7 @@
           {
             "id_cliente": "C058",
             "estado": 1,
-            "monto": 124.31999969482422,
+            "monto": 124.32,
             "cp": 5058,
             "_is_anomaly": false,
             "_anomaly_features": [],
@@ -1419,7 +1419,7 @@
           {
             "id_cliente": "C059",
             "estado": 2,
-            "monto": 106.41999816894531,
+            "monto": 106.42,
             "cp": 5059,
             "_is_anomaly": false,
             "_anomaly_features": [],

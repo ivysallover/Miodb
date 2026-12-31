@@ -16,7 +16,7 @@
         ]
       },
       {
-        "nombre": "ventas.1",
+        "nombre": "ventas (2)",
         "tipo": "int8",
         "valores": [
           2,
@@ -25,7 +25,7 @@
         ]
       },
       {
-        "nombre": "Unnamed: 2",
+        "nombre": "Columna 3",
         "tipo": "int8",
         "valores": [
           3,
@@ -34,7 +34,7 @@
         ]
       },
       {
-        "nombre": "ventas.2",
+        "nombre": "ventas (3)",
         "tipo": "int8",
         "valores": [
           4,
@@ -63,21 +63,22 @@
       "quality_label": "Alta",
       "numeric_columns": [
         "ventas",
-        "ventas.1",
-        "Unnamed: 2",
-        "ventas.2"
+        "ventas (2)",
+        "Columna 3",
+        "ventas (3)"
       ],
       "date_columns": [],
       "categorical_columns": [],
       "suggested_targets": [
         "ventas",
-        "ventas.1",
-        "ventas.2",
-        "Unnamed: 2"
+        "ventas (2)",
+        "ventas (3)",
+        "Columna 3"
       ]
     },
     "cleaning_report": {
       "actions": [
+        "Hay más de una columna que se llama \"ventas\": a las otras le puse \"ventas (2)\", \"ventas (3)\".",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Se optimizó memoria mediante downcasting selectivo en 4 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
@@ -97,7 +98,7 @@
         "chart_id": "correlation_heatmap",
         "metadata": {
           "title": "Mapa de Correlaciones",
-          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre ventas y ventas.1.",
+          "insight_subtitle": "Relacion muy fuerte positiva de +1.00 entre ventas y ventas (2).",
           "source_metric": "correlacion"
         },
         "layout_directives": {
@@ -123,77 +124,77 @@
             },
             {
               "x": "ventas",
-              "y": "ventas.1",
+              "y": "ventas (2)",
               "value": 1.0
             },
             {
               "x": "ventas",
-              "y": "Unnamed: 2",
+              "y": "Columna 3",
               "value": 1.0
             },
             {
               "x": "ventas",
-              "y": "ventas.2",
+              "y": "ventas (3)",
               "value": 1.0
             },
             {
-              "x": "ventas.1",
+              "x": "ventas (2)",
               "y": "ventas",
               "value": 1.0
             },
             {
-              "x": "ventas.1",
-              "y": "ventas.1",
+              "x": "ventas (2)",
+              "y": "ventas (2)",
               "value": 1.0
             },
             {
-              "x": "ventas.1",
-              "y": "Unnamed: 2",
+              "x": "ventas (2)",
+              "y": "Columna 3",
               "value": 1.0
             },
             {
-              "x": "ventas.1",
-              "y": "ventas.2",
+              "x": "ventas (2)",
+              "y": "ventas (3)",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 2",
+              "x": "Columna 3",
               "y": "ventas",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 2",
-              "y": "ventas.1",
+              "x": "Columna 3",
+              "y": "ventas (2)",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 2",
-              "y": "Unnamed: 2",
+              "x": "Columna 3",
+              "y": "Columna 3",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 2",
-              "y": "ventas.2",
+              "x": "Columna 3",
+              "y": "ventas (3)",
               "value": 1.0
             },
             {
-              "x": "ventas.2",
+              "x": "ventas (3)",
               "y": "ventas",
               "value": 1.0
             },
             {
-              "x": "ventas.2",
-              "y": "ventas.1",
+              "x": "ventas (3)",
+              "y": "ventas (2)",
               "value": 1.0
             },
             {
-              "x": "ventas.2",
-              "y": "Unnamed: 2",
+              "x": "ventas (3)",
+              "y": "Columna 3",
               "value": 1.0
             },
             {
-              "x": "ventas.2",
-              "y": "ventas.2",
+              "x": "ventas (3)",
+              "y": "ventas (3)",
               "value": 1.0
             }
           ]

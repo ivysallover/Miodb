@@ -19,7 +19,7 @@
       },
       {
         "nombre": "decimal",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           1.5,
           null,
@@ -69,7 +69,7 @@
       },
       {
         "nombre": "vacios",
-        "tipo": "float32",
+        "tipo": "float64",
         "valores": [
           null,
           3.0,
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "nombre": "Unnamed: 7",
+        "nombre": "Columna 8",
         "tipo": "int8",
         "valores": [
           10,
@@ -88,7 +88,7 @@
         ]
       },
       {
-        "nombre": "entero.1",
+        "nombre": "entero (2)",
         "tipo": "int8",
         "valores": [
           7,
@@ -111,7 +111,7 @@
   },
   "analisis": {
     "filename": "tipos.xlsx",
-    "target_col": "Unnamed: 7",
+    "target_col": "Columna 8",
     "profile": {
       "n_rows": 4,
       "n_cols": 9,
@@ -121,8 +121,8 @@
         "entero",
         "decimal",
         "vacios",
-        "Unnamed: 7",
-        "entero.1"
+        "Columna 8",
+        "entero (2)"
       ],
       "date_columns": [
         "fecha"
@@ -132,20 +132,21 @@
         "si_no"
       ],
       "suggested_targets": [
-        "Unnamed: 7",
+        "Columna 8",
         "entero",
-        "entero.1",
+        "entero (2)",
         "decimal",
         "vacios"
       ]
     },
     "cleaning_report": {
       "actions": [
+        "Hay más de una columna que se llama \"entero\": a la segunda le puse \"entero (2)\".",
         "Locale detectado: es-AR (decimal: ',', miles: '.', dayfirst: True).",
         "Columna 'decimal': 1 celdas vacías quedaron vacías.",
         "Columna 'texto': 1 celdas vacías quedaron como «Sin dato».",
         "Columna 'vacios': 2 celdas vacías quedaron vacías.",
-        "Se optimizó memoria mediante downcasting selectivo en 5 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
+        "Se optimizó memoria mediante downcasting selectivo en 3 columnas continuas no-sensibles (columnas monetarias e IDs blindadas en float64)."
       ],
       "duplicates_removed": 0,
       "nulls_imputed": {
@@ -201,12 +202,12 @@
             },
             {
               "x": "entero",
-              "y": "Unnamed: 7",
+              "y": "Columna 8",
               "value": 1.0
             },
             {
               "x": "entero",
-              "y": "entero.1",
+              "y": "entero (2)",
               "value": 1.0
             },
             {
@@ -221,12 +222,12 @@
             },
             {
               "x": "decimal",
-              "y": "Unnamed: 7",
+              "y": "Columna 8",
               "value": 0.982
             },
             {
               "x": "decimal",
-              "y": "entero.1",
+              "y": "entero (2)",
               "value": 0.982
             },
             {
@@ -241,62 +242,62 @@
             },
             {
               "x": "vacios",
-              "y": "Unnamed: 7",
+              "y": "Columna 8",
               "value": 1.0
             },
             {
               "x": "vacios",
-              "y": "entero.1",
+              "y": "entero (2)",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 7",
+              "x": "Columna 8",
               "y": "entero",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 7",
+              "x": "Columna 8",
               "y": "decimal",
               "value": 0.982
             },
             {
-              "x": "Unnamed: 7",
+              "x": "Columna 8",
               "y": "vacios",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 7",
-              "y": "Unnamed: 7",
+              "x": "Columna 8",
+              "y": "Columna 8",
               "value": 1.0
             },
             {
-              "x": "Unnamed: 7",
-              "y": "entero.1",
+              "x": "Columna 8",
+              "y": "entero (2)",
               "value": 1.0
             },
             {
-              "x": "entero.1",
+              "x": "entero (2)",
               "y": "entero",
               "value": 1.0
             },
             {
-              "x": "entero.1",
+              "x": "entero (2)",
               "y": "decimal",
               "value": 0.982
             },
             {
-              "x": "entero.1",
+              "x": "entero (2)",
               "y": "vacios",
               "value": 1.0
             },
             {
-              "x": "entero.1",
-              "y": "Unnamed: 7",
+              "x": "entero (2)",
+              "y": "Columna 8",
               "value": 1.0
             },
             {
-              "x": "entero.1",
-              "y": "entero.1",
+              "x": "entero (2)",
+              "y": "entero (2)",
               "value": 1.0
             }
           ]
@@ -305,9 +306,9 @@
       {
         "chart_id": "num_cat",
         "metadata": {
-          "title": "Promedio de Unnamed: 7 por texto",
+          "title": "Promedio de Columna 8 por texto",
           "insight_subtitle": "'Dani' lidera con un promedio de 40.0.",
-          "source_metric": "Unnamed: 7"
+          "source_metric": "Columna 8"
         },
         "layout_directives": {
           "chart_type": "HorizontalBar",
@@ -321,24 +322,24 @@
         "dataset": {
           "dimensions": [
             "texto",
-            "Unnamed: 7"
+            "Columna 8"
           ],
           "source": [
             {
               "texto": "Dani",
-              "Unnamed: 7": 40.0
+              "Columna 8": 40.0
             },
             {
               "texto": "Sin dato",
-              "Unnamed: 7": 30.0
+              "Columna 8": 30.0
             },
             {
               "texto": "Beto",
-              "Unnamed: 7": 20.0
+              "Columna 8": 20.0
             },
             {
               "texto": "Ana",
-              "Unnamed: 7": 10.0
+              "Columna 8": 10.0
             }
           ]
         }
@@ -387,9 +388,9 @@
       {
         "chart_id": "num_cat_second",
         "metadata": {
-          "title": "Unnamed: 7 por si_no",
+          "title": "Columna 8 por si_no",
           "insight_subtitle": "'False' lidera con un promedio de 30.0.",
-          "source_metric": "Unnamed: 7"
+          "source_metric": "Columna 8"
         },
         "layout_directives": {
           "chart_type": "HorizontalBar",
@@ -403,16 +404,16 @@
         "dataset": {
           "dimensions": [
             "si_no",
-            "Unnamed: 7"
+            "Columna 8"
           ],
           "source": [
             {
               "si_no": true,
-              "Unnamed: 7": 20.0
+              "Columna 8": 20.0
             },
             {
               "si_no": false,
-              "Unnamed: 7": 30.0
+              "Columna 8": 30.0
             }
           ]
         }

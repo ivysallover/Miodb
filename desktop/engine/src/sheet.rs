@@ -12,7 +12,7 @@ use crate::forecaster::run_forecast;
 use crate::profile::{profile, Profile};
 use crate::problems::{self, Problem};
 use crate::progress::{Progress, Stage, CANCELLED};
-use crate::pynum::{cast, count_label, format_number, np_sum};
+use crate::pynum::{count_label, format_number, np_sum};
 use crate::combine::{combine_with, Choices, Part, Step};
 use crate::explore::{fields, label, matching, Condition};
 use crate::database::Read;
@@ -412,14 +412,8 @@ impl Sheet {
             return kpis;
         };
         let col = self.frame.col(target).expect("columna del perfil");
-        let single = col.dtype == "float32";
-        let (sum, mean) = match &col.data {
-            Data::Int(_) => (v.iter().sum::<f64>(), np_sum(&v, false) / v.len() as f64),
-            _ => {
-                let sum = np_sum(&v, single);
-                (sum, cast(sum / v.len() as f64, single))
-            }
-        };
+        let sum = if matches!(col.data, Data::Int(_)) { v.iter().sum::<f64>() } else { np_sum(&v) };
+        let mean = np_sum(&v) / v.len() as f64;
         kpis["Total"] = json!(format_number(sum));
         kpis["Promedio"] = json!(format_number(mean));
         kpis["Maximo"] = json!(format_number(v.iter().copied().fold(f64::NEG_INFINITY, f64::max)));
@@ -524,7 +518,7 @@ mod tests {
         let dir = std::env::temp_dir().join("mio_sheet_test");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("ventas.csv");
-        let mut csv = String::from("fecha;ventas;id_cliente;sucursal\n");
+        let mut csv = String::from("fecha;ventas;id_venta;sucursal\n");
         for i in 0..150 {
             let (d, m) = (i % 28 + 1, i / 28 + 1);
             let monto = if i == 7 { "s/d".to_string() } else { format!("$ {},{:02}", 200 + i * 2 + (i % 7) * 10, i % 100) };
@@ -546,14 +540,14 @@ mod tests {
         assert_eq!(s.analysis(Some("VENTAS"), &Progress::NONE).unwrap()["target_col"], "ventas");
 
         // Para elegir: las ventas primero (sugeridas), con su total repartido en los meses; la
-        // sucursal como categoría; el código de cliente, no.
+        // sucursal como categoría; el código de la venta, no.
         let choices = s.choices();
         let c = choices.as_array().unwrap();
         assert_eq!((&c[0]["nombre"], &c[0]["sugerida"]), (&json!("ventas"), &json!(true)));
         let months: f64 = c[0]["meses"].as_array().unwrap().iter().map(|m| m.as_f64().unwrap()).sum();
         assert!((months - c[0]["total"].as_f64().unwrap()).abs() < 1e-6 && c[0]["meses"].as_array().unwrap().len() == 6, "{}", c[0]);
         assert!(c.iter().any(|x| x["nombre"] == "sucursal" && x["tipo"] == CATEGORICAL && x["total"].is_null()));
-        assert!(c.iter().all(|x| x["nombre"] != "id_cliente"));
+        assert!(c.iter().all(|x| x["nombre"] != "id_venta"));
 
         // De dónde sale "Dónde está la diferencia": las filas de cada sucursal, con su suma.
         let r = s.rows_where("sucursal", &["Norte".into(), "Oeste".into()], "ventas", 3).unwrap();
