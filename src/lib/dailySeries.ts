@@ -4,7 +4,7 @@ import type { DailySeries } from '@/lib/paisaje';
 let pending: Promise<DailySeries> | null = null;
 
 /** The benchmark's daily series, fetched once however many scenes ask for it. */
-export function loadDailySeries(): Promise<DailySeries> {
+function loadDailySeries(): Promise<DailySeries> {
   if (!pending) {
     pending = fetch('/data/daily_series.json')
       .then((r) => (r.ok ? (r.json() as Promise<DailySeries>) : Promise.reject(new Error(String(r.status)))))

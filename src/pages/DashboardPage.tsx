@@ -10,15 +10,10 @@ import {
   Sparkles,
   ArrowLeft,
   FileSpreadsheet,
-  RotateCcw,
   CheckCircle2,
   AlertTriangle,
-  Database,
-  Layers,
   Loader2,
-  ShieldCheck,
   Download,
-  Presentation,
   Sun,
   Moon,
   Bookmark,
@@ -34,7 +29,7 @@ import { placeInLine } from '@panel/lib/analysisLine';
 import { playMioDevSound } from '@/lib/sound';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, addDoc, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import LoadingAnalysis from '@panel/components/LoadingAnalysis';
 import ColumnRoleSelector, { ColumnRole, ProfileData, getHighestWeightColumn, inferIntelligentRoles } from '@panel/components/ColumnRoleSelector';
 import { DataConsentModal } from '@/components/ui/DataConsentModal';
@@ -44,8 +39,6 @@ import { useFounderAuth } from '@/utils/useFounderAuth';
 import { profileFileClientSide } from '@/utils/clientDataProfiler';
 import { prepareForUpload } from '@/utils/prepareUpload';
 import type { RawAnalysisResponse } from '@panel/types/analysis';
-
-
 
 /** La respuesta del servidor tal como llega (ver `RawAnalysisResponse`). */
 type AnalysisResult = RawAnalysisResponse & {
@@ -75,34 +68,6 @@ function friendlyError(err: unknown): string {
     : 'El análisis no se pudo completar. Probá de nuevo; si vuelve a pasar, revisá que el archivo abra bien en Excel.';
 }
 
-/**
- * The example sheet: half a year of daily sales of an invented shop, always the same (seeded).
- * It is long enough for everything MIO does to show up: a weekly rhythm, a slow rise, groups
- * that differ, one extraordinary day and one that looks like a loading error. Dates are written
- * day/month/year, the way sheets are kept here.
- */
-function buildSampleCsv(): string {
-  let seed = 20250106;
-  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-  const cats: [string, number][] = [['Electrónica', 1.18], ['Hogar', 0.88], ['Indumentaria', 1.0]];
-  const byWeekday = [0.74, 0.9, 0.94, 1.0, 1.06, 1.3, 1.24]; // Sunday … Saturday
-  const rows = ['fecha,ventas,clientes,categoria,gasto_marketing,descuento_pct'];
-  const start = new Date(2025, 0, 6);
-  for (let i = 0; i < 182; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    const [cat, catWeight] = cats[Math.floor(rnd() * cats.length)];
-    const marketing = Math.round(1800 + rnd() * 1400 + (d.getDay() === 5 ? 600 : 0));
-    const discount = [0, 0, 5, 5, 10, 15][Math.floor(rnd() * 6)];
-    let sales = 42000 * byWeekday[d.getDay()] * (1 + i * 0.0016) * catWeight * (1 + (marketing - 2500) / 9000) * (1 + discount / 120) * (0.94 + rnd() * 0.12);
-    if (i === 67) sales *= 1.7;
-    if (i === 131) sales *= 0.55;
-    const clients = Math.round(sales / (330 + rnd() * 60));
-    const date = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-    rows.push([date, Math.round(sales), clients, cat, marketing, discount].join(','));
-  }
-  return rows.join('\n');
-}
 
 /** Lo que se da para que se dibujen los gráficos del informe antes de abrir la impresión. */
 const PRINT_DRAW_MS = 1200;
@@ -225,7 +190,6 @@ export const DashboardPage: React.FC = () => {
   // Data consent state — blocks file processing until explicit opt-in
   const [showDataConsent, setShowDataConsent] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
-  const pendingFile = pendingFiles[0] || null;
   const [dataConsentGranted, setDataConsentGranted] = useState(() => {
     try {
       return localStorage.getItem('mio_data_consent_granted') === 'true';
@@ -1269,5 +1233,3 @@ export const DashboardPage: React.FC = () => {
     </div>
   );
 };
-
-export default DashboardPage;

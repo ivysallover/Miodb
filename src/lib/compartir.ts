@@ -19,10 +19,10 @@ export type Look = { tema: 'claro' | 'oscuro'; paleta: 'marca' | Sobria };
 export type Share = { id: string; nombre: string; columna: string; creado: Date | null; vence: Date | null; filas: boolean; look: Look | null };
 
 /** Lo más que puede pesar el análisis comprimido (un documento de Firestore llega a 1 MiB). */
-export const MAX_BYTES = 900_000;
+const MAX_BYTES = 900_000;
 const ROWS = ['anomaly_records', 'sample_records'] as const;
 
-export { shareIdOf, sharePath } from './compartirRuta';
+export {  sharePath } from './compartirRuta';
 
 /** Un id de 128 bits al azar, en 22 letras que entran en una dirección. */
 export function newId(): string {

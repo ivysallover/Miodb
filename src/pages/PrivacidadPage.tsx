@@ -1,6 +1,6 @@
 import React from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
-import { Shield, Lock, Server, Cpu, Database } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-1', title: 'Responsable del Tratamiento' },
@@ -340,5 +340,3 @@ export const PrivacidadPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default PrivacidadPage;

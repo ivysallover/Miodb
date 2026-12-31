@@ -94,5 +94,3 @@ export const SheetFrame: React.FC = () => {
     </div>
   );
 };
-
-export default SheetFrame;

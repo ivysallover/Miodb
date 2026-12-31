@@ -8,16 +8,16 @@
 
 import { pct, pretty, tidy } from '../../panel/components/charts/plainText';
 
-export type AnyRow = Record<string, any>;
+type AnyRow = Record<string, any>;
 export type Chart = {
   chartId?: string;
   metadata?: AnyRow;
   dataset?: { dimensions?: string[]; source?: AnyRow[] };
   layoutDirectives?: AnyRow;
 };
-export type Fact = { label: string; value: string };
+type Fact = { label: string; value: string };
 /** `share` is 0..1 and only sizes the mini bar. */
-export type Rank = { label: string; value: string; share: number };
+type Rank = { label: string; value: string; share: number };
 export type Insight = {
   text: string;
   big?: string;
@@ -36,7 +36,7 @@ export type Finding = { tag: string; text: string; big?: string; detail?: string
 export type Step = { title: string; text: string };
 
 // ── Formatting ───────────────────────────────────────────────────────────────────────────────
-export const num = (v: any): number | null => {
+const num = (v: any): number | null => {
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? n : null;
 };
@@ -60,7 +60,7 @@ export const fmt = (n: number): string => {
 };
 export const fmtDate = (t: number) => new Date(t).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 /** El período de una fecha de la proyección, según su frecuencia: «diciembre de 2026», «la semana al 07/12/2026» o «el 07/12/2026». */
-export const periodOf = (t: number, freq: string) =>
+const periodOf = (t: number, freq: string) =>
   /mensual/i.test(freq) ? new Date(t).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) : /semanal/i.test(freq) ? `la semana al ${fmtDate(t)}` : `el ${fmtDate(t)}`;
 
 export { pct, pretty, tidy };
@@ -69,7 +69,7 @@ export const inSentence = (name: string): string => (/^[A-ZÁÉÍÓÚÑ]{2}/.tes
 export const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 // ── Chart kinds ──────────────────────────────────────────────────────────────────────────────
-export const typeOf = (c?: Chart) => String(c?.layoutDirectives?.chartType || '');
+const typeOf = (c?: Chart) => String(c?.layoutDirectives?.chartType || '');
 const KIND: Record<string, { kicker: string; hint: string }> = {
   LineChart: { kicker: 'En el tiempo', hint: 'La curva muestra si viene subiendo o bajando, y en qué momentos hay picos.' },
   FanChart: { kicker: 'Qué viene', hint: 'La línea es la estimación y la franja, el rango donde es razonable que caiga.' },
@@ -84,17 +84,16 @@ const KIND: Record<string, { kicker: string; hint: string }> = {
   Radar: { kicker: 'Perfil de cada grupo', hint: 'Cada eje es una característica; la forma muestra en qué se destaca cada grupo.' },
 };
 export const kindOf = (c?: Chart) => KIND[typeOf(c)] || { kicker: 'Gráfico', hint: '' };
-export const isWide = (c: Chart) => ['CorrelationHeatmap', 'LineChart', 'FanChart'].includes(typeOf(c)) || (c.dataset?.source?.length ?? 0) > 14;
 
 /** "59.2K - 67.4K" → 59200, so value ranges can be put in order. */
-export const rangeStart = (label: any): number => {
+const rangeStart = (label: any): number => {
   const mm = String(label).match(/-?[\d.,]+\s*[KkMm]?/);
   if (!mm) return 0;
   const raw = mm[0].trim();
   const mult = /[Mm]$/.test(raw) ? 1e6 : /[Kk]$/.test(raw) ? 1e3 : 1;
   return (parseFloat(raw.replace(/[KkMm]/, '').replace(',', '.')) || 0) * mult;
 };
-export const isHistogram = (c: Chart) => String(c.chartId || '').startsWith('dist') || /^frecuencia$/i.test(String(c.dataset?.dimensions?.[1] || ''));
+const isHistogram = (c: Chart) => String(c.chartId || '').startsWith('dist') || /^frecuencia$/i.test(String(c.dataset?.dimensions?.[1] || ''));
 const localDecimals = (s: string) => s.replace(/(\d)\.(\d)/g, '$1,$2');
 /** "22.3K - 44.6K" → "22,3 a 44,6 mil": como se escriben las cifras en el resto de la app. */
 const binLabel = (l: string) =>
@@ -675,7 +674,7 @@ export const buildModel = (result: any, opts: { localForecast?: boolean } = {}) 
 };
 export type Model = ReturnType<typeof buildModel>;
 
-export interface CompetitionEntry { nombre: string; error: number; winner: boolean }
+interface CompetitionEntry { nombre: string; error: number; winner: boolean }
 export interface Competition {
   entries: CompetitionEntry[];
   ganador: string;

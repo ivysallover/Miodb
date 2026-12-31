@@ -258,4 +258,3 @@ export const LegalPageShell: React.FC<LegalPageShellProps> = ({
     </div>
   );
 };
-export default LegalPageShell;

@@ -461,5 +461,3 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     </ChartsOnDemand.Provider>
   );
 };
-
-export default EscritorioPage;

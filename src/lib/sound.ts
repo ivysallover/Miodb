@@ -4,60 +4,10 @@
 // Calibrado con nodo de ganancia maestro al ~35% para feedback táctil sutil y discreto
 
 let sharedAudioCtx: AudioContext | null = null;
-let isSoundMuted = false;
 let masterGainNode: GainNode | null = null;
 
 // Nivel maestro por defecto: 35% del nivel original (feedback sutil, nunca invasivo)
-export const DEFAULT_MASTER_VOLUME = 0.35;
-let currentMasterVolume = DEFAULT_MASTER_VOLUME;
-
-type MuteListener = (muted: boolean) => void;
-const muteListeners = new Set<MuteListener>();
-
-export function subscribeMuteState(listener: MuteListener): () => void {
-  muteListeners.add(listener);
-  return () => {
-    muteListeners.delete(listener);
-  };
-}
-
-export function getIsSoundMuted(): boolean {
-  return isSoundMuted;
-}
-
-export function toggleSoundMute(): boolean {
-  isSoundMuted = !isSoundMuted;
-  if (masterGainNode && sharedAudioCtx) {
-    masterGainNode.gain.setValueAtTime(
-      isSoundMuted ? 0 : currentMasterVolume,
-      sharedAudioCtx.currentTime
-    );
-  }
-  muteListeners.forEach((l) => l(isSoundMuted));
-  return isSoundMuted;
-}
-
-export function setSoundMuted(muted: boolean) {
-  isSoundMuted = muted;
-  if (masterGainNode && sharedAudioCtx) {
-    masterGainNode.gain.setValueAtTime(
-      isSoundMuted ? 0 : currentMasterVolume,
-      sharedAudioCtx.currentTime
-    );
-  }
-  muteListeners.forEach((l) => l(isSoundMuted));
-}
-
-export function setMasterVolume(volume: number) {
-  currentMasterVolume = Math.max(0, Math.min(1, volume));
-  if (masterGainNode && sharedAudioCtx && !isSoundMuted) {
-    masterGainNode.gain.setValueAtTime(currentMasterVolume, sharedAudioCtx.currentTime);
-  }
-}
-
-export function getMasterVolume(): number {
-  return currentMasterVolume;
-}
+const MASTER_VOLUME = 0.35;
 
 function unlockAudioBuffer(ctx: AudioContext) {
   try {
@@ -69,7 +19,7 @@ function unlockAudioBuffer(ctx: AudioContext) {
   } catch {}
 }
 
-export function getAudioContext(): AudioContext | null {
+function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   try {
     const AudioCtx =
@@ -96,10 +46,7 @@ export function getAudioContext(): AudioContext | null {
 function getMasterGain(ctx: AudioContext): GainNode {
   if (!masterGainNode || masterGainNode.context !== ctx) {
     masterGainNode = ctx.createGain();
-    masterGainNode.gain.setValueAtTime(
-      isSoundMuted ? 0 : currentMasterVolume,
-      ctx.currentTime
-    );
+    masterGainNode.gain.setValueAtTime(MASTER_VOLUME, ctx.currentTime);
     masterGainNode.connect(ctx.destination);
   }
   return masterGainNode;
@@ -141,7 +88,6 @@ export type MioDevSoundType =
   | 'shockwave';
 
 export function playMioDevSound(type: MioDevSoundType) {
-  if (isSoundMuted) return;
 
   const ctx = getAudioContext();
   if (!ctx) return;

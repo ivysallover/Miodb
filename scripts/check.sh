@@ -13,4 +13,8 @@ if [ $? -eq 0 ]; then echo "tests  OK ($(printf '%s\n' "$out" | grep -E '^ +Test
 out=$(npx vite build 2>&1)
 if [ $? -eq 0 ]; then echo "build  OK"; else echo "build  FALLA"; printf '%s\n' "$out" | grep -iE 'error|failed' -A4 | head -30; fail=1; fi
 
+# Lo que baja quien entra por primera vez, comprimido. Si pasa el tope, algo pesado se coló en la portada.
+kb=$(for f in $(grep -o 'assets/[^"]*' dist/index.html); do gzip -c "dist/$f"; done | wc -c | awk '{ print int($1 / 1024) }')
+if [ "$kb" -le 310 ]; then echo "peso   OK ($kb KB en la primera carga)"; else echo "peso   FALLA ($kb KB en la primera carga, el tope es 310)"; fail=1; fi
+
 exit $fail

@@ -9,7 +9,7 @@
  */
 
 export type TipoSolicitud = 'arrepentimiento' | 'baja';
-export type OrigenSolicitud = 'pagina' | 'cuenta';
+type OrigenSolicitud = 'pagina' | 'cuenta';
 
 export type NuevaSolicitud = {
   tipo: TipoSolicitud;
@@ -40,7 +40,7 @@ export function nuevoCodigo(tipo: TipoSolicitud, ahora = new Date()): string {
 }
 
 export const CODIGO = /^(ARR|BAJA)-[0-9]{4}-[A-Z0-9]{8}$/;
-export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const FECHA = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 
 /** Lo que se guarda, ya recortado y limpio (sin la hora, que la pone el servidor). */

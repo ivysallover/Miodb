@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useRef, useEffect, useState } from 'react';
+import React, { lazy, useRef, useEffect, useState } from 'react';
 import { useMioStore } from '@/utils/useMioStore';
 import { BubbleArrowButton } from '@/components/ui/BubbleArrowButton';
 const MioHeroStage = lazy(() => import('@/components/canvas/MioHeroStage').then((m) => ({ default: m.MioHeroStage })));
@@ -7,13 +7,14 @@ import { DescargaBoton } from '@/components/dom/DescargaAppDOM';
 import { MioPet2D, type MioPetMood } from '@/components/pet/MioPet2D';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 import { FlipText } from '@/components/ui/FlipText';
-import { gsap, ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
+import { gsap, createScrollTrigger } from '@/lib/gsap';
 import { isBootDone, onBootDone } from '@/lib/boot';
 import { playMioDevSound } from '@/lib/sound';
+import { Escena3D } from '@/components/canvas/Escena3D';
 import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
 
-/** The 2D pet for small screens. It listens to the same mood signal the 3D specimen does. */
-const HeroPetSmall: React.FC<{ className?: string }> = ({ className = '' }) => {
+/** The 2D pet, for small screens and for computers without WebGL. It listens to the same mood signal the 3D specimen does. */
+const HeroPet2D: React.FC<{ size: number; className?: string }> = ({ size, className = '' }) => {
   const [mood, setMood] = useState<MioPetMood>('reposo');
   useEffect(() => {
     let timer = 0;
@@ -27,7 +28,7 @@ const HeroPetSmall: React.FC<{ className?: string }> = ({ className = '' }) => {
     window.addEventListener('mio:mood', onMood);
     return () => { window.removeEventListener('mio:mood', onMood); window.clearTimeout(timer); };
   }, []);
-  return <MioPet2D mood={mood} size={84} showShadow={false} animated={true} className={className} />;
+  return <MioPet2D mood={mood} size={size} showShadow={false} animated={true} className={className} />;
 };
 
 export const HeroDOM: React.FC = () => {
@@ -238,7 +239,7 @@ export const HeroDOM: React.FC = () => {
 
             {/* Phones get no WebGL, but MIO is still there: the 2D pet watches the demo and reacts to it. */}
             <div className="lg:hidden relative mt-10 w-full">
-              <HeroPetSmall className="absolute -top-[4.4rem] right-1 z-10" />
+              <HeroPet2D size={84} className="absolute -top-[4.4rem] right-1 z-10" />
               <HeroLiveDemo />
             </div>
           </div>
@@ -258,14 +259,14 @@ export const HeroDOM: React.FC = () => {
               />
             )}
             {!traveller && showStage && (
-              <Suspense fallback={null}>
+              <Escena3D quieta={<HeroPet2D size={300} className="absolute right-0 top-0" />}>
                 <MioHeroStage
-                              dither
-                              pixelSize={3}
-                              hideTag
-                              className="absolute inset-0 lg:inset-auto lg:left-[-2%] lg:top-[-12%] lg:w-[56vw] lg:max-w-[980px] lg:h-[138%]"
-                            />
-              </Suspense>
+                  dither
+                  pixelSize={3}
+                  hideTag
+                  className="absolute inset-0 lg:inset-auto lg:left-[-2%] lg:top-[-12%] lg:w-[56vw] lg:max-w-[980px] lg:h-[138%]"
+                />
+              </Escena3D>
             )}
           </div>
         </div>
@@ -324,5 +325,3 @@ export const HeroDOM: React.FC = () => {
     </section>
   );
 };
-
-export default HeroDOM;

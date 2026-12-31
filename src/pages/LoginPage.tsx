@@ -133,7 +133,7 @@ export const LoginPage: React.FC = () => {
             <ul className="mt-5 space-y-2 text-[15px] leading-relaxed text-noche-texto">
               <li>Es gratis.</li>
               <li>Cada análisis queda guardado en tus proyectos.</li>
-              <li>Le preguntás a MIO sobre tus números y te llevás el informe.</li>
+              <li>Ves qué dicen tus números y te llevás el informe.</li>
             </ul>
           </div>
 
@@ -228,5 +228,3 @@ export const LoginPage: React.FC = () => {
     </div>
   );
 };
-
-export default LoginPage;

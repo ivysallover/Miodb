@@ -10,7 +10,7 @@
 //!
 //! Prophet busca el punto más probable (MAP) con L-BFGS. Acá se busca el mismo punto de forma exacta:
 //! con el ruido fijo, el problema es una regresión con penalización ridge + lasso (convexa) que se
-//! resuelve por descenso por coordenadas; después se actualiza el ruido con su fórmula cerrada, y se
+//! resuelve por descenso por coordenadas y Cholesky; después se actualiza el ruido con su fórmula cerrada, y se
 //! repite hasta que no cambia.
 
 use crate::dates::next_month_start;
@@ -40,6 +40,8 @@ pub struct Fit {
     pub sigma_obs: f64,
 }
 
+/// El ruido más chico que se admite (con la serie llevada a 1): con más coeficientes que puntos, iría a cero sin fin.
+const MIN_NOISE: f64 = 1e-12;
 const YEARLY: (f64, usize) = (365.25, 10);
 const WEEKLY: (f64, usize) = (7.0, 3);
 
@@ -125,6 +127,59 @@ impl Fit {
     }
 }
 
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b).map(|(x, y)| x * y).sum()
+}
+
+/// Lleva el coeficiente `j` a `new` y deja al día lo que falta explicar.
+fn shift(theta: &mut [f64], resid: &mut [f64], cols: &[Vec<f64>], j: usize, new: f64) {
+    let d = new - theta[j];
+    for (r, c) in resid.iter_mut().zip(&cols[j]) {
+        *r -= c * d;
+    }
+    theta[j] = new;
+}
+
+/// Resuelve `a · x = b` (simétrica y positiva) por Cholesky. `None` si no se puede con esta precisión.
+fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
+    let n = b.len();
+    for j in 0..n {
+        let pivot = a[j][j] - dot(&a[j][..j], &a[j][..j]);
+        if pivot <= 0.0 {
+            return None;
+        }
+        a[j][j] = pivot.sqrt();
+        for i in j + 1..n {
+            a[i][j] = (a[i][j] - dot(&a[i][..j], &a[j][..j])) / a[j][j];
+        }
+        b[j] = (b[j] - dot(&a[j][..j], &b[..j])) / a[j][j];
+    }
+    for j in (0..n).rev() {
+        b[j] = (b[j] - (j + 1..n).map(|i| a[i][j] * b[i]).sum::<f64>()) / a[j][j];
+    }
+    Some(b)
+}
+
+/// Va derecho al óptimo de los coeficientes que no están en cero. Si alguno con lasso cambia de signo en el
+/// camino, frena ahí, lo deja en cero y sigue con los demás.
+fn jump(theta: &mut [f64], resid: &mut [f64], cols: &[Vec<f64>], gram: &[Vec<f64>], sigma2: f64, ridge: &[f64], lasso: &[f64]) {
+    loop {
+        let on: Vec<usize> = (0..theta.len()).filter(|&j| lasso[j] == 0.0 || theta[j] != 0.0).collect();
+        let a = on.iter().map(|&i| on.iter().map(|&j| gram[i][j] + if i == j { sigma2 * ridge[j] } else { 0.0 }).collect()).collect();
+        let b = on.iter().map(|&j| dot(&cols[j], resid) - sigma2 * (ridge[j] * theta[j] + lasso[j] * theta[j].signum())).collect();
+        let Some(step) = solve(a, b) else { return };
+        let crossing = on.iter().zip(&step).filter(|(&j, &d)| lasso[j] > 0.0 && theta[j] * (theta[j] + d) < 0.0).map(|(&j, &d)| (-theta[j] / d, j)).min_by(|x, y| x.0.total_cmp(&y.0));
+        let part = crossing.map_or(1.0, |c| c.0);
+        for (&j, d) in on.iter().zip(&step) {
+            let new = if crossing.is_some_and(|c| c.1 == j) { 0.0 } else { theta[j] + part * d };
+            shift(theta, resid, cols, j, new);
+        }
+        if crossing.is_none() {
+            return;
+        }
+    }
+}
+
 /// Ajusta el modelo a la historia (`days` en días desde 1970-01-01, ordenados).
 pub fn fit(days: &[f64], y: &[f64], cfg: Config) -> Result<Fit, String> {
     let n = y.len();
@@ -175,16 +230,19 @@ pub fn fit(days: &[f64], y: &[f64], cfg: Config) -> Result<Fit, String> {
     let mut resid: Vec<f64> = (0..n).map(|i| ys[i] - (0..p).map(|j| x[i][j] * theta[j]).sum::<f64>()).collect();
     let mut sigma2 = {
         let s: f64 = resid.iter().map(|r| r * r).sum();
-        (s / n as f64).max(1e-12)
+        (s / n as f64).max(MIN_NOISE)
     };
 
+    let gram: Vec<Vec<f64>> = cols.iter().map(|a| cols.iter().map(|b| dot(a, b)).collect()).collect();
+
     for _outer in 0..500 {
-        // Coeficientes con el ruido fijo: descenso por coordenadas hasta que no se mueven.
-        for _sweep in 0..20_000 {
+        // Coeficientes con el ruido fijo: una pasada por coordenadas elige cuáles se mueven y `jump` va derecho
+        // al óptimo de esas, hasta que nada cambia. Solo con pasadas, un año de datos tardaba medio minuto.
+        for _sweep in 0..200 {
             let mut max_move = 0.0f64;
             for j in 0..p {
                 let old = theta[j];
-                let rho: f64 = cols[j].iter().zip(&resid).map(|(c, r)| c * (r + c * old)).sum::<f64>() / sigma2;
+                let rho = (dot(&cols[j], &resid) + sq[j] * old) / sigma2;
                 let a = sq[j] / sigma2 + ridge[j];
                 if a == 0.0 {
                     continue;
@@ -196,24 +254,21 @@ pub fn fit(days: &[f64], y: &[f64], cfg: Config) -> Result<Fit, String> {
                     rho / a
                 };
                 if new != old {
-                    let d = new - old;
-                    for (r, c) in resid.iter_mut().zip(&cols[j]) {
-                        *r -= c * d;
-                    }
-                    theta[j] = new;
-                    max_move = max_move.max(d.abs());
+                    shift(&mut theta, &mut resid, &cols, j, new);
+                    max_move = max_move.max((new - old).abs());
                 }
             }
             if max_move < 1e-10 {
                 break;
             }
+            jump(&mut theta, &mut resid, &cols, &gram, sigma2, &ridge, &lasso);
         }
         // Ruido: máximo de n·log σ + S/(2σ²) + 2σ² → 4u² + n·u − S = 0 con u = σ².
         let s: f64 = resid.iter().map(|r| r * r).sum();
         let nf = n as f64;
         let new_sigma2 = (-nf + (nf * nf + 16.0 * s).sqrt()) / 8.0;
         let done = (new_sigma2 - sigma2).abs() <= 1e-14 * sigma2.max(1e-300);
-        sigma2 = new_sigma2.max(1e-300);
+        sigma2 = new_sigma2.max(MIN_NOISE);
         if done {
             break;
         }

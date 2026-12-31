@@ -144,7 +144,7 @@ export function useAdminState() {
         const urlMatch = err.message.match(/(https:\/\/console\.firebase\.google\.com[^\s]+)/);
         if (urlMatch) {
           toast(
-            (t) => (
+            () => (
               <div className="flex flex-col gap-2">
                 <span className="font-bold text-sm">Falta crear índice Firestore</span>
                 <a

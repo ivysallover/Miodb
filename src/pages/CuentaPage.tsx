@@ -141,5 +141,3 @@ export const CuentaPage: React.FC = () => {
     </main>
   );
 };
-
-export default CuentaPage;

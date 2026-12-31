@@ -1,6 +1,6 @@
 import React from 'react';
 import { LegalPageShell, LegalSectionItem } from '@/components/dom/LegalPageShell';
-import { AlertTriangle, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import { TERMS_VERSION } from '@/lib/terms';
 
 const SECTIONS: LegalSectionItem[] = [
@@ -340,5 +340,3 @@ export const TerminosPage: React.FC = () => {
     </LegalPageShell>
   );
 };
-
-export default TerminosPage;

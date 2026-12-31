@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useMioStore } from '@/utils/useMioStore';
 import { FlipText } from '@/components/ui/FlipText';
 import { BubbleArrowButton } from '@/components/ui/BubbleArrowButton';
-import { ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
+import { createScrollTrigger } from '@/lib/gsap';
 import { petStory } from '@/lib/petStage';
 
 interface Finding {
@@ -248,5 +248,3 @@ export const EjemploDOM: React.FC = () => {
     </section>
   );
 };
-
-export default EjemploDOM;

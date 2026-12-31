@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { gsap, ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
+import { ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
 import { useMioStore } from '@/utils/useMioStore';
 
 interface PixelDividerProps {
@@ -124,5 +124,3 @@ export const PixelDivider: React.FC<PixelDividerProps> = ({
     </div>
   );
 };
-
-export default PixelDivider;

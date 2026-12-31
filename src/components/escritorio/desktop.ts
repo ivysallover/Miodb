@@ -1,4 +1,3 @@
-import { normalizeAnalysisResponse } from '@/lib/api';
 import { knowColumns } from '@panel/components/charts/columnNames';
 import { comillas } from '@panel/components/charts/plainText';
 import type { AnalysisResponseSchema, RawAnalysisResponse, VariationCompare, VariationSchema } from '@panel/types/analysis';

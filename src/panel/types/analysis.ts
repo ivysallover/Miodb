@@ -1,4 +1,4 @@
-export interface ProfileSchema {
+interface ProfileSchema {
   nRows: number;
   nCols: number;
   qualityScore: number;
@@ -9,7 +9,7 @@ export interface ProfileSchema {
   suggestedTargets: string[];
 }
 
-export interface ColumnTransformationLogSchema {
+interface ColumnTransformationLogSchema {
   column: string;
   originalType: string;
   finalType: string;
@@ -31,20 +31,20 @@ export interface ColumnTransformationLogSchema {
   ambiguousDatesDetected: number;
 }
 
-export interface CleaningReportSchema {
+interface CleaningReportSchema {
   actions: string[];
   duplicatesRemoved: number;
   nullsImputed: Record<string, number>;
   columnLogs?: ColumnTransformationLogSchema[];
 }
 
-export interface ChartMetadataSchema {
+interface ChartMetadataSchema {
   title: string;
   insightSubtitle: string;
   sourceMetric: string;
 }
 
-export interface LayoutDirectivesSchema {
+interface LayoutDirectivesSchema {
   chartType: string;
   xAxisType: string;
   yAxisType: string;
@@ -54,7 +54,7 @@ export interface LayoutDirectivesSchema {
   showConfidenceBands: boolean;
 }
 
-export interface DatasetSchema {
+interface DatasetSchema {
   dimensions: string[];
   source: Record<string, any>[];
 }
@@ -83,12 +83,12 @@ export interface ForecastMetricsSchema {
   error?: string;
 }
 
-export interface ForecastSchema {
+interface ForecastSchema {
   chartData?: ChartSchema;
   metrics: ForecastMetricsSchema;
 }
 
-export interface SegmentationMetricsSchema {
+interface SegmentationMetricsSchema {
   k?: number;
   varianzaExplicadaPca?: number;
   distribucion?: Record<string, number>;
@@ -96,7 +96,7 @@ export interface SegmentationMetricsSchema {
   error?: string;
 }
 
-export interface SegmentationSchema {
+interface SegmentationSchema {
   scatterData?: ChartSchema;
   radarData?: ChartSchema;
   metrics: SegmentationMetricsSchema;
@@ -121,12 +121,12 @@ export interface AnomalyMetricsSchema {
   error?: string;
 }
 
-export interface AnomaliesSchema {
+interface AnomaliesSchema {
   chartData?: ChartSchema;
   metrics: AnomalyMetricsSchema;
 }
 
-export interface FeatureImportanceMetricsSchema {
+interface FeatureImportanceMetricsSchema {
   topFeatures?: Record<string, any>[];
   shapSummary?: Record<string, number>;
   nFeatures?: number;
@@ -134,18 +134,18 @@ export interface FeatureImportanceMetricsSchema {
   error?: string;
 }
 
-export interface FeatureImportanceSchema {
+interface FeatureImportanceSchema {
   chartImportance?: ChartSchema;
   chartShap?: ChartSchema;
   metrics: FeatureImportanceMetricsSchema;
 }
 
-export interface NarrativeSchema {
+interface NarrativeSchema {
   text?: string;
   source?: string;
 }
 
-export interface JoinStepSchema {
+interface JoinStepSchema {
   left: string;
   right: string;
   key: string;
@@ -154,7 +154,7 @@ export interface JoinStepSchema {
   rows_after: number;
 }
 
-export interface JoinSummarySchema {
+interface JoinSummarySchema {
   tables_detected: string[];
   join_keys: string[];
   total_rows: number;
@@ -182,7 +182,7 @@ export interface AnalysisResponseSchema {
 }
 
 /** Un período comparado: desde y hasta (AAAA-MM-DD) y el total de lo que se mira. */
-export interface VariationPeriod { desde: string; hasta: string; total: number | null }
+interface VariationPeriod { desde: string; hasta: string; total: number | null }
 
 /** Un valor de una categoría: cuánto tenía antes y después, y si es nuevo, se perdió o sigue ("Otros" no tiene estado). */
 export interface VariationValue {
@@ -240,7 +240,7 @@ export interface VariationSchema {
 export type RawChart = Record<string, unknown>;
 
 /** El perfil como llega: el servidor y la app de escritorio lo mandan en camelCase; snake_case también se acepta. */
-export interface RawProfile extends Partial<ProfileSchema> {
+interface RawProfile extends Partial<ProfileSchema> {
   n_rows?: number;
   n_cols?: number;
   quality_score?: number;
@@ -251,7 +251,7 @@ export interface RawProfile extends Partial<ProfileSchema> {
   suggested_targets?: string[];
 }
 
-export interface RawCleaningReport extends Partial<CleaningReportSchema> {
+interface RawCleaningReport extends Partial<CleaningReportSchema> {
   duplicates_removed?: number;
   nulls_imputed?: Record<string, number>;
 }

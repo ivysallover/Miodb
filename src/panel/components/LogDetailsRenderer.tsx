@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function LogDetailsRenderer({ log }: { log: any }) {
   // Remove known keys

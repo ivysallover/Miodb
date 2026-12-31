@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MioPet2D, MioPetMood, MioPetMaterial } from './MioPet2D';
 import { playMioDevSound } from '@/lib/sound';
-import { X, Sparkles, ArrowRight, RotateCw } from 'lucide-react';
+import { X, ArrowRight, RotateCw } from 'lucide-react';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { SECTION_BY_ID } from '@/lib/landingSections';
 import { onGuide } from '@/lib/guide';
@@ -202,16 +202,6 @@ export const MioFloatingCompanion: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSelectMood = (m: MioPetMood, e: React.MouseEvent) => {
-    e.stopPropagation();
-    playMioDevSound('select');
-    setHasInteracted(true);
-    manualAtRef.current = Date.now();
-    setGuideLine(null);
-    setMood(m);
-    setMessageIndex(Math.floor(Math.random() * MOOD_DIALOGUES[m].messages.length));
-    showBubbleTemporarily(5500);
-  };
 
   const navigateToDashboard = (e: React.MouseEvent) => {
     e.stopPropagation();

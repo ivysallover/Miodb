@@ -4,6 +4,7 @@ import { NavbarDOM } from '@/components/dom/NavbarDOM';
 import { HeroDOM } from '@/components/dom/HeroDOM';
 import { TusDatosDOM } from '@/components/dom/TusDatosDOM';
 import { ParaQuienDOM } from '@/components/dom/ParaQuienDOM';
+import { Escena3D } from '@/components/canvas/Escena3D';
 import { FaqDOM } from '@/components/dom/FaqDOM';
 import { SheetFrame } from '@/components/ui/SheetFrame';
 import { StickyCta } from '@/components/ui/StickyCta';
@@ -12,11 +13,9 @@ import { MetodoDOM } from '@/components/dom/MetodoDOM';
 import { EjemploDOM } from '@/components/dom/EjemploDOM';
 import { ProblemaDOM } from '@/components/dom/ProblemaDOM';
 import { FullBleedCaseStudyDOM } from '@/components/dom/FullBleedCaseStudyDOM';
-import { ComoFuncionaDOM } from '@/components/dom/ComoFuncionaDOM';
 import { QuienesSomosDOM } from '@/components/dom/QuienesSomosDOM';
 import { CtaBannerDOM } from '@/components/dom/CtaBannerDOM';
 import { FooterDOM } from '@/components/dom/FooterDOM';
-import { SectionRail } from '@/components/ui/SectionRail';
 import { BootSequence } from '@/components/ui/BootSequence';
 import { PixelDivider } from '@/components/ui/PixelDivider';
 import { MioTravellerLayer } from '@/components/dom/MioTravellerLayer';
@@ -60,14 +59,14 @@ import { LegalConsentModal, type LegalTab } from '@/components/ui/LegalConsentMo
 
 // Interactive Companion Component (Option B) — fixed-position overlay (no layout impact),
 // so it can load after first paint; it brings bloom/reflector/HDR loaders with it.
-// Ambient particle field: tablets and desktops only. Phones skip WebGL (and the three.js download) entirely.
+// Ambient particle field: tablets and desktops with WebGL only. Phones skip WebGL (and the three.js download) entirely.
 const AmbientCanvas: React.FC<{ className?: string }> = ({ className }) => {
   const [wide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
   if (!wide) return null;
   return (
-    <Suspense fallback={null}>
+    <Escena3D>
       <LusionCanvas className={className} />
-    </Suspense>
+    </Escena3D>
   );
 };
 
@@ -143,7 +142,7 @@ const PageShell: React.FC<{
   </div>
 );
 
-export const App: React.FC = () => {
+const App: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
   const theme = useMioStore((s) => s.theme);
   // Un análisis compartido se ve con el tema de quien lo compartió (`CompartidoPage`), sin tocar la preferencia de quien lo abre.

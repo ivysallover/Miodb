@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { MioPet2D } from './pet/MioPet2D';
 import { lineNote } from '../lib/analysisLine';
 

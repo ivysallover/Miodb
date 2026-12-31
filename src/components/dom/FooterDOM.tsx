@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSmoothScroll } from '@/app/providers/SmoothScrollProvider';
 import { playMioDevSound } from '@/lib/sound';
-import { ShieldCheck, Cpu } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { LegalConsentModal, LegalTab } from '@/components/ui/LegalConsentModal';
 
 export const FooterDOM: React.FC = () => {
@@ -72,7 +72,7 @@ export const FooterDOM: React.FC = () => {
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-mio-sm bg-white/[0.05] border border-white/10 text-zinc-200 font-mono text-xs">
               <ShieldCheck className="w-4 h-4 text-sol" />
-              <span>Tus datos no se guardan</span>
+              <span>Tu planilla no se guarda</span>
             </div>
 
             <p className="text-xs text-zinc-400 font-normal leading-relaxed max-w-xs pt-1">
@@ -249,5 +249,3 @@ export const FooterDOM: React.FC = () => {
     </footer>
   );
 };
-
-export default FooterDOM;

@@ -10,9 +10,6 @@ export default defineConfig({
   esbuild: { keepNames: true },
   resolve: {
     alias: {
-      'next/link': path.resolve(__dirname, './src/shims/next-link.tsx'),
-      'next/image': path.resolve(__dirname, './src/shims/next-image.tsx'),
-      'next/navigation': path.resolve(__dirname, './src/shims/next-navigation.ts'),
       'next/dynamic': path.resolve(__dirname, './src/shims/next-dynamic.tsx'),
       '@': path.resolve(__dirname, './src'),
       '@panel': path.resolve(__dirname, './src/panel'),

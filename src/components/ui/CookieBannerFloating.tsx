@@ -125,5 +125,3 @@ export const CookieBannerFloating: React.FC = () => {
     </AnimatePresence>
   );
 };
-
-export default CookieBannerFloating;

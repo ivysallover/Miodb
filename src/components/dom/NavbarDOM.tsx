@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useSmoothScroll } from '@/app/providers/SmoothScrollProvider';
-import { Sun, Moon, Menu, X, ArrowRight, Activity, Layers, LogIn, LogOut, ChevronDown, User as UserIcon } from 'lucide-react';
+import { Sun, Moon, ArrowRight, Activity, Layers, LogIn, LogOut, ChevronDown } from 'lucide-react';
 import { useMioStore } from '@/utils/useMioStore';
 import { BubbleArrowButton } from '@/components/ui/BubbleArrowButton';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -700,5 +700,3 @@ export const NavbarDOM: React.FC = () => {
     </>
   );
 };
-
-export default NavbarDOM;

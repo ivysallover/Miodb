@@ -1,5 +1,5 @@
 /** Cuánto se puede achicar una tarjeta de su ancho cómodo para que entre otra. */
-export const APRETAR = 0.75;
+const APRETAR = 0.75;
 
 /**
  * Reparte tarjetas en filas sin cambiarles el orden ni dejar huecos. `comodos` es el ancho cómodo de cada una

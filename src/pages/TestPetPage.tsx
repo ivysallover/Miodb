@@ -6,10 +6,7 @@ import { useMioStore } from '@/utils/useMioStore';
 import {
   ArrowLeft,
   RotateCw,
-  Sparkles,
-  Layers,
   Activity,
-  Cpu,
   Moon,
   Sun,
   ShieldAlert,
@@ -706,5 +703,3 @@ export const TestPetPage: React.FC = () => {
     </div>
   );
 };
-
-export default TestPetPage;

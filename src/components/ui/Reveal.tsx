@@ -52,5 +52,3 @@ export const Reveal: React.FC<RevealProps> = ({ children, className = '', delay 
     </div>
   );
 };
-
-export default Reveal;

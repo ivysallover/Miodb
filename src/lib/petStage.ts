@@ -157,7 +157,7 @@ export const smootherstep = (t: number) => {
   const x = clamp(t, 0, 1);
   return x * x * x * (x * (x * 6 - 15) + 10);
 };
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * Where is the playhead? `boxes` are the stops' viewport rects (null when a stop is not on the page).

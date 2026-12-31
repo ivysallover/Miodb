@@ -169,9 +169,6 @@ const ROLES: { value: ColumnRole; label: string; icon: React.ReactNode; color: s
   { value: 'identifier', label: 'Ignorar', icon: <X className="w-3 h-3" />, color: 'bg-gray-100 text-gray-500 border-gray-300' },
 ];
 
-function getRoleConfig(role: ColumnRole) {
-  return ROLES.find((r) => r.value === role) ?? ROLES[0];
-}
 
 // ---------------------------------------------------------------------------
 // Component
@@ -196,10 +193,6 @@ export default function ColumnRoleSelector({
     setTargetCol(defaultTarget);
   }, [initialRoles, defaultTarget]);
 
-  const numericColumns = useMemo(
-    () => profileData.columns.filter((c) => roles[c.name] === 'numeric').map((c) => c.name),
-    [roles, profileData.columns]
-  );
 
   const hasValidTarget = targetCol && roles[targetCol] !== 'identifier';
 
@@ -341,7 +334,6 @@ export default function ColumnRoleSelector({
             <tbody className="divide-y divide-zinc-200 dark:divide-white/[0.06]">
               {sortedColumns.map((col, idx) => {
                 const currentRole = roles[col.name];
-                const roleConfig = getRoleConfig(currentRole);
                 const isTarget = targetCol === col.name;
                 const isDefaultWeight = col.name === defaultTarget;
                 const isIgnored = currentRole === 'identifier';

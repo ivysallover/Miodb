@@ -186,10 +186,6 @@ export function knowColumns(names: Iterable<unknown>): void {
   }
 }
 
-/** Olvida las columnas anotadas (para las pruebas). */
-export function forgetColumns(): void {
-  known = new Map();
-}
 
 /** El nombre legible si `s` es una columna conocida; si no, `null`. */
 export const columnName = (s: string): string | null => known.get(String(s ?? '').trim()) ?? null;

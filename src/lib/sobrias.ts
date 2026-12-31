@@ -36,7 +36,7 @@ const RECIPE: Record<string, [0 | 1 | 2 | 3 | 4 | 5 | 'n', number]> = {
 };
 
 /** Las variables `--pal-*` de una paleta sobria. */
-export function soberVars(id: Sobria): Record<string, string> {
+function soberVars(id: Sobria): Record<string, string> {
   const p = SOBRIAS[id];
   const colors = [p.acento, p.series[1], p.series[2], p.series[3], p.series[4], p.series[5]].map(rgb);
   // Las superficies de fondo casi sin color: el acento apenas se nota en ellas.

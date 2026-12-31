@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { lazy, useEffect, useRef, useState } from 'react';
+import { Escena3D } from '@/components/canvas/Escena3D';
 import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { SECTION_BY_ID } from '@/lib/landingSections';
@@ -253,12 +254,10 @@ export const MioTravellerLayer: React.FC = () => {
       }}
     >
       {mounted && (
-        <Suspense fallback={null}>
+        <Escena3D>
           <MioHeroStage driven dither pixelSize={3} hideTag className="absolute inset-0" />
-        </Suspense>
+        </Escena3D>
       )}
     </div>
   );
 };
-
-export default MioTravellerLayer;

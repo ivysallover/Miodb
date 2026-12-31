@@ -90,5 +90,3 @@ export const TusDatosDOM: React.FC = () => {
     </section>
   );
 };
-
-export default TusDatosDOM;

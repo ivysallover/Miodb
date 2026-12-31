@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Trash2, Activity } from 'lucide-react';
+import { Trash2, Activity } from 'lucide-react';
 
 interface AdminHeaderProps {
   cleaning: boolean;

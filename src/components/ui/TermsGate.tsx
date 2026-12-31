@@ -29,5 +29,3 @@ export const TermsGate: React.FC = () => {
     </div>
   );
 };
-
-export default TermsGate;

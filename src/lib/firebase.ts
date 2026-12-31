@@ -5,4 +5,3 @@ import app, { auth } from './firebaseAuth';
 // import `auth` from './firebaseAuth' instead, so Firestore stays out of the first load.
 export { auth };
 export const db = getFirestore(app);
-export default app;

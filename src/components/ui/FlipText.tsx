@@ -65,5 +65,3 @@ export const FlipText: React.FC<FlipTextProps> = ({
     </Component>
   );
 };
-
-export default FlipText;

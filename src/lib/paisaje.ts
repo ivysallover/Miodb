@@ -30,7 +30,7 @@ export interface DailySeries {
 }
 
 /** One test: 14 days the engine never saw, what it predicted and what "repeat last week" predicted. */
-export interface Fold {
+interface Fold {
   from_index: number;
   mio: number[];
   naive: number[];
@@ -48,7 +48,7 @@ export const RING_PITCH = 3.6;
 /** Radial depth of a column. */
 export const COL_D = 2.7;
 /** Share of its arc that a column fills. */
-export const COL_FILL = 0.8;
+const COL_FILL = 0.8;
 export const MAX_H = 16;
 /** The dial is open: a few degrees between 31 December and 1 January, where the years are named. */
 export const GAP = 6;
@@ -128,7 +128,7 @@ export const riseAt = (p: number) => smooth((p - TILT * 0.3) / (TILT * 1.15));
 export const captionOn = (p: number) => p >= TILT * 0.72;
 
 /** The seven beats, in story time. The index is the caption on screen. */
-export const BEATS = [
+const BEATS = [
   { from: 0, to: 0.13 }, // 0 the whole dial from above, MIO in the middle
   { from: 0.13, to: 0.28 }, // 1 down inside it: the first half of the year goes by behind MIO
   { from: 0.28, to: 0.42 }, // 2 the camera lifts over the rings: the week, which has no shape here
@@ -173,8 +173,8 @@ export const PROOF_BAR = 5.2;
 /** Radius of the month names, printed upright around the outside of the dial like a bezel. */
 export const BEZEL_R = 84;
 /** Where the camera ends: high over the dial, north up, the dial a little right of centre so the text has room. */
-export const PROOF_CAM = { x: -34, y: 284, z: 120 };
-export const PROOF_LOOK = { x: -34, z: 4 };
+const PROOF_CAM = { x: -34, y: 284, z: 120 };
+const PROOF_LOOK = { x: -34, z: 4 };
 
 /** sMAPE of every day of a test, in percent. Their mean is the test's sMAPE, as in the benchmark. */
 export function smapeTerms(actual: ArrayLike<number>, pred: ArrayLike<number>): number[] {
@@ -189,7 +189,7 @@ export function smapeTerms(actual: ArrayLike<number>, pred: ArrayLike<number>): 
 /** Height of the opening top-down view: at this height a 2 x 10 cell of the paper is the page's 36 x 180 px cell. */
 export const TOP_H = 80;
 /** Distance from the centre of the opening view: beyond the outer ring and its shadows, nothing but paper. */
-export const START_R = 116;
+const START_R = 116;
 /** Where MIO ends up: next to the last fortnight, inside the dial. */
 export const END_SPOT = { deg: angleOf(364) + 7.5, r: R0 - 10 };
 

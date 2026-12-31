@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 export type DitherVariant = 'sheet' | 'anomalies' | 'models' | 'shap' | 'chat' | 'texture';
-export type DitherBleed = 'none' | 'left' | 'right' | 'top' | 'bottom';
+type DitherBleed = 'none' | 'left' | 'right' | 'top' | 'bottom';
 
 interface DitherArtProps {
   variant: DitherVariant;
@@ -296,5 +296,3 @@ export const DitherArt: React.FC<DitherArtProps> = ({
     </div>
   );
 };
-
-export default DitherArt;

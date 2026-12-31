@@ -38,7 +38,7 @@ export function fmtAxis(value: any): string {
 }
 
 /** A round step for an axis that spans `span` in about five ticks: 1, 2, 2,5 or 5 times a power of ten. */
-export function niceStep(span: number): number {
+function niceStep(span: number): number {
   if (!(span > 0) || !Number.isFinite(span)) return 1;
   const raw = span / 5;
   const p = 10 ** Math.floor(Math.log10(raw));

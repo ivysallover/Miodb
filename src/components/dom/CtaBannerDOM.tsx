@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BubbleArrowButton } from '@/components/ui/BubbleArrowButton';
 import { FlipText } from '@/components/ui/FlipText';
 import { Reveal } from '@/components/ui/Reveal';
@@ -6,6 +6,7 @@ import { MioPet2D } from '@/components/pet/MioPet2D';
 import { DescargaAppDOM } from './DescargaAppDOM';
 import { DitherArt } from '@/components/ui/DitherArt';
 import { ShieldCheck, FileSpreadsheet } from 'lucide-react';
+import { Escena3D } from '@/components/canvas/Escena3D';
 import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
 import { useDailySeries } from '@/lib/dailySeries';
 import { MONTH_LONG, fmt, slotOf, type DailySeries } from '@/lib/paisaje';
@@ -122,9 +123,9 @@ export const CtaBannerDOM: React.FC = () => {
             {scene ? (
               <div className="absolute inset-0">
                 {data && (
-                  <Suspense fallback={null}>
+                  <Escena3D>
                     <PaisajeCanvas data={data} progress={progress} variant="noche" onPetTap={onPetTap} petLabel={bubbleRef} className="absolute inset-0" />
-                  </Suspense>
+                  </Escena3D>
                 )}
                 {/* Anchored at MIO's head by the canvas (a zero-size point); the bubble hangs up and left from it. */}
                 <div ref={bubbleRef} className="pointer-events-none absolute left-0 top-0 z-20 h-0 w-0" style={{ transform: 'translate3d(-999px,0,0)' }}>
@@ -192,5 +193,3 @@ export const CtaBannerDOM: React.FC = () => {
     </section>
   );
 };
-
-export default CtaBannerDOM;
