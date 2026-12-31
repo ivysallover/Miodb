@@ -128,8 +128,7 @@ export const EjemploDOM: React.FC = () => {
   const shown = (i: number) => progress >= 0.45 + i * 0.17;
 
   const goTry = (sample: boolean) => {
-    try { localStorage.removeItem('mio_active_analysis'); } catch {}
-    window.history.pushState({}, '', sample ? '/dashboard?new=1&sample=1' : '/dashboard?new=1');
+    window.history.pushState({}, '', sample ? '/ejemplo' : '/descargar');
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
@@ -232,7 +231,7 @@ export const EjemploDOM: React.FC = () => {
 
         <div className={`mt-10 flex-wrap items-center gap-5 ${pinned ? 'hidden' : 'flex'}`}>
           <BubbleArrowButton size="lg" variant="primary" onClick={() => goTry(false)}>
-            Probar con mi planilla
+            Descargar MIO
           </BubbleArrowButton>
           <button
             type="button"

@@ -22,7 +22,7 @@ export type Phase =
 /** Las pantallas del menú (y la del análisis abierto). */
 export type Section = 'inicio' | 'proyectos' | 'guia' | 'cuenta' | 'ajustes' | 'datos' | 'bases' | 'analisis';
 
-const GUIDE_KEY = 'mio_escritorio_guia_vista';
+export const GUIDE_KEY = 'mio_escritorio_guia_vista';
 /** Sin elegir nada: todas adentro y las claves que sugiere MIO. */
 const SUGGESTED: UnionChoices = { fuera: [], claves: {} };
 /**

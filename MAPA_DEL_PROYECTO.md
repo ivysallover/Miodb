@@ -7,18 +7,18 @@
 
 ## ⚡ 1. Resumen Ejecutivo y Arquitectura del Sistema
 
-**MIO** es una plataforma integral de operaciones de datos y motor AutoML que combina una experiencia web 3D interactiva de alto rendimiento con un cockpit analítico avanzado.
+**MIO** es una app de escritorio que analiza planillas en la compu de quien la usa. La web es el sitio de ventas: portada, ejemplo que simula la app, descarga y contacto. No hay servidor propio en uso.
 
 ### 📐 Arquitectura "Dual-Surface" + "Bridge"
 El proyecto utiliza una arquitectura modular dividida en dos áreas principales conectadas mediante un puente tipado:
 1. **SPA Raíz (`/src`)**: Aplicación principal en **React 18 + Vite + Three.js / R3F + GSAP + Lenis + Tailwind CSS**. Aloja la Landing Page (narrativa editorial en 5 actos), el router ligero SPA, el sistema de companion virtual (MIO Pet 2D/3D), los shaders GLSL puros y las páginas de aplicación.
 2. **Dashboard y motor AutoML**: 
-   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`), admin (`features/admin/`) y tipos (`types/analysis.ts`, con `RawAnalysisResponse`: la respuesta tal como llega). Se importan con el alias `@panel` o por ruta relativa, sin archivos puente en `src/` (no hay que crear reexportaciones).
-   - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
+   - `src/panel/`: los módulos del dashboard (antes en `dashboard-ia/frontend`, una app Next.js que ya no existe): gráficos ECharts (`components/charts/`, `lib/echartsCore.ts`), nombres de columnas legibles, secciones de la vista Trabajo (`features/dashboard/components/`) y tipos (`types/analysis.ts`, con `RawAnalysisResponse`: la respuesta tal como llega). Se importan con el alias `@panel` o por ruta relativa, sin archivos puente en `src/` (no hay que crear reexportaciones).
+   - `dashboard-ia/backend/`: el motor anterior en Python (FastAPI). La web ya no lo usa. **No se toca ⚠️**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
    - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
-4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
+4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas están en `src` (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
 
@@ -55,16 +55,15 @@ Cualquier agente que opere en este repositorio **DEBE** respetar las siguientes 
 | **Añadir o retocar una sección de la Landing** | [`src/components/dom/`](src/components/dom/) |
 | **Ajustar colores de marca, fuentes o sombras de Tailwind** | [`tailwind.config.js`](tailwind.config.js) & [`src/styles/globals.css`](src/styles/globals.css) |
 | **Ajustar el estado global (tema, volumen, pet, telemetría)** | [`src/utils/useMioStore.ts`](src/utils/useMioStore.ts) |
-| **Modificar la comunicación con el Backend (API client)** | [`src/lib/apiClient.ts`](src/lib/apiClient.ts) (el único cliente) y [`src/lib/api.ts`](src/lib/api.ts) (`normalizeAnalysisResponse`) |
-| **Hidratación y validación de respuestas JSON del análisis** | [`src/utils/projectAnalysisHydrator.ts`](src/utils/projectAnalysisHydrator.ts) |
-| **Perfilado de CSV en el cliente (nulos, tipos, z-scores)** | [`src/utils/clientDataProfiler.ts`](src/utils/clientDataProfiler.ts) |
+| **Dar una sola forma a la respuesta del análisis** | [`src/lib/api.ts`](src/lib/api.ts) (`normalizeAnalysisResponse`) |
+| **El ejemplo de la web (`/ejemplo`): la app con respuestas grabadas del motor** | [`src/pages/EjemploPage.tsx`](src/pages/EjemploPage.tsx), [`src/components/ejemplo/`](src/components/ejemplo/), datos en `public/data/ejemplo/` (se vuelven a grabar con [`scripts/grabar_ejemplo.mjs`](scripts/grabar_ejemplo.mjs)) |
+| **Descargar y Contacto** | [`src/pages/DescargarPage.tsx`](src/pages/DescargarPage.tsx), [`src/pages/ContactoPage.tsx`](src/pages/ContactoPage.tsx), [`src/lib/contacto.ts`](src/lib/contacto.ts); el marco de esas páginas es [`src/components/dom/SitioShell.tsx`](src/components/dom/SitioShell.tsx) |
 | **Modificar o agregar un gráfico ECharts al Dashboard** | [`src/panel/features/dashboard/components/`](src/panel/features/dashboard/components/) & [`src/panel/components/charts/`](src/panel/components/charts/) |
 | **Cambiar lo que dice el dashboard (hallazgos, notas, próximos pasos)** | [`src/components/dashboard/insights.ts`](src/components/dashboard/insights.ts) (funciones puras, con tests en `src/test/insights.test.ts`) |
-| **Vista Presentación, modo Presentar e índice de Trabajo** | [`src/components/dashboard/`](src/components/dashboard/) (`ResultadoMejorado`, `Presentar`, `blocks`, `SectionIndex`); el encabezado y la vista Trabajo viven en [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
-| **Modificar la vista principal del Dashboard AutoML** | [`src/pages/DashboardPage.tsx`](src/pages/DashboardPage.tsx) |
-| **Modificar la vista de Proyectos / Datasets** | [`src/pages/ProjectsPage.tsx`](src/pages/ProjectsPage.tsx) |
-| **Modificar la vista de Telemetría Admin** | [`src/pages/AdminPage.tsx`](src/pages/AdminPage.tsx) |
-| **Modificar la autenticación (Google SSO / Firebase)** | [`src/pages/LoginPage.tsx`](src/pages/LoginPage.tsx) & [`src/lib/firebaseAuth.ts`](src/lib/firebaseAuth.ts) |
+| **Vista Presentación, modo Presentar e índice de Trabajo** | [`src/components/dashboard/`](src/components/dashboard/) (`ResultadoMejorado`, `Presentar`, `blocks`, `SectionIndex`); el encabezado y la vista Trabajo viven en [`src/pages/EscritorioPage.tsx`](src/pages/EscritorioPage.tsx) |
+| **Pantallas de la app de escritorio** | [`src/pages/EscritorioPage.tsx`](src/pages/EscritorioPage.tsx) & [`src/components/escritorio/`](src/components/escritorio/) |
+| **Administración (solicitudes y mensajes de contacto)** | [`src/pages/AdminPage.tsx`](src/pages/AdminPage.tsx) |
+| **Cuenta e inicio de sesión de la app** | [`src/components/escritorio/Cuenta.tsx`](src/components/escritorio/Cuenta.tsx) & [`src/lib/firebaseAuth.ts`](src/lib/firebaseAuth.ts) |
 | **Modificar shaders GLSL puros** | [`src/shaders/`](src/shaders/) |
 | **Ejecutar o añadir pruebas unitarias** | [`src/test/`](src/test/) |
 
@@ -96,10 +95,11 @@ MIo/
 │   │       └── SmoothScrollProvider.tsx  # Proveedor de scroll suave (Lenis)
 │   │
 │   ├── pages/                     # Vistas principales de página completa
-│   │   ├── DashboardPage.tsx      # Cockpit AutoML interactivo (ECharts, profiling, chat)
-│   │   ├── ProjectsPage.tsx       # Gestión de proyectos, selector de datasets
-│   │   ├── AdminPage.tsx          # Telemetría de servidor, gauges de latencia y logs
-│   │   ├── LoginPage.tsx          # Acceso Google SSO, selector de workspace
+│   │   ├── EscritorioPage.tsx     # La app de escritorio entera
+│   │   ├── EjemploPage.tsx        # Las pantallas de la app con respuestas grabadas (`/ejemplo`)
+│   │   ├── DescargarPage.tsx      # Instaladores de Windows y Mac
+│   │   ├── ContactoPage.tsx       # Formulario de contacto
+│   │   ├── AdminPage.tsx          # Solicitudes de arrepentimiento y baja, y mensajes de contacto
 │   │   ├── TestPetPage.tsx        # Laboratorio interactivo para testear a MIO Pet
 │   │   ├── TerminosPage.tsx       # Cumplimiento legal: Términos de Servicio
 │   │   ├── PrivacidadPage.tsx     # Cumplimiento legal: Política de Privacidad
@@ -113,10 +113,9 @@ MIo/
 │   │   │   ├── NavbarDOM.tsx      # Split Navigation flotante (islas despegadas)
 │   │   │   ├── HeroDOM.tsx        # Acto 1: Titular monumental, consola y bot dither
 │   │   │   ├── ProblemaDOM.tsx    # Acto 2: El problema ("Hoy vs Con MIO")
-│   │   │   ├── ComoFuncionaDOM.tsx# Acto 3: El método en 3 fases apiladas
 │   │   │   ├── FullBleedCaseStudyDOM.tsx # La prueba en bloques (móvil/tablet y movimiento reducido)
 │   │   │   ├── PaisajeDOM.tsx     # Desktop: Método + Prueba como un vuelo sobre el dial de 1.826 días
-│   │   │   ├── DecisionDOM.tsx    # Desktop: paso 3 del método (simulador), después del vuelo
+│   │   │   ├── DecisionDOM.tsx    # Desktop: paso 3 del método (por qué subió diciembre), después del vuelo
 │   │   │   ├── DitherFigureTransitionDOM.tsx # Acto 5: Malla topológica 3D interactiva
 │   │   │   ├── QuienesSomosDOM.tsx# Fundadores (Tadeo Muñoz Garcés & Milena Abraham, Rosario)
 │   │   │   ├── CtaBannerDOM.tsx   # Cierre: el dial de noche con MIO caminando (desktop) o bloque sólido
@@ -143,14 +142,12 @@ MIo/
 │   │   │
 │   │   ├── pet/                   # Sistema del Companion Virtual MIO
 │   │   │   ├── MioFloatingCompanion.tsx # Companion persistente flotante y arrastrable
-│   │   │   ├── MioPet2D.tsx       # Renderizador de fallback 2D con sprites
 │   │   │   ├── MioPet3D.tsx       # Renderizador 3D Three.js con modelos GLB animados
 │   │   │   ├── Mio.tsx            # Orquestador unificado de MIO
 │   │   │   └── petKit.ts          # Estados de ánimo, catálogo de frases, timers y audio
 │   │   │
 │   │   └── ui/                    # Componentes UI Táctiles & Neo-Brutalistas
 │   │       ├── TactileCard.tsx    # Tarjeta táctil con elevación suave y hairlines
-│   │       ├── SectionPlate.tsx   # Placa de sección estilo hardware
 │   │       ├── SectionRail.tsx    # Riel lateral con indicador de scroll de secciones
 │   │       ├── Badge.tsx          # Micro-etiquetas con indicadores LED de color
 │   │       ├── Button.tsx         # Botón estándar táctil con escala activa
@@ -166,26 +163,18 @@ MIo/
 │   │       ├── Reveal.tsx         # Efecto de revelado direccional con cortina
 │   │       ├── CookieBannerFloating.tsx # Banner flotante de consentimiento de cookies
 │   │       ├── LegalConsentModal.tsx # Modal con pestañas legales (Términos, Privacidad, Cookies)
-│   │       ├── DataConsentModal.tsx # Modal de consentimiento previo a la carga de datos
-│   │       └── AuthAndWorkspaceModal.tsx # Modal unificado de login y selección de workspace
 │   │
 │   ├── panel/                     # MÓDULOS DEL DASHBOARD (alias `@panel`, se importan directo)
 │   │   ├── components/
-│   │   │   ├── ColumnRoleSelector.tsx   # Selector de roles de columna (Target, Features, etc.)
 │   │   │   ├── DatasetJoinPanel.tsx     # Panel de unión y fusión de datasets
 │   │   │   ├── DynamicChartRenderer.tsx # Renderizador dinámico de gráficos ECharts
-│   │   │   ├── FileUploader.tsx         # Uploader drag-and-drop con validación de datasets
 │   │   │   ├── KPICards.tsx             # Tarjetas con métricas clave de la corrida
-│   │   │   ├── LoadingAnalysis.tsx      # Espera del análisis: pasos, demora y lugar en la fila
-│   │   │   ├── LogDetailsRenderer.tsx   # Visualizador de registros y eventos técnicos
 │   │   │   ├── ChartErrorBoundary.tsx   # Límite de errores para gráficos ECharts
 │   │   │   ├── ChartLegendExplainer.tsx # Desglose explicativo de leyendas analíticas
-│   │   │   ├── DataChatbot.tsx          # Interfaz de chat analítico sobre datos
 │   │   │   ├── DataQualityBadge.tsx     # Indicador de salud y calidad de datos
 │   │   │   └── charts/                  # Gráficos y nombres de columnas legibles
-│   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`) y admin (`admin/`)
+│   │   ├── features/                    # Secciones de la vista Trabajo (`dashboard/`)
 │   │   ├── lib/
-│   │   │   ├── analysisLine.ts          # Lugar en la fila del motor y lo que dice la espera
 │   │   │   └── echartsCore.ts           # ECharts por partes: registrar acá cada gráfico nuevo
 │   │   └── types/
 │   │       └── analysis.ts              # Tipos del análisis, con `RawAnalysisResponse`
@@ -206,17 +195,13 @@ MIo/
 │   │
 │   ├── utils/                     # ESTADO GLOBAL Y LÓGICA DE NEGOCIO
 │   │   ├── useMioStore.ts         # Tienda Zustand principal (tema, pet, audio, workspace)
-│   │   ├── projectAnalysisHydrator.ts # Hidratador y sanitizador de payloads del backend
-│   │   ├── clientDataProfiler.ts  # Perfilador en cliente de CSVs (tipos, nulos, z-scores)
 │   │   ├── useFounderAuth.ts      # Verificador de privilegios de fundador
 │   │   └── mathHelpers.ts         # Funciones matemáticas de interpolación y curvas
 │   │
 │   ├── lib/                       # SERVICIOS, INTEGRACIONES Y CLIENTES
-│   │   ├── apiClient.ts           # El único cliente HTTP, con rotación automática (proxy y Render)
 │   │   ├── api.ts                 # normalizeAnalysisResponse: la respuesta del análisis a una sola forma
 │   │   ├── firebase.ts            # Inicialización de la app Firebase
 │   │   ├── firebaseAuth.ts        # Manejo de sesión con Google SSO
-│   │   ├── geminiChat.ts          # Integración directa con streaming de la API de Gemini
 │   │   ├── landingSections.ts     # Registro de secciones de landing para scroll y companion
 │   │   ├── renderGate.ts          # Comprobación de aceleración por hardware / WebGL
 │   │   ├── sound.ts               # Sintetizador procedural con Web Audio API pura
@@ -237,7 +222,6 @@ MIo/
 │   │   └── globals.css            # Fuentes (@font-face), tokens CSS, focus WCAG y resets
 │   │
 │   └── test/                      # BATERÍA DE PRUEBAS VITEST
-│       ├── apiClient.test.ts      # Pruebas de conmutación por error y rotación de URL base
 │       ├── petKit.test.ts         # Pruebas del motor de estados de ánimo del companion
 │       ├── routes.test.ts         # Pruebas de resolución de rutas SPA
 │       └── useMioStore.test.ts    # Pruebas de mutación de estado en Zustand

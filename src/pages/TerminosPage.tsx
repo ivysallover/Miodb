@@ -9,7 +9,7 @@ const SECTIONS: LegalSectionItem[] = [
   { id: 'sec-3', title: 'Propiedad Intelectual' },
   { id: 'sec-4', title: 'Uso Permitido y Prohibiciones' },
   { id: 'sec-5', title: 'EU AI Act & Alto Riesgo' },
-  { id: 'sec-6', title: 'Descargo sobre IA y AutoML' },
+  { id: 'sec-6', title: 'Descargo sobre las predicciones' },
   { id: 'sec-7', title: 'Defensa del Consumidor' },
   { id: 'sec-8', title: 'Limitación de Responsabilidad' },
   { id: 'sec-9', title: 'Servicio "Tal Cual"' },
@@ -46,7 +46,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         1. Definiciones del servicio
       </h2>
       <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-        MIO es una plataforma de Software como Servicio (SaaS) que proporciona herramientas de análisis cuantitativo, diagnóstico exploratorio y Automated Machine Learning (AutoML) de propósito general sobre datasets estructurados.
+        MIO es una app de escritorio que analiza planillas y bases de datos en la computadora del Usuario: qué pasó, qué se salió de lo normal y qué se espera. En estos términos, «la plataforma» es la app, el sitio web y la cuenta de MIO.
       </p>
     </section>
 
@@ -59,7 +59,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         2. Aceptación
       </h2>
       <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-        El uso de la plataforma, registro de cuenta o carga de datos implica la aceptación plena, consciente y sin reservas de los presentes Términos y Condiciones, así como de nuestra Política de Privacidad y directivas de tratamiento de datos.
+        El uso de la plataforma, el registro de cuenta o el análisis de datos con la app implica la aceptación plena, consciente y sin reservas de los presentes Términos y Condiciones, así como de nuestra Política de Privacidad y directivas de tratamiento de datos.
       </p>
     </section>
 
@@ -72,7 +72,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         3. Propiedad Intelectual
       </h2>
       <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-        El Usuario retiene el 100% de la propiedad y los derechos exclusivos sobre todos los datos, planillas y datasets que cargue en la plataforma. MIO Technologies retiene todos los derechos de propiedad intelectual sobre los algoritmos, el código fuente, la interfaz de usuario (UI), el diseño, modelos predictivos base y cualquier otra tecnología subyacente.
+        El Usuario retiene el 100% de la propiedad y los derechos exclusivos sobre todos los datos, planillas y datasets que analice con MIO. MIO Technologies retiene todos los derechos de propiedad intelectual sobre los algoritmos, el código fuente, la interfaz de usuario (UI), el diseño, modelos predictivos base y cualquier otra tecnología subyacente.
       </p>
     </section>
 
@@ -90,11 +90,11 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
       <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
         <li className="flex items-start gap-2">
           <span className="font-mono text-red-500 font-bold">•</span>
-          <span>Subir malware, virus o código malicioso ejecutable.</span>
+          <span>Difundir a través de MIO malware, virus o código malicioso ejecutable.</span>
         </li>
         <li className="flex items-start gap-2">
           <span className="font-mono text-red-500 font-bold">•</span>
-          <span>Cargar datos ilícitos, robados o que infrinjan derechos de propiedad intelectual o secretos comerciales de terceros.</span>
+          <span>Usar MIO con datos ilícitos, robados o que infrinjan derechos de propiedad intelectual o secretos comerciales de terceros.</span>
         </li>
         <li className="flex items-start gap-2">
           <span className="font-mono text-red-500 font-bold">•</span>
@@ -102,7 +102,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         </li>
         <li className="flex items-start gap-2">
           <span className="font-mono text-red-500 font-bold">•</span>
-          <span>Cargar datos personales sensibles (salud, origen étnico, convicciones religiosas o biométricos) sin el consentimiento explícito y la debida base legal.</span>
+          <span>Analizar o compartir datos personales sensibles (salud, origen étnico, convicciones religiosas o biométricos) sin el consentimiento explícito y la debida base legal.</span>
         </li>
       </ul>
     </section>
@@ -117,7 +117,7 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         5. Clasificación Regulatoria y Prohibición de Sistemas de Alto Riesgo
       </h2>
       <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-        MIO es una herramienta de Automated Machine Learning (AutoML), análisis cuantitativo y asistencia estadística de propósito general para la optimización de procesos operativos, comerciales y logísticos.
+        MIO es una herramienta de análisis cuantitativo, predicción y asistencia estadística de propósito general para la optimización de procesos operativos, comerciales y logísticos.
       </p>
 
       {/* Double-Bezel Callout */}
@@ -149,10 +149,10 @@ export const TerminosTexto: React.FC<{ onNavigate: (path: string) => void }> = (
         06 // ALCANCE PROBABILÍSTICO
       </div>
       <h2 className="text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white tracking-tight">
-        6. Descargo sobre IA y AutoML
+        6. Descargo sobre las predicciones
       </h2>
       <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-        Las predicciones, análisis y resultados generados por los modelos de IA y AutoML en MIO son de carácter estrictamente informativo y probabilístico. No constituyen bajo ninguna circunstancia asesoría financiera, legal, contable, médica o profesional de ningún tipo. La toma de decisiones estratégicas recae íntegramente bajo el criterio del Usuario y su equipo profesional humano.
+        Las predicciones, análisis y resultados generados por los modelos de MIO son de carácter estrictamente informativo y probabilístico. No constituyen bajo ninguna circunstancia asesoría financiera, legal, contable, médica o profesional de ningún tipo. La toma de decisiones estratégicas recae íntegramente bajo el criterio del Usuario y su equipo profesional humano.
       </p>
     </section>
 

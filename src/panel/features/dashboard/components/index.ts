@@ -1,5 +1,4 @@
 export * from './DashboardHeader';
-export * from './DashboardUploader';
 export * from './ExecutiveSummary';
 export * from './ExploratoryCharts';
 export * from './ForecastSection';
@@ -8,5 +7,4 @@ export * from './ForecastTimeRangeFilter';
 export * from './SegmentationSection';
 export * from './AnomaliesSection';
 export * from './FeatureImportanceSection';
-export * from './DashboardChat';
 export * from './AnomalyTableInspector';

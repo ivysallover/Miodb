@@ -154,7 +154,7 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
 
   const captions: { title: React.ReactNode; body: React.ReactNode }[] = !data || !f ? [] : [
     {
-      title: <>Subís la planilla tal como está.</>,
+      title: <>Abrís la planilla tal como está.</>,
       body: (
         <>
           Esta es real: {fmt(data.transactions)} ventas de un comercio online. MIO acomoda fechas y montos y las ordena

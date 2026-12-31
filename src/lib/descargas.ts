@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 /**
  * Dónde se bajan los instaladores de la app de escritorio: el espacio público `mio-descargas` de
  * Cloudflare R2 (ver DEPLOY.md §3). Estos links apuntan siempre a la última versión publicada.
@@ -19,4 +21,17 @@ export function plataforma(ua = typeof navigator === 'undefined' ? '' : navigato
   if (/Windows/i.test(ua)) return 'windows';
   if (/Macintosh|Mac OS X/i.test(ua)) return 'mac';
   return null;
+}
+
+/**
+ * La compu de quien mira, decidida en el navegador (`undefined` mientras tanto): un iPad se presenta
+ * como Mac, pero tiene pantalla táctil, así que no cuenta.
+ */
+export function useMiPlataforma() {
+  const [mine, setMine] = useState<Plataforma | null | undefined>(undefined);
+  useEffect(() => {
+    const p = plataforma();
+    setMine(p === 'mac' && navigator.maxTouchPoints > 1 ? null : p);
+  }, []);
+  return mine;
 }

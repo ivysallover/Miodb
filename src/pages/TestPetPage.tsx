@@ -98,7 +98,7 @@ export const TestPetPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigateTo('/login')}
+              onClick={() => navigateTo('/admin')}
               className="px-5 py-2.5 rounded-full bg-[#7647eb] hover:bg-[#602cd1] text-white text-xs font-mono font-bold transition-all shadow-sm cursor-pointer"
             >
               Iniciar Sesión con Google
@@ -144,7 +144,7 @@ export const TestPetPage: React.FC = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => navigateTo('/dashboard')}
+            onClick={() => navigateTo('/ejemplo')}
             className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all border cursor-pointer ${
               isDark
                 ? 'bg-[#7647eb]/20 text-[#a78bfa] border-[#7647eb]/30 hover:bg-[#7647eb]/30'
@@ -152,7 +152,7 @@ export const TestPetPage: React.FC = () => {
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
-            <span>Ir a Dashboard</span>
+            <span>Ver el ejemplo</span>
           </button>
 
           {/* Theme toggle */}

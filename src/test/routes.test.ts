@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 describe('Application Route Classification', () => {
   const landingPaths = ['/', '/hero-stage', '/nuevo-landing', '/landing-v2', '/stage'];
-  const internalRoutes = ['/dashboard', '/admin', '/projects', '/login'];
+  const internalRoutes = ['/ejemplo', '/descargar', '/contacto', '/admin', '/dashboard', '/projects', '/login'];
   const legalRoutes = [
     '/terminos',
     '/privacidad',

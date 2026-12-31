@@ -27,7 +27,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (/node_modules\/three\//.test(id)) return 'vendor-three';
-          // Firestore is only reached from lazy pages (Dashboard, Proyectos); keep it out of the landing's chunk.
+          // Firestore is only reached from lazy pages (contacto, administración, compartidos); keep it out of the landing's chunk.
           if (/node_modules\/(@firebase\/firestore|@firebase\/webchannel-wrapper|firebase\/firestore)\//.test(id)) {
             return 'vendor-firestore';
           }
@@ -44,11 +44,5 @@ export default defineConfig({
   server: {
     port: 3000,
     host: true,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:10000',
-        changeOrigin: true,
-      },
-    },
   },
 });

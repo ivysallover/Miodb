@@ -12,12 +12,12 @@ const DOORS: { tag: string; title: string; text: string }[] = [
   {
     tag: 'TU EMPRESA CHICA',
     title: 'Todos miran los mismos números.',
-    text: 'Subís las planillas del equipo y cada análisis sale con el mismo criterio, con los resultados explicados para llevarlos a la reunión.',
+    text: 'Abrís las planillas del equipo y cada análisis sale con el mismo criterio, con los resultados explicados para llevarlos a la reunión.',
   },
   {
     tag: 'PARA VOS',
     title: 'Tu plata, en claro.',
-    text: 'Gastos del hogar, un emprendimiento chico, tus ahorros: subís la planilla y ves en qué se te va y cómo viene el mes.',
+    text: 'Gastos del hogar, un emprendimiento chico, tus ahorros: abrís la planilla y ves en qué se te va y cómo viene el mes.',
   },
 ];
 

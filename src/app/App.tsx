@@ -12,7 +12,6 @@ import { MetodoDOM } from '@/components/dom/MetodoDOM';
 import { EjemploDOM } from '@/components/dom/EjemploDOM';
 import { ProblemaDOM } from '@/components/dom/ProblemaDOM';
 import { FullBleedCaseStudyDOM } from '@/components/dom/FullBleedCaseStudyDOM';
-import { ComoFuncionaDOM } from '@/components/dom/ComoFuncionaDOM';
 import { QuienesSomosDOM } from '@/components/dom/QuienesSomosDOM';
 import { CtaBannerDOM } from '@/components/dom/CtaBannerDOM';
 import { FooterDOM } from '@/components/dom/FooterDOM';
@@ -25,22 +24,20 @@ import { DecisionDOM } from '@/components/dom/DecisionDOM';
 import { AnalogGrainOverlay } from '@/components/ui/AnalogGrainOverlay';
 const LusionCanvas = lazy(() => import('@/components/canvas/LusionCanvas').then((m) => ({ default: m.LusionCanvas })));
 import { useMioStore } from '@/utils/useMioStore';
-import { warmUpBackend } from '@/lib/apiClient';
 import { shareIdOf } from '@/lib/compartirRuta';
 
-// Application Pages — loaded on demand so the landing never pays for the dashboard
-// (charts, PDF export, markdown, lab tooling). Each page is its own chunk.
-const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+// Pages, loaded on demand so the landing never pays for the app's screens (charts, PDF export, lab
+// tooling). Each page is its own chunk.
+const EjemploPage = lazy(() => import('@/pages/EjemploPage').then((m) => ({ default: m.EjemploPage })));
+const DescargarPage = lazy(() => import('@/pages/DescargarPage').then((m) => ({ default: m.DescargarPage })));
+const ContactoPage = lazy(() => import('@/pages/ContactoPage').then((m) => ({ default: m.ContactoPage })));
 const AdminPage = lazy(() => import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })));
-const ProjectsPage = lazy(() => import('@/pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
-const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 // La pantalla de la app de escritorio (Tauri): fuera de la app explica que es de escritorio.
 const EscritorioPage = lazy(() => import('@/pages/EscritorioPage').then((m) => ({ default: m.EscritorioPage })));
 // La página del navegador que hace el ingreso con Google para la app de escritorio.
 const CompartidoPage = lazy(() => import('@/pages/CompartidoPage').then((m) => ({ default: m.CompartidoPage })));
 const CuentaPage = lazy(() => import('@/pages/CuentaPage').then((m) => ({ default: m.CuentaPage })));
 const EscritorioGooglePage = lazy(() => import('@/pages/EscritorioGooglePage').then((m) => ({ default: m.EscritorioGooglePage })));
-const TermsGate = lazy(() => import('@/components/ui/TermsGate').then((m) => ({ default: m.TermsGate })));
 const TestDitherPage = lazy(() => import('@/pages/TestDitherPage').then((m) => ({ default: m.TestDitherPage })));
 const TestPetPage = lazy(() => import('@/pages/TestPetPage').then((m) => ({ default: m.TestPetPage })));
 
@@ -158,15 +155,6 @@ export const App: React.FC = () => {
     }
     return '/';
   });
-
-  // The free server sleeps after a while and takes over a minute to wake up. Waking it as soon as
-  // someone opens the site means it is ready by the time they upload a sheet.
-  useEffect(() => {
-    // Ni en desarrollo ni en la app de escritorio, que analiza en la compu y no usa el servidor.
-    // Tampoco al abrir un análisis compartido: ya viene calculado.
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || '__TAURI__' in window || shareIdOf(window.location.pathname)) return;
-    warmUpBackend();
-  }, []);
 
   // Synchronize document.documentElement class list with Zustand theme
   useEffect(() => {
@@ -313,25 +301,25 @@ export const App: React.FC = () => {
     );
   }
 
-  const internalRoutes = ['/dashboard', '/admin', '/projects', '/login'];
-  if (internalRoutes.includes(currentPath)) {
-    const Page =
-      currentPath === '/dashboard' ? DashboardPage
-      : currentPath === '/admin' ? AdminPage
-      : currentPath === '/projects' ? ProjectsPage
-      : LoginPage;
-
+  // El ejemplo: las pantallas de la app con datos de muestra, sin servidor (`EjemploPage`). Las direcciones
+  // de la app web que se retiró llevan ahí (la del ejemplo ya analizado) o a bajar el programa.
+  const retired = ['/dashboard', '/projects', '/login'].includes(currentPath);
+  const wasSample = currentPath === '/dashboard' && new URLSearchParams(window.location.search).has('sample');
+  if (currentPath === '/ejemplo' || wasSample) {
     return (
-      <PageShell isDark={isDark} flex ambient grain after={chrome}>
+      <PageShell isDark={isDark} flex after={<div data-no-print className="contents">{chrome}</div>}>
         <Suspense fallback={<RouteFallback isDark={isDark} />}>
-          <Page />
+          <EjemploPage />
         </Suspense>
-        {/* Con la cuenta adentro, los términos vigentes tienen que estar aceptados. */}
-        {currentPath !== '/login' && (
-          <Suspense fallback={null}>
-            <TermsGate />
-          </Suspense>
-        )}
+      </PageShell>
+    );
+  }
+  if (retired || ['/descargar', '/contacto', '/admin'].includes(currentPath)) {
+    return (
+      <PageShell isDark={isDark} flex after={chrome}>
+        <Suspense fallback={<RouteFallback isDark={isDark} />}>
+          {currentPath === '/contacto' ? <ContactoPage /> : currentPath === '/admin' ? <AdminPage /> : <DescargarPage retirada={retired} />}
+        </Suspense>
       </PageShell>
     );
   }
@@ -346,7 +334,7 @@ export const App: React.FC = () => {
             <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#bdf559]">Error 404</p>
             <h1 className="mt-2 text-4xl sm:text-5xl font-extrabold tracking-[-0.04em] leading-[1.02]">Esta página no existe.</h1>
             <p className="mt-4 text-base leading-relaxed text-white/75">
-              Puede que el enlace esté mal escrito o que la página se haya movido. Tu planilla y tus análisis no se ven afectados.
+              Puede que el enlace esté mal escrito o que la página se haya movido. 
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <button
@@ -358,10 +346,10 @@ export const App: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => navigateTo('/dashboard?new=1')}
+                onClick={() => navigateTo('/descargar')}
                 className="min-h-[48px] rounded-full bg-white/[0.1] px-6 text-sm font-bold text-white transition-all duration-200 hover:bg-white/[0.18] active:scale-[0.97] cursor-pointer"
               >
-                Probar con mi planilla
+                Descargar MIO
               </button>
             </div>
           </div>

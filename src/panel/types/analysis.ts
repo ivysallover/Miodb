@@ -287,23 +287,3 @@ export interface RawAnalysisResponse {
   joinSummary?: JoinSummarySchema;
   variation?: VariationSchema | null;
 }
-
-/** Lo que devuelve `/logs` (panel de administración). */
-export interface EngineLogsSchema {
-  ram_mb?: number;
-  uptime_seconds?: number;
-  logs?: unknown[];
-}
-
-/** Lo que se manda a `/export/pptx` para armar la presentación. */
-export interface ReportExportPayload {
-  filename: string;
-  target_col: string;
-  kpis: object;
-  narrative_text: string;
-  profile: object;
-  anomaly_metrics: object;
-  forecast_metrics: object;
-  segmentation_metrics: object;
-  chart_images: unknown;
-}

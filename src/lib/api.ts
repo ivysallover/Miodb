@@ -1,6 +1,6 @@
 /**
- * Pasa la respuesta del análisis (del servidor, de la app de escritorio o guardada) a una sola forma,
- * `AnalysisResponseSchema`. Las llamadas al servidor están en `apiClient.ts` (el único cliente HTTP).
+ * Pasa la respuesta del análisis (de la app de escritorio, compartida o del ejemplo) a una sola forma,
+ * `AnalysisResponseSchema`.
  */
 import type { AnalysisResponseSchema, ChartSchema, RawAnalysisResponse, RawChart } from '@panel/types/analysis';
 import { normalizeChartPayload } from '@panel/components/charts/normalizer';

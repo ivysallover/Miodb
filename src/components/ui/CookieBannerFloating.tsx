@@ -39,12 +39,11 @@ export const CookieBannerFloating: React.FC = () => {
     };
   }, []);
 
-  const saveConsent = (preferences: boolean, analytics: boolean) => {
+  const saveConsent = (preferences: boolean) => {
     playMioDevSound('select');
     const consent = {
       essential: true,
       preferences,
-      analytics,
       timestamp: new Date().toISOString(),
     };
     try {
@@ -56,8 +55,8 @@ export const CookieBannerFloating: React.FC = () => {
     setVisible(false);
   };
 
-  const handleAcceptAll = () => saveConsent(true, true);
-  const handleRejectNonEssential = () => saveConsent(false, false);
+  const handleAcceptAll = () => saveConsent(true);
+  const handleRejectNonEssential = () => saveConsent(false);
   const handleConfigure = () => {
     playMioDevSound('tick');
     setVisible(false);
@@ -95,7 +94,7 @@ export const CookieBannerFloating: React.FC = () => {
           >
             <p className={`min-w-0 flex-1 text-xs leading-snug ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>
               <strong className={`font-bold ${isDark ? 'text-white' : 'text-zinc-950'}`}>Cookies: vos elegís.</strong>{' '}
-              Usamos las necesarias para que el sitio ande; las de medición, solo si aceptás. Sin publicidad ni rastreo de terceros.{' '}
+              Usamos las necesarias para que el sitio ande y para recordar tus preferencias. Sin medición, publicidad ni rastreo de terceros.{' '}
               <button type="button" onClick={() => go('/cookies')} className="underline underline-offset-2 hover:no-underline cursor-pointer">Más info</button>
             </p>
             <div className="flex shrink-0 gap-2">
