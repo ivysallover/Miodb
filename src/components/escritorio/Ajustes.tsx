@@ -169,7 +169,7 @@ export const Ajustes: React.FC<{
       </Group>
 
       <Group title="Privacidad" text="Tus planillas no salen de esta compu." isDark={isDark}>
-        <Setting title="Tus datos" text="Qué queda acá, lo único que sale (tu cuenta) y el registro de errores." isDark={isDark}>
+        <Setting title="Tus datos" text="Qué queda acá, lo único que sale (tu cuenta y los análisis que compartas) y el registro de errores." isDark={isDark}>
           <button type="button" onClick={p.onData} className={soft(isDark)}>
             <ShieldCheck className="h-4 w-4" aria-hidden /> Ver tus datos <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
