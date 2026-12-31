@@ -3,7 +3,7 @@ import type { VariationCategory, VariationSchema, VariationValue } from '../../p
 import { Segmented } from '@/components/escritorio/Segmented';
 import { desktop, inDesktop } from '@/components/escritorio/desktop';
 import { Block, H2 } from './blocks';
-import { cap, fmt, pct, type Finding } from './insights';
+import { cap, fmt, inSentence, pct, pretty, type Finding } from './insights';
 
 /**
  * "Por qué cambió": el último período contra el anterior y de dónde sale la diferencia, en palabras.
@@ -79,7 +79,7 @@ export const COMPARE_LABELS: Record<NonNullable<VariationSchema['comparacion']>,
 /** El titular: cuánto subió o bajó lo que se mira, y entre qué períodos. */
 export const headline = (v: VariationSchema): string => {
   const { after, before } = periodNames(v);
-  const what = `«${v.columna}»`;
+  const what = `«${inSentence(pretty(v.columna))}»`;
   const when = cap(during(after));
   if (v.variacion != null && Math.abs(v.variacion) < SAME) return `${when}, ${what} quedó casi igual que ${during(before)}.`;
   const how = v.diferencia > 0 ? 'subió' : 'bajó';
@@ -103,12 +103,12 @@ export const explanation = (v: VariationSchema, c: VariationCategory): string =>
     const up = real.find((x) => x.diferencia > 0);
     const down = real.find((x) => x.diferencia < 0);
     if (!up || !down) return '';
-    return `Se compensó: en «${c.nombre}», ${mover(v)(up)} subió y ${mover(v)(down)} bajó.`;
+    return `Se compensó: en «${inSentence(pretty(c.nombre))}», ${mover(v)(up)} subió y ${mover(v)(down)} bajó.`;
   }
   const toward = real.filter((x) => x.diferencia * v.diferencia > 0).slice(0, 2);
   if (!toward.length) return '';
   const most = c.explica >= 0.5 ? ` ${toward.length > 1 ? 'Entre los dos explican' : 'Explica'} el ${share(c.explica)} de la diferencia.` : '';
-  return `Lo que más pesó, por «${c.nombre}»: ${list(toward.map(mover(v)))}.${most}`;
+  return `Lo que más pesó, por «${inSentence(pretty(c.nombre))}»: ${list(toward.map(mover(v)))}.${most}`;
 };
 
 /** Los que llegaron y los que se fueron en una categoría, si hay. */
@@ -117,7 +117,7 @@ export const comings = (v: VariationSchema, c: VariationCategory): string => {
   const out: string[] = [];
   if (c.nuevos.cantidad) out.push(`${c.nuevos.cantidad === 1 ? '1 que no estaba' : `${c.nuevos.cantidad} que no estaban`} ${during(before)} ${c.nuevos.cantidad === 1 ? 'sumó' : 'sumaron'} ${signed(c.nuevos.suma)}`);
   if (c.perdidos.cantidad) out.push(`${c.perdidos.cantidad === 1 ? '1 que estaba no aparece' : `${c.perdidos.cantidad} que estaban no aparecen`} ${during(after)} (${signed(c.perdidos.suma)})`);
-  return out.length ? `En «${c.nombre}», ${list(out)}.` : '';
+  return out.length ? `En «${inSentence(pretty(c.nombre))}», ${list(out)}.` : '';
 };
 
 /** Precio o cantidad: qué pesó más y cuánto cambiaron las unidades y los precios. */

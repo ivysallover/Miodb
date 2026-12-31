@@ -2,11 +2,9 @@ import { useCallback, useState } from 'react';
 import { useMioStore } from '@/utils/useMioStore';
 import { desktop } from './desktop';
 
-/** Qué se imprime: el informe entero (`InformeImpreso`) o el resumen de una página (`ResumenImpreso`). */
-export type PrintKind = 'informe' | 'resumen';
+/** Qué se imprime: por ahora, el resumen de una página (`ResumenImpreso`). */
+export type PrintKind = 'resumen';
 
-/** Lo que se da para que carguen y se dibujen los gráficos del informe antes de imprimir. */
-const DRAW_MS = 1200;
 /** Desde cuándo se toma el mouse como señal de que se cerró el diálogo (no todas las ventanas avisan `afterprint`). */
 const DIALOG_MS = 1500;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -35,7 +33,7 @@ export function useImpresion(onError: (message: string) => void) {
     root.classList.add(`print-${kind}`);
     setPrinting(kind);
     try {
-      await wait(kind === 'informe' ? DRAW_MS : 100);
+      await wait(100);
       window.addEventListener('afterprint', restore);
       await desktop.print();
       await wait(DIALOG_MS);

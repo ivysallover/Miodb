@@ -8,7 +8,7 @@ import { STAGES, num, size, type Choosing, type Opened, type Progress, type Resu
 
 type Format = ExportFormat | 'pdf';
 const FORMATS: { id: Format; label: string; hint: string; icon: React.FC<{ className?: string }> }[] = [
-  { id: 'pdf', label: 'PDF', hint: 'El informe, para leer o imprimir', icon: FileText },
+  { id: 'pdf', label: 'PDF', hint: 'Una página con lo principal, para leer o imprimir', icon: FileText },
   { id: 'mail', label: 'Mail', hint: 'Un resumen para pegar en un mail', icon: Mail },
   { id: 'xlsx', label: 'Excel', hint: 'La planilla limpia, para seguir trabajando', icon: FileSpreadsheet },
   { id: 'csv', label: 'CSV', hint: 'La planilla limpia, en texto', icon: Sheet },
