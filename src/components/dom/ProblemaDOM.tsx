@@ -31,9 +31,9 @@ const ROWS: PainRow[] = [
     mio: 'Te dice qué factor movió el número (precio, descuento, día, categoría) y te deja probar "¿y si subo un 10 %?" antes de decidir.',
   },
   {
-    tag: 'PREGUNTAS',
+    tag: 'INFORME',
     hoy: 'Un informe que tarda semanas y llega viejo.',
-    mio: 'Le preguntás a tu planilla en castellano y bajás el resumen listo para compartir.',
+    mio: 'Bajás el resumen en castellano, listo para compartir, apenas termina el análisis.',
   },
 ];
 

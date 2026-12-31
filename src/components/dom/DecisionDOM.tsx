@@ -35,8 +35,7 @@ export const DecisionDOM: React.FC = () => {
                   Después decidís vos.
                 </h2>
                 <p className={`mt-5 max-w-xl text-base leading-relaxed sm:text-lg ${isDark ? 'text-white/80' : 'text-zinc-700'}`}>
-                  MIO te dice qué factores pesaron en cada número y te deja simular un cambio antes de hacerlo. También le
-                  preguntás a tu planilla en castellano.
+                  MIO te dice qué factores pesaron en cada número y te deja simular un cambio antes de hacerlo.
                 </p>
               </div>
             </div>

@@ -1,22 +1,8 @@
 import { useEffect, useState } from 'react';
+import { hasWebGL } from '@/lib/webgl';
 
 const WIDE = '(min-width: 1024px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
-
-// Sin WebGL (aceleración apagada, placa vieja) las escenas 3D quedan vacías: esa compu recibe lo de móvil.
-let webgl: boolean | undefined;
-const hasWebGL = () => {
-  if (webgl !== undefined) return webgl;
-  try {
-    const c = document.createElement('canvas');
-    const ctx = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
-    webgl = !!ctx;
-    ctx?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-};
 
 const read = () =>
   typeof window !== 'undefined' &&

@@ -72,7 +72,7 @@ export const FooterDOM: React.FC = () => {
 
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-mio-sm bg-white/[0.05] border border-white/10 text-zinc-200 font-mono text-xs">
               <ShieldCheck className="w-4 h-4 text-sol" />
-              <span>Tus datos no se guardan</span>
+              <span>Tu planilla no se guarda</span>
             </div>
 
             <p className="text-xs text-zinc-400 font-normal leading-relaxed max-w-xs pt-1">

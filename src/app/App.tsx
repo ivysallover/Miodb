@@ -4,6 +4,7 @@ import { NavbarDOM } from '@/components/dom/NavbarDOM';
 import { HeroDOM } from '@/components/dom/HeroDOM';
 import { TusDatosDOM } from '@/components/dom/TusDatosDOM';
 import { ParaQuienDOM } from '@/components/dom/ParaQuienDOM';
+import { hasWebGL } from '@/lib/webgl';
 import { FaqDOM } from '@/components/dom/FaqDOM';
 import { SheetFrame } from '@/components/ui/SheetFrame';
 import { StickyCta } from '@/components/ui/StickyCta';
@@ -58,9 +59,9 @@ import { LegalConsentModal, type LegalTab } from '@/components/ui/LegalConsentMo
 
 // Interactive Companion Component (Option B) — fixed-position overlay (no layout impact),
 // so it can load after first paint; it brings bloom/reflector/HDR loaders with it.
-// Ambient particle field: tablets and desktops only. Phones skip WebGL (and the three.js download) entirely.
+// Ambient particle field: tablets and desktops with WebGL only. Phones skip WebGL (and the three.js download) entirely.
 const AmbientCanvas: React.FC<{ className?: string }> = ({ className }) => {
-  const [wide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  const [wide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches && hasWebGL());
   if (!wide) return null;
   return (
     <Suspense fallback={null}>

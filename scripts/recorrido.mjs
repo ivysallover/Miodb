@@ -20,10 +20,10 @@ const PLANILLAS = {
 };
 const RUTAS = ['/', '/login', '/terminos', '/privacidad', '/cookies', '/aviso-legal', '/dpa', '/arrepentimiento', '/dashboard'];
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const chrome = await chromium.launch({ channel: 'chrome' });
 
 /** Una pestaña nueva, sin nada guardado, que anota todo lo que falla. */
-async function tab() {
+async function tab(browser = chrome) {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -86,13 +86,18 @@ for (const [name, paths] of Object.entries(PLANILLAS)) {
   console.log(`${name}: ${Object.keys(first).join(', ')}`);
 }
 
-for (const ruta of RUTAS) {
-  const { page, errors } = await tab();
-  await page.goto(WEB + ruta);
-  await page.waitForTimeout(3000);
-  assert.ok((await page.locator('body').innerText()).length > 100, `${ruta} está vacía`);
-  assert.deepEqual(errors, [], ruta);
-  await page.context().close();
-  console.log(`${ruta}: bien`);
+// También en una compu sin 3D, donde la web se caía entera.
+const sin3D = await chromium.launch({ channel: 'chrome', args: ['--disable-3d-apis'] });
+for (const [como, browser] of Object.entries({ 'con 3D': chrome, 'sin 3D': sin3D })) {
+  for (const ruta of RUTAS) {
+    const { page, errors } = await tab(browser);
+    await page.goto(WEB + ruta);
+    await page.waitForTimeout(3000);
+    const texto = await page.locator('body').innerText();
+    assert.ok(texto.length > 200 && !texto.includes('Error de Ejecución'), `${ruta} (${como}) no se ve: ${texto.slice(0, 200)}`);
+    assert.deepEqual(errors, [], `${ruta} (${como})`);
+    await page.context().close();
+  }
+  console.log(`web ${como}: ${RUTAS.length} páginas`);
 }
-await browser.close();
+await Promise.all([chrome.close(), sin3D.close()]);
