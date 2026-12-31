@@ -43,8 +43,10 @@ async function recorrer(paths) {
     sessionStorage.setItem('mio_puente_guardar', JSON.stringify(save));
   }, [paths, EXPORTADO]);
   await page.goto(APP);
-  const tocar = (name) => page.getByRole('button', { name }).first().click();
-  const hay = (name) => page.getByRole('button', { name }).first().waitFor({ timeout: 60_000 });
+  // Por el texto y no por el rol: las vistas son pestañas y el menú de exportar, opciones.
+  const boton = (texto) => page.locator('button:visible').filter({ hasText: new RegExp(`^\\s*(${texto})`) }).first();
+  const tocar = (texto) => boton(texto).click();
+  const hay = (texto) => boton(texto).waitFor({ timeout: 60_000 });
   const visto = {};
   const mirar = async (vista) => {
     await page.waitForTimeout(1500);
@@ -52,28 +54,29 @@ async function recorrer(paths) {
     assert.doesNotMatch(visto[vista], /NaN|undefined|Infinity|Algo se trabó/, vista);
   };
 
-  await tocar(/Elegir planilla/);
-  await hay(/^(Está bien, seguir|Analizar)/);
+  await tocar('Elegir planilla');
+  await hay('Está bien, seguir|Analizar');
   // Con varias planillas, primero se ve cómo se unen.
   if (paths.length > 1) {
     await mirar('Unión');
-    await tocar(/^Analizar/);
-    await page.getByRole('button', { name: 'Cancelar' }).first().waitFor({ state: 'detached' });
+    await tocar('Analizar');
+    await hay('Volver');
   }
-  await hay(/^(Está bien, seguir|Analizar)/);
-  if (await page.getByRole('button', { name: /Está bien, seguir/ }).count()) {
+  await page.waitForTimeout(1500);
+  if (await boton('Está bien, seguir').count()) {
     await mirar('Limpieza');
-    await tocar(/Está bien, seguir/);
+    await tocar('Está bien, seguir');
   }
-  await tocar(/^Analizar/);
-  await hay(/^Presentación/);
+  await tocar('Elegir qué analizar');
+  await tocar('Analizar (?!esta)');
+  await hay('Presentación');
   for (const vista of ['Presentación', 'Trabajo', 'Tabla dinámica', 'Comparar', 'Toda la planilla']) {
-    await tocar(new RegExp(`^${vista}`));
+    await tocar(vista);
     await mirar(vista);
   }
   rmSync(EXPORTADO, { force: true });
-  await tocar(/^Exportar/);
-  await page.getByRole('button', { name: /^CSV/ }).or(page.getByRole('menuitem', { name: /^CSV/ })).first().click();
+  await tocar('Exportar');
+  await tocar('CSV');
   await page.waitForTimeout(1500);
   visto.CSV = readFileSync(EXPORTADO, 'utf8');
   assert.deepEqual(errors, []);
@@ -95,6 +98,10 @@ async function web(como, browser) {
     await page.waitForTimeout(4000);
     const hay3D = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
     assert.equal(hay3D, como !== 'sin 3D', `${como}: el navegador no quedó como se esperaba`);
+    if (ruta === '/dashboard') {
+      await page.getByRole('button', { name: 'Ver el ejemplo' }).click();
+      await page.getByRole('heading', { name: 'Planilla de ejemplo' }).waitFor();
+    }
     // Si la placa corta el 3D con la página abierta, sigue con la versión quieta.
     if (como === '3D cortado') {
       await page.evaluate(() => document.querySelectorAll('canvas').forEach((c) => (c.getContext('webgl2') ?? c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()));

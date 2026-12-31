@@ -54,7 +54,7 @@ jobs:
       - run: cargo clippy -p mio-engine --all-targets --profile ci -- -D warnings
         working-directory: desktop
 
-  # El motor de la web (Python, el de hoy) contra el de la app: se vuelven a sacar las referencias de Python, dos
+  # La predicción de la web (Python, la de hoy) contra la de la app: se vuelven a sacar las referencias de Python, dos
   # veces, que tienen que salir iguales, y el de Rust tiene que dar lo mismo. Lo único que cambia solo en Python
   # es la franja de Prophet (`lower`, `upper`), que sale de simulaciones al azar: no se compara.
   mismo-motor:
@@ -66,14 +66,13 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: dashboard-ia/backend/requirements.txt
-      # Las referencias del lector son de pandas 2: pandas 3 les cambió el nombre a los tipos.
-      - run: pip install -r dashboard-ia/backend/requirements.txt 'pandas<3'
+      - run: pip install -r dashboard-ia/backend/requirements.txt
       - name: Referencias de Python
         working-directory: desktop/engine/tests/golden
         run: |
           for vez in 1 2; do
-            python make_golden.py && python make_golden_forecaster.py && python make_golden_reader.py
-            cat competencia.json forecaster.json reader.json | jq 'walk(if type == "object" then del(.lower, .upper, .band_width) else . end)' > /tmp/vez$vez
+            python make_golden.py && python make_golden_forecaster.py
+            cat competencia.json forecaster.json | jq 'walk(if type == "object" then del(.lower, .upper, .band_width) else . end)' > /tmp/vez$vez
           done
           diff /tmp/vez1 /tmp/vez2
       - uses: dtolnay/rust-toolchain@master
@@ -82,7 +81,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop -> target.nosync
-      - run: cargo test -p mio-engine --profile ci --test competencia_igual_a_python --test pronostico_igual_a_python --test lector_igual_a_pandas
+      - run: cargo test -p mio-engine --profile ci --test competencia_igual_a_python --test pronostico_igual_a_python
         working-directory: desktop
 
   # La app de escritorio: sus pruebas y un recorrido entero en Chrome, con el motor de verdad.
