@@ -28,10 +28,13 @@ export function buildDonut(baseOptions: any, ctx: ChartBuildContext) {
     itemGap: 14,
     textStyle: { fontWeight: 700, fontSize: 12, color: palette.text },
   };
+  // En celular la torta se achica para que cada nombre entre al costado, con su flecha, partido en palabras
+  // y no letra por letra.
+  const narrow = ctx.width > 0 && ctx.width < 420;
   baseOptions.series = [{
     type: 'pie',
     // Con rótulos afuera, la torta deja lugar a los costados para que el nombre entre entero.
-    radius: dataset.source.length <= 8 ? ['34%', '60%'] : ['38%', '72%'],
+    radius: narrow ? ['24%', '38%'] : dataset.source.length <= 8 ? ['34%', '60%'] : ['38%', '72%'],
     center: ['50%', hasLegend ? '44%' : '50%'],
     avoidLabelOverlap: true,
     itemStyle: { borderColor: ctx.isDark ? '#0e0c19' : palette.black, borderWidth: 2 },
@@ -40,12 +43,14 @@ export function buildDonut(baseOptions: any, ctx: ChartBuildContext) {
       formatter: (p: any) => `${p.name}\n${pct(p.percent ?? 0)} %`,
       // Pegados al borde del gráfico y partidos en renglones si no entran: nunca cortados por el costado.
       alignTo: 'edge',
-      edgeDistance: 8,
+      edgeDistance: narrow ? 2 : 8,
       overflow: 'break',
       fontWeight: 700,
-      fontSize: 12,
+      fontSize: narrow ? 11 : 12,
+      ...(narrow ? { lineHeight: 14 } : {}),
       color: palette.text,
     },
+    ...(narrow ? { labelLine: { length: 8, length2: 6 } } : {}),
     emphasis: {
       scale: true,
       scaleSize: 8,
