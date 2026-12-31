@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ScrollTrigger, createScrollTrigger } from '@/lib/gsap';
+import { Escena3D } from '@/components/canvas/Escena3D';
 import { useTravellerEnabled } from '@/hooks/useTravellerEnabled';
 import { useDailySeries } from '@/lib/dailySeries';
 import { useMioStore } from '@/utils/useMioStore';
@@ -237,9 +238,9 @@ export const PaisajeDOM: React.FC<{ fallback: React.ReactNode; after?: React.Rea
         <div ref={pinRef} className={`mio-sheet-bg relative h-[100dvh] min-h-[620px] w-full overflow-hidden ${isDark ? 'bg-noche' : 'bg-piedra'}`}>
           <div ref={stageRef} className="absolute inset-0" style={{ opacity: 0 }}>
             {data && (
-              <Suspense fallback={null}>
+              <Escena3D>
                 <PaisajeCanvas data={data} progress={progress} className="absolute inset-0" />
-              </Suspense>
+              </Escena3D>
             )}
           </div>
 

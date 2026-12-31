@@ -152,13 +152,7 @@ export const PaisajeCanvas: React.FC<Props> = ({ data, progress, variant = 'viaj
       return o;
     };
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
-    } catch (err) {
-      console.error('PaisajeCanvas: WebGL unavailable', err);
-      return;
-    }
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
     const bufW = () => Math.max(2, Math.round((host.clientWidth || 800) / DOT));
     const bufH = () => Math.max(2, Math.round((host.clientHeight || 600) / DOT));
     renderer.setPixelRatio(1);

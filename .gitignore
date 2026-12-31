@@ -20,6 +20,7 @@ uploads/
 node_modules/
 dist/
 dist-ssr/
+capturas/
 *.local
 .vite/
 

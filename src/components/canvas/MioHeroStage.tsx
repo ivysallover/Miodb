@@ -125,18 +125,12 @@ export const MioHeroStage: React.FC<MioHeroStageProps> = ({
     const nowS = () => performance.now() / 1000;
 
     // ── Renderer ────────────────────────────────────────────────────────────
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !dither,
-        alpha: true,
-        powerPreference: 'high-performance',
-        stencil: false,
-      });
-    } catch (err) {
-      console.error('MioHeroStage: WebGL unavailable', err);
-      return;
-    }
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !dither,
+      alpha: true,
+      powerPreference: 'high-performance',
+      stencil: false,
+    });
     renderer.setClearColor(0x000000, 0);
     // In dither mode the drawing buffer is deliberately tiny: one texel per dither cell.
     const cell = Math.max(1, pixelSize);

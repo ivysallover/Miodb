@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { hasWebGL } from '@/lib/webgl';
+import React, { lazy, useEffect, useMemo, useState } from 'react';
+import { Escena3D } from './Escena3D';
 import { FONDOS_DATOS, type FondoDatosKind, type Tintas } from './fondosDatos';
 
 // three.js se baja recién cuando se elige uno de estos fondos: la app de escritorio no lo usa en otro lado.
@@ -34,11 +34,10 @@ export const FondoDatos: React.FC<{ kind: FondoDatosKind; isDark: boolean }> = (
   const tintas = useTintas(isDark);
   const { fragment, uniforms } = FONDOS_DATOS[kind];
   const values = useMemo(() => uniforms(tintas), [uniforms, tintas]);
-  if (!hasWebGL()) return null;
   return (
-    <Suspense fallback={null}>
+    <Escena3D>
       {/* Se mueven lento: con 30 cuadros alcanza, y se paran mientras usás otra app. */}
       <ShaderCanvas fragment={fragment} uniforms={values} fps={30} focus />
-    </Suspense>
+    </Escena3D>
   );
 };

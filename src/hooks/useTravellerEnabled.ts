@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { hasWebGL } from '@/lib/webgl';
+import { hasWebGL, watch3D } from '@/lib/webgl';
 
 const WIDE = '(min-width: 1024px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
@@ -22,7 +22,11 @@ export function useTravellerEnabled(): boolean {
     const queries = [window.matchMedia(WIDE), window.matchMedia(REDUCED)];
     const update = () => setOn(read());
     queries.forEach((q) => q.addEventListener('change', update));
-    return () => queries.forEach((q) => q.removeEventListener('change', update));
+    const unwatch = watch3D(update);
+    return () => {
+      queries.forEach((q) => q.removeEventListener('change', update));
+      unwatch();
+    };
   }, []);
 
   return on;

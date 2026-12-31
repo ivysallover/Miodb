@@ -20,11 +20,13 @@ const PLANILLAS = {
 };
 const RUTAS = ['/', '/login', '/terminos', '/privacidad', '/cookies', '/aviso-legal', '/dpa', '/arrepentimiento', '/dashboard'];
 
-const chrome = await chromium.launch({ channel: 'chrome' });
+const chrome = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 
 /** Una pestaña nueva, sin nada guardado, que anota todo lo que falla. */
-async function tab(browser = chrome) {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })).newPage();
+async function tab(browser = chrome, quieto = true) {
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: quieto ? 'reduce' : 'no-preference' })).newPage();
+  // El recorrido de bienvenida tapa la pantalla cuando aparece: se saltea, como haría cualquiera.
+  await page.addLocatorHandler(page.getByRole('button', { name: /^Saltear/ }).first(), (b) => b.click());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.text().startsWith('[registro]') && errors.push(m.text()));
@@ -47,7 +49,7 @@ async function recorrer(paths) {
   const mirar = async (vista) => {
     await page.waitForTimeout(1500);
     visto[vista] = await leer(page);
-    assert.doesNotMatch(visto[vista], /NaN|undefined|Infinity|Error de Ejecución/, vista);
+    assert.doesNotMatch(visto[vista], /NaN|undefined|Infinity|Algo se trabó/, vista);
   };
 
   await tocar(/Elegir planilla/);
@@ -65,7 +67,6 @@ async function recorrer(paths) {
   }
   await tocar(/^Analizar/);
   await hay(/^Presentación/);
-  if (await page.getByRole('button', { name: /^Saltear/ }).count()) await tocar(/^Saltear/);
   for (const vista of ['Presentación', 'Trabajo', 'Tabla dinámica', 'Comparar', 'Toda la planilla']) {
     await tocar(new RegExp(`^${vista}`));
     await mirar(vista);
@@ -86,18 +87,30 @@ for (const [name, paths] of Object.entries(PLANILLAS)) {
   console.log(`${name}: ${Object.keys(first).join(', ')}`);
 }
 
-// También en una compu sin 3D, donde la web se caía entera.
-const sin3D = await chromium.launch({ channel: 'chrome', args: ['--disable-3d-apis'] });
-for (const [como, browser] of Object.entries({ 'con 3D': chrome, 'sin 3D': sin3D })) {
+/** Entra a cada página de la web y guarda una captura de cada una. */
+async function web(como, browser) {
   for (const ruta of RUTAS) {
-    const { page, errors } = await tab(browser);
+    const { page, errors } = await tab(browser, false);
     await page.goto(WEB + ruta);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(4000);
+    const hay3D = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    assert.equal(hay3D, como !== 'sin 3D', `${como}: el navegador no quedó como se esperaba`);
+    // Si la placa corta el 3D con la página abierta, sigue con la versión quieta.
+    if (como === '3D cortado') {
+      await page.evaluate(() => document.querySelectorAll('canvas').forEach((c) => (c.getContext('webgl2') ?? c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()));
+      await page.waitForTimeout(1500);
+    }
     const texto = await page.locator('body').innerText();
-    assert.ok(texto.length > 200 && !texto.includes('Error de Ejecución'), `${ruta} (${como}) no se ve: ${texto.slice(0, 200)}`);
+    await page.screenshot({ path: `capturas/${como}${ruta.replace('/', ' ')}.png`.replace(' .', '.') });
+    assert.ok(texto.length > 200 && !texto.includes('Algo se trabó'), `${ruta} (${como}) no se ve: ${texto.slice(0, 200)}`);
     assert.deepEqual(errors, [], `${ruta} (${como})`);
     await page.context().close();
   }
   console.log(`web ${como}: ${RUTAS.length} páginas`);
 }
+// Sin 3D (aceleración apagada, una placa vieja) la web se caía entera.
+const sin3D = await chromium.launch({ channel: 'chrome', args: ['--disable-3d-apis'] });
+await web('con 3D', chrome);
+await web('3D cortado', chrome);
+await web('sin 3D', sin3D);
 await Promise.all([chrome.close(), sin3D.close()]);
