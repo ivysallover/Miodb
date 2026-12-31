@@ -26,6 +26,14 @@ const MIN_FOR_SHARE: usize = 20;
 const STRONG: f64 = 0.5;
 /// Desde qué parte de vacíos una columna merece un aviso.
 const MANY_EMPTY: f64 = 0.3;
+/// Desde qué parte de las filas con valor un solo valor "domina" una categoría.
+const DOMINANT: f64 = 0.9;
+/// Desde qué parte de ceros un número merece un aviso.
+const MANY_ZEROS: f64 = 0.5;
+/// Desde cuánto del total en el 10 % de filas más alto los montos son "muy desparejos".
+const UNEVEN: f64 = 0.7;
+/// Columnas donde lo normal es que casi todas las filas valgan 0 y unas pocas mucho: no se avisa.
+const USUALLY_ZERO: [&str; 9] = ["descuento", "bonific", "recargo", "envio", "envío", "propina", "interes", "interés", "devoluc"];
 
 fn present(c: &Col) -> Option<Vec<f64>> {
     Some(c.numbers()?.iter().copied().filter(|x| !x.is_nan()).collect())
@@ -227,6 +235,34 @@ fn main_number(s: &Sheet, name: &str, values: &[f64]) -> Value {
     out
 }
 
+/// Lo que tiene de raro cómo se reparte una columna: un valor que domina, muchos ceros o montos muy desparejos.
+fn uneven(c: &Value) -> Option<String> {
+    let name = c["nombre"].as_str()?;
+    // Para abajo: un 99,7 % no es "el 100 %".
+    let percent = |x: f64| (x * 100.0).floor();
+    let numbers = &c["numeros"];
+    if let Some(zeros) = numbers["ceros"].as_u64() {
+        if USUALLY_ZERO.iter().any(|w| name.to_lowercase().contains(w)) {
+            return None;
+        }
+        let filled = numbers["tramos"]["cuentas"].as_array()?.iter().filter_map(Value::as_u64).sum::<u64>() + numbers["alejados"].as_u64()?;
+        let part = zeros as f64 / filled.max(1) as f64;
+        if (MANY_ZEROS..1.0).contains(&part) {
+            return Some(format!("\"{name}\" vale 0 en el {} % de las filas: si ese 0 quiere decir \"sin dato\", baja el promedio.", percent(part)));
+        }
+        let share = numbers["concentracion"].as_f64().filter(|&x| x >= UNEVEN)?;
+        return Some(format!("En \"{name}\", el 10 % de filas con los valores más altos junta el {} % del total: el promedio no describe a una fila común; la mediana, sí.", percent(share)));
+    }
+    if c["tipo"] != CATEGORICAL || c["distintos"].as_u64()? < 2 {
+        return None;
+    }
+    let (values, first) = (&c["valores"], &c["valores"]["comunes"][0]);
+    let k = first[1].as_u64()?;
+    let filled = values["comunes"].as_array()?.iter().filter_map(|v| v[1].as_u64()).sum::<u64>() + values["resto"].as_u64()?;
+    let part = k as f64 / filled.max(1) as f64;
+    (part >= DOMINANT).then(|| format!("\"{name}\" es casi siempre \"{}\" (el {} % de las filas): comparar por esta columna dice poco.", first[0].as_str().unwrap_or_default(), percent(part)))
+}
+
 /// Lo que conviene mirar antes de analizar, dicho en palabras.
 fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
     let n = s.report.original_rows.max(1) as f64;
@@ -258,6 +294,7 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
         if c["distintos"].as_u64() == Some(1) {
             out.push(format!("«{name}» tiene el mismo valor en todas las filas: no aporta nada al análisis."));
         }
+        out.extend(uneven(c));
         if c["tipo"] == ID {
             let distinct = if c["distintos"].as_u64().unwrap_or(0) as f64 > 0.95 * n { " (casi todos distintos)" } else { "" };
             out.push(format!("«{name}» parece un código{distinct}: no se suma ni se usa para buscar relaciones."));
@@ -301,6 +338,31 @@ mod tests {
     use super::*;
     use crate::progress::Progress;
     use std::path::Path;
+
+    /// Una columna casi siempre igual, una con muchos ceros y montos muy desparejos se avisan; lo normal, no.
+    #[test]
+    fn avisa_lo_raro_de_cada_columna() {
+        let dir = std::env::temp_dir().join("mio_overview_avisos_test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ventas.csv");
+        let mut csv = String::from("fecha,canal,zona,unidades,descuento,monto\n");
+        for i in 0..300 {
+            let canal = if i % 25 == 0 { "Web" } else { "Local" };
+            let zona = ["Norte", "Sur", "Centro"][i % 3];
+            let unidades = if i % 5 < 3 { 0 } else { 1 + i % 17 };
+            let descuento = if i % 10 == 0 { 50 + i } else { 0 };
+            let monto = if i % 12 == 0 { 900_000 + i * 11 } else { 1_000 + i * 7 };
+            csv += &format!("2025-{:02}-{:02},{canal},{zona},{unidades},{descuento},{monto}\n", i % 12 + 1, i % 28 + 1);
+        }
+        std::fs::write(&path, csv).unwrap();
+        let o = overview(&Sheet::open(&path, None, &Progress::NONE).unwrap());
+        let avisos: Vec<&str> = o["avisos"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+        let about = |name: &str| avisos.iter().filter(|a| a.contains(&format!("\"{name}\""))).copied().collect::<Vec<_>>();
+        assert_eq!(about("canal"), ["\"canal\" es casi siempre \"Local\" (el 96 % de las filas): comparar por esta columna dice poco."]);
+        assert_eq!(about("unidades"), ["\"unidades\" vale 0 en el 60 % de las filas: si ese 0 quiere decir \"sin dato\", baja el promedio."]);
+        assert!(about("monto").iter().any(|a| a.contains("junta el") && a.contains("la mediana, sí")), "{avisos:?}");
+        assert!(about("zona").is_empty() && about("descuento").is_empty(), "{avisos:?}");
+    }
 
     /// El ejemplo de la app: ventas de un año con clientes y productos. Cada columna con lo suyo, las
     /// unidades y el monto se mueven juntos, y los avisos salen en palabras.
