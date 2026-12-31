@@ -55,21 +55,24 @@ async function recorrer(paths) {
   };
 
   await tocar('Elegir planilla');
-  await hay('Está bien, seguir|Analizar');
-  // Con varias planillas, primero se ve cómo se unen.
-  if (paths.length > 1) {
-    await mirar('Unión');
-    await tocar('Analizar');
-    await hay('Volver');
+  await hay('Está bien, seguir|Analizar|Presentación');
+  // Ya analizada antes, se abre directo en su resultado. Si no, se elige qué analizar.
+  if (!(await boton('Presentación').count())) {
+    // Con varias planillas, primero se ve cómo se unen.
+    if (paths.length > 1) {
+      await mirar('Unión');
+      await tocar('Analizar');
+      await hay('Volver');
+    }
+    await page.waitForTimeout(1500);
+    if (await boton('Está bien, seguir').count()) {
+      await mirar('Limpieza');
+      await tocar('Está bien, seguir');
+    }
+    await tocar('Elegir qué analizar');
+    await tocar('Analizar (?!esta)');
+    await hay('Presentación');
   }
-  await page.waitForTimeout(1500);
-  if (await boton('Está bien, seguir').count()) {
-    await mirar('Limpieza');
-    await tocar('Está bien, seguir');
-  }
-  await tocar('Elegir qué analizar');
-  await tocar('Analizar (?!esta)');
-  await hay('Presentación');
   for (const vista of ['Presentación', 'Trabajo', 'Tabla dinámica', 'Comparar', 'Toda la planilla']) {
     await tocar(vista);
     await mirar(vista);
@@ -84,40 +87,52 @@ async function recorrer(paths) {
   return visto;
 }
 
+/** Cada paso sigue aunque otro falle: al final se ve todo junto. */
+const probar = async (name, work) => {
+  try {
+    console.log(`bien   ${name}: ${await work()}`);
+  } catch (e) {
+    process.exitCode = 1;
+    console.error(`FALLA  ${name}: ${e.message}`);
+  }
+};
+
 for (const [name, paths] of Object.entries(PLANILLAS)) {
-  const first = await recorrer(paths);
-  assert.deepEqual(await recorrer(paths), first, `${name}: la segunda vez mostró otra cosa`);
-  console.log(`${name}: ${Object.keys(first).join(', ')}`);
+  await probar(name, async () => {
+    const first = await recorrer(paths);
+    for (const [vista, texto] of Object.entries(await recorrer(paths))) {
+      assert.equal(texto, first[vista], `al volver a abrirla, ${vista} muestra otra cosa`);
+    }
+    return Object.keys(first).join(', ');
+  });
 }
 
-/** Entra a cada página de la web y guarda una captura de cada una. */
-async function web(como, browser) {
-  for (const ruta of RUTAS) {
-    const { page, errors } = await tab(browser, false);
-    await page.goto(WEB + ruta);
-    await page.waitForTimeout(4000);
-    const hay3D = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
-    assert.equal(hay3D, como !== 'sin 3D', `${como}: el navegador no quedó como se esperaba`);
-    if (ruta === '/dashboard') {
-      await page.getByRole('button', { name: 'Ver el ejemplo' }).click();
-      await page.getByRole('heading', { name: 'Planilla de ejemplo' }).waitFor();
-    }
-    // Si la placa corta el 3D con la página abierta, sigue con la versión quieta.
-    if (como === '3D cortado') {
-      await page.evaluate(() => document.querySelectorAll('canvas').forEach((c) => (c.getContext('webgl2') ?? c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()));
-      await page.waitForTimeout(1500);
-    }
-    const texto = await page.locator('body').innerText();
-    await page.screenshot({ path: `capturas/${como}${ruta.replace('/', ' ')}.png`.replace(' .', '.') });
-    assert.ok(texto.length > 200 && !texto.includes('Algo se trabó'), `${ruta} (${como}) no se ve: ${texto.slice(0, 200)}`);
-    assert.deepEqual(errors, [], `${ruta} (${como})`);
-    await page.context().close();
+/** Entra a una página de la web, mira que se vea y guarda una captura. */
+async function web(ruta, como, browser) {
+  const { page, errors } = await tab(browser, false);
+  await page.goto(WEB + ruta);
+  await page.waitForTimeout(4000);
+  const hay3D = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+  assert.equal(hay3D, como !== 'sin 3D', 'el navegador no quedó como se esperaba');
+  if (ruta === '/dashboard') {
+    await page.getByRole('button', { name: 'Ver el ejemplo' }).click();
+    await page.getByRole('heading', { name: 'Planilla de ejemplo' }).waitFor();
   }
-  console.log(`web ${como}: ${RUTAS.length} páginas`);
+  // Si la placa corta el 3D con la página abierta, sigue con la versión quieta.
+  if (como === '3D cortado') {
+    await page.evaluate(() => document.querySelectorAll('canvas').forEach((c) => (c.getContext('webgl2') ?? c.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext()));
+    await page.waitForTimeout(1500);
+  }
+  const texto = await page.locator('body').innerText();
+  await page.screenshot({ path: `capturas/${como}${ruta === '/' ? '/portada' : ruta}.png` });
+  assert.ok(texto.length > 200 && !texto.includes('Algo se trabó'), `no se ve: ${texto.slice(0, 200)}`);
+  assert.deepEqual(errors, []);
+  await page.context().close();
+  return `${texto.length} letras`;
 }
 // Sin 3D (aceleración apagada, una placa vieja) la web se caía entera.
 const sin3D = await chromium.launch({ channel: 'chrome', args: ['--disable-3d-apis'] });
-await web('con 3D', chrome);
-await web('3D cortado', chrome);
-await web('sin 3D', sin3D);
+for (const [como, browser] of [['con 3D', chrome], ['3D cortado', chrome], ['sin 3D', sin3D]]) {
+  for (const ruta of RUTAS) await probar(`${ruta} ${como}`, () => web(ruta, como, browser));
+}
 await Promise.all([chrome.close(), sin3D.close()]);
