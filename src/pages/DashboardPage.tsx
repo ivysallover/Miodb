@@ -5,7 +5,7 @@ import { summaryOf } from '@/components/escritorio/resumen';
 // La respuesta de la web es la misma que normaliza `normalizeAnalysisResponse`, con tipos más sueltos acá.
 import type { Result } from '@/components/escritorio/desktop';
 import React, { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { buildModel, suggestedQuestions, summaryText } from '@/components/dashboard/insights';
+import { buildModel, summaryText } from '@/components/dashboard/insights';
 import {
   Sparkles,
   ArrowLeft,
@@ -15,7 +15,6 @@ import {
   AlertTriangle,
   Database,
   Layers,
-  Send,
   Loader2,
   ShieldCheck,
   Download,
@@ -28,7 +27,6 @@ import {
   Play,
   ChevronDown,
   Copy,
-  Lock,
 } from 'lucide-react';
 import { useMioStore } from '@/utils/useMioStore';
 import { apiClient } from '@/lib/apiClient';
@@ -43,9 +41,7 @@ import { DataConsentModal } from '@/components/ui/DataConsentModal';
 import { ResultadoTrabajo } from '@/components/dashboard/ResultadoTrabajo';
 import { hydrateProjectAnalysis } from '@/utils/projectAnalysisHydrator';
 import { useFounderAuth } from '@/utils/useFounderAuth';
-import { MioPet2D } from '@/components/pet/MioPet2D';
 import { profileFileClientSide } from '@/utils/clientDataProfiler';
-import { askGemini } from '@/lib/geminiChat';
 import { prepareForUpload } from '@/utils/prepareUpload';
 import type { RawAnalysisResponse } from '@panel/types/analysis';
 
@@ -114,8 +110,6 @@ const NO_BRAND = { empresa: '', logo: '' };
 
 export const DashboardPage: React.FC = () => {
   const theme = useMioStore((s) => s.theme);
-  const confidential = useMioStore((s) => s.confidential);
-  const setConfidential = useMioStore((s) => s.setConfidential);
   const setTheme = useMioStore((s) => s.setTheme);
   const consumePendingAnalysis = useMioStore((s) => s.consumePendingAnalysis);
   const isDark = theme === 'dark';
@@ -208,22 +202,12 @@ export const DashboardPage: React.FC = () => {
       return [];
     }
   };
-  /** The written summary plus what MIO found, in plain text for the report. */
+  /** What MIO found, in plain text for the report. */
   const reportNarrative = (fallback: string) => {
-    const base = narrativeText || fallback;
     const found = (model?.findings || []).map((f) => `- ${f.tag}: ${f.big ? `${f.big} ` : ''}${f.text}`.replace(/\u2212/g, '-'));
-    return found.length ? `${base}\n\nLo que encontro MIO:\n${found.join('\n')}` : base;
+    return found.length ? `${fallback}\n\nLo que encontro MIO:\n${found.join('\n')}` : fallback;
   };
 
-  // Chat copilot state
-  const [chatInput, setChatInput] = useState('');
-  const [chatMessages, setChatMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
-    {
-      role: 'assistant',
-      text: '¡Hola! Soy MIO. Preguntame lo que quieras sobre tu planilla: qué pasó, qué se salió de lo normal o por qué.',
-    },
-  ]);
-  const [isSendingChat, setIsSendingChat] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [downloadingPptx, setDownloadingPptx] = useState(false);
   const [downloadingCleanData, setDownloadingCleanData] = useState(false);
@@ -699,45 +683,6 @@ export const DashboardPage: React.FC = () => {
     navigateTo(signedIn ? '/dashboard?new=1' : '/login?desde=ejemplo');
   };
 
-  const handleSendChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chatInput.trim() || isSendingChat || confidential) return;
-
-    const userText = chatInput.trim();
-    setChatInput('');
-    setChatMessages((prev) => [...prev, { role: 'user', text: userText }]);
-    if (!auth.currentUser || result?.demo) {
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          text: result?.demo
-            ? 'Este es el ejemplo, así que acá no respondo preguntas. Entrá con tu cuenta, subí tu planilla y preguntame lo que quieras sobre tus números.'
-            : 'Para preguntarme necesitás entrar con tu cuenta. Es gratis.',
-        },
-      ]);
-      return;
-    }
-    setIsSendingChat(true);
-
-    try {
-      const res = await askGemini(userText, result, result?.charts || []);
-      const assistantText = res.response || 'No tengo una respuesta para eso con los datos de esta planilla.';
-      setChatMessages((prev) => [...prev, { role: 'assistant', text: assistantText }]);
-    } catch (e) {
-      console.warn('Error en chat Gemini:', e);
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          text: 'Ahora no pude responder. Probá de nuevo en un momento; mientras tanto, los números del panel siguen siendo válidos.',
-        },
-      ]);
-    } finally {
-      setIsSendingChat(false);
-    }
-  };
-
   const handleDownloadPdf = async () => {
     if (!result) return;
     if (!auth.currentUser || result.demo) {
@@ -845,8 +790,6 @@ export const DashboardPage: React.FC = () => {
   const quality: number | null = result?.profile?.quality_score ?? result?.profile?.qualityScore ?? null;
 
   // A saved analysis can carry the "still writing" placeholder instead of a summary: that is not a summary.
-  const rawNarrative = String(result?.narrative?.text || '').trim();
-  const narrativeText = rawNarrative.length > 40 && !/^generando/i.test(rawNarrative) ? rawNarrative : '';
 
   return (
     <div className={`mio-sheet-bg min-h-screen transition-colors duration-300 ${isDark ? 'bg-noche text-zinc-100' : 'bg-piedra text-zinc-950'}`}>
@@ -1288,170 +1231,22 @@ export const DashboardPage: React.FC = () => {
             {dashMode === 'mejorado' ? (
               <ResultadoMejorado result={result} isDark={isDark} />
             ) : (
-              <ResultadoTrabajo result={result} isDark={isDark} filename={result.filename || file?.name || 'dataset'} extraIndex={[{ id: 't-chat', label: result.demo ? 'Tu planilla' : 'Preguntar' }]} />
+              <ResultadoTrabajo result={result} isDark={isDark} filename={result.filename || file?.name || 'dataset'} extraIndex={result.demo ? [{ id: 't-propia', label: 'Tu planilla' }] : []} />
             )}
 
-            {result.demo ? (
-              /* The example ends on the next step, not on controls that cannot answer */
-              <div id="t-chat" className="scroll-mt-36 grid gap-2.5 lg:grid-cols-[1.15fr_1fr]">
-                <div className="rounded-mio bg-pal-violet p-6 text-white sm:p-9">
-                  <h3 className="text-3xl sm:text-5xl font-extrabold leading-[1.02] tracking-[-0.04em]">Ahora, con tu planilla.</h3>
-                  <p className="mt-3 max-w-lg text-base leading-relaxed text-pal-on-dark">
-                    {signedIn
-                      ? 'Subila tal como la tenés, en Excel o CSV. El análisis queda guardado en tus proyectos y lo podés exportar.'
-                      : 'Creá tu cuenta gratis y subila tal como la tenés. El análisis queda guardado en tus proyectos y lo podés exportar.'}
-                  </p>
-                  <button type="button" onClick={startOwn} className="mt-6 min-h-[48px] rounded-mio-sm bg-pal-lime px-6 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer">
-                    {signedIn ? 'Subir mi planilla' : 'Crear cuenta gratis'}
-                  </button>
-                </div>
-                <div className="rounded-mio bg-pal-ink p-6 text-white sm:p-9">
-                  <div className="flex items-center gap-3">
-                    <MioPet2D mood="reposo" size={44} showShadow={false} animated={true} />
-                    <h3 className="text-xl sm:text-2xl font-extrabold leading-tight tracking-[-0.03em]">Y le vas a poder preguntar a MIO.</h3>
-                  </div>
-                  <p className="mt-3 text-[15px] leading-relaxed text-pal-on-dark-2">Sobre tus números, en castellano. Por ejemplo:</p>
-                  <ul className="mt-3 space-y-2">
-                    {(model ? suggestedQuestions(model) : []).slice(0, 3).map((q) => (
-                      <li key={q} className="rounded-mio-sm bg-white/[0.08] px-4 py-2.5 text-sm leading-snug text-white">{q}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ) : (
-            <div id="t-chat" className={`scroll-mt-36 ${dashMode === 'mejorado' ? 'p-6 sm:p-9 rounded-mio bg-pal-ink text-white space-y-5' : 'p-6 sm:p-8 rounded-mio bg-white dark:bg-pal-surface-dark space-y-4'}`}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="shrink-0 flex items-center justify-center">
-                    <MioPet2D mood={isSendingChat ? 'trabajando' : 'reposo'} size={38} showShadow={false} animated={true} />
-                  </div>
-                  <div>
-                    <h3 className={`font-sans flex items-center gap-2 ${dashMode === 'mejorado' ? 'text-2xl sm:text-4xl font-extrabold tracking-[-0.035em] text-white' : 'text-base sm:text-lg font-bold text-zinc-950 dark:text-white'}`}>
-                      <span>{dashMode === 'mejorado' ? 'Preguntale a MIO' : 'MIO Copilot'}</span>
-                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded-mio-sm font-bold tracking-normal ${dashMode === 'mejorado' ? 'bg-white/10 text-pal-lime' : 'bg-pal-violet/10 text-pal-violet dark:text-pal-lime border border-pal-violet/20'}`}>
-                        {isSendingChat ? 'Analizando...' : 'En línea'}
-                      </span>
-                    </h3>
-                    <p className={`text-xs font-mono ${dashMode === 'mejorado' ? 'text-zinc-400' : 'text-zinc-500'}`}>Sobre tu planilla, en castellano</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={confidential}
-                  onClick={() => setConfidential(!confidential)}
-                  title="Con el modo confidencial, nada de esta planilla sale hacia la IA y el chat queda apagado"
-                  className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-mio-sm px-3.5 text-xs font-bold transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pal-violet ${dashMode === 'mejorado' || isDark ? 'bg-white/10 text-white hover:bg-white/[0.16]' : 'bg-piedra text-zinc-900 hover:bg-pal-soft'}`}
-                >
-                  <span aria-hidden className={`relative h-4 w-7 rounded-full transition-colors duration-200 ${confidential ? 'bg-pal-lime' : dashMode === 'mejorado' || isDark ? 'bg-white/25' : 'bg-zinc-300'}`}>
-                    <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-transform duration-200 ${confidential ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
-                  </span>
-                  Modo confidencial
+            {result.demo && (
+              /* The example ends on the next step */
+              <div id="t-propia" className="scroll-mt-36 rounded-mio bg-pal-violet p-6 text-white sm:p-9">
+                <h3 className="text-3xl sm:text-5xl font-extrabold leading-[1.02] tracking-[-0.04em]">Ahora, con tu planilla.</h3>
+                <p className="mt-3 max-w-lg text-base leading-relaxed text-pal-on-dark">
+                  {signedIn
+                    ? 'Subila tal como la tenés, en Excel o CSV. El análisis queda guardado en tus proyectos y lo podés exportar.'
+                    : 'Creá tu cuenta gratis y subila tal como la tenés. El análisis queda guardado en tus proyectos y lo podés exportar.'}
+                </p>
+                <button type="button" onClick={startOwn} className="mt-6 min-h-[48px] rounded-mio-sm bg-pal-lime px-6 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-pal-lime-hover active:scale-[0.97] cursor-pointer">
+                  {signedIn ? 'Subir mi planilla' : 'Crear cuenta gratis'}
                 </button>
               </div>
-
-              {confidential ? (
-                <div className={`flex items-start gap-4 rounded-mio-sm p-5 ${dashMode === 'mejorado' ? 'bg-white/[0.06]' : 'bg-piedra dark:bg-white/[0.04]'}`}>
-                  <Lock className="mt-0.5 h-5 w-5 shrink-0 text-pal-violet dark:text-pal-lime" aria-hidden />
-                  <div>
-                    <p className="text-base font-bold">Nada de esta planilla sale hacia la IA.</p>
-                    <p className={`mt-1.5 max-w-2xl text-sm leading-relaxed ${dashMode === 'mejorado' ? 'text-zinc-300' : 'text-zinc-600 dark:text-zinc-300'}`}>
-                      El chat queda apagado mientras el modo confidencial esté activo. Todo el análisis de arriba lo hace MIO sin IA: limpieza, gráficos, valores raros, grupos y la predicción.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-              <>
-
-              <div className={`max-h-80 overflow-y-auto space-y-4 p-4 rounded-mio-sm ${dashMode === 'mejorado' ? 'bg-white/[0.06]' : 'bg-zinc-100/70 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.06]'}`}>
-                {chatMessages.map((msg, i) => {
-                  const isAssistant = msg.role === 'assistant';
-                  return (
-                    <div
-                      key={i}
-                      className={`flex gap-3 items-start ${isAssistant ? 'justify-start' : 'justify-end'}`}
-                    >
-                      {isAssistant && (
-                        <div className="shrink-0 flex items-center justify-center pt-0.5">
-                          <MioPet2D mood="reposo" size={32} showShadow={false} animated={true} />
-                        </div>
-                      )}
-                      <div
-                        className={`max-w-md px-4 py-2.5 rounded-mio text-xs sm:text-sm leading-relaxed ${
-                          !isAssistant
-                            ? 'bg-pal-violet text-white rounded-br-none'
-                            : isDark || dashMode === 'mejorado'
-                            ? 'bg-white/[0.08] text-zinc-100 rounded-tl-none'
-                            : 'bg-white text-zinc-900 border border-zinc-300 shadow-sm font-medium rounded-tl-none'
-                        }`}
-                      >
-                        {msg.text}
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Live thinking bubble when MIO is processing an answer */}
-                {isSendingChat && (
-                  <div className="flex gap-3 items-start justify-start animate-fade-in">
-                    <div className="shrink-0 flex items-center justify-center pt-0.5">
-                      <MioPet2D mood="trabajando" size={32} showShadow={false} animated={true} />
-                    </div>
-                    <div className="px-4 py-2.5 rounded-mio rounded-tl-none text-xs sm:text-sm bg-white dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-white/10 shadow-xs flex items-center gap-2">
-                      <span className="font-mono text-xs">MIO está pensando…</span>
-                      <span className="flex gap-1 items-center">
-                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '0ms' }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '150ms' }} />
-                        <span className="w-1.5 h-1.5 rounded-full bg-pal-violet animate-bounce" style={{ animationDelay: '300ms' }} />
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {model && (
-                <div className="flex flex-wrap gap-2">
-                  {(model ? suggestedQuestions(model) : []).map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => setChatInput(q)}
-                      className={`min-h-[40px] rounded-mio-sm px-4 text-left text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer ${dashMode === 'mejorado' || isDark ? 'bg-white/[0.08] text-white hover:bg-pal-violet' : 'bg-piedra text-zinc-900 hover:bg-pal-soft'}`}
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <form onSubmit={handleSendChat} className="flex gap-2">
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Hacé una pregunta sobre tu planilla (ej: ¿cuál fue el día con mayores ventas?)..."
-                  className={`flex-1 px-4 py-2.5 rounded-mio-sm border text-sm focus:outline-none focus:ring-2 focus:ring-pal-violet ${
-                    isDark || dashMode === 'mejorado'
-                      ? 'bg-white/[0.06] border-white/10 text-white placeholder-zinc-500'
-                      : 'bg-white border-zinc-300 text-zinc-950 placeholder-zinc-500'
-                  }`}
-                />
-                <button
-                  type="submit"
-                  disabled={isSendingChat || !chatInput.trim()}
-                  className={`px-5 py-2.5 rounded-mio-sm font-mono text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${dashMode === 'mejorado' ? 'bg-pal-lime hover:bg-pal-lime-hover text-black' : 'bg-pal-violet hover:bg-pal-violet-strong text-white'}`}
-                >
-                  {isSendingChat ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  <span>Enviar</span>
-                </button>
-              </form>
-
-              <div className={`text-[11px] ${dashMode === 'mejorado' ? 'text-zinc-400' : 'pt-2 border-t border-zinc-100 dark:border-white/[0.06] text-zinc-500 dark:text-zinc-400'}`}>
-                Las respuestas las genera una IA y pueden tener errores. Verificá siempre con los números del panel. A la IA le llegan resultados (totales, promedios, cuántos valores raros y en qué columnas), nunca las filas de tu planilla.
-              </div>
-              </>
-              )}
-            </div>
             )}
           </div>
         )}

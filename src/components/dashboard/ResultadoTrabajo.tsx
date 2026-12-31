@@ -17,17 +17,14 @@ import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct, tidy } from '
 /**
  * "Trabajo": the same analysis as "Presentación", with every chart and metric in sight: the framing
  * numbers, the written summary, then each section (charts, forecast, groups, odd values, what weighs
- * most). The web dashboard and the desktop app show it; `extraIndex` adds the host's own sections to
- * the index (the web's chat).
+ * most), all of it computed, with no AI text. The web dashboard and the desktop app show it; `extraIndex` adds the host's own sections to
+ * the index (the web's example).
  */
 export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename: string; extraIndex?: IndexItem[]; indexTop?: string }> = ({ result, isDark, filename, extraIndex = [], indexTop }) => {
   const model = useMemo(() => buildModel(result), [result]);
   const nRows = result?.profile?.n_rows ?? result?.profile?.nRows ?? 0;
   const nCols = result?.profile?.n_cols ?? result?.profile?.nCols ?? 0;
   const quality: number | null = result?.profile?.quality_score ?? result?.profile?.qualityScore ?? null;
-  // A saved analysis can carry the "still writing" placeholder instead of a summary: that is not a summary.
-  const rawNarrative = String(result?.narrative?.text || '').trim();
-  const narrativeText = rawNarrative.length > 40 && !/^generando/i.test(rawNarrative) ? rawNarrative : '';
 
   // The framing numbers and the sections that exist for this result.
   const r: any = result;
@@ -78,22 +75,10 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
             </div>
           ))}
 
-          {/* Written summary: the AI's when there is one, otherwise what the data itself shows */}
+          {/* Written summary: what the data itself shows */}
           <Block span={6} tone="white" isDark={isDark} className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className={HEADING}>Resumen de MIO</h3>
-              {narrativeText && (
-                <span className="rounded-mio-sm bg-pal-soft px-2.5 py-1 text-xs font-bold text-zinc-900 dark:bg-pal-night dark:text-white">Redactado con IA</span>
-              )}
-            </div>
-            {narrativeText ? (
-              <>
-                <p className="max-w-4xl text-sm sm:text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-200">{narrativeText}</p>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Es orientativo: lo redacta una IA a partir de tus métricas. No es asesoramiento financiero ni legal.
-                </p>
-              </>
-            ) : model && model.findings.length > 0 ? (
+            <h3 className={HEADING}>Resumen de MIO</h3>
+            {model && model.findings.length > 0 ? (
               <ul className="max-w-4xl space-y-1.5 text-sm sm:text-[15px] leading-relaxed text-zinc-800 dark:text-zinc-200">
                 {model.findings.map((f) => (
                   <li key={f.tag}><strong className="font-bold">{f.tag}:</strong> {f.big ? `${f.big} ` : ''}{f.text}</li>

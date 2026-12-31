@@ -57,7 +57,7 @@ npm run preview
 ## 🧭 Superficies y Enrutamiento de la Aplicación
 
 * `/` — **Landing Page Editorial:** Hardware console, Lusion particles, dither bot 3D, narrativa de 5 actos y telemetría.
-* `/dashboard` — **AutoML Analytics Engine:** ECharts exploratorios, pronóstico de series temporales, segmentación K-Means, detección de anomalías Isolation Forest (con inspector $\pm\sigma$), perfilado de datos y asistente Gemini.
+* `/dashboard` — **AutoML Analytics Engine:** ECharts exploratorios, pronóstico de series temporales, segmentación K-Means, detección de anomalías Isolation Forest (con inspector $\pm\sigma$), y perfilado de datos.
 * `/projects` — **Workspace & Datasets:** Gestión multi-dataset e inspector de esquemas.
 * `/admin` — **Telemetría de Sistema:** Estado de servidores, consumo de memoria y logs de auditoría.
 * `/login` — **Autenticación:** Acceso mediante Google SSO vía Firebase y selector de espacio de trabajo.
