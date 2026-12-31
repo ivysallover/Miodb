@@ -25,6 +25,13 @@ export const Desactualizado: React.FC<{ busy: boolean; isDark: boolean; onRecalc
   </section>
 );
 
+/** El análisis se hizo pero no se pudo guardar (disco lleno, sin permiso): se muestra igual y se dice por qué. */
+export const SinGuardar: React.FC<{ why: string; isDark: boolean }> = ({ why, isDark }) => (
+  <p role="alert" className={`rounded-mio p-5 text-[14px] leading-relaxed sm:p-6 ${lilac(isDark)}`} data-no-print>
+    <strong className="font-bold">Este análisis no quedó guardado.</strong> {why.replace(/\.?$/, '.')} Lo podés usar y exportar ahora; si cerrás MIO, la próxima vez hay que analizar de nuevo.
+  </p>
+);
+
 /**
  * Un proyecto de una base: de la base no se guardan filas, así que mostrarlo es consultarla de nuevo. Con
  * una base grande son horas, así que primero se pregunta, con lo que se sabe de la última vez.

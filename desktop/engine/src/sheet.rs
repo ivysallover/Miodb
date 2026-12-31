@@ -57,19 +57,25 @@ pub fn parts(path: &Path) -> Result<Option<Vec<String>>, String> {
 pub const ENGINE_VERSION: u32 = 10;
 
 /// La hoja de un Excel (o la tabla de una base) que se abre si no se pide ninguna: la primera con datos.
-/// Una portada vacía adelante no tiene que hacer creer que el archivo está vacío.
-pub fn first_part(path: &Path) -> Result<Option<String>, String> {
+/// Una portada vacía adelante no tiene que hacer creer que el archivo está vacío. De las que `known` dice que ya
+/// se sabe que tienen datos, no se lee ninguna.
+pub fn first_part(path: &Path, known: impl Fn(&str) -> bool) -> Result<Option<String>, String> {
     let Some(names) = parts(path)? else { return Ok(None) };
-    Ok(first_read(path, &names).map(|(name, _)| name.clone()))
+    let at = names.iter().position(|n| known(n) || read_part(path, n).is_ok_and(|t| t.rows() > 0)).unwrap_or(0);
+    Ok(names.into_iter().nth(at))
+}
+
+/// Una hoja de un Excel o una tabla de una base SQLite.
+fn read_part(path: &Path, name: &str) -> Result<Table, String> {
+    if is_excel(path) { read_excel(path, Some(name)).map(|x| x.table) } else { read_sqlite(path, name) }
 }
 
 /// La hoja o tabla que se abre si no se pide ninguna (la primera con datos, o la primera) y cómo se leyó:
 /// así quien la necesita leída no la lee dos veces (leer un Excel es lo que más tarda).
 fn first_read<'n>(path: &Path, names: &'n [String]) -> Option<(&'n String, Result<Table, String>)> {
-    let read = |name: &str| if is_excel(path) { read_excel(path, Some(name)).map(|x| x.table) } else { read_sqlite(path, name) };
     let mut first = None;
     for name in names {
-        let table = read(name);
+        let table = read_part(path, name);
         if table.as_ref().is_ok_and(|t| t.rows() > 0) {
             return Some((name, table));
         }

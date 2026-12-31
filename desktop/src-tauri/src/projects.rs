@@ -17,6 +17,8 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Lo que se muestra de un proyecto en la lista.
@@ -110,7 +112,13 @@ pub enum View {
 
 pub struct Projects {
     dir: PathBuf,
+    /// De a uno al guardar: cada guardado lee lo que había y lo completa, y dos a la vez se pisarían.
+    writing: Mutex<()>,
 }
+
+/// Tamaño y fecha de los archivos al leerlos (`Origin::stamp`). Se guarda con lo de ese momento y no con lo de
+/// ahora: si la planilla cambió mientras se analizaba, la próxima vez no coincide y se lee de nuevo.
+pub type Stamp = Option<(u64, u64)>;
 
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
@@ -137,9 +145,23 @@ fn write(path: &Path, value: &impl Serialize, compress: bool) -> std::io::Result
     } else {
         json
     };
-    let tmp = path.with_extension(format!("{}.tmp", path.extension().and_then(|e| e.to_str()).unwrap_or_default()));
+    // Con un número propio: dos ventanas de MIO guardando lo mismo no escriben en el mismo archivo aparte.
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let own = format!("{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+    let tmp = path.with_extension(format!("{}.{own}.tmp", path.extension().and_then(|e| e.to_str()).unwrap_or_default()));
     std::fs::write(&tmp, bytes)?;
     std::fs::rename(tmp, path)
+}
+
+fn not_found() -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::NotFound, "no encuentro ese proyecto.")
+}
+
+/// Un id de proyecto son 16 cifras hexadecimales (`Origin::id`). La ventana manda el id y con él se arma una
+/// ruta: cualquier otra cosa (`../algo`) no es un proyecto, y no se toca nada fuera de la carpeta.
+fn check_id(id: &str) -> std::io::Result<()> {
+    let hex = |b: u8| matches!(b, b'0'..=b'9' | b'a'..=b'f');
+    if id.len() == 16 && id.bytes().all(hex) { Ok(()) } else { Err(not_found()) }
 }
 
 /// Las extensiones de los archivos de un proyecto.
@@ -154,11 +176,15 @@ impl Projects {
                 let _ = std::fs::remove_file(e.path());
             }
         }
-        Ok(Projects { dir })
+        Ok(Projects { dir, writing: Mutex::default() })
     }
 
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    fn one_at_a_time(&self) -> MutexGuard<'_, ()> {
+        self.writing.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     fn file(&self, id: &str, ext: &str) -> PathBuf {
@@ -232,6 +258,11 @@ impl Projects {
         }
     }
 
+    /// Si hay un análisis guardado y la planilla sigue igual: se puede mostrar sin leerla.
+    pub fn saved(&self, origin: &Origin) -> bool {
+        self.meta(&origin.id()).is_some_and(|m| origin.stamp() == Some((m.bytes, m.modified)))
+    }
+
     /// La última columna que se miró, aunque el archivo haya cambiado desde entonces.
     pub fn analyzed(&self, origin: &Origin) -> Option<String> {
         self.meta(&origin.id()).map(|m| m.analizado)
@@ -261,10 +292,12 @@ impl Projects {
         }
     }
 
-    /// Guarda lo calculado de toda la planilla (lo otro que estuviera guardado y siga valiendo, queda).
-    pub fn save_view(&self, origin: &Origin, which: View, value: &Value) -> std::io::Result<()> {
+    /// Guarda lo calculado de toda la planilla, leída cuando estaba como dice `read_at` (lo otro que estuviera
+    /// guardado y siga valiendo, queda).
+    pub fn save_view(&self, origin: &Origin, read_at: Stamp, which: View, value: &Value) -> std::io::Result<()> {
+        let _one = self.one_at_a_time();
         let file = self.file(&origin.id(), "vistas");
-        let (bytes, modified) = origin.stamp().unwrap_or_default();
+        let (bytes, modified) = read_at.unwrap_or_default();
         let mut saved: Views = read(&file).filter(|v: &Views| v.motor == ENGINE_VERSION && (v.bytes, v.modified) == (bytes, modified)).unwrap_or_default();
         (saved.bytes, saved.modified, saved.motor) = (bytes, modified, ENGINE_VERSION);
         match which {
@@ -274,10 +307,12 @@ impl Projects {
         write(&file, &saved, true)
     }
 
-    /// Guarda el análisis de `column`. Si el archivo cambió, lo de antes queda resumido para decir qué cambió.
-    pub fn save(&self, origin: &Origin, column: &str, opened: &Value) -> std::io::Result<()> {
+    /// Guarda el análisis de `column`, de la planilla como estaba al leerla (`read_at`). Si el archivo cambió, lo
+    /// de antes queda resumido para decir qué cambió.
+    pub fn save(&self, origin: &Origin, read_at: Stamp, column: &str, opened: &Value) -> std::io::Result<()> {
+        let _one = self.one_at_a_time();
         let id = origin.id();
-        let (bytes, modified) = origin.stamp().unwrap_or_default();
+        let (bytes, modified) = read_at.unwrap_or_default();
         let Body { mut analyses, previous } = match self.load(&id).filter(|s| s.meta.motor == ENGINE_VERSION) {
             Some(s) if (s.meta.bytes, s.meta.modified) == (bytes, modified) => s.body,
             // Lo guardado pasa a ser lo de antes, resumido (sin sus propios cambios, que ya no dicen nada).
@@ -320,7 +355,9 @@ impl Projects {
     /// Le pone al proyecto un nombre propio (vacío: vuelve a mostrarse el del archivo). Los análisis no se
     /// tocan; si es un proyecto de antes, con los análisis en la ficha, primero pasan a su archivo.
     pub fn rename(&self, id: &str, titulo: &str) -> std::io::Result<()> {
-        let card: Card = read(&self.file(id, "json")).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "No encuentro ese proyecto."))?;
+        check_id(id)?;
+        let _one = self.one_at_a_time();
+        let card: Card = read(&self.file(id, "json")).ok_or_else(not_found)?;
         if !self.file(id, "analisis").exists() {
             write(&self.file(id, "analisis"), &card.legacy, true)?;
         }
@@ -335,6 +372,8 @@ impl Projects {
     }
 
     pub fn remove(&self, id: &str) -> std::io::Result<()> {
+        check_id(id)?;
+        let _one = self.one_at_a_time();
         for ext in ["analisis", "vistas"] {
             let _ = std::fs::remove_file(self.file(id, ext));
         }
@@ -382,8 +421,8 @@ mod tests {
     fn guarda_lo_de_toda_la_planilla_hasta_que_cambie_el_archivo() {
         let (store, sheet, path) = setup("mio_proyectos_vistas_test");
         assert!(store.view(&path, View::Overview).is_none());
-        store.save_view(&path, View::Overview, &json!({ "filas": 1 })).unwrap();
-        store.save_view(&path, View::Fields, &json!({ "columnas": [] })).unwrap();
+        store.save_view(&path, path.stamp(), View::Overview, &json!({ "filas": 1 })).unwrap();
+        store.save_view(&path, path.stamp(), View::Fields, &json!({ "columnas": [] })).unwrap();
         assert_eq!(store.view(&path, View::Overview).unwrap()["filas"], 1);
         assert!(store.view(&path, View::Fields).is_some(), "guardar una no pisa la otra");
         assert!(store.list().is_empty(), "no es un proyecto de la lista");
@@ -398,24 +437,67 @@ mod tests {
     #[test]
     fn un_proyecto_se_puede_renombrar() {
         let (store, _, path) = setup("mio_proyectos_nombre_test");
-        store.save(&path, "b", &version(1.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
         assert_eq!(store.title(&path), None);
         store.rename(&path.id(), "  Ventas 2025  ").unwrap();
         assert_eq!(store.title(&path).as_deref(), Some("Ventas 2025"));
         assert_eq!(store.list()[0].titulo.as_deref(), Some("Ventas 2025"));
         assert!(store.last(&path).is_some(), "los análisis siguen");
-        store.save(&path, "b", &version(2.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(2.0)).unwrap();
         assert_eq!(store.title(&path).as_deref(), Some("Ventas 2025"), "volver a analizar no lo pierde");
         store.rename(&path.id(), " ").unwrap();
         assert_eq!(store.title(&path), None);
         assert!(store.rename("no-existe", "x").is_err());
     }
 
+    /// La ventana manda el id: con uno que no es de un proyecto no se borra ni se escribe nada fuera de la carpeta.
+    #[test]
+    fn un_id_que_no_es_de_un_proyecto_no_toca_otros_archivos() {
+        let (store, _, path) = setup("mio_proyectos_id_test");
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
+        let outside = store.dir().with_file_name("conexiones.json");
+        std::fs::copy(store.file(&path.id(), "json"), &outside).unwrap();
+        for id in ["../conexiones", "..", "", "0123456789ABCDEF", "0123456789abcdef0"] {
+            assert!(store.remove(id).is_err() && store.rename(id, "x").is_err(), "{id}");
+        }
+        assert!(outside.exists());
+        store.remove(&path.id()).unwrap();
+        assert!(store.list().is_empty());
+    }
+
+    /// Si la planilla cambia mientras se analiza, lo guardado es de la de antes: no puede quedar como al día.
+    #[test]
+    fn lo_que_cambio_mientras_se_analizaba_no_queda_al_dia() {
+        let (store, sheet, path) = setup("mio_proyectos_carrera_test");
+        let read_at = path.stamp();
+        std::fs::write(&sheet, "a,b\n1,2\n3,4\n").unwrap();
+        store.save(&path, read_at, "b", &version(1.0)).unwrap();
+        store.save_view(&path, read_at, View::Overview, &json!({ "filas": 1 })).unwrap();
+        assert!(!store.saved(&path) && store.last(&path).is_none() && store.view(&path, View::Overview).is_none());
+        assert_eq!(store.stale(&path), Some("archivo"));
+        store.save(&path, path.stamp(), "b", &version(2.0)).unwrap();
+        assert!(store.saved(&path));
+    }
+
+    /// La vista general y los campos se guardan desde dos hilos a la vez: quedan los dos.
+    #[test]
+    fn dos_guardados_a_la_vez_no_se_pisan() {
+        let (store, _, path) = setup("mio_proyectos_a_la_vez_test");
+        for _ in 0..20 {
+            std::thread::scope(|s| {
+                s.spawn(|| store.save_view(&path, path.stamp(), View::Overview, &json!({ "filas": 1 })).unwrap());
+                s.spawn(|| store.save_view(&path, path.stamp(), View::Fields, &json!({ "columnas": [] })).unwrap());
+            });
+            assert!(store.view(&path, View::Overview).is_some() && store.view(&path, View::Fields).is_some());
+            store.clear().unwrap();
+        }
+    }
+
     /// Lo calculado con un motor viejo no se muestra ni se compara: se vuelve a analizar lo mismo que se miraba.
     #[test]
     fn lo_guardado_con_otro_motor_se_vuelve_a_calcular() {
         let (store, _, path) = setup("mio_proyectos_motor_test");
-        store.save(&path, "b", &version(1.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
         assert!(store.last(&path).is_some());
 
         let file = store.file(&path.id(), "json");
@@ -428,7 +510,7 @@ mod tests {
         assert!(store.before(&path, "b").is_none());
         assert_eq!(store.stale(&path), Some("motor"));
         assert_eq!(store.analyzed(&path).as_deref(), Some("b"), "se sigue sabiendo qué se miraba");
-        store.save(&path, "b", &version(1.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
         assert!(store.last(&path).is_some());
         assert!(store.outdated(&path).is_none(), "ya está al día");
     }
@@ -437,7 +519,7 @@ mod tests {
     fn guarda_y_vuelve_a_calcular_solo_si_el_archivo_cambia() {
         let (store, sheet, path) = setup("mio_proyectos_test");
         let opened = version(1.0);
-        store.save(&path, "B", &opened).unwrap();
+        store.save(&path, path.stamp(), "B", &opened).unwrap();
         assert_eq!(store.cached(&path, "B"), Some(opened.clone()));
         assert_eq!(store.cached(&path, "b"), Some(opened.clone()), "también queda con el nombre de la columna analizada");
         assert_eq!(store.last(&path), Some(opened), "al abrir, lo último que se miró");
@@ -459,7 +541,7 @@ mod tests {
     #[test]
     fn lo_guardado_antes_se_sigue_leyendo() {
         let (store, _, path) = setup("mio_proyectos_viejo_test");
-        store.save(&path, "b", &version(1.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
         let meta: Value = serde_json::from_slice(&std::fs::read(store.file(&path.id(), "json")).unwrap()).unwrap();
         std::fs::remove_file(store.file(&path.id(), "analisis")).unwrap();
         let old = json!({ "meta": meta["meta"], "analyses": { "b": version(1.0) }, "previous": null });
@@ -467,7 +549,7 @@ mod tests {
         assert_eq!(store.last(&path), Some(version(1.0)));
         assert_eq!(store.list().len(), 1);
 
-        store.save(&path, "b", &version(1.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(1.0)).unwrap();
         let card = std::fs::read_to_string(store.file(&path.id(), "json")).unwrap();
         assert!(!card.contains("analyses"), "la ficha va sola: {card}");
         assert!(std::fs::read(store.file(&path.id(), "analisis")).unwrap().starts_with(&[0x1f, 0x8b]), "comprimido");
@@ -483,7 +565,7 @@ mod tests {
         let store = Projects::new(dir).unwrap();
         let source = Origin::Base { id: "abc123".into(), pick: r#"{"tabla":"ventas","esquema":null}"#.into() };
         let version = |total: f64| json!({ "total": total, "analisis": { "target_col": "monto", "profile": { "n_rows": 1, "n_cols": 2, "quality_score": 60 } } });
-        store.save(&source, "monto", &version(5.0)).unwrap();
+        store.save(&source, None, "monto", &version(5.0)).unwrap();
         assert!(store.last(&source).is_none() && store.cached(&source, "monto").is_none(), "no se muestra lo guardado: se consulta de nuevo");
         assert_eq!(store.stale(&source), Some("base"));
         assert!(store.outdated(&source).is_none(), "de una base no hay qué mostrar: se pregunta antes de consultar");
@@ -497,7 +579,7 @@ mod tests {
     #[test]
     fn guarda_lo_de_antes_para_decir_que_cambio() {
         let (store, sheet, path) = setup("mio_proyectos_antes_test");
-        store.save(&path, "b", &version(2.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(2.0)).unwrap();
         assert_eq!(store.before(&path, "b"), None, "la primera vez no hay antes");
 
         std::fs::write(&sheet, "a,b\n1,2\n3,4\n").unwrap(); // entró el mes nuevo
@@ -505,14 +587,14 @@ mod tests {
         assert_eq!(store.before(&path, "b").map(|b| b.0), Some(version(2.0)), "lo guardado es lo de antes");
         let mut second = version(6.0);
         second["cambios"] = json!({ "filas": [1, 2] });
-        store.save(&path, "b", &second).unwrap();
+        store.save(&path, path.stamp(), "b", &second).unwrap();
         let before = store.before(&path, "b").unwrap().0;
         assert_eq!(before, changes::summary(&version(2.0)), "ya guardado lo nuevo, lo de antes queda aparte y resumido");
         assert_eq!(changes::compare(&before, &second, 0), changes::compare(&version(2.0), &second, 0), "y alcanza para decir qué cambió");
         assert_eq!(store.before(&path, "a"), None, "de otra columna no había nada");
 
         std::fs::write(&sheet, "a,b\n1,2\n3,4\n5,6\n").unwrap();
-        store.save(&path, "b", &version(12.0)).unwrap();
+        store.save(&path, path.stamp(), "b", &version(12.0)).unwrap();
         let before = store.before(&path, "b").unwrap().0;
         assert_eq!((before["total"].as_f64(), before.get("cambios")), (Some(6.0), None), "lo de antes es la versión anterior, sin sus propios cambios");
     }
@@ -527,7 +609,8 @@ mod tests {
         std::fs::write(&b, "x\n2\n").unwrap();
         let files = |paths: Vec<&PathBuf>, union: Option<Value>| Origin::Files { paths: paths.iter().map(|p| p.to_string_lossy().to_string()).collect(), sheet: None, union };
         let opened = json!({ "analisis": { "filename": "enero.csv y 1 más", "target_col": "x", "profile": { "n_rows": 2, "n_cols": 2, "quality_score": 50 } } });
-        store.save(&files(vec![&a, &b], None), "x", &opened).unwrap();
+        let both = files(vec![&a, &b], None);
+        store.save(&both, both.stamp(), "x", &opened).unwrap();
         assert_eq!(store.last(&files(vec![&b, &a], None)), Some(opened), "el orden de los archivos no importa");
         assert_eq!(store.last(&files(vec![&a], None)), None, "una sola es otro proyecto");
         let m = &store.list()[0];
@@ -546,8 +629,10 @@ mod tests {
         let sheet = dir.join("ventas.csv");
         std::fs::write(&sheet, "a,b\n1,2\n").unwrap();
         let path = sheet.to_string_lossy().to_string();
-        store.save(&Origin::file(path.clone(), None), "b", &version(1.0)).unwrap();
-        store.save(&Origin::file(path, Some("Hoja2".into())), "b", &version(1.0)).unwrap();
+        for part in [None, Some("Hoja2".into())] {
+            let origin = Origin::file(path.clone(), part);
+            store.save(&origin, origin.stamp(), "b", &version(1.0)).unwrap();
+        }
         assert_eq!(store.list().len(), 2);
         assert!(store.size() > 0);
         store.clear().unwrap();

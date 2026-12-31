@@ -3025,7 +3025,6 @@ dependencies = [
  "log",
  "mio-engine",
  "rand 0.8.8",
- "rustc-hash",
  "serde",
  "serde_json",
  "tauri",
