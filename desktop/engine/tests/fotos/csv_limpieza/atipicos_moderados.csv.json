@@ -206,30 +206,10 @@
     "anomalies": {
       "chart_data": null,
       "metrics": {
-        "n_anomalias": 1,
-        "pct_anomalias": 7.14,
-        "anomalias_detalle": [
-          "Atípico en monto: 1.0 (1/15.5 de lo normal)"
-        ],
-        "anomaly_records": [
-          {
-            "monto": 1,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "monto"
-            ],
-            "_top_anomaly_feature": "monto",
-            "_anomaly_reason": "monto: 1/15.5 de lo normal",
-            "_anomaly_details": {
-              "monto": {
-                "z_score": -6.61,
-                "direction": "bajo",
-                "sigma": 6.6,
-                "mediana": 15.5
-              }
-            }
-          }
-        ],
+        "n_anomalias": 0,
+        "pct_anomalias": 0.0,
+        "anomalias_detalle": [],
+        "anomaly_records": [],
         "sample_records": [
           {
             "monto": 10,
@@ -329,6 +309,14 @@
           },
           {
             "monto": 31,
+            "_is_anomaly": false,
+            "_anomaly_features": [],
+            "_top_anomaly_feature": null,
+            "_anomaly_reason": null,
+            "_anomaly_details": {}
+          },
+          {
+            "monto": 1,
             "_is_anomaly": false,
             "_anomaly_features": [],
             "_top_anomaly_feature": null,

@@ -166,13 +166,18 @@ fn entiende_mercado_litoral() {
         let rows: HashSet<(String, String)> = p.rows.iter().map(|&i| (text("ticket_id", i), text("linea", i))).collect();
         eprintln!("  {:>6} filas, {:>5.1} % sembradas · {}", rows.len(), rows.iter().filter(|k| is_error(k)).count() as f64 / rows.len().max(1) as f64 * 100.0, p.text);
     }
-    assert!(right as f64 >= 0.9 * marked.len() as f64, "demasiados falsos avisos");
-    assert!(score("cantidad negativa", "cantidad negativa", &of("cantidad", "negativo")) > 0.99);
-    assert!(score("precio cero", "precio cero", &of("precio_unitario", "cero")) > 0.99);
     // Un ×100 es un error de tipeo; lo lejos sin ese patrón, un error o algo real (según se junte en pocos días).
     let far = |column: &str| -> HashSet<(String, String)> { ["tipeo", "lejos", "evento"].iter().flat_map(|k| of(column, k)).collect() };
-    assert!(score("precio ×100 como tipeo", "outlier (x100)", &of("precio_unitario", "tipeo")) > 0.9);
-    assert!(score("cantidad extrema", "outlier extremo", &far("cantidad")) > 0.8);
+    // Primero se mide todo y después se exige: si algo falla, igual se ve el resto.
+    let found = [
+        (score("cantidad negativa", "cantidad negativa", &of("cantidad", "negativo")), 0.99),
+        (score("precio cero", "precio cero", &of("precio_unitario", "cero")), 0.99),
+        (score("precio ×100 como tipeo", "outlier (x100)", &of("precio_unitario", "tipeo")), 0.9),
+        (score("cantidad extrema", "outlier extremo", &far("cantidad")), 0.8),
+    ];
+    eprintln!("devoluciones: {}", a["anomalies"]["metrics"]["devoluciones"]);
+    assert!(right as f64 >= 0.9 * marked.len() as f64, "demasiados falsos avisos");
+    assert!(found.iter().all(|(recall, min)| recall > min), "{found:?}");
     let m = &a["anomalies"]["metrics"];
     eprintln!("n_anomalias {}; {} ejemplos", m["n_anomalias"], m["anomaly_records"].as_array().unwrap().len());
 

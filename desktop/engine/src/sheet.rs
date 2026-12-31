@@ -54,7 +54,7 @@ pub fn parts(path: &Path) -> Result<Option<Vec<String>>, String> {
 
 /// La versión de cómo se limpia y analiza: al subirla, lo guardado con la anterior se vuelve a calcular.
 /// Hay que subirla cada vez que el mismo archivo pasa a dar otros números.
-pub const ENGINE_VERSION: u32 = 9;
+pub const ENGINE_VERSION: u32 = 10;
 
 /// La hoja de un Excel (o la tabla de una base) que se abre si no se pide ninguna: la primera con datos.
 /// Una portada vacía adelante no tiene que hacer creer que el archivo está vacío.
@@ -283,7 +283,7 @@ impl Sheet {
         &self.found().problems
     }
 
-    fn found(&self) -> &problems::Found {
+    pub(crate) fn found(&self) -> &problems::Found {
         self.problems.get_or_init(|| problems::find(self))
     }
 
@@ -450,8 +450,10 @@ impl Sheet {
 
         progress.report(Stage::Anomalies, None)?;
         let types: Vec<(String, &str)> = p.columns.iter().map(|c| (c.name.clone(), c.kind)).collect();
-        let mut odd = anomalies(&self.frame, &rows, &numeric, numeric_target.then_some(target.as_str()), dates.first().map(String::as_str), &types, self.found());
-        problems::merge(self, &mut odd, self.problems());
+        // Una devolución no es rara: va aparte, y tampoco cambia lo que es normal para las demás.
+        let sales: Vec<usize> = rows.iter().copied().filter(|&i| !self.found().is_return(i)).collect();
+        let mut odd = anomalies(&self.frame, &sales, &numeric, numeric_target.then_some(target.as_str()), dates.first().map(String::as_str), &types, self.found());
+        problems::merge(self, &mut odd, self.found(), &target);
 
         progress.report(Stage::Groups, None)?;
         let groups = if numeric.len() >= 2 {

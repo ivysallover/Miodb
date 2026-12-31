@@ -5733,26 +5733,35 @@
         ],
         "anomaly_records": [
           {
-            "fecha": "2022-08-01 00:00:00",
+            "fecha": "2022-06-02 00:00:00",
             "sucursal": "Centro",
             "rubro": "Lácteos",
-            "canal": "Local",
-            "cantidad": 2,
-            "precio_unitario": 4584.08984375,
-            "total_venta": 2200000.0,
-            "costo": 3634.3,
+            "canal": "Online",
+            "cantidad": 120,
+            "precio_unitario": 5505.990234375,
+            "total_venta": 3100000.0,
+            "costo": 13888.18,
             "_is_anomaly": true,
             "_anomaly_features": [
-              "total_venta"
+              "total_venta",
+              "cantidad"
             ],
             "_top_anomaly_feature": "total_venta",
-            "_anomaly_reason": "total_venta: 117.99 veces lo normal",
+            "_anomaly_reason": "total_venta: 166.26 veces lo normal",
             "_anomaly_details": {
               "total_venta": {
-                "z_score": 5.62,
+                "z_score": 6.03,
                 "direction": "alto",
-                "sigma": 5.6,
-                "mediana": 18645.21
+                "sigma": 6.0,
+                "mediana": 18645.21,
+                "veces": 166.3
+              },
+              "cantidad": {
+                "z_score": 5.39,
+                "direction": "alto",
+                "sigma": 5.4,
+                "mediana": 6.0,
+                "veces": 20.0
               }
             }
           },
@@ -5777,44 +5786,40 @@
                 "z_score": 5.77,
                 "direction": "alto",
                 "sigma": 5.8,
-                "mediana": 18645.21
+                "mediana": 18645.21,
+                "veces": 134.1
               },
               "cantidad": {
                 "z_score": 4.95,
                 "direction": "alto",
                 "sigma": 5.0,
-                "mediana": 6.0
+                "mediana": 6.0,
+                "veces": 15.8
               }
             }
           },
           {
-            "fecha": "2022-06-02 00:00:00",
+            "fecha": "2022-08-01 00:00:00",
             "sucursal": "Centro",
             "rubro": "Lácteos",
-            "canal": "Online",
-            "cantidad": 120,
-            "precio_unitario": 5505.990234375,
-            "total_venta": 3100000.0,
-            "costo": 13888.18,
+            "canal": "Local",
+            "cantidad": 2,
+            "precio_unitario": 4584.08984375,
+            "total_venta": 2200000.0,
+            "costo": 3634.3,
             "_is_anomaly": true,
             "_anomaly_features": [
-              "total_venta",
-              "cantidad"
+              "total_venta"
             ],
             "_top_anomaly_feature": "total_venta",
-            "_anomaly_reason": "total_venta: 166.26 veces lo normal",
+            "_anomaly_reason": "total_venta: 117.99 veces lo normal",
             "_anomaly_details": {
               "total_venta": {
-                "z_score": 6.03,
+                "z_score": 5.62,
                 "direction": "alto",
-                "sigma": 6.0,
-                "mediana": 18645.21
-              },
-              "cantidad": {
-                "z_score": 5.39,
-                "direction": "alto",
-                "sigma": 5.4,
-                "mediana": 6.0
+                "sigma": 5.6,
+                "mediana": 18645.21,
+                "veces": 118.0
               }
             }
           },
@@ -5838,7 +5843,8 @@
                 "z_score": 5.45,
                 "direction": "alto",
                 "sigma": 5.4,
-                "mediana": 18645.21
+                "mediana": 18645.21,
+                "veces": 101.9
               }
             }
           }
@@ -8114,7 +8120,8 @@
           "precio_unitario": "numérica",
           "total_venta": "numérica",
           "costo": "numérica"
-        }
+        },
+        "problemas": []
       }
     },
     "segmentation": {

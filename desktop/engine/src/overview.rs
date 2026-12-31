@@ -269,6 +269,7 @@ fn warnings(s: &Sheet, columns: &[Value], target: &str) -> Vec<String> {
             out.push(format!("«{name}» no tiene filas en {} {} entre la primera y la última fecha.", gaps.len(), if gaps.len() == 1 { "mes" } else { "meses" }));
         }
     }
+    out.extend(s.found().returns_of(target).map(|r| r.text()));
     out.extend(s.problems().iter().map(|p| p.text.clone()));
     // Primero lo que puede estar mal en los datos; lo que venía vacío y se completó, al final.
     out.sort_by_key(|a| a.contains("venía vacía"));

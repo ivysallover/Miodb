@@ -182,8 +182,21 @@ pub fn format_number(n: f64) -> String {
     }
 }
 
+/// Un monto escrito como en la Argentina: 413.900 o 512,35 (sin centavos desde mil).
+pub fn money(n: f64) -> String {
+    let s = if n.abs() >= 1000.0 { format!("{n:.0}") } else { format!("{n:.2}") };
+    let (int, dec) = s.split_once('.').unwrap_or((&s, ""));
+    let int = thousands(int).replace(',', ".");
+    if dec.is_empty() || dec == "00" { int } else { format!("{int},{dec}") }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn los_montos_van_como_en_la_argentina() {
+        assert_eq!([1_536_200.4, 413_900.0, 512.345, 900.0].map(super::money), ["1.536.200", "413.900", "512,35", "900"]);
+    }
+
     #[test]
     fn el_tope_es_el_de_python_tambien_con_nan() {
         assert_eq!(super::py_clamp(1.7, -1.0, 1.0), 1.0);

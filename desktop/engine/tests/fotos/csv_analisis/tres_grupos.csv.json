@@ -2944,6 +2944,11 @@
               "_anomaly": 1
             },
             {
+              "gasto": 313.760009765625,
+              "visitas": 11.699999809265137,
+              "_anomaly": 1
+            },
+            {
               "gasto": 917.739990234375,
               "visitas": 0.20000000298023224,
               "_anomaly": 1
@@ -4032,43 +4037,15 @@
               "gasto": 869.3800048828125,
               "visitas": 2.0999999046325684,
               "_anomaly": 1
-            },
-            {
-              "gasto": 313.760009765625,
-              "visitas": 11.699999809265137,
-              "_anomaly": -1
             }
           ]
         }
       },
       "metrics": {
-        "n_anomalias": 1,
-        "pct_anomalias": 0.42,
-        "anomalias_detalle": [
-          "Atípico en ticket: 804.76 (1/6.27 de lo normal)"
-        ],
-        "anomaly_records": [
-          {
-            "gasto": 313.760009765625,
-            "visitas": 11.699999809265137,
-            "antiguedad": 5.400000095367432,
-            "ticket": 804.760009765625,
-            "_is_anomaly": true,
-            "_anomaly_features": [
-              "ticket"
-            ],
-            "_top_anomaly_feature": "ticket",
-            "_anomaly_reason": "ticket: 1/6.27 de lo normal",
-            "_anomaly_details": {
-              "ticket": {
-                "z_score": -6.74,
-                "direction": "bajo",
-                "sigma": 6.7,
-                "mediana": 5047.8
-              }
-            }
-          }
-        ],
+        "n_anomalias": 0,
+        "pct_anomalias": 0.0,
+        "anomalias_detalle": [],
+        "anomaly_records": [],
         "sample_records": [
           {
             "gasto": 78.70999908447266,
@@ -4295,6 +4272,17 @@
             "visitas": 11.300000190734863,
             "antiguedad": 5.599999904632568,
             "ticket": 5201.97021484375,
+            "_is_anomaly": false,
+            "_anomaly_features": [],
+            "_top_anomaly_feature": null,
+            "_anomaly_reason": null,
+            "_anomaly_details": {}
+          },
+          {
+            "gasto": 313.760009765625,
+            "visitas": 11.699999809265137,
+            "antiguedad": 5.400000095367432,
+            "ticket": 804.760009765625,
             "_is_anomaly": false,
             "_anomaly_features": [],
             "_top_anomaly_feature": null,
@@ -5703,17 +5691,6 @@
             "visitas": 12.5,
             "antiguedad": 5.699999809265137,
             "ticket": 6303.990234375,
-            "_is_anomaly": false,
-            "_anomaly_features": [],
-            "_top_anomaly_feature": null,
-            "_anomaly_reason": null,
-            "_anomaly_details": {}
-          },
-          {
-            "gasto": 292.32000732421875,
-            "visitas": 12.699999809265137,
-            "antiguedad": 7.0,
-            "ticket": 2975.330078125,
             "_is_anomaly": false,
             "_anomaly_features": [],
             "_top_anomaly_feature": null,

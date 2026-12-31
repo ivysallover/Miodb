@@ -2683,7 +2683,7 @@
           "source": [
             {
               "feature": "cantidad",
-              "shap_importance": 2160.9672988782236
+              "shap_importance": 2160.967298878224
             },
             {
               "feature": "precio_unitario",

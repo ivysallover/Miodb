@@ -959,7 +959,7 @@
             },
             {
               "feature": "b",
-              "shap_importance": 0.19440498247682106
+              "shap_importance": 0.19440498247682111
             }
           ]
         }

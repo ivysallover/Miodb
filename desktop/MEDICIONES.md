@@ -12,6 +12,17 @@ Medido con datos que el motor no vio. Para repetirlo: `cargo test --release --te
 | Mercado Litoral (1,16 M filas, 18 CSV) | negativos 3.452/3.455, ceros 2.303/2.303, ×100 566/574 (564 dichos como tipeo), extremos 459/459 | 99,2 % |
 | Ventas con un día de promoción (25 ventas con 75 a 100 veces la cantidad normal) | la promoción sale como «puede ser real», no como error | — |
 
+Desde el 21/12/2026 las devoluciones (montos en negativo) se cuentan aparte, un total se compara por unidad si la planilla tiene la cantidad, y a la pantalla van las 40 filas que más cambian lo que se analiza (`raros_y_devoluciones.rs`):
+
+| Planilla de un kiosco (8 productos) | Antes | Ahora |
+|---|---|---|
+| 3.000 ventas sin errores | marca 40 | marca 0 |
+| 300 ventas, 4 % de devoluciones | marca las devoluciones como raras | 0 raras, las devoluciones aparte |
+| 300 ventas con 6 totales ×100 y devoluciones | — | encuentra 6 de 6, sin falsos avisos |
+| 1.000 filas y 300 columnas al azar | 15,9 % de las filas | 1 fila |
+
+Mercado Litoral hay que volver a medirlo con este cambio.
+
 Antes de noviembre de 2026 marcaba siempre entre 8 y 40 filas: 29 falsos avisos en una planilla limpia, y en la sembrada encontraba 54 de 100 con 69 % de acierto.
 
 ## MIO Predict (`mio_predict_real.rs`)
