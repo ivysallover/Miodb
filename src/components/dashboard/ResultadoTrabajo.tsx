@@ -11,6 +11,7 @@ import { Bento } from './Bento';
 import { CompetitionBlock } from './Competition';
 import { SectionIndex, type IndexItem } from './SectionIndex';
 import { Block } from './blocks';
+import { Cifra } from '../escritorio/Cifra';
 import { HEADING } from '../escritorio/ui';
 import { NO_DATES_REASON, buildModel, inValueOrder, pct as fmtPct, tidy } from './insights';
 
@@ -29,11 +30,11 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
   // The framing numbers and the sections that exist for this result.
   const r: any = result;
   const oddCount = model?.oddCount ?? 0;
-  const workKpis: { label: string; value: string; sub?: string; title?: string; tone: string; accent?: string }[] = [
-    { label: 'Filas', value: nRows.toLocaleString('es-AR'), sub: 'registros analizados', tone: 'bg-white text-zinc-950 dark:bg-pal-surface-dark dark:text-white' },
-    { label: 'Columnas', value: String(nCols), sub: model?.target ? `objetivo: ${model.target}` : undefined, tone: 'bg-white text-zinc-950 dark:bg-pal-surface-dark dark:text-white' },
-    ...(quality != null ? [{ label: 'Calidad de datos', value: `${quality}`, sub: 'sobre 100', title: 'Qué tan completa y consistente llegó la planilla', tone: 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white' }] : []),
-    { label: 'Valores raros', value: oddCount.toLocaleString('es-AR'), sub: model?.oddShare != null ? `${oddCount === 1 ? 'fila' : 'filas'} · ${fmtPct(model.oddShare)} % de la planilla` : 'filas para revisar', tone: 'bg-pal-ink text-white dark:bg-black', accent: oddCount > 0 ? 'text-pal-lime' : '' },
+  const workKpis: { label: string; value: string | number; sub?: string; title?: string; tone: string; accent?: string }[] = [
+    { label: 'Filas', value: nRows, sub: 'registros analizados', tone: 'bg-white text-zinc-950 dark:bg-pal-surface-dark dark:text-white' },
+    { label: 'Columnas', value: nCols, sub: model?.target ? `objetivo: ${model.target}` : undefined, tone: 'bg-white text-zinc-950 dark:bg-pal-surface-dark dark:text-white' },
+    ...(quality != null ? [{ label: 'Calidad de datos', value: quality, sub: 'sobre 100', title: 'Qué tan completa y consistente llegó la planilla', tone: 'bg-pal-soft text-zinc-950 dark:bg-pal-night dark:text-white' }] : []),
+    { label: 'Valores raros', value: oddCount, sub: model?.oddShare != null ? `${oddCount === 1 ? 'fila' : 'filas'} · ${fmtPct(model.oddShare)} % de la planilla` : 'filas para revisar', tone: 'bg-pal-ink text-white dark:bg-black', accent: oddCount > 0 ? 'text-pal-lime' : '' },
     ...(model?.mape != null
       ? [{ label: 'Error de predicción', value: `${fmtPct(model.mape)} %`, sub: 'sobre lo que le escondimos de tus datos', title: 'En promedio, cuánto se desvía la estimación del valor real', tone: 'bg-pal-violet text-white' }]
       : []),
@@ -70,7 +71,7 @@ export const ResultadoTrabajo: React.FC<{ result: any; isDark: boolean; filename
           {workKpis.map((k) => (
             <div key={k.label} data-ancho={2.5} title={k.title} className={`flex flex-col rounded-mio p-5 [container-type:inline-size] ${k.tone}`}>
               <p className="text-xs font-bold opacity-90">{k.label}</p>
-              <p className={`mt-2 text-[clamp(1.9rem,22cqi,4rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{k.value}</p>
+              <p className={`mt-2 text-[clamp(1.9rem,22cqi,4rem)] font-extrabold leading-none tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere] ${k.accent || ''}`}>{typeof k.value === 'number' ? <Cifra value={k.value} /> : k.value}</p>
               {k.sub && <p className="mt-auto pt-3 text-[13px] opacity-90">{k.sub}</p>}
             </div>
           ))}

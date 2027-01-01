@@ -9,7 +9,7 @@ import '@fontsource/plus-jakarta-sans/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-700.css';
-import { MotionConfig, motion } from 'framer-motion';
+import { MotionConfig } from 'framer-motion';
 import { Database, FolderOpen, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { useAccount } from '@/utils/useAccount';
@@ -27,6 +27,7 @@ import { Cambios } from '@/components/escritorio/Cambios';
 import { Combinado } from '@/components/escritorio/Combinado';
 import { Elegir } from '@/components/escritorio/Columnas';
 import { Filas } from '@/components/escritorio/Filas';
+import { Lado } from '@/components/escritorio/Lado';
 import { Limpieza } from '@/components/escritorio/Limpieza';
 import { Union } from '@/components/escritorio/Union';
 import { AvisoConexion, Validacion } from '@/components/escritorio/Validacion';
@@ -180,6 +181,9 @@ const Validada: React.FC<Inside> = (props) => {
   return <Adentro {...props} daysLeft={state.kind === 'aviso' ? state.daysLeft : null} />;
 };
 
+/** Las vistas antes del primer análisis, en el orden de la barra. */
+const FIRST: View[] = ['limpieza', 'general', 'elegir', 'tabla', 'comparar'];
+
 const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, prefs, onLeave, daysLeft }) => {
   const { isDark, themeMode, setThemeMode } = theme;
   const d = useDesktop({ reopenLast: prefs.onOpen === 'ultimo' });
@@ -263,8 +267,10 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       return (
         <>
           <FileHeader choosing={phase.choosing} isDark={isDark} onBack={d.back} />
-          <Vistas views={['limpieza', 'general', 'elegir', 'tabla', 'comparar']} value={view} onChange={changeView} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
-          {view === 'limpieza' ? <Limpieza busy={d.busy} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('general')} /> : view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} /> : explore()}
+          <Vistas views={FIRST} value={view} onChange={changeView} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
+          <Lado id={view} at={FIRST.indexOf(view)}>
+            {view === 'limpieza' ? <Limpieza busy={d.busy} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('general')} /> : view === 'general' ? <VistaGeneral isDark={isDark} onAnalyze={d.analyzeFirst} /> : view === 'elegir' ? <Elegir choosing={phase.choosing} isDark={isDark} onAnalyze={d.analyzeFirst} /> : explore()}
+          </Lado>
         </>
       );
     }
@@ -307,6 +313,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
     }
     if (phase.kind === 'listo') {
       const joined = phase.opened.combinado?.length > 0;
+      const views: View[] = ['general', 'presentacion', 'trabajo', 'tabla', 'comparar', ...(view === 'limpieza' ? (['limpieza'] as const) : [])];
       const leftOut = joined && phase.opened.combinado.some((s) => s.tipo === 'omitido');
       return (
         <>
@@ -314,36 +321,38 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
           {phase.opened.desactualizado && <Desactualizado busy={d.reanalyzing} isDark={isDark} onRecalculate={d.recalculate} />}
           {phase.opened.sin_guardar && <SinGuardar why={phase.opened.sin_guardar} isDark={isDark} />}
           {filter && <FiltroActivo filter={filter} busy={d.reanalyzing} isDark={isDark} onChange={() => setFiltering(true)} onClear={() => applyFilter([])} />}
-          <Vistas views={['general', 'presentacion', 'trabajo', 'tabla', 'comparar', ...(view === 'limpieza' ? (['limpieza'] as const) : [])]} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
-          {view === 'general' && !filter && (
-            <div className={`flex flex-wrap items-center justify-between gap-3 rounded-mio p-3 pl-5 ${surface(isDark)}`} data-no-print>
-              <p className="text-sm font-medium">¿El total no coincide con el de tu sistema? Mirá qué arregló MIO y deshacé lo que no va.</p>
-              <button type="button" onClick={() => changeView('limpieza')} className={soft(isDark)}>Revisar la limpieza</button>
-            </div>
-          )}
-          {view === 'limpieza' ? (
-            <Limpieza target={phase.result.targetCol} busy={d.reanalyzing} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('presentacion')} />
-          ) : view === 'general' ? (
-            <VistaGeneral key={looking} isDark={isDark} onAnalyze={(column) => { d.reanalyze(column); changeView('presentacion'); }} onFilter={(columna, value) => applyFilter([...(filter?.condiciones ?? []).filter((c) => c.columna !== columna), { columna, valores: [value] }])} />
-          ) : view === 'tabla' || view === 'comparar' ? (
-            explore(phase.result.targetCol)
-          ) : (
-            <>
-              {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
-              {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, al final (en Trabajo, como una sección más del índice), para que los datos aparezcan antes que las barras. */}
-              {leftOut && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
-              {view === 'trabajo' ? (
-                <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
-              ) : (
-                <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
-              )}
-              {joined && !leftOut && (
-                <div id="t-union" className="scroll-mt-36">
-                  <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
-                </div>
-              )}
-            </>
-          )}
+          <Vistas views={views} value={view} onChange={changeView} onFilter={filter || d.reanalyzing ? undefined : () => setFiltering(true)} palette={prefs.palette} onPalette={prefs.setPalette} isDark={isDark} />
+          <Lado id={view} at={views.indexOf(view)} className="mio-entra space-y-2.5 sm:space-y-3">
+            {view === 'general' && !filter && (
+              <div className={`flex flex-wrap items-center justify-between gap-3 rounded-mio p-3 pl-5 ${surface(isDark)}`} data-no-print>
+                <p className="text-sm font-medium">¿El total no coincide con el de tu sistema? Mirá qué arregló MIO y deshacé lo que no va.</p>
+                <button type="button" onClick={() => changeView('limpieza')} className={soft(isDark)}>Revisar la limpieza</button>
+              </div>
+            )}
+            {view === 'limpieza' ? (
+              <Limpieza target={phase.result.targetCol} busy={d.reanalyzing} isDark={isDark} onApply={applyCleaning} onNext={() => changeView('presentacion')} />
+            ) : view === 'general' ? (
+              <VistaGeneral key={looking} isDark={isDark} onAnalyze={(column) => { d.reanalyze(column); changeView('presentacion'); }} onFilter={(columna, value) => applyFilter([...(filter?.condiciones ?? []).filter((c) => c.columna !== columna), { columna, valores: [value] }])} />
+            ) : view === 'tabla' || view === 'comparar' ? (
+              explore(phase.result.targetCol)
+            ) : (
+              <>
+                {phase.opened.cambios && <Cambios changes={phase.opened.cambios} target={phase.result.targetCol ?? 'lo que se analiza'} isDark={isDark} />}
+                {/* Cómo se unieron las planillas: arriba si quedó una afuera (hay que verlo); si no, al final (en Trabajo, como una sección más del índice), para que los datos aparezcan antes que las barras. */}
+                {leftOut && <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />}
+                {view === 'trabajo' ? (
+                  <ResultadoTrabajo result={phase.result} isDark={isDark} filename={phase.result.filename} indexTop={macFrame() ? 'top-10' : 'top-3'} extraIndex={joined && !leftOut ? [{ id: 't-union', label: 'Cómo se unieron' }] : []} />
+                ) : (
+                  <ResultadoMejorado result={phase.result} isDark={isDark} onRows={setRowsOf} />
+                )}
+                {joined && !leftOut && (
+                  <div id="t-union" className="scroll-mt-36">
+                    <Combinado steps={phase.opened.combinado} isDark={isDark} onChange={d.changeUnion} />
+                  </div>
+                )}
+              </>
+            )}
+          </Lado>
           {filtering && <ElegirFiltro current={filter?.condiciones ?? []} isDark={isDark} onApply={applyFilter} onClose={() => setFiltering(false)} />}
           {presenting && (
             <Suspense fallback={null}>
@@ -408,11 +417,11 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
       <div id="escritorio" className={`flex w-full gap-3 px-3 pb-3 ${macFrame() ? 'pt-10' : 'pt-3'}`}>
         <Menu section={section} phase={phase} busy={d.busy} progress={d.progress} unseen={d.unseen} isDark={isDark} macFrame={macFrame()} onSection={d.setSection} onChoose={d.choose} onToggleTheme={(from) => setThemeMode(isDark ? 'claro' : 'oscuro', from)} />
         <main className="min-w-0 flex-1">
-          {/* Cada pantalla entra apenas desde abajo; el menú queda quieto. */}
-          <motion.div key={section} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }} className={`space-y-2.5 sm:space-y-3 ${section === 'analisis' && opened ? '' : LECTURA}`}>
+          {/* Cada pantalla entra apenas desde abajo; abrir una planilla, desde la derecha, y volver, desde la izquierda. El menú queda quieto. */}
+          <Lado id={section} at={section === 'analisis' ? 1 : 0} className={`mio-entra space-y-2.5 sm:space-y-3 ${section === 'analisis' && opened ? '' : LECTURA}`}>
             {daysLeft != null && <AvisoConexion daysLeft={daysLeft} isDark={isDark} />}
             {content()}
-          </motion.div>
+          </Lado>
         </main>
 
         {d.dragging && (

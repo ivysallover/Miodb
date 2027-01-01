@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { keepPref, readPref } from '@/utils/prefs';
 import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
+import { Lado } from '@/components/escritorio/Lado';
 import { glass } from '@/components/escritorio/ui';
 import { PorQue } from './PorQue';
 import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pct, pickFeatured, tidy, type Competition, type Insight } from './insights';
@@ -344,9 +345,9 @@ export const Presentar: React.FC<Props> = ({ result, isDark, onClose }) => {
         )}
       </header>
 
-      <div key={slide.key} className="mio-slide grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-y-auto px-4 pb-4 sm:gap-3 sm:px-6 lg:grid-cols-12 lg:grid-rows-1 lg:overflow-hidden">
+      <Lado id={slide.key} at={at} className="mio-slide grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-y-auto px-4 pb-4 sm:gap-3 sm:px-6 lg:grid-cols-12 lg:grid-rows-1 lg:overflow-hidden">
         {slide.node}
-      </div>
+      </Lado>
 
       <div className={`h-1 shrink-0 ${isDark ? 'bg-white/10' : 'bg-zinc-950/10'}`} aria-hidden>
         <div className="h-full bg-pal-violet transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${((at + 1) / slides.length) * 100}%` }} />

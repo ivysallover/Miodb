@@ -3,6 +3,7 @@ import { ArrowRight, Check, Loader2, RotateCcw } from 'lucide-react';
 import { plainCleaning } from '@/components/dashboard/limpieza';
 import { columnsIn, pretty } from '@panel/components/charts/plainText';
 import { desktop, num, type CleaningFix, type CleaningReview } from './desktop';
+import { Cifra } from './Cifra';
 import { Leyendo } from './Selector';
 import { HEADING, PAD, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
 
@@ -40,17 +41,31 @@ export const difference = (v: CleaningReview): string => {
   return `MIO suma ${amount(Math.abs(change))} ${change < 0 ? 'menos' : 'más'} que el archivo tal cual${rows}.`;
 };
 
+/** "Café → cafe": al deshacer, la flecha se da vuelta y queda el dato como estaba en la planilla. */
+const Ejemplo: React.FC<{ text: string; undone: boolean }> = ({ text, undone }) => {
+  const [was, now] = text.split(' → ');
+  if (now == null) return <>{text}</>;
+  return (
+    <>
+      <span className={`transition-[font-weight,color] duration-300 ${undone ? 'font-bold text-pal-violet dark:text-pal-lime' : ''}`}>{was}</span>{' '}
+      <span className={`inline-block transition-transform duration-300 ${undone ? 'rotate-180' : ''}`}>→</span>{' '}
+      <span className="mio-tachado" data-si={undone}>{now}</span>
+    </>
+  );
+};
+
 const Arreglo: React.FC<{ fix: CleaningFix; now: number | null; busy: boolean; isDark: boolean; onToggle: () => void }> = ({ fix, now, busy, isDark, onToggle }) => {
   const touched = fix.tipo === 'iguales' ? fix.hecho : !fix.hecho;
+  const undone = touched && fix.tipo !== 'iguales';
   const moves = effect(fix, now);
   return (
     <li className={`flex flex-col gap-3 rounded-mio-sm p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${isDark ? 'bg-white/[0.05]' : 'bg-[rgb(var(--pal-well))]'}`}>
       <div className="min-w-0">
         <p className="text-[15px] font-bold leading-snug [overflow-wrap:anywhere]">
-          {touched && <span className="mr-2 inline-block rounded-mio-sm bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">{fix.tipo !== 'iguales' ? 'Deshecho' : fix.cuantas === 1 ? 'Sacada' : 'Sacadas'}</span>}
-          <span className={touched && fix.tipo !== 'iguales' ? 'line-through decoration-1 opacity-70' : ''}>{says(fix)}</span>
+          {touched && <span className="mio-aparece mr-2 inline-block rounded-mio-sm bg-pal-violet px-2 py-0.5 text-xs font-bold text-white">{fix.tipo !== 'iguales' ? 'Deshecho' : fix.cuantas === 1 ? 'Sacada' : 'Sacadas'}</span>}
+          <span className="mio-tachado" data-si={undone}>{says(fix)}</span>
         </p>
-        {fix.ejemplos.length > 0 && <p className={`mt-1 text-[13px] [overflow-wrap:anywhere] ${muted(isDark)}`}>{fix.ejemplos.join(' · ')}</p>}
+        {fix.ejemplos.length > 0 && <p className={`mt-1 text-[13px] [overflow-wrap:anywhere] ${muted(isDark)}`}>{fix.ejemplos.map((e, i) => <React.Fragment key={e}>{i > 0 && ' · '}<Ejemplo text={e} undone={undone} /></React.Fragment>)}</p>}
         {moves && <p className={`mt-1 text-[13px] tabular-nums ${muted(isDark)}`}>{moves}</p>}
         {fix.tipo === 'ilegibles' && <p className={`mt-1 text-[13px] ${muted(isDark)}`}>{fix.cuantas === 1 ? 'Si va en el total, corregila' : 'Si van en el total, corregilas'} en la planilla y volvé a abrirla.</p>}
       </div>
@@ -118,8 +133,8 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
   const figure = (label: string, side: CleaningReview['ahora'], main = false) => (
     <div className={`min-w-0 rounded-mio-sm p-4 sm:p-5 ${main ? 'bg-pal-violet text-white' : isDark ? 'bg-white/[0.07]' : 'bg-[rgb(var(--pal-well))]'}`}>
       <p className="text-[13px] font-bold">{label}</p>
-      {side.total != null && <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-3xl">{amount(side.total)}</p>}
-      <p className={`mt-1 text-[13px] ${main ? 'text-white/90' : muted(isDark)}`}>{rowsText(side.filas)}</p>
+      {side.total != null && <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-3xl"><Cifra value={side.total} decimals={Number.isInteger(side.total) ? 0 : 2} /></p>}
+      <p className={`mt-1 text-[13px] ${main ? 'text-white/90' : muted(isDark)}`}><Cifra value={side.filas} /> {side.filas === 1 ? 'fila' : 'filas'}</p>
     </div>
   );
 

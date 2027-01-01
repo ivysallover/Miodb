@@ -147,6 +147,9 @@ otro no lleva sombra (las tarjetas anidadas son siempre un error).
 - Un campo mal completado se marca y dice por qué debajo: `<Campo>` y `<Motivo>` (`Campo.tsx`, `campos.ts`).
 - Lo que no se deshace se confirma manteniendo apretado: `<Mantener>`.
 - Los puntitos del bot (`<Puntitos>`) salen solo al terminar el informe.
+- Una tabla que se ordena desliza sus filas: `useDeslizar`. Un número que cambia (al filtrar, al deshacer) corre al
+  nuevo: `<Cifra>`. Una vista que reemplaza a otra entra por el lado al que se va: `<Lado>`.
+- Todo se puede interrumpir: otro toque a mitad de camino sigue desde lo que se ve, nunca espera.
 
 ## 6. Palabras
 

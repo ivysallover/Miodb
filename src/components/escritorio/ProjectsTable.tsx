@@ -1,8 +1,8 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { isStill } from '@/lib/motion';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUp, FolderSearch, Pencil, Trash2 } from 'lucide-react';
 import { ago, desktop, extension, fileName, folderOf, isBase, num, type Project } from './desktop';
 import { Renombrar } from './Renombrar';
+import { useDeslizar } from './useDeslizar';
 import { FOCUS, muted, track } from './ui';
 
 /** Cómo se puede ordenar la tabla: cada columna con datos ordena por lo suyo. */
@@ -162,24 +162,7 @@ export const ProjectsTable: React.FC<{
   sort?: Sort;
   onSort?: (s: Sort) => void;
 }> = ({ projects, isDark, onOpen, onRemove, onRename, sort, onSort }) => {
-  // Cuando se va una fila, las de abajo suben deslizándose en vez de saltar (FLIP): se mide dónde estaba
-  // cada fila antes y se la anima desde ahí. Solo al quitar; ordenar o buscar sigue siendo inmediato.
-  const body = useRef<HTMLTableSectionElement>(null);
-  const tops = useRef(new Map<string, number>());
-  useLayoutEffect(() => {
-    const rows = Array.from(body.current?.querySelectorAll<HTMLTableRowElement>('tr[data-id]') ?? []);
-    const before = tops.current;
-    const now = new Map(rows.map((r) => [r.dataset.id!, r.offsetTop]));
-    const removed = [...before.keys()].some((id) => !now.has(id));
-    if (removed && !isStill()) {
-      for (const r of rows) {
-        const was = before.get(r.dataset.id!);
-        const dy = was == null ? 0 : was - r.offsetTop;
-        if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
-      }
-    }
-    tops.current = now;
-  }, [projects]);
+  const body = useDeslizar(projects);
   const head = (label: string, key?: Sort, align = 'text-left') => {
     const active = key && sort === key;
     const Arrow = key === 'nombre' ? ArrowUp : ArrowDown;
