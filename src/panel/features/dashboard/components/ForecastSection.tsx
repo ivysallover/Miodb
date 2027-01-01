@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { tidy } from '../../../components/charts/plainText';
-import dynamic from 'next/dynamic';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { ChartSchema, ForecastMetricsSchema } from '@panel/types/analysis';
 import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
 import { ForecastTimeRangeFilter, ForecastTimeRange } from './ForecastTimeRangeFilter';
@@ -11,7 +11,6 @@ import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface ForecastSectionProps {
   chartData?: ChartSchema;
@@ -98,8 +97,8 @@ export const ForecastSection: React.FC<ForecastSectionProps> = ({
       {/* Chart Canvas */}
       <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
         <ChartErrorBoundary>
-          <DynamicChartRenderer
-            key={`forecast-${filename}-${timeRange}`}
+          <Grafico
+            id={`forecast-${filename}-${timeRange}`}
             payload={filteredPayload!}
             height="fill"
           />

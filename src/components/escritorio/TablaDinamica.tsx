@@ -1,13 +1,12 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, FileSpreadsheet, Loader2, RefreshCcw, Sheet } from 'lucide-react';
 import { Bento } from '@/components/dashboard/Bento';
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type Calc, type Fields, type Period, type PivotRequest, type PivotTable } from './desktop';
 import { Hueco, Leyendo, enFrase, groupable, numeric, telling, useCampos } from './Selector';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { pct, pretty } from '@panel/components/charts/plainText';
 import { muted, soft, surface, tool } from './ui';
-
-const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 const CALCS: { id: Calc; label: string; word: string }[] = [
   { id: 'suma', label: 'la suma', word: 'Suma' },
@@ -214,9 +213,7 @@ export const TablaDinamica: React.FC<{
               <h3 className={H2}>{said ?? `${title}.`}</h3>
               <div className="relative mt-3 min-h-0 flex-1">
                 <div className="absolute inset-0">
-                  <Suspense fallback={null}>
-                    <DynamicChartRenderer key={`${req.filas}-${req.columnas}-${req.periodo}`} payload={chart as never} height="fill" />
-                  </Suspense>
+                  <Grafico id={`${req.filas}-${req.columnas}-${req.periodo}`} payload={chart as never} height="fill" />
                 </div>
               </div>
             </Block>

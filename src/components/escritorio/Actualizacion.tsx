@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Loader2, X } from 'lucide-react';
+import { Barra } from './Avance';
 import { desktop } from './desktop';
 import { FOCUS, PRIMARY, glass, muted, soft } from './ui';
 
@@ -20,8 +21,12 @@ const lines = (text: string) =>
 export const Actualizacion: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const [update, setUpdate] = useState<{ version: string; novedades: string | null } | null>(null);
   const [state, setState] = useState<'esperando' | 'instalando' | { error: string }>('esperando');
+  /** Cuánto se bajó, de 0 a 100 (`null`: todavía no se sabe). */
+  const [got, setGot] = useState<number | null>(null);
   useEffect(() => {
     desktop.checkUpdate().then(setUpdate, () => undefined);
+    const off = desktop.listen('descarga', (e) => setGot(e.payload));
+    return () => void off.then((stop) => stop());
   }, []);
   if (!update) return null;
 
@@ -63,10 +68,11 @@ export const Actualizacion: React.FC<{ isDark: boolean }> = ({ isDark }) => {
         </div>
       )}
       {typeof state === 'object' && <p className="mt-3 text-sm text-ceibo">{state.error}</p>}
+      {state === 'instalando' && <Barra value={got == null ? null : got / 100} label="Bajar la versión nueva" isDark={isDark} className="mt-4" />}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button type="button" onClick={install} disabled={state === 'instalando'} className={`${PRIMARY} min-h-[44px] px-5 text-sm`}>
           {state === 'instalando' ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-          {state === 'instalando' ? 'Instalando…' : 'Actualizar'}
+          {state !== 'instalando' ? 'Actualizar' : got != null && got < 100 ? `Bajando… ${got} %` : 'Instalando…'}
         </button>
         <button type="button" onClick={() => setUpdate(null)} disabled={state === 'instalando'} className={soft(isDark)}>Después</button>
       </div>

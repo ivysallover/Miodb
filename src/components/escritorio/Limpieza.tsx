@@ -3,6 +3,7 @@ import { ArrowRight, Check, Loader2, RotateCcw } from 'lucide-react';
 import { plainCleaning } from '@/components/dashboard/limpieza';
 import { columnsIn, pretty } from '@panel/components/charts/plainText';
 import { desktop, num, type CleaningFix, type CleaningReview } from './desktop';
+import { Leyendo } from './Selector';
 import { HEADING, PAD, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
 
 const amount = (x: number) => num(x, Number.isInteger(x) ? 0 : 2);
@@ -102,15 +103,8 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
     return [all.filter(matters), all.filter((f) => !matters(f))];
   }, [review]);
 
-  if (!review) {
-    return (
-      <section className={`rounded-mio ${PAD.normal} ${surface(isDark)}`} aria-busy={loading}>
-        {error ? <p role="alert" className="text-sm font-bold">{error}</p> : (
-          <p className={`inline-flex items-center gap-2 text-sm ${muted(isDark)}`}><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Sumando de nuevo con cada arreglo…</p>
-        )}
-      </section>
-    );
-  }
+  if (error && !review) return <p role="alert" className={`rounded-mio ${PAD.normal} text-sm font-bold ${surface(isDark)}`}>{error}</p>;
+  if (!review) return <Leyendo isDark={isDark}>Sumando de nuevo con cada arreglo…</Leyendo>;
 
   const { cambios } = review;
   const dirty = cambios.length !== applied.length || cambios.some((c) => !applied.includes(c));
@@ -132,7 +126,7 @@ export const Limpieza: React.FC<{ target?: string | null; busy: boolean; isDark:
   // En una ventana ancha el resumen y las listas van uno al lado del otro, para verlo todo sin renglones larguísimos.
   const lists = (moving.length > 0 ? 1 : 0) + (still.length + others.length > 0 ? 1 : 0);
   return (
-    <div className={`grid grid-cols-1 items-start gap-2.5 sm:gap-3 ${['', 'min-[1800px]:grid-cols-2', 'xl:grid-cols-2 min-[1800px]:grid-cols-3'][lists]}`}>
+    <div className={`mio-aparece grid grid-cols-1 items-start gap-2.5 sm:gap-3 ${['', 'min-[1800px]:grid-cols-2', 'xl:grid-cols-2 min-[1800px]:grid-cols-3'][lists]}`}>
       <section className={`rounded-mio ${PAD.normal} ${slab(isDark)} ${lists === 2 ? 'xl:col-span-2 min-[1800px]:col-span-1' : ''}`}>
         <div className={`grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-10 ${lists > 0 ? 'min-[1800px]:grid-cols-1' : ''}`}>
           <div className="min-w-0">

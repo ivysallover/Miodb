@@ -17,7 +17,7 @@ El proyecto utiliza una arquitectura modular dividida en dos áreas principales 
    - `dashboard-ia/backend/`: **FastAPI Backend (STRICTLY READ-ONLY ⚠️)**.
 3. **Mecanismo de Puente (Bridge & Shims)**:
    - `vite.config.ts` y `tsconfig.json` definen el alias `@panel` apuntando a `./src/panel`.
-   - `src/shims/` provee shims para `next/link`, `next/image`, `next/navigation` y `next/dynamic`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
+   - `src/shims/` provee shims para `next/link`, `next/image` y `next/navigation`, permitiendo que los componentes de `src/panel` (escritos para Next) corran en Vite sin cambios.
 4. **App de escritorio (`/desktop`)**: Tauri 2 + motor propio en Rust. `desktop/engine/src/` es el motor (lector, limpieza, análisis, pronóstico, bases de datos; pruebas en `desktop/engine/tests/`) y `desktop/src-tauri/src/` arma la app (`main.rs`, `commands.rs`, `session.rs`, `analysis.rs`). Las pantallas son las de la web (`src/pages/EscritorioPage.tsx`, `src/components/escritorio/`). Plan en `desktop/PLAN.md`, mediciones en `desktop/MEDICIONES.md`.
 
 ---
@@ -226,7 +226,6 @@ MIo/
 │   │   ├── next-link.tsx          # Shim de `<Link>` para SPA sin recarga
 │   │   ├── next-image.tsx         # Shim de `<Image>` optimizado para etiquetas `<img>`
 │   │   ├── next-navigation.ts     # Shim de `useRouter`, `usePathname`, `useSearchParams`
-│   │   └── next-dynamic.tsx       # Shim de `dynamic()` con `React.lazy` y `Suspense`
 │   │
 │   ├── hooks/
 │   │   └── useActiveSection.ts    # Detección por IntersectionObserver de la sección activa

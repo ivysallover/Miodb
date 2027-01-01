@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { FOCUS, muted } from '../escritorio/ui';
 import { TAMANOS, acomodar, medidas, type Tamano } from './acomodar';
@@ -56,11 +56,12 @@ export const Bento: React.FC<{ children: React.ReactNode; className?: string; fi
       cards[i].toggleAttribute('data-sola', w === el.clientWidth);
     });
   };
-  // Al dibujar, al cambiar el ancho de la ventana y cuando una tarjeta aparece o se va.
+  // Al dibujar, al cambiar el ancho de la ventana y cuando una tarjeta aparece o se va. Se empieza a mirar antes de
+  // pintar: un `Bento` adentro de otro recién sabe su ancho cuando el de afuera se acomodó.
   useLayoutEffect(() => {
     fit.current();
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const again = () => fit.current();
     const size = new ResizeObserver(again);
     const cards = new MutationObserver(again);
@@ -72,7 +73,7 @@ export const Bento: React.FC<{ children: React.ReactNode; className?: string; fi
     };
   }, []);
   return (
-    <div ref={box} className={`mio-bento flex flex-wrap ${className}`}>
+    <div ref={box} className={`mio-bento mio-aparece flex flex-wrap ${className}`}>
       {children}
     </div>
   );

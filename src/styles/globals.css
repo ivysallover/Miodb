@@ -451,6 +451,13 @@ html.lenis body {
 .mio-loading-bar { animation: mio-loading 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .mio-loading-bar { animation: none; width: 100%; opacity: 0.5; } }
 
+/* La forma de un gráfico mientras se arma (`Esqueleto.tsx`): respira despacio. */
+@keyframes mio-hueso { 50% { opacity: 0.5; } }
+.mio-hueso { animation: mio-hueso 2s ease-in-out infinite; }
+/* Lo que terminó de cargar aparece de a poco, sin moverse. */
+@keyframes mio-aparece { from { opacity: 0; } }
+.mio-aparece { animation: mio-aparece 360ms var(--ease-out) backwards; }
+
 /* One slide replacing another in "Presentar": a short rise, never a fade to blank. */
 @keyframes mio-slide { from { opacity: 0; } to { opacity: 1; } }
 .mio-slide { animation: mio-slide 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
@@ -675,12 +682,9 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 }
 
-/* La app de escritorio sin foco (`data-quieta`, EscritorioPage): las animaciones se pausan donde están. */
-html[data-quieta] *,
-html[data-quieta] *::before,
-html[data-quieta] *::after {
-  animation-play-state: paused !important;
-}
+/* La app de escritorio sin foco (`data-quieta`, EscritorioPage): el bot se pausa donde está. Solo él: una entrada
+   pausada deja la pantalla vacía si el análisis termina mientras se usa otra app. */
+html[data-quieta] .mio-pet-svg * { animation-play-state: paused !important; }
 
 /* Mientras se desliza la página, los gráficos no toman el mouse (DynamicChartRenderer, `watchWheel`). */
 html[data-rodando] [data-chart-title] { pointer-events: none; }
@@ -742,6 +746,12 @@ html.dark .mio-hundido {
     inset 0 2px 4px rgb(0 0 0 / 0.42),
     inset 0 -1px 0 rgb(255 255 255 / 0.05);
 }
+/* Un campo que está mal (`Campo.tsx`): el borde de adentro en ceibo, que entra suave. */
+.mio-app .mio-hundido { transition: box-shadow 220ms var(--ease-out); }
+.mio-app .mio-hundido[aria-invalid='true'] { box-shadow: inset 0 0 0 2px rgb(var(--mio-ceibo)); }
+html.dark .mio-app .mio-hundido[aria-invalid='true'] { box-shadow: inset 0 0 0 2px rgb(var(--mio-lapacho)); }
+.light .mio-app [aria-invalid='true']:focus-visible { outline-color: rgb(var(--mio-ceibo)) !important; }
+.dark .mio-app [aria-invalid='true']:focus-visible { outline-color: rgb(var(--mio-lapacho)) !important; }
 
 /*
  * Vidrio, solo en lo que flota: menús y avisos (`mio-vidrio`), el fondo de una ventana (`mio-velo`, con

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { desktop, type PivotRequest } from './desktop';
 
-/** Lo que se guardó (para mostrarlo en su carpeta), que se copió el resumen o lo que salió mal. */
-export type Notice = { kind: 'guardado'; path: string } | { kind: 'copiado' } | { kind: 'error'; message: string };
+/** Lo que se está guardando o se guardó (para mostrarlo en su carpeta), que se copió el resumen, que se cerró el diálogo del informe o lo que salió mal. */
+export type Notice = { kind: 'guardando' | 'guardado'; path: string } | { kind: 'informe' } | { kind: 'copiado' } | { kind: 'error'; message: string };
 /** El resumen para pegar en un mail o la planilla limpia (el PDF va por `useImpresion`). */
 export type ExportFormat = 'mail' | 'xlsx' | 'csv';
 
@@ -30,11 +30,15 @@ export function useSaving(base: string | null, mailText: () => string | null) {
   const store = useCallback(async (name: string, write: (path: string) => Promise<void>, filters?: { name: string; extensions: string[] }[]) => {
     const path = await desktop.saveAs(name, filters);
     if (!path) return;
+    // Solo si tarda: con una planilla chica, el aviso pasaría sin que se llegue a leer.
+    const slow = window.setTimeout(() => setNotice({ kind: 'guardando', path }), 300);
     try {
       await write(path);
       setNotice({ kind: 'guardado', path });
     } catch (e) {
       setNotice({ kind: 'error', message: message(e) });
+    } finally {
+      window.clearTimeout(slow);
     }
   }, []);
 
@@ -78,7 +82,7 @@ export function useSaving(base: string | null, mailText: () => string | null) {
 
   // El aviso se va solo.
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.kind === 'guardando') return;
     const id = window.setTimeout(() => setNotice(null), 7000);
     return () => window.clearTimeout(id);
   }, [notice]);
@@ -86,5 +90,8 @@ export function useSaving(base: string | null, mailText: () => string | null) {
   /** Avisa algo que salió mal al exportar por otro lado (el PDF). */
   const fail = useCallback((text: string) => setNotice({ kind: 'error', message: text }), []);
 
-  return { notice, dismiss: () => setNotice(null), fail, exporting, exportAs, exportPivot };
+  /** El informe ya pasó por el diálogo de impresión. */
+  const printed = useCallback(() => setNotice({ kind: 'informe' }), []);
+
+  return { notice, dismiss: () => setNotice(null), fail, printed, exporting, exportAs, exportPivot };
 }

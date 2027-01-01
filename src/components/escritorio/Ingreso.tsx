@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { GoogleAuthProvider, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword } from 'firebase/auth';
@@ -6,10 +6,22 @@ import { auth } from '@/lib/firebaseAuth';
 import { authMessage, passwordProblem } from '@/lib/authErrors';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { GoogleMark } from '@/components/ui/GoogleMark';
+import { Campo, useFocoEnElMalo } from './Campo';
+import { marcar, type Mal } from './campos';
 import { desktop } from './desktop';
-import { FOCUS, field, muted, rail, slab, soft } from './ui';
+import { FOCUS, muted, rail, slab, soft } from './ui';
 
 type Mode = 'entrar' | 'crear';
+/** De qué campo es cada rechazo de Firebase. */
+const CULPABLES: Record<string, string[]> = {
+  'auth/invalid-email': ['mail'],
+  'auth/email-already-in-use': ['mail'],
+  'auth/weak-password': ['clave'],
+  'auth/password-does-not-meet-requirements': ['clave'],
+  'auth/invalid-credential': ['clave', 'mail'],
+  'auth/user-not-found': ['clave', 'mail'],
+  'auth/wrong-password': ['clave', 'mail'],
+};
 const MODES: Record<Mode, string> = { entrar: 'Entrar', crear: 'Crear cuenta' };
 
 /**
@@ -24,23 +36,39 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [mal, setMal] = useState<Mal>({});
+  const box = useRef<HTMLFormElement>(null);
+  useFocoEnElMalo(box, mal);
+
+  const clear = () => {
+    setError(null);
+    setNotice(null);
+    setMal({});
+  };
+  /** Lo que rechazó Firebase, en el campo que corresponde; si no es de ninguno, abajo. */
+  const reject = (err: unknown) => {
+    const fields = CULPABLES[(err as { code?: string })?.code ?? ''];
+    if (fields) setMal(marcar(fields, authMessage(err)));
+    else setError(authMessage(err));
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setNotice(null);
+    clear();
+    const wrong = { ...(!email.trim() && { mail: 'Escribí tu mail.' }), ...(!password && { clave: 'Escribí tu contraseña.' }) };
+    if (Object.keys(wrong).length) return setMal(wrong);
     setBusy(true);
     try {
       if (mode === 'entrar') {
         await signInWithEmailAndPassword(auth, email.trim(), password);
       } else {
         const weak = await passwordProblem(auth, password);
-        if (weak) return setError(weak);
+        if (weak) return setMal({ clave: weak });
         // La cuenta queda esperando que toque el enlace del mail (`VerifyEmail`).
         await sendEmailVerification((await createUserWithEmailAndPassword(auth, email.trim(), password)).user);
       }
     } catch (err) {
-      setError(authMessage(err));
+      reject(err);
     } finally {
       setBusy(false);
     }
@@ -48,7 +76,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
 
   /** Con Google: el navegador de la compu hace el ingreso y la ventana entra a Firebase con la credencial. */
   const withGoogle = async () => {
-    setError(null);
+    clear();
     setNotice('Seguí en el navegador: elegí tu cuenta de Google y volvé acá.');
     setBusy(true);
     try {
@@ -64,14 +92,13 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
   };
 
   const reset = async () => {
-    setError(null);
-    setNotice(null);
-    if (!email.trim()) return setError('Escribí tu mail y te mandamos cómo crear una contraseña nueva.');
+    clear();
+    if (!email.trim()) return setMal({ mail: 'Escribí tu mail y te mandamos cómo crear una contraseña nueva.' });
     try {
       await sendPasswordResetEmail(auth, email.trim());
       setNotice(`Te mandamos un mail a ${email.trim()} para crear una contraseña nueva.`);
     } catch (err) {
-      setError(authMessage(err));
+      reject(err);
     }
   };
 
@@ -102,7 +129,7 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
               style={{ transform: toCreate ? 'translateX(calc(100% + 0.25rem))' : 'none' }}
             />
             {(Object.keys(MODES) as Mode[]).map((m) => (
-              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); setNotice(null); }} className={tab(mode === m)}>
+              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); clear(); }} className={tab(mode === m)}>
                 {MODES[m]}
               </button>
             ))}
@@ -121,24 +148,9 @@ export const Ingreso: React.FC<{ isDark: boolean }> = ({ isDark }) => {
             <GoogleMark /> Continuar con Google
           </button>
           <p className={`mt-5 text-center text-[13px] ${muted(isDark)}`} aria-hidden>o con tu mail</p>
-          <form onSubmit={submit} className="mt-4 space-y-4">
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-bold">Mail</span>
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vos@empresa.com" className={`${field(isDark)} w-full`} />
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-bold">Contraseña</span>
-              <input
-                type="password"
-                required
-                minLength={6}
-                autoComplete={toCreate ? 'new-password' : 'current-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={toCreate ? '6 o más, con mayúscula, minúscula y número' : 'Tu contraseña'}
-                className={`${field(isDark)} w-full`}
-              />
-            </label>
+          <form ref={box} noValidate onSubmit={submit} className="mt-4 space-y-4">
+            <Campo label="Mail" type="email" mal={mal.mail} isDark={isDark} autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setMal({}); }} placeholder="vos@empresa.com" />
+            <Campo label="Contraseña" type="password" mal={mal.clave} isDark={isDark} autoComplete={toCreate ? 'new-password' : 'current-password'} value={password} onChange={(e) => { setPassword(e.target.value); setMal({}); }} placeholder={toCreate ? '6 o más, con mayúscula, minúscula y número' : 'Tu contraseña'} />
             {error && <p role="alert" className="text-sm font-bold text-ceibo">{error}</p>}
             {notice && <p role="status" className="text-sm font-bold text-pal-violet">{notice}</p>}
             <button

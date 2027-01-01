@@ -15,7 +15,7 @@ use mio_engine::sheet::first_part;
 use mio_engine::variation::{variation_as, Compare};
 use serde_json::{json, Value};
 use std::path::Path;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::UpdaterExt;
 
 /// Abre una planilla (CSV, Excel, JSON, Parquet o una base SQLite; en un Excel o una base, la hoja o la
@@ -293,7 +293,17 @@ pub async fn actualizar(app: AppHandle) -> Result<(), String> {
 async fn install_update(app: &AppHandle) -> Result<(), String> {
     let failed = |e: tauri_plugin_updater::Error| format!("No pude actualizar: {e}");
     let update = app.updater().map_err(failed)?.check().await.map_err(failed)?.ok_or("Ya tenés la última versión.")?;
-    update.download_and_install(|_, _| {}, || {}).await.map_err(failed)
+    // Cuánto va de la descarga, de 0 a 100 (evento `descarga`); si el servidor no dice el tamaño, nada.
+    let (mut got, mut said) = (0, None);
+    let advance = |chunk: usize, total: Option<u64>| {
+        got += chunk as u64;
+        let now = total.map(|t| (got * 100 / t.max(1)).min(100));
+        if now != said {
+            said = now;
+            let _ = app.emit("descarga", now);
+        }
+    };
+    update.download_and_install(advance, || {}).await.map_err(failed)
 }
 
 /// Las conexiones a bases guardadas (sin contraseñas).

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
+import { Barra } from './Avance';
 import { Profundidad } from './Profundidad';
 import { TITLE, slab, soft, track } from './ui';
 import { STAGES, num, type Progress, type Reason } from './desktop';
@@ -61,9 +62,7 @@ export const Analizando: React.FC<{ name: string; progress: Progress | null; sin
           })}
         </ol>
         {progress?.etapa === 'leyendo' && progress.avance != null && (
-          <div className={`mt-5 h-1.5 max-w-md overflow-hidden rounded-full ${track(isDark)}`} role="progressbar" aria-valuenow={Math.round(progress.avance * 100)} aria-valuemin={0} aria-valuemax={100}>
-            <div className={`h-full rounded-full transition-[width] duration-300 ease-out ${isDark ? 'bg-pal-lime' : 'bg-pal-violet'}`} style={{ width: `${progress.avance * 100}%` }} />
-          </div>
+          <Barra value={progress.avance} label="Leer la planilla" isDark={isDark} className="mt-5 max-w-md" />
         )}
         <div className="mt-7 flex items-center gap-4">
           <button type="button" onClick={onCancel} className={soft(isDark)}>

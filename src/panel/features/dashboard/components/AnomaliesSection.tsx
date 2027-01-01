@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { tidy } from '../../../components/charts/plainText';
-import dynamic from 'next/dynamic';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ChartSchema, AnomalyMetricsSchema } from '@panel/types/analysis';
 import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
@@ -11,7 +11,6 @@ import { AnomalyTableInspector } from './AnomalyTableInspector';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING, soft } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface AnomaliesSectionProps {
   chartData?: ChartSchema;
@@ -90,8 +89,8 @@ export const AnomaliesSection: React.FC<AnomaliesSectionProps> = ({
         <>
           <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
             <ChartErrorBoundary>
-              <DynamicChartRenderer
-                key={`anom-${filename}`}
+              <Grafico
+                id={`anom-${filename}`}
                 payload={chartData}
                 height="fill"
               />

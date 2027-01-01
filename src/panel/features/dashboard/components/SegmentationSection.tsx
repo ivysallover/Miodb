@@ -1,13 +1,12 @@
 import React from 'react';
 import { tidy } from '../../../components/charts/plainText';
-import dynamic from 'next/dynamic';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { ChartSchema } from '@panel/types/analysis';
 import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface SegmentationSectionProps {
   scatterData?: ChartSchema;
@@ -35,8 +34,8 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
             <h3 className={`mb-6 ${HEADING}`}>{tidy(scatterData.metadata?.title || 'Cuántos registros hay en cada grupo')}</h3>
             <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
-                <DynamicChartRenderer
-                  key={`seg-dist-${filename}`}
+                <Grafico
+                  id={`seg-dist-${filename}`}
                   payload={scatterData}
                   height="fill"
                 />
@@ -60,8 +59,8 @@ export const SegmentationSection: React.FC<SegmentationSectionProps> = ({
             <h3 className={`mb-6 ${HEADING}`}>{tidy(radarData.metadata?.title || 'En qué se diferencia cada grupo')}</h3>
             <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
-                <DynamicChartRenderer
-                  key={`seg-prof-${filename}`}
+                <Grafico
+                  id={`seg-prof-${filename}`}
                   payload={radarData}
                   height="fill"
                 />

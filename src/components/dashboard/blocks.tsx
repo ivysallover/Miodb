@@ -1,4 +1,5 @@
-import React, { Suspense, lazy, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { FOCUS } from '../escritorio/ui';
 import { cap, type Chart, type Finding, type Insight } from './insights';
 
@@ -7,7 +8,6 @@ import { cap, type Chart, type Finding, type Insight } from './insights';
  * a chart that fills its block, and the note that reads the chart out loud.
  */
 
-const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 const capture = () => import('../../panel/components/charts/capture');
 
 /**
@@ -157,9 +157,7 @@ export const ChartBlock: React.FC<{
       <h3 className="text-xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-2xl">{title}</h3>
       <div ref={host} className="relative mt-4 w-full flex-1" style={{ minHeight: minH, maxHeight: typeof minH === 'number' ? undefined : `calc(${minH} * 1.4)` }}>
         <div className="absolute inset-0">
-          <Suspense fallback={<div className={`h-full w-full animate-pulse rounded-mio-sm ${tonesFor(isDark).mute}`} />}>
-            <DynamicChartRenderer key={id} payload={chart as any} height="fill" />
-          </Suspense>
+          <Grafico id={id} payload={chart as any} height="fill" />
         </div>
       </div>
     </Block>
