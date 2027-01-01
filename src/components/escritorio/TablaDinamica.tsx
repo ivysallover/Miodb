@@ -251,7 +251,7 @@ export const TablaDinamica: React.FC<{
                 </thead>
                 <tbody ref={body}>
                   {order.map((r) => (
-                    <tr key={table.etiquetas_filas[r]} data-id={table.etiquetas_filas[r]}>
+                    <tr key={table.etiquetas_filas[r]} data-id={table.etiquetas_filas[r]} className={head}>
                       <th scope="row" className={`sticky left-0 z-10 max-w-[16rem] truncate px-3 py-2 text-left font-semibold ${head}`} title={table.etiquetas_filas[r]}>{table.etiquetas_filas[r]}</th>
                       {table.celdas[r].map((v, k) => (
                         <td key={k} className={`${line} rounded-[6px]`} style={v == null ? undefined : { background: `rgb(var(--pal-violet) / ${(0.04 + (Math.abs(v) / biggest) * 0.3).toFixed(3)})` }}>{cell(v, decimals)}</td>

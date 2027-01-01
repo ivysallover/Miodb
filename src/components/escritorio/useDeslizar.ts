@@ -9,8 +9,12 @@ export const useDeslizar = (order: unknown) => {
   const body = useRef<HTMLTableSectionElement>(null);
   const tops = useRef(new Map<string, number>());
   const moving = useRef(new Map<string, Animation>());
+  const scrollers = () => [document.scrollingElement!, body.current?.closest('table')?.parentElement].filter((e): e is HTMLElement => !!e);
+  const at = scrollers().map((e) => e.scrollTop);
   useLayoutEffect(() => {
     const before = tops.current;
+    // Safari corre la página y la tabla para seguir a la fila que se movió: se quedan donde estaban.
+    if (before.size) scrollers().forEach((e, i) => e.scrollTo({ top: at[i], behavior: 'instant' }));
     const rows = Array.from(body.current?.querySelectorAll<HTMLTableRowElement>('tr[data-id]') ?? []);
     tops.current = new Map(rows.map((r) => [r.dataset.id!, r.offsetTop]));
     if (isStill()) return;
