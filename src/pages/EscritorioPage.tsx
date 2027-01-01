@@ -80,9 +80,8 @@ export const EscritorioPage: React.FC = () => {
   const { account, accept, accepting, error, leave, recheck } = useAccount('escritorio');
   const { isDark } = theme;
 
-  // Mientras usás otra app, las animaciones que se repiten (el MIO bot, los indicadores) se pausan y no
-  // gastan: al volver siguen donde estaban. Es un atributo y no una clase para no despertar a quienes
-  // miran las clases de <html> (el tema y la paleta).
+  // Mientras usás otra app, el MIO bot se pausa y no gasta: al volver sigue donde estaba. Es un atributo
+  // y no una clase para no despertar a quienes miran las clases de <html> (el tema y la paleta).
   useEffect(() => {
     const root = document.documentElement;
     const sync = () => (document.hasFocus() ? delete root.dataset.quieta : (root.dataset.quieta = ''));

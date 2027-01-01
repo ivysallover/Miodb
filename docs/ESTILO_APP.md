@@ -134,8 +134,8 @@ otro no lleva sombra (las tarjetas anidadas son siempre un error).
 ## 5. Movimiento
 
 - Corto y una vez: entradas de 200–350 ms con `--ease-out`; al apretar, `active:scale-[0.97]`.
-- Todo se apaga con movimiento reducido (el de la compu y el de Ajustes, `.mio-quieto`) y se pausa con la
-  ventana sin foco (`data-quieta`).
+- Todo se apaga con movimiento reducido (el de la compu y el de Ajustes, `.mio-quieto`). Con la ventana
+  sin foco (`data-quieta`) se pausan el bot y el fondo, nunca una entrada: quedaría la pantalla vacía.
 - Parallax solo en la landing y en la espera (`Profundidad.tsx`, en Analizando): el bot entre dos planos de celdas
   que se corren con el mouse, 22 px como mucho.
 - Sin botones magnéticos, sin cursor propio.
