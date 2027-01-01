@@ -5,6 +5,7 @@ import { desktop, num, type ActiveFilter, type Condition, type Field, type Field
 import { pretty } from '@panel/components/charts/plainText';
 import { day, revisarFechas } from './campos';
 import { Motivo } from './Campo';
+import { Cifra } from './Cifra';
 import { Velo } from './Velo';
 import { FOCUS, PRIMARY, field as fieldStyle, lilac, muted, slab, slabHover, soft } from './ui';
 
@@ -19,7 +20,7 @@ export const FiltroActivo: React.FC<{ filter: ActiveFilter; busy: boolean; isDar
   <section className={`flex flex-wrap items-center gap-x-5 gap-y-3 rounded-mio px-5 py-4 sm:px-7 ${lilac(isDark)}`} data-no-print>
     <div className="min-w-0 max-w-3xl">
       <p className="text-lg font-extrabold tracking-[-0.02em]">
-        Mirando {num(filter.filas)} de {num(filter.filas_total)} filas.
+        Mirando <Cifra value={filter.filas} from={filter.filas_total} /> de {num(filter.filas_total)} filas.
       </p>
       <p className={`mt-0.5 text-sm [overflow-wrap:anywhere] ${muted(isDark)}`}>{filter.condiciones.map(words).join(' · ')}. Todo lo de abajo, y lo que exportes, sale de estas filas.</p>
     </div>

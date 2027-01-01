@@ -17,6 +17,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { FOCUS } from '../../../../components/escritorio/ui';
+import { useDeslizar } from '../../../../components/escritorio/useDeslizar';
 
 export interface AnomalyTableInspectorProps {
   anomalyRecords?: Record<string, any>[];
@@ -166,7 +167,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
   const allRecords = useMemo<InspectorRecord[]>(() => {
     const anom: InspectorRecord[] = (anomalyRecords || []).map((r) => ({ ...r, _is_anomaly: true }));
     const norm: InspectorRecord[] = (sampleRecords || []).map((r) => ({ ...r, _is_anomaly: false }));
-    return [...anom, ...norm];
+    return [...anom, ...norm].map((r, i) => ({ ...r, _row: i }));
   }, [anomalyRecords, sampleRecords]);
 
   // Determinar columnas de datos a mostrar (excluyendo metadatos internos con prefijo _)
@@ -395,6 +396,8 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
     return sortedRecords.slice(start, start + pageSize);
   }, [sortedRecords, validCurrentPage, pageSize]);
 
+  const body = useDeslizar(paginatedRecords);
+
   // Manejar clic en encabezado para ordenar
   const handleSort = (col: string) => {
     if (sortColumn === col) {
@@ -620,7 +623,7 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
               })}
             </tr>
           </thead>
-          <tbody className={`divide-y ${isDark ? 'divide-white/10' : 'divide-zinc-950/10'}`}>
+          <tbody ref={body} className={`divide-y ${isDark ? 'divide-white/10' : 'divide-zinc-950/10'}`}>
             {paginatedRecords.length === 0 ? (
               <tr>
                 <td
@@ -631,13 +634,14 @@ export const AnomalyTableInspector: React.FC<AnomalyTableInspectorProps> = ({
                 </td>
               </tr>
             ) : (
-              paginatedRecords.map((row, idx) => {
+              paginatedRecords.map((row) => {
                 const isAnom = Boolean(row._is_anomaly);
                 const attr = getAnomalyAttribution(row);
 
                 return (
                   <tr
-                    key={idx}
+                    key={row._row}
+                    data-id={row._row}
                     className={`transition-colors ${
                       isAnom
                         ? isDark ? 'bg-ceibo/15 hover:bg-ceibo/20' : 'bg-ceibo/[0.06] hover:bg-ceibo/10'

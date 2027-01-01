@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { STEPS } from './ayuda';
+import { Lado } from './Lado';
 import { Velo } from './Velo';
 import { FOCUS, PRIMARY, slab, slabHover, slabText, track } from './ui';
 
@@ -40,8 +41,10 @@ export const Recorrido: React.FC<{ isDark: boolean; onEnd: () => void; onExample
             <span className={`font-mono text-[11px] font-bold ${slabText(isDark)}`}>{i + 1} de {STEPS.length}</span>
             <button type="button" onClick={onEnd} className={`rounded-mio-sm px-2 py-1 text-sm font-bold cursor-pointer ${FOCUS} ${slabText(isDark)} ${slabHover(isDark)}`}>Saltear</button>
           </div>
-          <h2 id="recorrido-titulo" className="mt-6 text-3xl font-extrabold leading-[1.05] tracking-[-0.035em]">{step.title}</h2>
-          <p className={`mt-3 text-base leading-relaxed ${slabText(isDark)}`} aria-live="polite">{step.text}</p>
+          <Lado id={i} at={i} className="mio-entra mt-6" aria-live="polite">
+            <h2 id="recorrido-titulo" className="text-3xl font-extrabold leading-[1.05] tracking-[-0.035em]">{step.title}</h2>
+            <p className={`mt-3 text-base leading-relaxed ${slabText(isDark)}`}>{step.text}</p>
+          </Lado>
           <div className="mt-auto flex items-center justify-between gap-3 pt-8">
             <div className="flex gap-1.5" aria-hidden>
               {STEPS.map((s, n) => <span key={s.title} className={`h-1.5 rounded-full transition-all duration-200 ${n === i ? 'w-6 bg-pal-violet' : `w-1.5 ${track(isDark)}`}`} />)}

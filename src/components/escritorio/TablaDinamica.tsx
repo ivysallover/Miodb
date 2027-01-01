@@ -6,6 +6,8 @@ import { compact, desktop, num, type Calc, type Fields, type Period, type PivotR
 import { Hueco, Leyendo, enFrase, groupable, numeric, telling, useCampos } from './Selector';
 import { Grafico } from '@panel/components/charts/Grafico';
 import { pct, pretty } from '@panel/components/charts/plainText';
+import { Cifra } from './Cifra';
+import { useDeslizar } from './useDeslizar';
 import { muted, soft, surface, tool } from './ui';
 
 const CALCS: { id: Calc; label: string; word: string }[] = [
@@ -139,6 +141,8 @@ export const TablaDinamica: React.FC<{
     return rows.sort((a, b) => (sort.up ? at(a) - at(b) : at(b) - at(a)));
   }, [table, sort]);
 
+  const body = useDeslizar(order);
+
   const what = !req || !req.valor ? 'Cantidad de filas' : `${(CALCS.find((c) => c.id === req.calculo) ?? CALCS[0]).word} de ${enFrase(req.valor)}`;
   // Se arma una vez por tabla: un gráfico nuevo en cada dibujo se volvería a animar con cada toque.
   const chart = useMemo(() => (table ? chartOf(table, what) : null), [table]);
@@ -245,9 +249,9 @@ export const TablaDinamica: React.FC<{
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody ref={body}>
                   {order.map((r) => (
-                    <tr key={table.etiquetas_filas[r]}>
+                    <tr key={table.etiquetas_filas[r]} data-id={table.etiquetas_filas[r]} className={head}>
                       <th scope="row" className={`sticky left-0 z-10 max-w-[16rem] truncate px-3 py-2 text-left font-semibold ${head}`} title={table.etiquetas_filas[r]}>{table.etiquetas_filas[r]}</th>
                       {table.celdas[r].map((v, k) => (
                         <td key={k} className={`${line} rounded-[6px]`} style={v == null ? undefined : { background: `rgb(var(--pal-violet) / ${(0.04 + (Math.abs(v) / biggest) * 0.3).toFixed(3)})` }}>{cell(v, decimals)}</td>
@@ -260,7 +264,7 @@ export const TablaDinamica: React.FC<{
                   <tr>
                     <th scope="row" className="sticky bottom-0 left-0 z-20 px-3 py-2 text-left font-extrabold">Total</th>
                     {table.total_columnas.map((v, k) => <td key={k} className={`${line} sticky bottom-0 font-extrabold`}>{cell(v, decimals)}</td>)}
-                    <td className={`${line} sticky bottom-0 font-extrabold`}>{cell(table.total, decimals)}</td>
+                    <td className={`${line} sticky bottom-0 font-extrabold`}>{table.total == null ? '–' : <Cifra value={table.total} decimals={decimals} />}</td>
                   </tr>
                 </tfoot>
               </table>

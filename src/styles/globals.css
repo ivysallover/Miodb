@@ -458,12 +458,20 @@ html.lenis body {
 @keyframes mio-aparece { from { opacity: 0; } }
 .mio-aparece { animation: mio-aparece 360ms var(--ease-out) backwards; }
 
+/* Lo que reemplaza a otra cosa (`Lado.tsx`): con `--lado` en 1 viene de la derecha, en -1 de la izquierda y en 0 de abajo. */
+@keyframes mio-entra { from { opacity: 0; transform: translate(calc(var(--lado, 0) * 32px), calc((1 - max(var(--lado, 0), -1 * var(--lado, 0))) * 10px)); } }
+.mio-entra { animation: mio-entra 300ms var(--ease-out) backwards; }
+
+/* Tachar y destachar, de izquierda a derecha y siguiendo los renglones (`Limpieza.tsx`). */
+.mio-tachado { background: linear-gradient(currentColor, currentColor) 0 54% / 0 1px no-repeat; transition: background-size 400ms var(--ease-out), opacity 400ms; }
+.mio-tachado[data-si='true'] { background-size: 100% 1px; opacity: 0.7; }
+
 /* One slide replacing another in "Presentar": a short rise, never a fade to blank. */
 @keyframes mio-slide { from { opacity: 0; } to { opacity: 1; } }
 .mio-slide { animation: mio-slide 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 /* Presentar: los bloques de cada pantalla entran uno detrás del otro (también los de una columna
    `.mio-seq`), y las barras crecen desde la izquierda (`.mio-grow`, con su demora en `--d`). */
-.mio-slide > *, .mio-seq > * { animation: mio-rise 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.mio-slide > *, .mio-seq > * { animation: mio-entra 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 .mio-slide > *:nth-child(2), .mio-seq > *:nth-child(2) { animation-delay: 90ms; }
 .mio-slide > *:nth-child(3), .mio-seq > *:nth-child(3) { animation-delay: 180ms; }
 .mio-slide > *:nth-child(n + 4), .mio-seq > *:nth-child(n + 4) { animation-delay: 270ms; }
@@ -552,7 +560,7 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 
 /* Una lista que entra de a uno (proyectos de la app de escritorio): el retraso lo pone cada elemento. */
 @keyframes mio-rise { from { opacity: 0; transform: translateY(8px); } }
-.mio-rise { animation: mio-rise 340ms var(--ease-out) both; }
+.mio-rise { animation: mio-rise 340ms var(--ease-out) backwards; }
 
 /* La app de escritorio también pinta lo que dibuja el navegador: selección, cursor de texto, casillas
    y barras de desplazamiento salen de la paleta, no de los colores de fábrica. */
