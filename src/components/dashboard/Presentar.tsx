@@ -4,9 +4,9 @@ import { ChevronDown } from 'lucide-react';
 import { MioPet2D } from '@/components/pet/MioPet2D';
 import { keepPref, readPref } from '@/utils/prefs';
 import { Block, ChartBlock, H2, NoteBody, type Tone } from './blocks';
-import { Lado } from '@/components/escritorio/Lado';
 import { glass } from '@/components/escritorio/ui';
 import { PorQue } from './PorQue';
+import { Lado } from '@/components/escritorio/Lado';
 import { anomalyInsight, buildModel, chartEntries, forecastInsight, kindOf, pct, pickFeatured, tidy, type Competition, type Insight } from './insights';
 
 /**
