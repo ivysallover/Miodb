@@ -3,11 +3,10 @@ import { motion } from 'framer-motion';
 import { Check, Filter, Loader2, Search, X } from 'lucide-react';
 import { desktop, num, type ActiveFilter, type Condition, type Field, type Fields } from './desktop';
 import { pretty } from '@panel/components/charts/plainText';
+import { day, revisarFechas } from './campos';
+import { Motivo } from './Campo';
 import { Velo } from './Velo';
 import { FOCUS, PRIMARY, field as fieldStyle, lilac, muted, slab, slabHover, soft } from './ui';
-
-/** "01/02/2025" de "2025-02-01". */
-const day = (iso: string) => iso.split('-').reverse().join('/');
 
 /** Una condición en palabras. */
 const words = (c: Condition) => {
@@ -113,6 +112,16 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
   }, [fields]);
   const open = options.find((f) => f.nombre === column) ?? options[0];
   const conditions = toConditions(draft);
+  /** Las fechas se revisan al salir del campo o al analizar, no mientras se escriben. */
+  const [revised, setRevised] = useState(false);
+  const wrong = (f: Field) => revisarFechas(draft[f.nombre] ?? {}, f);
+  const mal = open && revised ? wrong(open) : {};
+  const apply = () => {
+    const bad = options.find((f) => Object.keys(wrong(f)).length);
+    if (!bad) return onApply(conditions);
+    setColumn(bad.nombre);
+    setRevised(true);
+  };
   const set = (name: string, d: Draft[string]) => setDraft((old) => ({ ...old, [name]: d }));
   const chosen = (f: Field) => {
     const d = draft[f.nombre];
@@ -172,10 +181,13 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
                         max={open.hasta}
                         value={draft[open.nombre]?.[end] ?? ''}
                         onChange={(e) => set(open.nombre, { ...draft[open.nombre], [end]: e.target.value })}
+                        onBlur={() => setRevised(true)}
+                        aria-invalid={mal[end] != null}
                         className={fieldStyle(isDark)}
                       />
                     </label>
                   ))}
+                  <div className="w-full empty:hidden"><Motivo>{mal.desde || mal.hasta}</Motivo></div>
                   <p className={`w-full text-[13px] ${muted(isDark)}`}>La planilla va del {day(open.desde)} al {day(open.hasta!)}.</p>
                 </div>
               ) : (
@@ -187,7 +199,7 @@ export const ElegirFiltro: React.FC<{ current: Condition[]; isDark: boolean; onA
 
         <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
           {conditions.length > 0 && <button type="button" onClick={() => setDraft({})} className={soft(isDark)}>Limpiar todo</button>}
-          <button type="button" onClick={() => onApply(conditions)} disabled={!conditions.length && !current.length} className={PRIMARY}>
+          <button type="button" onClick={apply} disabled={!conditions.length && !current.length} className={PRIMARY}>
             <Filter className="h-5 w-5" aria-hidden /> {conditions.length ? 'Analizar estas filas' : 'Ver toda la planilla'}
           </button>
         </div>

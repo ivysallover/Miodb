@@ -35,18 +35,3 @@ declare module 'next/link' {
   const Link: React.ForwardRefExoticComponent<LinkProps & React.RefAttributes<HTMLAnchorElement>>;
   export default Link;
 }
-
-declare module 'next/dynamic' {
-  import * as React from 'react';
-  export type DynamicOptionsLoadingProps = {
-    error?: Error | null;
-    isLoading?: boolean;
-    pastDelay?: boolean;
-    retry?: () => void;
-    timedOut?: boolean;
-  };
-  export default function dynamic<P = any>(
-    dynamicOptions: any,
-    options?: any
-  ): React.ComponentType<P>;
-}

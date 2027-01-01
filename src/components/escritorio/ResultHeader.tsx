@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronsUpDown, Download, Pencil, FileSpreadsheet, FileText, Link2, Loader2, Mail, Presentation, Sheet } from 'lucide-react';
 import type { ExportFormat } from './useSaving';
 import { CambiarColumna, moveFocus } from './Columnas';
+import { Etapas } from './Avance';
 import { Renombrar } from './Renombrar';
 import { FOCUS, PAD, TITLE, action, glass, lilac, muted, slabHover, soft, surface } from './ui';
 import { STAGES, num, size, type Choosing, type Opened, type Progress, type Result } from './desktop';
@@ -178,11 +179,13 @@ export const ResultHeader: React.FC<{
           )}
           {base?.avisos.map((a) => <p key={a} className={`mt-2 max-w-3xl text-sm ${muted(isDark)}`}>{a}</p>)}
           {busy && (
-            <p className="mt-3 flex flex-wrap items-center gap-x-3 text-sm font-bold text-pal-violet" aria-live="polite">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              Volviendo a analizar: {(STAGES.find((s) => s.id === progress?.etapa)?.label || 'empezando').toLowerCase()}…
-              <button type="button" onClick={onCancel} className={`rounded-mio-sm underline underline-offset-4 cursor-pointer ${FOCUS}`}>Cancelar</button>
-            </p>
+            <div className="mio-aparece mt-3 space-y-2">
+              <p className="flex flex-wrap items-center gap-x-3 text-sm font-bold text-pal-violet" aria-live="polite">
+                Volviendo a analizar: {(STAGES.find((s) => s.id === progress?.etapa)?.label ?? 'Empezando').replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase())}…
+                <button type="button" onClick={onCancel} className={`rounded-mio-sm underline underline-offset-4 cursor-pointer ${FOCUS}`}>Cancelar</button>
+              </p>
+              <Etapas progress={progress} isDark={isDark} />
+            </div>
           )}
         </div>
         <div className="flex flex-wrap items-stretch gap-2 lg:gap-2.5 2xl:shrink-0 2xl:flex-nowrap" data-senal="columna" data-no-print>

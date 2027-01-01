@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Database, KeyRound, Loader2, Lock, LockOpen, Pencil, Play, Plus, Search, Table2, Trash2 } from 'lucide-react';
+import { Campo, Motivo, useFocoEnElMalo } from './Campo';
+import { malDeConexion, revisarConexion, revisarConsulta, type Mal } from './campos';
 import { Segmented } from './Segmented';
 import { desktop, num, type BaseTable, type Connection, type Pick } from './desktop';
 import { DANGER, FOCUS, HEADING, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
@@ -98,16 +100,23 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'probar' | 'guardar' | 'borrar' | null>(null);
   const [check, setCheck] = useState<{ ok: true; version: string; cifrada: boolean } | { ok: false; error: string } | null>(null);
+  const [mal, setMal] = useState<Mal>({});
+  const box = useRef<HTMLFormElement>(null);
+  useFocoEnElMalo(box, mal);
   const [confirming, setConfirming] = useState(false);
   const editing = !!draft.id;
   const engine = ENGINES.find((e) => e.id === c.motor)!;
   const set = (patch: Partial<Connection>) => {
     setC((x) => ({ ...x, ...patch }));
     setCheck(null);
+    setMal({});
   };
-  const ready = c.servidor.trim() && c.base.trim() && c.usuario.trim();
 
   const act = async (what: 'probar' | 'guardar' | 'borrar') => {
+    const wrong = what === 'borrar' ? {} : revisarConexion(c);
+    setMal(wrong);
+    setCheck(null);
+    if (Object.keys(wrong).length) return;
     setBusy(what);
     try {
       if (what === 'probar') setCheck({ ok: true, ...(await desktop.testConnection(c, password)) });
@@ -117,15 +126,16 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
         onRemoved();
       }
     } catch (e) {
-      setCheck({ ok: false, error: message(e) });
+      const fields = malDeConexion(message(e));
+      if (Object.keys(fields).length) setMal(fields);
+      else setCheck({ ok: false, error: message(e) });
     } finally {
       setBusy(null);
     }
   };
 
-  const label = 'mb-1.5 block text-sm font-bold';
   return (
-    <form onSubmit={(e) => { e.preventDefault(); act('guardar'); }}>
+    <form ref={box} noValidate onSubmit={(e) => { e.preventDefault(); act('guardar'); }}>
       <h2 className={HEADING}>{editing ? `Editar ${draft.nombre}` : 'Conectar una base.'}</h2>
       <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${muted(isDark)}`}>
         Conviene usar un usuario que solo pueda leer. La contraseña se guarda en el llavero de tu compu, no en un archivo ni en tu cuenta de MIO.
@@ -133,35 +143,14 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
       <div className="mt-6">
         <Segmented label="Motor" group="motor-base" value={c.motor} isDark={isDark} onChange={(motor) => set({ motor })} options={ENGINES} />
       </div>
-      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-6">
-        <label className="md:col-span-4">
-          <span className={label}>Servidor</span>
-          <input className={`${field(isDark)} w-full`} value={c.servidor} onChange={(e) => set({ servidor: e.target.value })} placeholder="localhost, 192.168.0.10 o db.tuempresa.com" autoComplete="off" spellCheck={false} required />
-        </label>
-        <label className="md:col-span-2">
-          <span className={label}>Puerto</span>
-          <input className={`${field(isDark)} w-full font-mono`} inputMode="numeric" value={c.puerto ?? ''} onChange={(e) => set({ puerto: e.target.value ? Number(e.target.value.replace(/\D/g, '')) || null : null })} placeholder={String(engine.port)} />
-        </label>
-        <label className="md:col-span-2">
-          <span className={label}>Base</span>
-          <input className={`${field(isDark)} w-full`} value={c.base} onChange={(e) => set({ base: e.target.value })} autoComplete="off" spellCheck={false} required />
-        </label>
-        <label className="md:col-span-2">
-          <span className={label}>Usuario</span>
-          <input className={`${field(isDark)} w-full`} value={c.usuario} onChange={(e) => set({ usuario: e.target.value })} autoComplete="off" spellCheck={false} required />
-        </label>
-        <label className="md:col-span-2">
-          <span className={label}>Contraseña</span>
-          <input className={`${field(isDark)} w-full`} type="password" value={password} onChange={(e) => { setPassword(e.target.value); setCheck(null); }} placeholder={editing ? 'La guardada' : ''} autoComplete="new-password" />
-        </label>
-        <label className="md:col-span-4">
-          <span className={label}>Nombre (para reconocerla)</span>
-          <input className={`${field(isDark)} w-full`} value={c.nombre ?? ''} onChange={(e) => set({ nombre: e.target.value })} placeholder={c.base && c.servidor ? `${c.base} en ${c.servidor}` : 'Ventas de la tienda'} />
-        </label>
-        <label className="md:col-span-2">
-          <span className={label}>Filas como mucho</span>
-          <input className={`${field(isDark)} w-full font-mono`} inputMode="numeric" value={c.tope ?? DEFAULT_LIMIT} onChange={(e) => set({ tope: Number(e.target.value.replace(/\D/g, '')) || 1 })} />
-        </label>
+      <div className="mt-5 grid grid-cols-1 items-start gap-4 md:grid-cols-6">
+        <Campo label="Servidor" ancho="md:col-span-4" mal={mal.servidor} isDark={isDark} value={c.servidor} onChange={(e) => set({ servidor: e.target.value })} placeholder="localhost, 192.168.0.10 o db.tuempresa.com" autoComplete="off" spellCheck={false} />
+        <Campo label="Puerto" ancho="md:col-span-2" className="font-mono" mal={mal.puerto} isDark={isDark} inputMode="numeric" value={c.puerto ?? ''} onChange={(e) => set({ puerto: Number(e.target.value.replace(/\D/g, '')) || null })} placeholder={String(engine.port)} />
+        <Campo label="Base" ancho="md:col-span-2" mal={mal.base} isDark={isDark} value={c.base} onChange={(e) => set({ base: e.target.value })} autoComplete="off" spellCheck={false} />
+        <Campo label="Usuario" ancho="md:col-span-2" mal={mal.usuario} isDark={isDark} value={c.usuario} onChange={(e) => set({ usuario: e.target.value })} autoComplete="off" spellCheck={false} />
+        <Campo label="Contraseña" ancho="md:col-span-2" mal={mal.contrasena} isDark={isDark} type="password" value={password} onChange={(e) => { setPassword(e.target.value); set({}); }} placeholder={editing ? 'La guardada' : ''} autoComplete="new-password" />
+        <Campo label="Nombre (para reconocerla)" ancho="md:col-span-4" isDark={isDark} value={c.nombre ?? ''} onChange={(e) => set({ nombre: e.target.value })} placeholder={c.base && c.servidor ? `${c.base} en ${c.servidor}` : 'Ventas de la tienda'} />
+        <Campo label="Filas como mucho" ancho="md:col-span-2" className="font-mono" isDark={isDark} inputMode="numeric" value={c.tope ?? DEFAULT_LIMIT} onChange={(e) => set({ tope: Number(e.target.value.replace(/\D/g, '')) || 1 })} />
       </div>
       <label className="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3">
         <input type="checkbox" checked={c.cifrada} onChange={(e) => set({ cifrada: e.target.checked })} className={`h-5 w-5 shrink-0 cursor-pointer rounded ${FOCUS}`} />
@@ -186,10 +175,10 @@ const Formulario: React.FC<{ draft: Connection; isDark: boolean; onSaved: (c: Sa
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
-        <button type="submit" disabled={!ready || !!busy} className={PRIMARY}>
+        <button type="submit" disabled={!!busy} className={PRIMARY}>
           {busy === 'guardar' ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <KeyRound className="h-5 w-5" aria-hidden />} Guardar
         </button>
-        <button type="button" disabled={!ready || !!busy} onClick={() => act('probar')} className={soft(isDark)}>
+        <button type="button" disabled={!!busy} onClick={() => act('probar')} className={soft(isDark)}>
           {busy === 'probar' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />} Probar conexión
         </button>
         {editing && (confirming ? (
@@ -214,6 +203,8 @@ const Elegir: React.FC<{ c: Saved; isDark: boolean; onEdit: () => void; onOpen: 
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  /** Por qué no se puede mandar la consulta. */
+  const [mal, setMal] = useState<string | null>(null);
 
   useEffect(() => {
     desktop.tables(c.id).then(setTables, (e) => setError(message(e)));
@@ -285,19 +276,26 @@ const Elegir: React.FC<{ c: Saved; isDark: boolean; onEdit: () => void; onOpen: 
           )}
         </div>
       ) : (
-        <form className="mt-5" onSubmit={(e) => { e.preventDefault(); onOpen(c.id, { consulta: query }, `${c.nombre} · consulta`); }}>
+        <form className="mt-5" onSubmit={(e) => {
+          e.preventDefault();
+          const why = revisarConsulta(query);
+          setMal(why);
+          if (!why) onOpen(c.id, { consulta: query }, `${c.nombre} · consulta`);
+        }}>
           <label>
             <span className="mb-1.5 block text-sm font-bold">Consulta (SELECT)</span>
             <textarea
               className={`${field(isDark)} min-h-[180px] w-full py-3 font-mono text-[14px] leading-relaxed`}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => { setQuery(e.target.value); setMal(null); }}
+              aria-invalid={!!mal}
               placeholder={'SELECT fecha, sucursal, producto, cantidad, monto\nFROM ventas\nWHERE fecha >= \'2025-01-01\''}
               spellCheck={false}
             />
           </label>
+          <Motivo>{mal}</Motivo>
           <p className={`mt-2 text-[13px] ${muted(isDark)}`}>Una sola consulta que empiece con SELECT o WITH. Corre en modo de solo lectura.</p>
-          <button type="submit" disabled={!query.trim()} className={`${PRIMARY} mt-5`}>
+          <button type="submit" className={`${PRIMARY} mt-5`}>
             <Play className="h-5 w-5" aria-hidden /> Traer y analizar
           </button>
         </form>

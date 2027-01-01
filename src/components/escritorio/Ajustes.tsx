@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Briefcase, FolderSearch, Home, Monitor, Moon, Play, ShieldCheck, Sparkles, Sun, Trash2, Waves } from 'lucide-react';
+import { ArrowRight, BookOpen, Briefcase, FolderSearch, Home, Monitor, Moon, Play, ShieldCheck, Sparkles, Sun, Waves } from 'lucide-react';
 import { originOf } from '@/lib/themeTransition';
 import { FONDOS, type FondoKind } from '@/components/canvas/Fondo';
 import { CampoLogo } from './CampoLogo';
+import { Mantener } from './Mantener';
 import { Paletas } from './Paletas';
 import { Segmented } from './Segmented';
 import { desktop, size } from './desktop';
 import { ZOOMS, type Brand, type Motion, type OnOpen, type Palette, type Sobria, type Zoom } from './usePreferences';
 import type { ThemeMode } from './useTheme';
-import { DANGER, HEADING, PAD, TITLE, field, muted, soft, surface } from './ui';
+import { HEADING, PAD, TITLE, field, muted, soft, surface } from './ui';
 
 /** Un grupo de ajustes: su nombre a la izquierda y sus ajustes a la derecha, en un solo bloque. */
 const Group: React.FC<{ title: string; text: string; isDark: boolean; children: React.ReactNode }> = ({ title, text, isDark, children }) => (
@@ -66,7 +67,6 @@ export const Ajustes: React.FC<{
   const [folder, setFolder] = useState('');
   const [version, setVersion] = useState('');
   const [bytes, setBytes] = useState<number | null>(null);
-  const [confirming, setConfirming] = useState(false);
   useEffect(() => {
     desktop.projectsFolder().then(setFolder).catch(() => setFolder(''));
     desktop.version().then(setVersion).catch(() => setVersion(''));
@@ -74,11 +74,6 @@ export const Ajustes: React.FC<{
   useEffect(() => {
     desktop.projectsSize().then(setBytes).catch(() => setBytes(null));
   }, [p.projects]);
-
-  const clear = async () => {
-    await p.onClearProjects();
-    setConfirming(false);
-  };
 
   return (
     <div className="space-y-2.5 sm:space-y-3">
@@ -137,19 +132,10 @@ export const Ajustes: React.FC<{
         </Setting>
         <Setting
           title="Borrar todos"
-          text={<>{p.projects === 1 ? 'Un proyecto' : `${p.projects} proyectos`}{bytes != null && ` · ${size(bytes)}`}. Tus planillas no se tocan: se pueden volver a analizar.</>}
+          text={p.projects === 0 ? 'No hay ninguno guardado.' : <>{p.projects === 1 ? 'Un proyecto' : `${p.projects} proyectos`}{bytes != null && ` · ${size(bytes)}`}. Tus planillas no se tocan: se pueden volver a analizar.</>}
           isDark={isDark}
         >
-          {confirming ? (
-            <span className="inline-flex items-center gap-2 text-sm font-bold">
-              <button type="button" onClick={clear} className={DANGER}>Sí, borrar todos</button>
-              <button type="button" onClick={() => setConfirming(false)} className={soft(isDark)}>No</button>
-            </span>
-          ) : (
-            <button type="button" onClick={() => setConfirming(true)} disabled={p.projects === 0} className={soft(isDark)}>
-              <Trash2 className="h-4 w-4" aria-hidden /> Borrar proyectos
-            </button>
-          )}
+          <Mantener label="Mantené apretado para borrar" onConfirm={p.onClearProjects} disabled={p.projects === 0} isDark={isDark} />
         </Setting>
       </Group>
 

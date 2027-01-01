@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Layers, Link2, Loader2 } from 'lucide-react';
 import { num, type UnionChoices, type UnionPlan } from './desktop';
+import { Pila } from './Pila';
 import { FOCUS, PRIMARY, TITLE, field, muted, slab, slabText, soft, surface } from './ui';
 
 type File = UnionPlan['archivos'][number];
@@ -53,11 +54,14 @@ export const Union: React.FC<{
             {inside === 1 ? 'Queda una sola planilla' : `Quedan ${num(plan.filas)} filas y ${num(plan.columnas)} columnas`}, con <strong className="font-bold">{plan.principal}</strong> como principal. Si algo no te convence, cambialo abajo.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          <button type="button" onClick={onCancel} className={soft(isDark)}>Cancelar</button>
-          <button type="button" onClick={onConfirm} disabled={updating} className={PRIMARY}>
-            {updating ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ArrowRight className="h-5 w-5" aria-hidden />} Analizar
-          </button>
+        <div className="flex shrink-0 flex-col gap-6">
+          <Pila files={plan.archivos.map((f) => f.archivo).filter((f) => !choices.fuera.includes(f))} />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button type="button" onClick={onCancel} className={soft(isDark)}>Cancelar</button>
+            <button type="button" onClick={onConfirm} disabled={updating} className={PRIMARY}>
+              {updating ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ArrowRight className="h-5 w-5" aria-hidden />} Analizar
+            </button>
+          </div>
         </div>
       </section>
 

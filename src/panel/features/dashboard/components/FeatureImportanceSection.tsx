@@ -1,12 +1,11 @@
 import React from 'react';
-import dynamic from 'next/dynamic';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { ChartSchema } from '@panel/types/analysis';
 import ChartErrorBoundary from '@panel/components/ChartErrorBoundary';
 import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
 import { Block } from '../../../../components/dashboard/blocks';
 import { HEADING } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface FeatureImportanceSectionProps {
   chartImportance?: ChartSchema;
@@ -36,8 +35,8 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
           </div>
           <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
             <ChartErrorBoundary>
-              <DynamicChartRenderer
-                key={`feat-imp-${filename}`}
+              <Grafico
+                id={`feat-imp-${filename}`}
                 payload={chartImportance}
                 height="fill"
               />
@@ -63,8 +62,8 @@ export const FeatureImportanceSection: React.FC<FeatureImportanceSectionProps> =
             </div>
             <div className="relative w-full" style={{ height: 'var(--mio-alto)' }}>
               <ChartErrorBoundary>
-                <DynamicChartRenderer
-                  key={`feat-shap-${filename}`}
+                <Grafico
+                  id={`feat-shap-${filename}`}
                   payload={chartShap}
                   height="fill"
                 />

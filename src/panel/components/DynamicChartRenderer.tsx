@@ -48,6 +48,8 @@ interface DynamicChartRendererProps {
   /** Para imprimir: sin animación (si no, puede salir a medio dibujar) y con los puntos que pide el papel. */
   forPaper?: boolean;
   onChartReady?: (instance: any, chartId: string) => void;
+  /** Ya hay algo para ver: el gráfico o el aviso de que no hay datos. */
+  onDrawn?: () => void;
 }
 
 export default function DynamicChartRenderer({
@@ -55,6 +57,7 @@ export default function DynamicChartRenderer({
   height = '100%',
   forPaper = false,
   onChartReady,
+  onDrawn,
 }: DynamicChartRendererProps) {
   const echartsRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -159,6 +162,7 @@ export default function DynamicChartRenderer({
   const handleChartReady = useCallback(
     (instance: any) => {
       echartsRef.current = instance;
+      onDrawn?.();
       if (onChartReady && payload?.chartId) {
         onChartReady(instance, payload.chartId);
       }
@@ -191,12 +195,11 @@ export default function DynamicChartRenderer({
   }, [options, isColorblind, isDarkTheme, soberPalette]);
 
   // Guard: Empty or invalid dataset
-  if (
-    !payload ||
-    !payload.dataset ||
-    !Array.isArray(payload.dataset.source) ||
-    payload.dataset.source.length === 0
-  ) {
+  const empty = !Array.isArray(payload?.dataset?.source) || payload.dataset.source.length === 0;
+  useEffect(() => {
+    if (empty) onDrawn?.();
+  }, [empty]);
+  if (empty) {
     return (
       <div className="flex flex-col items-center justify-center w-full h-full min-h-[300px] bg-tarjeta dark:bg-pal-surface-dark-2 border border-dashed border-black/20 dark:border-white/20 p-6 text-center">
         <p className="text-sm font-black text-zinc-800 dark:text-zinc-200 uppercase tracking-wider mb-1">

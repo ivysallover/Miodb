@@ -37,6 +37,7 @@ import { Bases } from '@/components/escritorio/Bases';
 import { Inicio } from '@/components/escritorio/Inicio';
 import { Ingreso } from '@/components/escritorio/Ingreso';
 import { Menu } from '@/components/escritorio/Menu';
+import { Pila } from '@/components/escritorio/Pila';
 import { Proyectos } from '@/components/escritorio/Proyectos';
 import { Recorrido } from '@/components/escritorio/Recorrido';
 import { RecorridoProyecto } from '@/components/escritorio/RecorridoProyecto';
@@ -223,7 +224,7 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
   const summary = useMemo(() => (phase.kind === 'listo' ? summaryOf(phase.result, phase.opened.cambios) : null), [phase]);
   // El nombre para guardar, sin la extensión y sin lo que no puede ir en un archivo (las barras de las fechas de un filtro).
   const saving = useSaving(phase.kind === 'listo' ? phase.result.filename.replace(/\.[a-z0-9]{2,8}(?= ·|$)/i, '').replace(/[\\/:]/g, '-') : null, () => summary && summaryText(summary, prefs.brand.empresa));
-  const { printing, print } = useImpresion(saving.fail);
+  const { printing, print } = useImpresion(saving.printed, saving.fail);
   // Cada pantalla empieza arriba (la ventana no usa el desplazamiento suave de la landing). Entre
   // llaves: en Chromium (Windows) `scrollTo` devuelve una promesa, y React la tomaría por la limpieza.
   useEffect(() => {
@@ -418,8 +419,8 @@ const Adentro: React.FC<Inside & { daysLeft: number | null }> = ({ user, theme, 
         {d.dragging && (
           <div className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center rounded-mio bg-pal-violet/95 text-white">
             <div className="flex items-center gap-6">
-              <MioPet2D mood="celebrando" size={120} showShadow={false} animated />
-              <p className="text-4xl font-extrabold tracking-[-0.04em]">Soltala y la analizo.</p>
+              {d.dragging.length > 1 ? <Pila onAccent files={d.dragging} /> : <MioPet2D mood={d.dragging.length ? 'celebrando' : 'anomalia'} size={120} showShadow={false} animated />}
+              <p className="text-4xl font-extrabold tracking-[-0.04em]">{['Ese archivo no es una planilla.', 'Soltala y la analizo.'][d.dragging.length] ?? 'Soltalas y las uno.'}</p>
             </div>
           </div>
         )}

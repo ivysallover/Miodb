@@ -1,14 +1,13 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Bento } from '@/components/dashboard/Bento';
 import { Block, H2 } from '@/components/dashboard/blocks';
 import { compact, desktop, num, type CompareRequest, type CompareSide, type Comparison, type Fields } from './desktop';
 import { Segmented } from './Segmented';
 import { Hueco, Leyendo, enFrase, numeric, telling, useCampos } from './Selector';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { pretty } from '@panel/components/charts/plainText';
 import { HEADING, muted, surface } from './ui';
-
-const DynamicChartRenderer = lazy(() => import('@panel/components/DynamicChartRenderer'));
 
 const pct = (x: number) => `${num(x * 100, x !== 0 && Math.abs(x) < 0.1 ? 1 : 0)} %`;
 const amount = (x: number | null) => (x == null ? '–' : num(x, Number.isInteger(x) ? 0 : 2));
@@ -178,9 +177,7 @@ export const Comparar: React.FC<{
               <h3 className={H2}>Mes a mes, en {c.objetivo ? enFrase(c.objetivo) : 'filas'}.</h3>
               <div className="relative mt-3 min-h-0 flex-1">
                 <div className="absolute inset-0">
-                  <Suspense fallback={null}>
-                    <DynamicChartRenderer key={`${c.a.valor}-${c.b.valor}-${c.objetivo}`} payload={chart as never} height="fill" />
-                  </Suspense>
+                  <Grafico id={`${c.a.valor}-${c.b.valor}-${c.objetivo}`} payload={chart as never} height="fill" />
                 </div>
               </div>
             </Block>

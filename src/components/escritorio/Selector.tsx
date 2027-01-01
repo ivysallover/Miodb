@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
+import { Esqueleto } from '@panel/components/charts/Esqueleto';
 import { pretty } from '@panel/components/charts/plainText';
 import { desktop, type Field, type Fields } from './desktop';
 import { FROM_FILE } from './panorama';
-import { muted, surface } from './ui';
+import { PAD, muted, surface } from './ui';
 
 /**
  * Una palabra de una frase que se puede cambiar ("la suma de monto por mes"): se lee como texto y al tocarla
@@ -42,11 +43,14 @@ export const enFrase = (name: string) => {
   return /^\p{Lu}{2}/u.test(nice) ? nice : nice.charAt(0).toLowerCase() + nice.slice(1);
 };
 
-/** Mientras se lee la planilla: la primera vez tarda (lo guardado se abre sin leerla); después es al instante. */
-export const Leyendo: React.FC<{ isDark: boolean }> = ({ isDark }) => (
-  <p className={`flex items-center gap-2 rounded-mio p-6 ${surface(isDark)} ${muted(isDark)}`} role="status">
-    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Leyendo tu planilla. Tarda solo esta vez: después es al instante.
-  </p>
+/** Mientras se lee la planilla (o lo que diga `children`), con la forma de lo que viene: la primera vez tarda (lo guardado se abre sin leerla); después es al instante. */
+export const Leyendo: React.FC<{ isDark: boolean; children?: string }> = ({ isDark, children = 'Leyendo tu planilla. Tarda solo esta vez: después es al instante.' }) => (
+  <section className={`mio-aparece rounded-mio ${PAD.normal} [animation-delay:150ms] ${surface(isDark)}`}>
+    <p className={`flex items-center gap-2 ${muted(isDark)}`} role="status">
+      <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {children}
+    </p>
+    <div className="mt-6 h-72"><Esqueleto /></div>
+  </section>
 );
 
 /** Lo que se puede elegir de cada columna de la planilla abierta; `error` si no se pudo leer. */

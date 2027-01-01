@@ -14,7 +14,7 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
  * en la hoja, se abre el diálogo del sistema y al cerrarse todo vuelve como estaba. `printing` dice qué se
  * está armando, para montarlo y avisar mientras tanto.
  */
-export function useImpresion(onError: (message: string) => void) {
+export function useImpresion(onDone: () => void, onError: (message: string) => void) {
   const [printing, setPrinting] = useState<PrintKind | null>(null);
   const setTheme = useMioStore((s) => s.setTheme);
 
@@ -22,9 +22,13 @@ export function useImpresion(onError: (message: string) => void) {
     const root = document.documentElement;
     const theme = useMioStore.getState().theme;
     const events = ['pointermove', 'pointerdown', 'keydown'];
+    const closed = () => {
+      restore();
+      onDone();
+    };
     const restore = () => {
-      window.removeEventListener('afterprint', restore);
-      events.forEach((e) => window.removeEventListener(e, restore));
+      window.removeEventListener('afterprint', closed);
+      events.forEach((e) => window.removeEventListener(e, closed));
       root.classList.remove(`print-${kind}`);
       setTheme(theme);
       setPrinting(null);
@@ -34,15 +38,15 @@ export function useImpresion(onError: (message: string) => void) {
     setPrinting(kind);
     try {
       await wait(100);
-      window.addEventListener('afterprint', restore);
+      window.addEventListener('afterprint', closed);
       await desktop.print();
       await wait(DIALOG_MS);
-      events.forEach((e) => window.addEventListener(e, restore, { once: true }));
+      events.forEach((e) => window.addEventListener(e, closed, { once: true }));
     } catch (e) {
       onError(`No pude abrir la impresión: ${String((e as Error)?.message || e)}`);
       restore();
     }
-  }, [onError, setTheme]);
+  }, [onDone, onError, setTheme]);
 
   return { printing, print };
 }

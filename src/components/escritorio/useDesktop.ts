@@ -42,6 +42,8 @@ export const MENU: { id: Exclude<Section, 'analisis'>; label: string; group: 'tr
 ];
 
 const message = (e: any) => String(e?.message || e);
+/** De lo que se arrastra a la ventana, lo que MIO sabe abrir. */
+const sheets = (e: any): string[] => (e?.payload?.paths || []).filter((p: string) => EXTENSIONS.includes(extension(p)));
 
 /**
  * Lo que hace la app de escritorio con la cuenta adentro: la pantalla del menú en la que se está,
@@ -53,7 +55,8 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
   const [section, setSection] = useState<Section>('inicio');
   const [phase, setPhase] = useState<Phase>({ kind: 'nada' });
   const [projects, setProjects] = useState<Project[]>([]);
-  const [dragging, setDragging] = useState(false);
+  /** Las planillas que se están arrastrando sobre la ventana (`null`: ninguna; vacío: no son planillas). */
+  const [dragging, setDragging] = useState<string[] | null>(null);
   const [reanalyzing, setReanalyzing] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   /** Por qué se vuelve a analizar un proyecto guardado (`motor`: otra versión de MIO; `archivo`: la planilla cambió). */
@@ -354,11 +357,11 @@ export function useDesktop({ reopenLast }: { reopenLast: boolean }) {
     const offs = [
       desktop.listen('progreso', (e) => setProgress(e.payload as Progress)),
       desktop.listen('motivo', (e) => setReason(e.payload as Reason)),
-      desktop.listen('tauri://drag-enter', () => setDragging(true)),
-      desktop.listen('tauri://drag-leave', () => setDragging(false)),
+      desktop.listen('tauri://drag-enter', (e) => setDragging(sheets(e))),
+      desktop.listen('tauri://drag-leave', () => setDragging(null)),
       desktop.listen('tauri://drag-drop', (e) => {
-        setDragging(false);
-        open((e?.payload?.paths || []).filter((p: string) => EXTENSIONS.includes(extension(p))));
+        setDragging(null);
+        open(sheets(e));
       }),
     ];
     return () => offs.forEach((p) => p.then((off) => off()));

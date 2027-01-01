@@ -55,7 +55,7 @@ export const tool = (isDark: boolean, on = false) =>
     on ? 'mio-alza bg-pal-violet text-white hover:bg-pal-violet-strong' : isDark ? 'hover:bg-white/[0.08]' : 'hover:bg-[rgb(var(--pal-well))]'
   }`;
 
-/** Un campo de selección o de texto. */
+/** Un campo de selección o de texto; con `aria-invalid` queda marcado (`globals.css`). */
 export const field = (isDark: boolean) =>
   `mio-hundido min-h-[44px] rounded-mio-sm px-3 text-base font-medium disabled:opacity-60 ${FOCUS} ${isDark ? 'bg-white/[0.08] text-white placeholder:text-zinc-500' : 'bg-[rgb(var(--pal-well))] text-zinc-950 placeholder:text-zinc-500'}`;
 

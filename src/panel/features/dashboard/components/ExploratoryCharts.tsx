@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import dynamic from 'next/dynamic';
+import { Grafico } from '@panel/components/charts/Grafico';
 import { Maximize2, X } from 'lucide-react';
 import { ChartSchema } from '@panel/types/analysis';
 import { ChartLegendExplainer } from '@panel/components/ChartLegendExplainer';
@@ -10,7 +10,6 @@ import { inDesktop } from '../../../../components/escritorio/desktop';
 import { Velo } from '../../../../components/escritorio/Velo';
 import { FOCUS, HEADING, rail, tool } from '../../../../components/escritorio/ui';
 
-const DynamicChartRenderer = dynamic(() => import('@panel/components/DynamicChartRenderer'), { ssr: false });
 
 interface ExploratoryChartsProps {
   charts?: ChartSchema[];
@@ -511,7 +510,7 @@ const ChartModal: React.FC<ChartModalProps> = ({ chart, title, onClose }) => {
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-2.5 sm:gap-3 overflow-hidden px-3 pb-3 sm:px-4 sm:pb-4">
           {/* The chart, large */}
           <div className="flex-1 lg:flex-[6] rounded-mio bg-white dark:bg-pal-surface-dark p-4 sm:p-6 min-h-[360px] lg:min-h-0 flex flex-col justify-center">
-            <DynamicChartRenderer payload={chart} height="100%" />
+            <Grafico payload={chart} height="100%" />
           </div>
 
           {/* Its reading and the data behind it */}
@@ -588,7 +587,7 @@ export const ExploratoryCharts: React.FC<ExploratoryChartsProps> = ({
         {/* El gráfico, del alto que le quede a la fila */}
         <div className="relative mt-4 w-full flex-1" style={{ minHeight: 'var(--mio-alto)' }}>
           <div className="absolute inset-0">
-            <DynamicChartRenderer payload={c} height="fill" onChartReady={onChartReady ? (inst: any, cId: any) => onChartReady(inst, cId, chartTitle) : undefined} />
+            <Grafico payload={c} height="fill" onChartReady={onChartReady ? (inst: any, cId: any) => onChartReady(inst, cId, chartTitle) : undefined} />
           </div>
         </div>
 

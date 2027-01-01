@@ -139,6 +139,14 @@ otro no lleva sombra (las tarjetas anidadas son siempre un error).
 - Parallax solo en la landing y en la espera (`Profundidad.tsx`, en Analizando): el bot entre dos planos de celdas
   que se corren con el mouse, 22 px como mucho.
 - Sin botones magnéticos, sin cursor propio.
+- Es un programa de datos: cada animación muestra algo (cuánto falta, qué campo está mal, qué planillas van juntas).
+  Ninguna hace esperar y ninguna está de adorno.
+- Lo que tarda dice cuánto lleva: `<Barra>`, o `<Etapas>` si es un análisis (`Avance.tsx`).
+- Un gráfico se dibuja siempre con `<Grafico>`: mientras carga se ve la forma del que viene, y se funden. El título y
+  las referencias están desde el principio.
+- Un campo mal completado se marca y dice por qué debajo: `<Campo>` y `<Motivo>` (`Campo.tsx`, `campos.ts`).
+- Lo que no se deshace se confirma manteniendo apretado: `<Mantener>`.
+- Los puntitos del bot (`<Puntitos>`) salen solo al terminar el informe.
 
 ## 6. Palabras
 
